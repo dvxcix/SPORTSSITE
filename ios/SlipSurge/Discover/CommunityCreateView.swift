@@ -75,6 +75,7 @@ struct CommunityCreateView: View {
         .background(slipPalette.background)
         .foregroundStyle(slipPalette.text)
         .interactiveDismissDisabled(saving)
+        .sensoryFeedback(.success, trigger: status != nil) { _, created in created }
         .task(id: revision) { await load() }
     }
 

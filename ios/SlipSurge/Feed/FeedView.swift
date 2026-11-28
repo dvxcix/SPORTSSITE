@@ -11,7 +11,9 @@ struct NativeFeedSelection: Hashable {
 }
 
 enum FirstMemberStep: String {
-    case inactive, pick, community
+    case inactive, pick, community, pickAfterCommunity
+
+    var needsPick: Bool { self == .pick || self == .pickAfterCommunity }
 
     static func key(for userID: UUID?) -> String {
         "nativeFirstMemberStep.v1.\(userID?.uuidString ?? "guest")"
@@ -24,10 +26,21 @@ enum FirstMemberStep: String {
         }
     }
 
+    static func completePick(for userID: UUID) {
+        let key = key(for: userID)
+        switch UserDefaults.standard.string(forKey: key) {
+        case Self.pick.rawValue: UserDefaults.standard.set(Self.community.rawValue, forKey: key)
+        case Self.pickAfterCommunity.rawValue: UserDefaults.standard.set(Self.inactive.rawValue, forKey: key)
+        default: break
+        }
+    }
+
     static func completeCommunity(for userID: UUID) {
         let key = key(for: userID)
-        if UserDefaults.standard.string(forKey: key) == Self.community.rawValue {
-            UserDefaults.standard.set(Self.inactive.rawValue, forKey: key)
+        switch UserDefaults.standard.string(forKey: key) {
+        case Self.community.rawValue: UserDefaults.standard.set(Self.inactive.rawValue, forKey: key)
+        case Self.pick.rawValue: UserDefaults.standard.set(Self.pickAfterCommunity.rawValue, forKey: key)
+        default: break
         }
     }
 }
@@ -150,9 +163,7 @@ struct FeedView: View {
         .sheet(item: $composition) { choice in
             if let userID = api.userID {
                 FeedComposerView(account: api.account, userID: userID, allowMLB: availableSports.contains("MLB"),
-                    startWithPick: choice == .pick, onPickPosted: {
-                        if firstMemberStep == .pick { firstMemberStep = .community }
-                    }) {
+                    startWithPick: choice == .pick) {
                     firstPages.removeAll()
                     filter = .latest
                     sport = ""
@@ -294,7 +305,7 @@ struct FeedView: View {
     private var gettingStarted: some View {
         VStack(spacing: 0) {
             if api.userID != nil, firstMemberStep != .inactive {
-                let isPick = firstMemberStep == .pick
+                let isPick = firstMemberStep.needsPick
                 HStack(spacing: 0) {
                     Button {
                         if isPick { composition = .pick }
@@ -319,15 +330,18 @@ struct FeedView: View {
                                 .accessibilityHidden(true)
                         }
                         .padding(.leading, 10)
-                        .frame(minHeight: 56)
-                        .contentShape(.rect)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(slipPalette.surface)
+                        .contentShape(.interaction, Rectangle())
                     }
                     .buttonStyle(SlipSurgePressStyle())
 
-                    Button("Dismiss getting started", systemImage: "xmark") { firstMemberStep = .inactive }
-                        .labelStyle(.iconOnly)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
+                    Button { firstMemberStep = .inactive } label: {
+                        Image(systemName: "xmark")
+                            .frame(width: 44, height: 44)
+                            .contentShape(.interaction, Rectangle())
+                    }
+                        .accessibilityLabel("Dismiss getting started")
                         .buttonStyle(SlipSurgePressStyle())
                 }
                 .background(slipPalette.surface, in: .rect(cornerRadius: 13))
@@ -338,6 +352,7 @@ struct FeedView: View {
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.24), value: firstMemberStep)
+        .sensoryFeedback(.success, trigger: firstMemberStep) { old, new in old.needsPick && new == .community }
     }
 
     private func ultimateOffer(open: @escaping () -> Void) -> some View {

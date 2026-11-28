@@ -26,7 +26,6 @@ struct FeedComposerView: View {
     var page: Page? = nil
     var initialText = ""
     var preferredSport: String? = nil
-    var onPickPosted: (() -> Void)? = nil
     let onPost: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -268,7 +267,7 @@ struct FeedComposerView: View {
                 visibility: finalAudience.rawValue, isSpoiler: spoiler, wager: parsedWager, imageUrl: image, groupId: destination, pageId: pageID)
             do {
                 _ = try await TrackedPickAPI(account: account, userID: userID).post(pick)
-                onPickPosted?()
+                FirstMemberStep.completePick(for: userID)
                 onPost()
                 dismiss()
             } catch let response as SlipSurgeHTTP.Status where (400...429).contains(response.code) {
