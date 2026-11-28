@@ -248,11 +248,7 @@ struct ResearchOddsBoard: View {
             .padding(.horizontal, 11)
             .frame(minHeight: 44)
             .background(slipPalette.surface, in: .capsule)
-            if #available(iOS 26, *) {
-                filterButton.buttonStyle(.glass)
-            } else {
-                filterButton.buttonStyle(.bordered)
-            }
+            filterButton
         }
     }
 
@@ -261,8 +257,11 @@ struct ResearchOddsBoard: View {
             presentOddsFilters(.init(slate: slate, marketLabel: marketLabel, live: live,
                 defaultSort: defaultSort, allowsMilestones: scorerLabel == nil, filter: filter))
         } label: {
-            SlipSymbol("slider.horizontal.3").frame(minWidth: 31, minHeight: 31)
+            SlipSymbol("slider.horizontal.3")
+                .frame(width: 44, height: 44)
+                .background(.thinMaterial, in: .circle)
         }
+        .buttonStyle(SlipSurgePressStyle())
         .accessibilityLabel("Odds Board filters")
     }
 

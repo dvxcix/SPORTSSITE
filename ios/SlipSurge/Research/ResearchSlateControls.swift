@@ -4,8 +4,6 @@ struct ResearchSlateControls: View {
     @Binding var date: Date
     var latest: Date? = nil
     @State private var calendarOpen = false
-    @Environment(\.slipPalette) private var slipPalette
-
     private var calendar: Calendar {
         var value = Calendar(identifier: .gregorian)
         value.timeZone = SlateDate.zone
@@ -14,22 +12,12 @@ struct ResearchSlateControls: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if #available(iOS 26, *) {
-                GlassEffectContainer(spacing: 8) {
-                    HStack(spacing: 10) {
-                        arrow(-1).buttonStyle(.glass)
-                        calendarButton.buttonStyle(.glass)
-                        arrow(1).buttonStyle(.glass)
-                    }
-                }
-            } else {
-                arrow(-1).buttonStyle(.bordered)
-                calendarButton.buttonStyle(.bordered)
-                arrow(1).buttonStyle(.bordered)
-            }
+            arrow(-1)
+            calendarButton
+            arrow(1)
         }
+        .buttonStyle(SlipSurgePressStyle())
         .frame(maxWidth: .infinity)
-        .tint(slipPalette.accent)
         .sheet(isPresented: $calendarOpen) {
             NavigationStack {
                 Group {
@@ -64,22 +52,27 @@ struct ResearchSlateControls: View {
                 Text(date.formatted(compactStyle))
             }
             .font(.subheadline.weight(.semibold))
-            .frame(minHeight: 32)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(.thinMaterial, in: .capsule)
         }
         .accessibilityLabel(fullDate)
         .accessibilityHint("Choose a slate date")
     }
 
     private func arrow(_ direction: Int) -> some View {
-        Button {
+        let unavailable = direction > 0 && latest.map { SlateDate.key(date) >= SlateDate.key($0) } == true
+        return Button {
             if let day = calendar.date(byAdding: .day, value: direction, to: date) { date = day }
         } label: {
             SlipSymbol(direction < 0 ? "chevron.left" : "chevron.right")
                 .font(.subheadline.weight(.semibold))
-                .frame(minWidth: 30, minHeight: 32)
+                .frame(width: 44, height: 44)
+                .background(.thinMaterial, in: .circle)
         }
         .accessibilityLabel(direction < 0 ? "Previous day" : "Next day")
-        .disabled(direction > 0 && latest.map { SlateDate.key(date) >= SlateDate.key($0) } == true)
+        .opacity(unavailable ? 0.45 : 1)
+        .disabled(unavailable)
     }
 }
 

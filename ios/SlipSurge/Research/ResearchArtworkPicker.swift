@@ -48,7 +48,7 @@ struct ResearchArtworkPicker: View {
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
-            .modifier(PickerSurface())
+            .background(.thinMaterial, in: .capsule)
         }
         .buttonStyle(SlipSurgePressStyle())
         .accessibilityLabel(title)
@@ -134,16 +134,6 @@ struct ResearchArtworkPicker: View {
         } else {
             ResearchArtwork(urls: option.url.map { [$0] } ?? [], fallback: option.icon, pointSize: size)
                 .frame(width: size, height: size)
-        }
-    }
-
-    private struct PickerSurface: ViewModifier {
-        func body(content: Content) -> some View {
-            if #available(iOS 26, *) {
-                content.glassEffect(.regular.interactive(), in: .capsule)
-            } else {
-                content.background(.thinMaterial, in: .capsule)
-            }
         }
     }
 
