@@ -48,6 +48,8 @@ struct FeedComposerView: View {
     @State private var duration = 24
     @State private var posting = false
     @State private var notice: String?
+    @State private var priceReview: TrackedPickPriceReview?
+    @State private var showsPriceReview = false
     @State private var attempted = false
     @State private var initialized = false
 
@@ -95,7 +97,7 @@ struct FeedComposerView: View {
         guard !posting, !uploading, content.utf16.count <= 500 else { return false }
         switch kind {
         case .poll: return pollChoices.count >= 2 && pollChoices.allSatisfy { $0.utf16.count <= 80 }
-        case .pick: return !legs.isEmpty && (wager.isEmpty || parsedWager != nil)
+        case .pick: return priceReview == nil && !legs.isEmpty && (wager.isEmpty || parsedWager != nil)
         case .text, .analysis: return image != nil || !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
     }
@@ -235,7 +237,17 @@ struct FeedComposerView: View {
             .scrollContentBackground(slipPalette == .color ? .hidden : .automatic)
             .background(slipPalette == .color ? slipPalette.background : Color.clear)
             .safeAreaInset(edge: .top, spacing: 0) {
-                if let notice { composerNotice(notice) }
+                if let priceReview {
+                    Button(priceReview.hasUnavailable ? "Review picks" : "Review new prices", slipSymbol: "arrow.trianglehead.clockwise") {
+                        showsPriceReview = true
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                    .background(slipPalette.surface)
+                } else if let notice { composerNotice(notice) }
             }
             .disabled(posting)
             .scrollDismissesKeyboard(.interactively)
@@ -256,7 +268,22 @@ struct FeedComposerView: View {
                 }
             }
             .onChange(of: personalAllowed) { _, allowed in if !allowed, audience == .personal { audience = .everyone } }
-            .onChange(of: kind) { _, _ in notice = nil }
+            .onChange(of: kind) { _, _ in
+                notice = nil
+                priceReview = nil
+            }
+            .onChange(of: legs) { _, _ in priceReview = nil }
+            .sheet(isPresented: $showsPriceReview) {
+                if let priceReview {
+                    TrackedPickPriceReviewView(review: priceReview) {
+                        guard let updated = priceReview.acceptedLegs(for: legs) else { return }
+                        legs = updated
+                        showsPriceReview = false
+                        self.priceReview = nil
+                        notice = "Prices updated. Tap Post when ready."
+                    }
+                }
+            }
             .sheet(isPresented: $pickBuilder) {
                 PickBuilderView(api: TrackedPickAPI(account: account, userID: userID), existing: legs, preferredSport: sport, allowMLB: allowMLB) { legs.append($0) }
             }
@@ -338,16 +365,28 @@ struct FeedComposerView: View {
         notice = nil
         defer { posting = false }
         if kind == .pick, let sport = legs.first?.sport {
+            let api = TrackedPickAPI(account: account, userID: userID)
             let pick = TrackedPickAPI.Draft(draftId: draftID, sport: sport, content: content, legs: legs,
                 visibility: finalAudience.rawValue, isSpoiler: spoiler, wager: parsedWager, imageUrl: image, groupId: destination, pageId: pageID)
             do {
-                _ = try await TrackedPickAPI(account: account, userID: userID).post(pick)
+                _ = try await api.post(pick)
                 FirstMemberStep.completePick(for: userID)
                 onPost()
                 dismiss()
             } catch let response as SlipSurgeHTTP.Status where (400...429).contains(response.code) {
                 struct Failure: Decodable { let error: String? }
-                notice = (try? JSONDecoder().decode(Failure.self, from: response.data))?.error ?? "Check your pick and try again."
+                let message = (try? JSONDecoder().decode(Failure.self, from: response.data))?.error
+                if response.code == 409, let message, TrackedPickPriceReview.isPriceConflict(message) {
+                    if let updated = try? await api.reviewPrices(for: pick.legs), !updated.changedQuotes.isEmpty,
+                       await account.memberID == userID {
+                        priceReview = updated
+                        showsPriceReview = true
+                    } else {
+                        notice = "The price changed. Open the affected pick to refresh it and try again."
+                    }
+                } else {
+                    notice = message ?? "Check your pick and try again."
+                }
             } catch {
                 notice = "The post couldn’t be confirmed. Retry this draft to keep it from posting twice."
             }

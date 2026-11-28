@@ -63,7 +63,7 @@ struct TrackedPickAPI {
         let odds: Int
     }
 
-    struct Leg: Identifiable, Codable {
+    struct Leg: Identifiable, Codable, Equatable {
         let sport: String
         let player_id: String
         let mlb_id: Int?
@@ -78,7 +78,7 @@ struct TrackedPickAPI {
         let numeric_line: Double?
         let market_side: String
         let book: String
-        let odds: Int
+        private(set) var odds: Int
 
         var id: String { "\(game_pk):\(player_id):\(prop_key):\(numeric_line ?? 0):\(market_side):\(book)" }
 
@@ -86,6 +86,12 @@ struct TrackedPickAPI {
             guard market_side == Offer.Side.milestone.rawValue, line == prop_label,
                   let numeric_line, numeric_line >= 1 else { return line }
             return "\(numeric_line.formatted())+ \(line)"
+        }
+
+        func updatingPrice(_ odds: Int) -> Self {
+            var leg = self
+            leg.odds = odds
+            return leg
         }
 
         init(sport: String, game: Game, player: Player, market: Market, offer: Offer) {
