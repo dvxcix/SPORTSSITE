@@ -171,6 +171,7 @@ struct ResearchOddsBoard: View {
 
     @Environment(\.slipPalette) private var slipPalette
     @Environment(\.presentOddsFilters) private var presentOddsFilters
+    @Environment(\.displayScale) private var displayScale
     private var scheme: ColorScheme { slipPalette.colorScheme }
     @ScaledMetric(relativeTo: .subheadline) private var identityWidth = 153.0
     @Environment(\.dynamicTypeSize) private var textSize
@@ -361,7 +362,13 @@ struct ResearchOddsBoard: View {
                         }
                     }
                     .background(slipPalette.surface)
-                    Divider()
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(slipPalette.text.opacity(0.10))
+                            .frame(height: 1 / displayScale)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
         }
@@ -385,7 +392,6 @@ struct ResearchOddsBoard: View {
                 .frame(maxHeight: .infinity)
                 .padding(.leading, 10)
                 .background(surface)
-                .overlay(alignment: .trailing) { Divider().allowsHitTesting(false) }
                 .visualEffect { content, geometry in
                     content.offset(x: pinned ? max(0, -geometry.frame(in: .named(viewport)).minX) : 0)
                 }
@@ -395,7 +401,7 @@ struct ResearchOddsBoard: View {
 
     private struct PlayerPriceRow: Layout {
         var minimumHeight: CGFloat = 44
-        private let spacing: CGFloat = 2
+        private let spacing: CGFloat = 4
 
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
             let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
@@ -450,7 +456,8 @@ struct ResearchOddsBoard: View {
                     Text("\(filter.comparison.label(live: live)) \(Self.price(price.baseline(filter.comparison)))")
                         .font(.caption2).foregroundStyle(.secondary)
                     if let move {
-                        Label(moveLabel(move), slipSymbol: move > 0 ? "arrow.up.right" : move < 0 ? "arrow.down.right" : "minus")
+                        Label(moveLabel(move), systemImage: move > 0 ? "arrow.up.right" : move < 0 ? "arrow.down.right" : "minus")
+                            .symbolRenderingMode(.monochrome)
                             .font(.caption2.weight(.semibold)).foregroundStyle(color)
                     }
                     if let result = price.result {

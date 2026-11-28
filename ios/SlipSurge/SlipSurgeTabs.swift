@@ -42,6 +42,7 @@ struct SlipSurgeTabs: View {
     @State private var opensAccountSetup = false
     @AppStorage("hasSeenNativeIntroduction") private var hasSeenNativeIntroduction = false
     @State private var launchReveal = true
+    @State private var launchOpening = SlipLaunchReveal.Opening.cold
     @State private var returnedFromBackground = false
     @State private var suppressIntroduction = false
     @State private var replaysIntroduction = false
@@ -211,7 +212,9 @@ struct SlipSurgeTabs: View {
             }
         }
         .overlay {
-            if showsLaunchReveal { SlipLaunchReveal(dismiss: endLaunchReveal).transition(.opacity) }
+            if showsLaunchReveal {
+                SlipLaunchReveal(opening: launchOpening, dismiss: endLaunchReveal).transition(.opacity)
+            }
         }
         .sheet(item: releaseSheet, onDismiss: {
             closingRelease = false
@@ -266,7 +269,7 @@ struct SlipSurgeTabs: View {
         }
         .task(id: showsLaunchReveal) {
             guard showsLaunchReveal else { return }
-            do { try await Task.sleep(for: .milliseconds(470)) } catch { return }
+            do { try await Task.sleep(for: launchOpening.hold) } catch { return }
             endLaunchReveal()
         }
         .task(id: account.memberID) { await account.refreshProfileIdentity() }
@@ -315,6 +318,7 @@ struct SlipSurgeTabs: View {
             if phase == .active {
                 if returnedFromBackground {
                     returnedFromBackground = false
+                    launchOpening = .returnToApp
                     launchReveal = canShowLaunch && !reduceMotion
                 }
                 Task {
@@ -346,6 +350,7 @@ struct SlipSurgeTabs: View {
     private func replayIntroduction() {
         suppressIntroduction = false
         replaysIntroduction = true
+        launchOpening = .cold
         launchReveal = true
     }
 

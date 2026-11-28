@@ -7,14 +7,24 @@ struct ResearchSortHeader: View {
     let action: () -> Void
 
     @Environment(\.slipPalette) private var slipPalette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var directionIcon: String {
+        guard selected else { return "arrow.up.arrow.down" }
+        return ascending ? "arrow.up" : "arrow.down"
+    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text(title)
-                SlipSymbol(selected ? (ascending ? "arrow.up" : "arrow.down") : "arrow.up.arrow.down")
+                Image(systemName: directionIcon)
+                    .symbolRenderingMode(.monochrome)
                     .imageScale(.small)
+                    .frame(minWidth: 13)
                     .opacity(selected ? 1 : 0.55)
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: directionIcon)
                     .accessibilityHidden(true)
             }
             .font(.caption.weight(.semibold))
