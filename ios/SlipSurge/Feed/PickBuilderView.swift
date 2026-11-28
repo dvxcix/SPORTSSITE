@@ -168,6 +168,11 @@ struct PickBuilderView: View {
             }
             if let activeLeg {
                 VStack(alignment: .leading, spacing: 9) {
+                    if review != nil {
+                        Text(activeLeg.displayLine)
+                            .font(.subheadline.weight(.semibold))
+                            .accessibilityIdentifier("pick-review-line")
+                    }
                     if let sourcePrice = review?.source?.price, sourcePrice != activeLeg.odds {
                         Label("Current price \(ResearchFormat.price(activeLeg.odds))", slipSymbol: "arrow.trianglehead.clockwise")
                             .font(.subheadline.weight(.semibold))
@@ -195,14 +200,20 @@ struct PickBuilderView: View {
     }
 
     private func selectMarket(_ value: String) {
-        guard value != marketID else { return }
+        guard value != marketID, let nextMarket = player?.markets.first(where: { $0.id == value }) else { return }
+        let available = nextMarket.offers.filter(accepts)
+        let marketSides = TrackedPickAPI.Offer.Side.allCases.filter { candidate in
+            available.contains { $0.side == candidate }
+        }
+        let nextSide = marketSides.contains(.over) ? .over : (marketSides.first ?? .milestone)
         marketID = value
-        selectSide(sides.contains(.over) ? .over : (sides.first ?? .milestone))
+        side = nextSide
+        book = available.first { $0.side == nextSide }?.vendor ?? ""
     }
 
     private func selectSide(_ value: TrackedPickAPI.Offer.Side) {
         side = value
-        book = offers.first?.vendor ?? ""
+        book = market?.offers.first { $0.side == value && accepts($0) }?.vendor ?? ""
     }
 
     private func playerOption(_ player: TrackedPickAPI.Player) -> ResearchArtworkPicker.Option {

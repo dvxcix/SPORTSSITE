@@ -179,7 +179,7 @@ struct FeedComposerView: View {
                                         .frame(width: 25, height: 25)
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(leg.player_name).font(.subheadline.bold())
-                                        Text(leg.line).font(.caption).foregroundStyle(.secondary)
+                                        Text(leg.displayLine).font(.caption).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     ResearchToolBook(book: Sportsbook.normalized(leg.book), price: leg.odds)

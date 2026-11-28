@@ -201,7 +201,7 @@ struct ScanSlipReviewView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let leg = entry.confirmed ?? entry.suggestion {
                     Text(leg.player_name).font(.subheadline.weight(.semibold))
-                    Text(leg.line).font(.subheadline)
+                    Text(leg.displayLine).font(.subheadline)
                     if let game = slate?.games.first(where: { $0.id == leg.game_pk }) {
                         Text("\(game.awayAbbr) at \(game.homeAbbr) · \(leg.game_date)")
                             .font(.caption).foregroundStyle(.secondary)

@@ -82,6 +82,12 @@ struct TrackedPickAPI {
 
         var id: String { "\(game_pk):\(player_id):\(prop_key):\(numeric_line ?? 0):\(market_side):\(book)" }
 
+        var displayLine: String {
+            guard market_side == Offer.Side.milestone.rawValue, line == prop_label,
+                  let numeric_line, numeric_line >= 1 else { return line }
+            return "\(numeric_line.formatted())+ \(line)"
+        }
+
         init(sport: String, game: Game, player: Player, market: Market, offer: Offer) {
             self.sport = sport
             player_id = player.playerId
