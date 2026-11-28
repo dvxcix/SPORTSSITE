@@ -13,7 +13,8 @@
 
 - The controlled signed-in Free account liked and unliked its QA pick and toggled and restored its fire reaction at 756 × 1158 and 375 × 724. Both checks ran on build 21.
 - At both window sizes, Research opened The Court and The Sideline through the signed-in Free previews. Their production tables loaded, accepted an available matchup selection, restored All games and scrolled horizontally.
-- The full-screen composer accepted the fresh FanDuel +430 on the same NFL market that had shown +450 during build 20 QA. A retained-quote test is pending to verify the rejection itself on build 21.
+- The full-screen composer accepted the fresh FanDuel +430 for Andrei Iosivas anytime touchdown. A separate signed QA call used the original +450 from the stored build 20 pick and received the production HTTP 409 price-change response.
+- QA held exact production quotes in the iPad composer using two successive draft selections. The selected prices stayed fixed during polling, while other parts of the slate moved. The production price rejection and the native composer feedback are verified independently. Display of the price rejection on build 21 still requires a move in a retained on-device quote.
 - The composer’s actual character-limit feedback stayed immediately below its own toolbar and could be dismissed at 756 × 1158 and 375 × 724. The close glyph lacked a reliable accessibility name in build 21. The follow-up source explicitly names and identifies that control, and compiled for the iPhone 18 Pro simulator.
 
 ## Sportsbook screenshot import
