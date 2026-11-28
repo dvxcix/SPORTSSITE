@@ -1,13 +1,13 @@
 'use client'
 
+import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Home, TrendingUp, MessageCircle, Users, Search, Compass,
-  Bookmark, Calendar, BookOpen, ShoppingBag,
-  LayoutGrid, Bell, Star, Trophy, Activity, FlaskConical, Sparkles, CloudSun, Crosshair, Table2, Coins, Megaphone, Link2, X, Flame,
+  Bookmark, ShoppingBag,
+  Bell, Star, Trophy, Activity, FlaskConical, Sparkles, CloudSun, Crosshair, Table2, Coins, Megaphone, Link2, X, Flame,
   ChevronLeft, ChevronRight, ChartSpline, Layers3, Award, History, LockKeyhole, Settings,
   type LucideIcon,
 } from 'lucide-react'
@@ -93,9 +93,6 @@ const nav: NavItem[] = [
   { section: 'Connect' },
   { href: '/sports',      icon: Activity,      label: 'Live Scores', badge: 'LIVE' },
   { href: '/groups',   icon: Users,         label: 'Communities' },
-  { href: '/pages',       icon: LayoutGrid,    label: 'Pages', flagKey: 'feature_pages' },
-  { href: '/events',      icon: Calendar,      label: 'Events', flagKey: 'feature_events' },
-  { href: '/blog',        icon: BookOpen,      label: 'Blog', flagKey: 'feature_blog' },
   { href: '/marketplace', icon: ShoppingBag,   label: 'Matrix Marketplace', ultimateOnly: true },
   null,
   { section: 'Discover' },
@@ -135,8 +132,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   // flags load, so testers don't see items flash on then disappear — matches
   // the site_settings rows we ship disabled by default.
   const [flags, setFlags] = useState<Record<string, boolean>>({
-    feature_blog: false, feature_forum: false, feature_marketplace: false,
-    feature_pages: false, feature_events: false,
+    feature_marketplace: false,
   })
 
   useEffect(() => {
@@ -318,7 +314,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         }}
       >
       <div className="ss-sidebar-brand" data-collapsed={isCollapsed}>
-        <Link href="/launch" prefetch={false} onClick={onClose} aria-label="SlipSurge home"><Image src="/logo.png" alt="SlipSurge" width={40} height={40} priority style={{ objectFit: 'contain' }} /></Link>
+        <Link href="/launch" prefetch={false} onClick={onClose} aria-label="SlipSurge home"><SlipSurgeLogo variant="symbol" width={40} decorative priority /></Link>
         <button type="button" onClick={toggleCollapsed} className="ss-sidebar-collapse hidden md:flex" aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</button>
         <button type="button" onClick={onClose} className="ss-sidebar-close md:hidden" aria-label="Close menu"><X size={18}/></button>
       </div>

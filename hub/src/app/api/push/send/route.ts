@@ -29,13 +29,6 @@ export async function POST(request: Request) {
   const authError = requirePushAuth(request)
   if (authError) return authError
 
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-  const privateKey = process.env.VAPID_PRIVATE_KEY
-  if (!publicKey || !privateKey) {
-    return NextResponse.json({ error: 'VAPID keys are not configured' }, { status: 500 })
-  }
-  webpush.setVapidDetails('mailto:support@slipsurge.com', publicKey, privateKey)
-
   const body = await request.json().catch(() => null)
   const notificationId = body?.notification_id as string | undefined
   if (!notificationId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(notificationId)) {
@@ -46,7 +39,7 @@ export async function POST(request: Request) {
 
   const { data: notification } = await admin
     .from('notifications')
-    .select('id, user_id, type, message, link, data, actor:users!notifications_actor_id_fkey(username, display_name, avatar_url)')
+    .select('id, user_id, type, message, link, data, actor_id, actor:users!notifications_actor_id_fkey(username, display_name, avatar_url, is_private)')
     .eq('id', notificationId)
     .maybeSingle()
   if (!notification) return NextResponse.json({ ok: true, skipped: 'notification not found' })
@@ -58,6 +51,10 @@ export async function POST(request: Request) {
     .maybeSingle()
   const settings = (recipient?.notification_settings as Record<string, boolean> | null) ?? {}
   const deliverySettings = recipient?.notification_delivery_settings as NotificationDeliverySettings | null
+  const playerNews = notification.type === 'injury_update' || notification.type === 'roster_move'
+  if (playerNews && (settings.player_news !== true || notification.actor_id !== null)) {
+    return NextResponse.json({ ok: true, skipped: 'player news push disabled or invalid' })
+  }
   const settingsKey = SETTINGS_KEY_BY_TYPE[notification.type as NotificationType]
   // Push defaults to ON (matches NotificationSettingsForm) — only an
   // explicit `false` turns it off for this type.
@@ -68,13 +65,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, skipped: 'quiet hours' })
   }
 
-  after(() => sendApplePush(notification.user_id, notification.id))
+  const actor = notification.actor as { display_name?: string | null; username?: string | null; avatar_url?: string | null; is_private?: boolean | null } | null
+  const notificationData = (notification.data ?? {}) as Record<string, unknown>
+  after(() => sendApplePush(notification.user_id, notification.id, notification.type, {
+    actor, hasActor: notification.actor_id !== null, message: notification.message, data: notificationData,
+  }))
+
+  if (playerNews) return NextResponse.json({ ok: true, native: true })
 
   const { data: subscriptions } = await admin
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth')
     .eq('user_id', notification.user_id)
   if (!subscriptions?.length) return NextResponse.json({ ok: true, skipped: 'no push subscriptions' })
+
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  const privateKey = process.env.VAPID_PRIVATE_KEY
+  if (!publicKey || !privateKey) {
+    return NextResponse.json({ error: 'VAPID keys are not configured' }, { status: 500 })
+  }
+  webpush.setVapidDetails('mailto:support@slipsurge.com', publicKey, privateKey)
 
   const invalidSubscriptions = subscriptions.filter(subscription => !isTrustedPushEndpoint(subscription.endpoint))
   if (invalidSubscriptions.length) {
@@ -94,14 +104,12 @@ export async function POST(request: Request) {
   const pendingSubscriptions = trustedSubscriptions.filter(subscription => !deliveredSubscriptionIds.has(subscription.id))
   if (!pendingSubscriptions.length) return NextResponse.json({ ok: true, skipped: 'push already delivered', sent: 0, failed: 0 })
 
-  const actor = notification.actor as { display_name?: string | null; username?: string | null } | null
   const actorName = actor?.display_name || actor?.username
   // Notifications that carry a rich image (a player headshot, a team logo —
   // see notifications.data across the various insert sites) show it as the
   // OS push icon too — the same image NotificationsList already renders as
   // the main circle in-app. Falls back to the static app icon exactly as
   // before for every notification type that doesn't set data.avatar_url.
-  const notificationData = (notification.data ?? {}) as Record<string, unknown>
   const richImage = typeof notificationData.avatar_url === 'string' ? notificationData.avatar_url : undefined
   const notificationPath = safeInternalPath(notification.link, '/notifications')
   const groupingKey = notification.type === 'lineup_confirmed'

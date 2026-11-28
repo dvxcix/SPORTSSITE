@@ -100,3 +100,67 @@ test('game alerts respect quiet hours unless the account enabled live-game prior
   assert.equal(shouldSuppressNotificationDelivery({ ...quiet, live_game_priority: false }, 'game_alert', null, night), true)
   assert.equal(shouldSuppressNotificationDelivery({ ...quiet, live_game_priority: true }, 'game_alert', null, night), false)
 })
+
+test('native game artwork uses the play score, both team logos and the identifiable player', () => {
+  const legitimatePortrait = 'https://static.www.nfl.com/image/upload/f_auto,q_auto/league/sdrq7yje01g4fvsikoga'
+  const compactPortrait = 'https://static.www.nfl.com/image/upload/f_auto,q_auto/c_limit,w_480,h_480/league/sdrq7yje01g4fvsikoga'
+  const scoring = play('1', 'Rushing Touchdown', {
+    text: '(Shotgun) K.Monangai right tackle for 2 yards, TOUCHDOWN. C.Santos extra point is GOOD.',
+    awayScore: 6, scoringPlay: true,
+    athletes: [
+      { athlete: { id: '2', displayName: 'Cairo Santos', headshot: { href: 'https://a.espncdn.com/i/headshots/nfl/players/full/1234.png' } } },
+      { athlete: { id: '4608686', displayName: 'Kyle Monangai', headshot: { href: legitimatePortrait } } },
+    ],
+  })
+  const match = summary(nfl.gameId, [scoring,
+    play('2', 'End of 1st quarter', { awayScore: 7, homeScore: 0 })])
+  const competition = match.header.competitions[0]
+  const [away, home] = competition.competitors
+  away.team = { ...away.team, logo: 'https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png', color: '#0B162A' }
+  home.team = Object.assign(home.team, { logos: [{ href: 'https://a.espncdn.com/i/teamlogos/nfl/500/det.png' }] })
+  const [first, second] = gameAlertEvents(nfl, match, now).map(event => gameAlertPayload(nfl, event))
+  assert.equal(first.aps.alert.title, '🏈 Touchdown')
+  assert.equal(first.aps['mutable-content'], 1)
+  assert.equal(first.artwork?.kind, 'game')
+  if (first.artwork?.kind !== 'game' || second.artwork?.kind !== 'game') assert.fail('expected native game artwork')
+  assert.equal(first.artwork.away.score, 6)
+  assert.equal(first.artwork.away.primary, '0B162A')
+  assert.equal(first.artwork.home.logo, 'https://a.espncdn.com/i/teamlogos/nfl/500/det.png')
+  assert.equal(first.artwork.portrait, compactPortrait)
+  assert.equal(first.artwork.portraitSide, 'away')
+  assert.equal(second.artwork.portrait, undefined)
+  assert.equal(second.artwork.away.score, 7)
+  assert.ok(Buffer.byteLength(JSON.stringify(first)) < 4096)
+})
+
+test('NFL receiving touchdowns feature the named receiver ahead of the passer', () => {
+  const portrait = (id: string) => `https://a.espncdn.com/i/headshots/nfl/players/full/${id}.png`
+  const scoring = play('3', 'Passing Touchdown', {
+    text: '(Shotgun) J.Goff pass short right to S.LaPorta for 12 yards, TOUCHDOWN.', homeScore: 6, scoringPlay: true,
+    athletes: [
+      { athlete: { id: '3046779', displayName: 'Jared Goff', headshot: { href: portrait('3046779') } } },
+      { athlete: { id: '4430027', displayName: 'Sam LaPorta', headshot: { href: portrait('4430027') } } },
+    ],
+  })
+  const event = gameAlertEvents(nfl, summary(nfl.gameId, [scoring]), now)[0]
+  assert.equal(event.artwork?.kind, 'game')
+  if (event.artwork?.kind !== 'game') assert.fail('expected a portrait for the named receiver')
+  assert.equal(event.artwork.player, 'Sam LaPorta')
+  assert.equal(event.artwork.portrait, portrait('4430027'))
+})
+
+test('NFL interception artwork features the named defender ahead of the throwing quarterback', () => {
+  const portrait = (id: string) => `https://a.espncdn.com/i/headshots/nfl/players/full/${id}.png`
+  const turnover = play('4', 'Pass Interception Return', {
+    text: 'J.Goff pass short left intended for J.Williams INTERCEPTED by D.Thieneman (T.Edwards) at CHI 21.',
+    athletes: [
+      { athlete: { id: '3046779', displayName: 'Jared Goff', headshot: { href: portrait('3046779') } } },
+      { athlete: { id: '33936596', displayName: 'Dillon Thieneman', headshot: { href: portrait('33936596') } } },
+    ],
+  })
+  const event = gameAlertEvents(nfl, summary(nfl.gameId, [turnover]), now)[0]
+  assert.equal(event.title, 'Interception')
+  if (event.artwork?.kind !== 'game') assert.fail('expected a portrait for the named defender')
+  assert.equal(event.artwork.player, 'Dillon Thieneman')
+  assert.equal(event.artwork.portraitSide, undefined)
+})

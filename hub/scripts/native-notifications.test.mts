@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 
 const require = createRequire(import.meta.url)
 const calls: unknown[] = []
-const local = { calls, signedIn: true, hasTier: true }
+const local = { calls, signedIn: true, hasTier: true, rows: [] as object[] }
 Object.assign(globalThis, { nativeNotificationsFixture: local })
 const stubs: Record<string, string> = {
   '@/lib/requireTier': `export async function requireTier(tier) {
@@ -21,7 +21,7 @@ const stubs: Record<string, string> = {
       return { userId:'self', supabase: { from(table) {
         fixture.calls.push(['table',table])
         const query = new Proxy({}, { get(_, method) {
-          if (method === 'then') return resolve => resolve({data:[],error:null})
+          if (method === 'then') return resolve => resolve({data:fixture.rows,error:null})
           return (...args) => { fixture.calls.push([method,...args]); return query }
         } })
         return query
@@ -74,4 +74,27 @@ test('native read and delete mutations reject invalid selections and never use a
   calls.length = 0
   assert.equal((await write('DELETE', { clearAll: true })).status, 200)
   assert.deepEqual(calls.slice(-2), [['delete'], ['eq', 'user_id', 'self']])
+})
+
+test('native sports notices expose only vetted public artwork from system rows', async () => {
+  local.rows = [
+    { type: 'lineup_confirmed', actor_id: null, artwork: 'https://www.mlbstatic.com/team-logos/112.svg' },
+    { type: 'pick_result', actor_id: null, artwork: 'https://a.espncdn.com/i/headshots/nfl/players/full/1.png' },
+    { type: 'pick_result', actor_id: 'other', artwork: 'https://a.espncdn.com/i/headshots/nfl/players/full/1.png' },
+    { type: 'pick_result', actor_id: null, artwork: 'https://a.espncdn.com.example.invalid/i/headshots/nfl/players/full/1.png' },
+  ]
+  try {
+    const response = await route.exports.GET(new Request(url))
+    assert.equal(response.status, 200)
+    const { notifications } = await response.json()
+    assert.deepEqual(notifications.map((row: { artwork_url: string | null }) => row.artwork_url), [
+      'https://a.espncdn.com/i/teamlogos/mlb/500/chc.png',
+      'https://a.espncdn.com/i/headshots/nfl/players/full/1.png',
+      null,
+      null,
+    ])
+    assert.ok(notifications.every((row: object) => !Object.hasOwn(row, 'artwork')))
+  } finally {
+    local.rows = []
+  }
 })
