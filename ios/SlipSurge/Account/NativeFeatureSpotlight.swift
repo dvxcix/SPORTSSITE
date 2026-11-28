@@ -48,14 +48,15 @@ struct NativeFeatureSpotlight: View {
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
+                let shortWindow = geometry.size.height < 510
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: shortWindow ? 14 : 22) {
                         artwork
-                            .frame(height: textSize.isAccessibilitySize ? 94 : 136)
+                            .frame(height: shortWindow || textSize.isAccessibilitySize ? 94 : 136)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 7) {
                             Text(spotlight.title)
-                                .font(.system(.largeTitle, weight: .black))
+                                .font(.system(shortWindow ? .title : .largeTitle, weight: .black))
                                 .accessibilityAddTraits(.isHeader)
                             Text(spotlight.detail)
                                 .font(.body)
@@ -66,8 +67,8 @@ struct NativeFeatureSpotlight: View {
                     }
                     .frame(maxWidth: 460, alignment: .leading)
                     .padding(.horizontal, 22)
-                    .padding(.top, 20)
-                    .padding(.bottom, 22)
+                    .padding(.top, shortWindow ? 12 : 20)
+                    .padding(.bottom, shortWindow ? 14 : 22)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height,
                         alignment: textSize.isAccessibilitySize ? .top : .center)
                 }

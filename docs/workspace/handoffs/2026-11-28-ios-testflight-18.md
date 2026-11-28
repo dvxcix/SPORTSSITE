@@ -7,9 +7,17 @@
 - The existing brand lockup grows into place with a brief sweep underneath. Cold launch allows 700 ms for the reveal, and a return to the app allows 440 ms before the fade. The reveal is tap-to-dismiss and respects Reduce Motion. An incoming destination can still bypass it.
 - Reproduced a gray horizontal line crossing player names and the heading in the Odds Board. SwiftUI’s adaptive divider inside the pinned column had no vertical stack axis and rendered horizontally. The shared NBA and NFL table now separates rows at their edges and uses spacing between columns. The pinned player column stays readable when the prices scroll.
 - Sort arrows briefly transition when tapped. The table rows stay still during that feedback. Price movement arrows use the same positive, negative, or neutral color as their data.
+- Inline slate navigation, sportsbook pickers, and table filters use lightweight materials with 44 pt touch targets. The investigation started after an intermittent iPhone simulator SwiftUI render crash between closing the NBA filter and opening the NFL board. An early retest encountered the crash again. The physical iPad reproduction passed. See the follow-up below.
 - The Color icon pass is included in the build, with native menus and sheets and the existing Dark and Light treatments.
 
-## Verification plan
+## Build and verification
 
-- Build with Xcode, exercise populated NBA and NFL tables and horizontal scrolling, and record a cold launch and a return from background.
-- Verify the signed TestFlight package, assign build 18 to Internal QA and install it on Devin’s iPad. At both widths use the actual appearance menu, post type menu, message recipient sheet and Odds Board controls through all three appearances. Restore Color after the test.
+- Xcode 27.2 signed and archived source `875ab497`. The exported IPA verified as `com.slipsurge.ios` 1.0 (18) with production APNs. App Store Connect accepted the internal upload at 21:34 CET with the existing GIPHY framework dSYM warning.
+- The iPad development pass loaded and horizontally scrolled NBA and NFL production lines. The iPhone 18 Pro simulator recorded a cold launch and a return to the same You tab. Populated board passes on the iPhone included both NBA and NFL.
+- In the iPad development app, Color, Dark and Light completed at 756 × 1,158 pt. A separate 375 × 720 pt Color pass selected Poll in the real post-type menu, opened and dismissed the message recipient sheet, Community spotlight and NBA filters, and returned to full screen.
+- [TestFlight build 18](https://appstoreconnect.apple.com/teams/40a0b662-001a-43d7-991f-cd0b5ac05f4a/apps/6839724521/testflight/ios/1fc8f446-4572-45d7-8fcf-1dfc5a01a08c) is in SlipSurge Internal QA. TestFlight updated Devin’s iPad, and device inventory verified the official bundle at 1.0 (18). The three-theme matrix is running on the installed build. Evidence is in the Mac’s `Build18QA` directory outside Git.
+
+## Follow-up after the build 18 upload
+
+- Short windows get a smaller Community and Ultimate spotlight header so the feature list fits above the pinned actions. The signed iPad development build showed all three Community benefits and both creator actions at 375 × 724 pt. The artwork and title keep their larger treatment when space is available.
+- Odds Board filters now open at their large detent on iPhone. The iPad retains both detents. SwiftUI’s intermittent simulator renderer crash appeared while leaving a board after the medium-height sheet had closed. A navigation control with no sheet passed, and three runs of both populated boards and their filters passed after the large-detent change. This source needs the next TestFlight build and a physical iPhone check.

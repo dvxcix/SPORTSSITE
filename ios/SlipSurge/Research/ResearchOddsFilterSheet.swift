@@ -11,6 +11,10 @@ struct ResearchOddsFilterSheet: View, Identifiable {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.slipPalette) private var slipPalette
 
+    private var detents: Set<PresentationDetent> {
+        UIDevice.current.userInterfaceIdiom == .phone ? [.large] : [.medium, .large]
+    }
+
     private var selectedSort: OddsSort { filter.sort ?? defaultSort }
 
     private var teams: [ResearchOddsSlate.Team] {
@@ -68,7 +72,7 @@ struct ResearchOddsFilterSheet: View, Identifiable {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(detents)
         .tint(slipPalette.accent)
     }
 }
