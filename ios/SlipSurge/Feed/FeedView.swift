@@ -85,19 +85,7 @@ struct FeedView: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            feedScroll(timeline)
-                .onChange(of: scrollToTopRequest) {
-                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.28)) {
-                        proxy.scrollTo("feed-start", anchor: .top)
-                    }
-                    recordPosition(0)
-                }
-                .onChange(of: scope) { proxy.scrollTo("feed-start", anchor: .top) }
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            feedHeader
-        }
+        feedWithHeader
         .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
             if canCompose {
                 Button {
@@ -140,7 +128,7 @@ struct FeedView: View {
                 }
             }
         }
-        .background { SlipBackdrop(animatedFor: .feed) }
+        .background { SlipBackdrop() }
         .foregroundStyle(slipPalette.text)
         .tint(slipPalette.accent)
         .onChange(of: opensSelection, initial: true) {
@@ -168,30 +156,45 @@ struct FeedView: View {
         .onDisappear { visible = false }
     }
 
+    @ViewBuilder private var feedWithHeader: some View {
+        let scroll = ScrollViewReader { proxy in
+            feedScroll(timeline)
+                .onChange(of: scrollToTopRequest) {
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.28)) {
+                        proxy.scrollTo("feed-start", anchor: .top)
+                    }
+                    recordPosition(0)
+                }
+                .onChange(of: scope) { proxy.scrollTo("feed-start", anchor: .top) }
+        }
+
+        if #available(iOS 26, *) {
+            scroll.safeAreaBar(edge: .top, spacing: 0) { feedHeader }
+        } else {
+            scroll.safeAreaInset(edge: .top, spacing: 0) {
+                feedHeader.background(slipPalette.background)
+            }
+        }
+    }
+
     private var feedHeader: some View {
-        VStack(spacing: 1) {
+        VStack(spacing: 0) {
             HStack {
-                SlipBrandLockup(width: 114)
+                SlipBrandLockup(width: 136)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 12)
                 if api.userID != nil { searchLink }
             }
-            .frame(minHeight: 47)
-            // Compact iPad windows place system window controls in the leading
-            // part of the custom header. Keep the mark clear of those controls.
-            .padding(.leading, sizeClass == .compact && UIDevice.current.userInterfaceIdiom == .pad ? 66 : 15)
-            .padding(.trailing, 15)
+            .frame(minHeight: 49)
+            // Leave room for the iPad window controls when its window is narrow.
+            .padding(.leading, sizeClass == .compact && UIDevice.current.userInterfaceIdiom == .pad ? 66 : 16)
+            .padding(.trailing, 16)
+            .frame(maxWidth: readingWidth)
+            .frame(maxWidth: .infinity)
+            .background { slipPalette.background.ignoresSafeArea(edges: .top) }
+
             scopes
-        }
-        .frame(maxWidth: readingWidth)
-        .frame(maxWidth: .infinity)
-        .background {
-            if slipPalette == .color {
-                slipPalette.background.opacity(0.68)
-                    .background(.ultraThinMaterial)
-            } else {
-                slipPalette.background
-            }
+                .frame(maxWidth: readingWidth)
         }
     }
 
@@ -199,15 +202,19 @@ struct FeedView: View {
         NavigationLink {
             NativeSearchView(api: .init(viewer: .init(account: api.account, userID: api.userID)))
         } label: {
-            Image(systemName: "magnifyingglass")
-                .font(.body.weight(.semibold))
+            let icon = Label("Search", systemImage: "magnifyingglass")
+                .labelStyle(.iconOnly)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(slipPalette.text)
                 .frame(width: 44, height: 44)
-                .background(slipPalette.surface.opacity(0.75), in: .circle)
                 .contentShape(.circle)
+            if #available(iOS 26, *) {
+                icon.glassEffect(.regular.interactive(), in: .circle)
+            } else {
+                icon.background(.thinMaterial, in: .circle)
+            }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Search")
     }
 
     private var timeline: some View {
@@ -246,9 +253,6 @@ struct FeedView: View {
             }
             .scrollTargetLayout()
             .frame(maxWidth: readingWidth)
-            .background {
-                if slipPalette != .color { slipPalette.surface }
-            }
             .frame(maxWidth: .infinity)
         }
     }
@@ -295,11 +299,12 @@ struct FeedView: View {
                 guard filter != value else { return }
                 filter = value
                 recordPosition(0)
-            })) { item in
-            VStack(spacing: 3) {
+            }), showsBackground: false) { item in
+            HStack(spacing: 5) {
                 SlipGlyph.view(item.symbol, size: 13)
-                Text(item.rawValue.capitalized).font(.caption)
+                Text(item.rawValue.capitalized)
             }
+            .accessibilityElement(children: .combine)
         }
     }
 

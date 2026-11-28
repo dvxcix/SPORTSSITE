@@ -17,7 +17,7 @@ enum SlipPalette {
         switch self {
         case .light: Color(rgb: 0xEDF0F4)
         case .dark: Color(rgb: 0x0C1118)
-        case .color: Color(rgb: 0x0B1510)
+        case .color: Color(rgb: 0x101511)
         }
     }
 
@@ -25,7 +25,7 @@ enum SlipPalette {
         switch self {
         case .light: .white
         case .dark: Color(rgb: 0x141B25)
-        case .color: Color(rgb: 0x14271C)
+        case .color: Color(rgb: 0x19221C)
         }
     }
 
@@ -34,6 +34,14 @@ enum SlipPalette {
         case .light: Color(rgb: 0x182331)
         case .dark: Color(rgb: 0xF1F5FB)
         case .color: Color(rgb: 0xF0F8EE)
+        }
+    }
+
+    var secondaryText: Color {
+        switch self {
+        case .light: Color(rgb: 0x515B68)
+        case .dark: Color(rgb: 0xA0ABB8)
+        case .color: Color(rgb: 0xA0AEA3)
         }
     }
 
@@ -51,7 +59,7 @@ enum SlipPalette {
 
     var selectionGradient: LinearGradient {
         let colors = self == .color
-            ? [Color(rgb: 0x32633D), Color(rgb: 0x1B3B2A)]
+            ? [Color(rgb: 0x2C4935), Color(rgb: 0x203326)]
             : [accent.opacity(self == .dark ? 0.17 : 0.13)]
         return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }

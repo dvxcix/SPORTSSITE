@@ -7,7 +7,6 @@ struct AccountSignInView: View {
     var purpose: String? = nil
 
     @Environment(\.slipPalette) private var slipPalette
-    private var scheme: ColorScheme { slipPalette.colorScheme }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var email = ""
     @State private var password = ""
@@ -56,14 +55,7 @@ struct AccountSignInView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .background(alignment: .topLeading) {
-            ZStack(alignment: .topLeading) {
-                SlipBackdrop(animatedFor: .you)
-                RadialGradient(colors: [slipPalette.accent.opacity(scheme == .dark ? 0.15 : 0.12), .clear],
-                    center: .topLeading, startRadius: 16, endRadius: 310)
-            }
-            .ignoresSafeArea()
-        }
+        .background { SlipBackdrop() }
         .foregroundStyle(slipPalette.text)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.23), value: account.providersAvailable)
         .onAppear {

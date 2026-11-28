@@ -171,7 +171,6 @@ struct SlipSurgeTabs: View {
             .tag(Destination.you)
         }
         .tint(slipPalette.accent)
-        .environment(\.slipActiveDestination, selected)
         .environment(socialDetails)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !keyboardVisible && !socialDetails.showsDetail(in: selected) {
@@ -655,7 +654,7 @@ private struct ResearchHome: View {
             .frame(maxWidth: .infinity)
         }
         .navigationTitle("Research")
-        .background { SlipBackdrop(animatedFor: .research) }
+        .background { SlipBackdrop() }
         .foregroundStyle(slipPalette.text)
         .task(id: account.memberID) {
             guard let userID = account.memberID else { dugoutAvailable = false; return }

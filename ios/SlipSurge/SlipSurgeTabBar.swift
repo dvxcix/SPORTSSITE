@@ -17,8 +17,7 @@ struct SlipSurgeTabBar: View {
     var body: some View {
         Group {
             if #available(iOS 26, *) {
-                buttons.glassEffect(slipPalette == .color ? .regular.tint(slipPalette.surface.opacity(0.74)) : .regular,
-                                    in: .capsule)
+                buttons.glassEffect(.regular, in: .capsule)
             } else {
                 buttons
                     .background {
