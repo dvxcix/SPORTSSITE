@@ -119,7 +119,9 @@ struct NativeFeatureSpotlight: View {
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .task {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) { revealed = true }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.38)) { revealed = true }
         }
     }
 
@@ -127,15 +129,20 @@ struct NativeFeatureSpotlight: View {
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 18).fill(palette.selectionGradient)
             if spotlight.isCreator {
-                HStack(spacing: 12) {
+                let settled = revealed || reduceMotion
+                HStack(spacing: 0) {
                     artworkTile("person.2.fill")
+                        .offset(x: settled ? 0 : -8)
+                    artworkConnector(settled)
                     artworkTile("lock.fill")
+                    artworkConnector(settled)
                     Image("sign-in-discord").resizable().scaledToFit().frame(width: 28, height: 28)
-                        .frame(width: 62, height: 62)
+                        .frame(width: 60, height: 60)
                         .background(palette.surface, in: .rect(cornerRadius: 16))
+                        .offset(x: settled ? 0 : 8)
                 }
                 .frame(maxWidth: .infinity)
-                .scaleEffect(revealed || reduceMotion ? 1 : 0.95)
+                .scaleEffect(settled ? 1 : 0.94)
             } else {
                 SpotlightChart(accent: palette.accent, shown: revealed || reduceMotion)
                 SlipSymbol("bolt.fill")
@@ -156,8 +163,16 @@ struct NativeFeatureSpotlight: View {
         SlipSymbol(symbol)
             .font(.title2.weight(.semibold))
             .foregroundStyle(palette.accent)
-            .frame(width: 62, height: 62)
+            .frame(width: 60, height: 60)
             .background(palette.surface, in: .rect(cornerRadius: 16))
+    }
+
+    private func artworkConnector(_ settled: Bool) -> some View {
+        Capsule()
+            .fill(palette.accent.opacity(0.45))
+            .frame(width: 16, height: 2)
+            .scaleEffect(x: settled ? 1 : 0.2)
+            .opacity(settled ? 1 : 0)
     }
 
     private var benefits: some View {

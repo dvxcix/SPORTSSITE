@@ -75,6 +75,15 @@ struct NativeOnboarding: View {
         case privacy = "Choose your privacy"
         case alerts = "Stay in the loop"
 
+        var detail: String {
+            switch self {
+            case .profile: "Add the name and photo people will see on your picks and posts."
+            case .teams: "Choose the sports, teams, and players you want to see first."
+            case .privacy: "Decide who can see your profile and pick record."
+            case .alerts: "Pick the updates you want. You can change them later in You."
+            }
+        }
+
         var icon: String {
             switch self {
             case .profile: "person.crop.circle"
@@ -94,6 +103,7 @@ struct NativeOnboarding: View {
     @State private var initial: Initial?
     @State private var draft: Draft?
     @State private var step = Step.profile
+    @State private var goingForward = true
     @State private var teamSearch = ""
     @State private var uploadingAvatar = false
     @State private var uploadingBanner = false
@@ -112,7 +122,10 @@ struct NativeOnboarding: View {
                         introduction.id("top")
                         stage(initial, draft: draft)
                             .id(step)
-                            .transition(.opacity)
+                            .transition(reduceMotion ? .identity : .asymmetric(
+                                insertion: .offset(x: goingForward ? 14 : -14).combined(with: .opacity),
+                                removal: .opacity
+                            ))
                         if failed {
                             Text("Setup couldn’t save. Your selections are still here.")
                                 .font(.footnote).foregroundStyle(Brand.signal(-1, for: scheme))
@@ -177,11 +190,14 @@ struct NativeOnboarding: View {
                 .background(slipPalette.accent.opacity(0.12), in: .circle)
                 .accessibilityHidden(true)
             Text(step.rawValue).font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
+            Text(step.detail).font(.subheadline).foregroundStyle(.secondary)
         }
     }
 
     private func navigate(to index: Int) {
-        withAnimation(reduceMotion ? nil : .smooth(duration: 0.22)) { step = Step.allCases[index] }
+        guard Step.allCases.indices.contains(index) else { return }
+        goingForward = index > stepIndex
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) { step = Step.allCases[index] }
     }
 
     @ViewBuilder

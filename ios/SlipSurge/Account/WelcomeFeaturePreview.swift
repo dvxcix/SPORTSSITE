@@ -12,6 +12,7 @@ struct WelcomeFeaturePreview: View {
         case .games: Color(rgb: 0x8AC9FC)
         case .community: Color(rgb: 0xD3B6FF)
         case .creators: Color(rgb: 0xB9F490)
+        case .inbox: Color(rgb: 0x89DBD6)
         }
     }
 
@@ -26,6 +27,7 @@ struct WelcomeFeaturePreview: View {
                 case .games: game
                 case .community: community
                 case .creators: creators
+                case .inbox: inbox
                 }
             }
             .font(.subheadline.weight(.semibold))
@@ -40,8 +42,9 @@ struct WelcomeFeaturePreview: View {
         .task(id: active) {
             guard active else { revealed = false; return }
             guard !reduceMotion else { revealed = true; return }
-            do { try await Task.sleep(for: .milliseconds(85)) } catch { return }
-            withAnimation(.timingCurve(0.25, 0.8, 0.25, 1, duration: 0.65)) { revealed = true }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.34)) { revealed = true }
         }
     }
 
@@ -116,7 +119,7 @@ struct WelcomeFeaturePreview: View {
                 Spacer(minLength: 5)
                 Text("Q4").font(.caption2.bold()).foregroundStyle(accent)
                 Spacer(minLength: 5)
-                Text(revealed ? "20" : "17").font(.title.weight(.black)).monospacedDigit()
+                Text(revealed || reduceMotion ? "20" : "17").font(.title.weight(.black)).monospacedDigit()
                     .contentTransition(reduceMotion ? .identity : .numericText(countsDown: false))
                 team("DET", asset: "intro-nfl-det")
             }
@@ -169,6 +172,18 @@ struct WelcomeFeaturePreview: View {
             } icon: {
                 Image("sign-in-discord").resizable().scaledToFit().frame(width: 19, height: 19)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(15)
+        .background(panel)
+    }
+
+    private var inbox: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            cardHeader("Inbox", glyph: "tray")
+            Label("Activity", slipSymbol: "bell.badge")
+            Label("Messages", slipSymbol: "bubble.left.and.bubble.right")
+            Label("Profile and settings", slipSymbol: "person.crop.circle")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(15)

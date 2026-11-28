@@ -369,6 +369,7 @@ struct SlipSurgeTabs: View {
         case .creators:
             selectTab(.community)
             presentSpotlight(.creators)
+        case .inbox: selectTab(.inbox)
         case .signIn: selectTab(.you)
         case .createAccount:
             selectTab(.you)

@@ -461,6 +461,7 @@ struct DiscoverIdentityCard: View {
     let banner: URL?
     let symbol: String
     let count: String?
+    var emoji: String? = nil
     @Environment(\.slipPalette) private var slipPalette
 
     var body: some View {
@@ -473,10 +474,16 @@ struct DiscoverIdentityCard: View {
             }
             VStack(alignment: .leading, spacing: 9) {
                 HStack(spacing: 10) {
-                    ResearchArtwork(urls: avatar.map { [$0] } ?? [], fallback: symbol, pointSize: 43)
-                        .frame(width: 43, height: 43)
-                        .background(slipPalette.accent.opacity(0.14), in: .rect(cornerRadius: 10))
-                        .clipShape(.rect(cornerRadius: 10))
+                    Group {
+                        if avatar == nil, let emoji {
+                            Text(emoji).font(.title2).contentTransition(.opacity)
+                        } else {
+                            ResearchArtwork(urls: avatar.map { [$0] } ?? [], fallback: symbol, pointSize: 43)
+                        }
+                    }
+                    .frame(width: 43, height: 43)
+                    .background(slipPalette.accent.opacity(0.14), in: .rect(cornerRadius: 10))
+                    .clipShape(.rect(cornerRadius: 10))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title).font(.headline)
                         Text(subtitle).font(.caption.weight(.medium)).foregroundStyle(slipPalette.accent)

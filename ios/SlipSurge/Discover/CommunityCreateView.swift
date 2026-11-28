@@ -25,6 +25,7 @@ struct CommunityCreateView: View {
     var freeOnly = false
     var completed: (() async -> Void)? = nil
     @Environment(\.slipPalette) private var slipPalette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focus: Field?
     @State private var page: CreatorStorePage?
     @State private var status: Receipt?
@@ -53,6 +54,7 @@ struct CommunityCreateView: View {
             VStack(alignment: .leading, spacing: 13) {
                 if let status {
                     confirmation(status)
+                        .transition(reduceMotion ? .identity : .scale(scale: 0.98).combined(with: .opacity))
                 } else if let page {
                     identity
                     access(page)
@@ -79,7 +81,7 @@ struct CommunityCreateView: View {
     private var identity: some View {
         ResearchToolCard(color: slipPalette.accent) {
             DiscoverIdentityCard(title: name.isEmpty ? "Community name" : name, subtitle: sport.isEmpty ? "General" : LeagueArtwork.label(sport),
-                detail: description.isEmpty ? nil : description, avatar: avatar, banner: banner, symbol: "person.2", count: nil)
+                detail: description.isEmpty ? nil : description, avatar: avatar, banner: banner, symbol: "person.2", count: nil, emoji: emoji)
         } content: {
             TextField("Name", text: $name)
                 .focused($focus, equals: .name)
@@ -115,7 +117,7 @@ struct CommunityCreateView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], spacing: 8) {
                 ForEach(Self.icons, id: \.self) { icon in
                     Button {
-                        emoji = icon
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { emoji = icon }
                         chooseIcon = false
                     } label: { Text(icon).font(.title2).frame(minWidth: 44, minHeight: 44) }.buttonStyle(.bordered)
                         .accessibilityAddTraits(icon == emoji ? .isSelected : [])
@@ -194,7 +196,8 @@ struct CommunityCreateView: View {
         do {
             let data = Draft(name: name, description: description, sport: sport.isEmpty ? nil : sport, emoji: emoji,
                 isPublic: visible, offerId: offer, avatarUrl: avatar, bannerUrl: banner)
-            status = try await viewer.write(Receipt.self, path: "/api/mobile/communities", body: data)
+            let receipt = try await viewer.write(Receipt.self, path: "/api/mobile/communities", body: data)
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.26)) { status = receipt }
             await completed?()
         } catch let failure as SlipSurgeHTTP.Status {
             struct Details: Decodable { let error: String }

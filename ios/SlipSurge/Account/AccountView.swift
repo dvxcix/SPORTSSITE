@@ -129,7 +129,7 @@ struct AccountView: View {
                 .accessibilityValue(appearance.rawValue)
                 .accessibilityIdentifier("appearance-picker")
                 if let replayIntroduction {
-                    Button("Replay introduction", slipSymbol: "play.rectangle", action: replayIntroduction)
+                    Button("Replay app walkthrough", slipSymbol: "play.rectangle", action: replayIntroduction)
                 }
             }
             .listRowBackground(slipPalette.surface)
