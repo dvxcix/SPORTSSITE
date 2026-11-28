@@ -154,17 +154,26 @@ struct ScanSlipReviewView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(entries) { entry in
-                    legRow(entry)
-                        .swipeActions {
-                            Button("Remove", systemImage: "trash", role: .destructive) {
-                                entries.removeAll { $0.id == entry.id }
-                            }
+                    HStack(spacing: 8) {
+                        legRow(entry)
+                        Button(role: .destructive) {
+                            remove(entry)
+                        } label: {
+                            SlipSymbol("xmark.circle")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(.rect)
                         }
-                        .contextMenu {
-                            Button("Remove leg", systemImage: "trash", role: .destructive) {
-                                entries.removeAll { $0.id == entry.id }
-                            }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Remove leg")
+                        .accessibilityHint(entry.confirmed?.player_name ?? entry.suggestion?.player_name ?? entry.source?.text ?? "Manual leg")
+                    }
+                    .swipeActions {
+                        Button("Remove", systemImage: "trash", role: .destructive) {
+                            remove(entry)
                         }
+                    }
                 }
                 Button("Add a leg manually", slipSymbol: "plus.circle") {
                     let entry = Entry(source: nil, suggestion: nil)
@@ -178,6 +187,11 @@ struct ScanSlipReviewView: View {
             .disabled(scanning)
         }
         .scrollContentBackground(.hidden)
+        .accessibilityIdentifier("scan-slip-review-list")
+    }
+
+    private func remove(_ entry: Entry) {
+        entries.removeAll { $0.id == entry.id }
     }
 
     private func legRow(_ entry: Entry) -> some View {

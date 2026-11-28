@@ -45,9 +45,14 @@ struct SlipScanText {
             var first = index
             var last = index
             var context = market
-            if index > 0, !occupied.contains(index - 1), Self.isSelectionContext(rows[index - 1]),
-               !Self.containsNameLikeWords(market) ||
-                (Self.sideAndLine(in: market).1 == nil && Self.sideAndLine(in: rows[index - 1]).1 != nil) {
+            if index >= 2, !occupied.contains(index - 2), !occupied.contains(index - 1),
+               !Self.containsNameLikeWords(market), Self.isBookPriceRow(rows[index - 1]),
+               Self.isSelectionContext(rows[index - 2]), Self.containsNameLikeWords(rows[index - 2]) {
+                first = index - 2
+                context = rows[first...index].joined(separator: " ")
+            } else if index > 0, !occupied.contains(index - 1), Self.isSelectionContext(rows[index - 1]),
+                      !Self.containsNameLikeWords(market) ||
+                        (Self.sideAndLine(in: market).1 == nil && Self.sideAndLine(in: rows[index - 1]).1 != nil) {
                 first = index - 1
                 context = rows[first] + " " + context
             }
@@ -103,7 +108,13 @@ struct SlipScanText {
         let value = words(text)
         return market(in: text) == nil && matchupTeams(in: text) == nil && !["parlay", "payout", "total odds", "stake", "to win", "wager", "singles",
             "clear all", "bet slip", "betslip", "cash out", "place bet", "same game", "balance", "fanduel",
-            "draftkings", " at "].contains { value.contains($0) }
+            "draftkings", "add a leg", "add a pick", "add photo", " at "].contains { value.contains($0) }
+    }
+
+    private static func isBookPriceRow(_ text: String) -> Bool {
+        guard let price = price(in: text) else { return false }
+        let normalized = words(text).replacingOccurrences(of: " ", with: "")
+        return normalized == "fanduel\(abs(price))" || normalized == "draftkings\(abs(price))"
     }
 
     private static func containsNameLikeWords(_ text: String) -> Bool {
