@@ -11,50 +11,28 @@ struct MemberProfileHeader: View {
     private var accent: Color { slipPalette.accent }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            banner
-            HStack(alignment: .center, spacing: 7) {
-                Spacer(minLength: 92)
-                if let viewer = api.userID {
-                    if profile.own {
-                        NavigationLink("Edit profile") { NativeSettings(account: api.account, userID: viewer, section: .profile) }
-                            .buttonStyle(.bordered).controlSize(.large)
-                    } else {
-                        if profile.allowMessages != false {
-                            NavigationLink {
-                                MessageThreadView(api: .init(account: api.account, userID: viewer), destination: .init(kind: .direct, id: profile.id))
-                            } label: { Label("Message", systemImage: "bubble.left").labelStyle(.iconOnly) }
-                                .buttonStyle(.bordered).controlSize(.large)
-                        }
-                        Button(action: follow) {
-                            HStack(spacing: 6) {
-                                if changing { ProgressView().controlSize(.small).accessibilityHidden(true) }
-                                Text(profile.following ? "Following" : "Follow")
-                            }
-                        }
-                        .buttonStyle(SlipSurgePrimaryButtonStyle())
-                        .disabled(changing)
-                        .accessibilityValue(changing ? "Updating" : "")
-                    }
-                }
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 5) {
+                banner
+                profileActions
             }
-            .frame(minHeight: api.userID == nil ? 24 : 44)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 7) {
                     Text(profile.name).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
                     if profile.verified == true {
-                        Image(systemName: "checkmark.seal.fill").font(.subheadline).foregroundStyle(accent)
+                        Image(systemName: "checkmark.seal.fill").font(.subheadline)
+                            .foregroundStyle(slipPalette == .color ? Color(rgb: 0x86B9FF) : accent)
                             .accessibilityLabel("Verified member")
                     }
                     if profile.isPrivate == true {
-                        Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary).accessibilityLabel("Private profile")
+                        Label("Private profile", glyph: "lock.fill").labelStyle(.iconOnly).font(.caption)
                     }
                 }
-                Text("@\(profile.username)").font(.subheadline).foregroundStyle(.secondary)
+                Text("@\(profile.username)").font(.subheadline).foregroundStyle(slipPalette.secondaryText)
             }
             if let bio = profile.bio, !bio.isEmpty { NativeSocialBody(content: bio) }
             if let location = profile.location, !location.isEmpty {
-                Label(location, systemImage: "mappin").font(.footnote).foregroundStyle(.secondary)
+                Label(location, glyph: "mappin").font(.footnote).foregroundStyle(slipPalette.secondaryText)
             }
             profileSummary
             profileLinks
@@ -62,34 +40,59 @@ struct MemberProfileHeader: View {
         .padding(.bottom, 4)
     }
 
+    private var profileActions: some View {
+        HStack(alignment: .center, spacing: 7) {
+            Spacer(minLength: 106)
+            if let viewer = api.userID {
+                if profile.own {
+                    NavigationLink("Edit profile") { NativeSettings(account: api.account, userID: viewer, section: .profile) }
+                        .buttonStyle(.bordered).controlSize(.large)
+                } else {
+                    if profile.allowMessages != false {
+                        NavigationLink {
+                            MessageThreadView(api: .init(account: api.account, userID: viewer), destination: .init(kind: .direct, id: profile.id))
+                        } label: { Label("Message", glyph: "bubble.left").labelStyle(.iconOnly) }
+                            .accessibilityLabel("Message")
+                            .buttonStyle(.bordered).controlSize(.large)
+                    }
+                    Button(action: follow) {
+                        HStack(spacing: 6) {
+                            if changing { ProgressView().controlSize(.small).accessibilityHidden(true) }
+                            Text(profile.following ? "Following" : "Follow")
+                        }
+                    }
+                    .buttonStyle(SlipSurgePrimaryButtonStyle())
+                    .disabled(changing)
+                    .accessibilityValue(changing ? "Updating" : "")
+                }
+            }
+        }
+        .frame(minHeight: api.userID == nil ? 35 : 44)
+    }
+
     private var banner: some View {
         GeometryReader { geometry in
-            ZStack(alignment: .bottomLeading) {
+            ZStack {
                 if let url = profile.bannerUrl, FeedPostCard.allowedMedia(url) {
-                    ResearchArtwork(urls: [url], fallback: nil, contentMode: .fill, pointSize: 450)
+                    NativeProfileArtwork(url: url, pointSize: geometry.size.width)
                         .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipShape(.rect(cornerRadius: 14))
-                        .mask {
-                            LinearGradient(stops: [.init(color: .black, location: 0.68), .init(color: .clear, location: 1)],
-                                           startPoint: .top, endPoint: .bottom)
-                        }
-                        .accessibilityHidden(true)
                 } else if let logo = profile.teams.first?.logo {
                     ResearchArtwork(urls: [logo], fallback: nil, pointSize: 91).frame(width: 91, height: 91)
                         .opacity(0.68).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                        .padding(.trailing, 12)
-                        .accessibilityHidden(true)
+                        .padding(.trailing, 18)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(slipPalette.surface)
+            .clipShape(.rect(cornerRadius: 15))
             .overlay(alignment: .bottomLeading) {
-                NativeMemberAvatar(url: profile.avatarUrl, name: profile.name, size: 67,
+                NativeMemberAvatar(url: profile.avatarUrl, name: profile.name, size: 72,
                     style: profile.avatarRingStyle, color: profile.avatarRingColor)
-                    .padding(6).background(slipPalette.background, in: .circle)
-                    .padding(.leading, 12).offset(y: 32)
+                    .padding(5).background(slipPalette.background, in: .circle)
+                    .padding(.leading, 14).offset(y: 32)
             }
         }
-        .frame(height: profile.bannerUrl.map(FeedPostCard.allowedMedia) == true ? 128 : 88)
+        .frame(height: profile.bannerUrl.map(FeedPostCard.allowedMedia) == true ? 146 : 88)
     }
 
     private var profileSummary: some View {
@@ -134,7 +137,7 @@ struct MemberProfileHeader: View {
     private func metric(_ value: String, _ label: String) -> some View {
         HStack(spacing: 4) {
             Text(value).bold().monospacedDigit().foregroundStyle(slipPalette.text)
-            Text(label).foregroundStyle(.secondary)
+            Text(label).foregroundStyle(slipPalette.secondaryText)
         }
         .font(.footnote).fixedSize(horizontal: true, vertical: false).accessibilityElement(children: .combine)
     }
@@ -146,7 +149,7 @@ struct MemberProfileHeader: View {
                     NavigationLink {
                         CreatorDetailView(api: api, username: profile.username)
                     } label: {
-                        Label("Storefront", systemImage: "storefront").font(.footnote.weight(.semibold))
+                        Label("Storefront", glyph: "storefront").font(.footnote.weight(.semibold))
                             .padding(.horizontal, 10).frame(minHeight: 44)
                     }.buttonStyle(SlipSurgePressStyle()).foregroundStyle(accent)
                 }

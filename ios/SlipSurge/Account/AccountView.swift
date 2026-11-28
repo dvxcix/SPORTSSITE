@@ -52,41 +52,41 @@ struct AccountView: View {
                         NavigationLink {
                             MemberAccountView(account: account, userID: userID)
                         } label: {
-                            Label("Profile & membership", systemImage: "person.text.rectangle")
+                            Label("Profile & membership", glyph: "person.text.rectangle")
                         }
                         if !isYou {
                             NavigationLink {
                                 ActivityView(api: ActivityAPI(account: account, userID: userID))
                             } label: {
-                                Label("Notifications", systemImage: "bell")
+                                Label("Notifications", glyph: "bell")
                             }
                             NavigationLink {
                                 MessagesView(api: MessagesAPI(account: account, userID: userID))
                             } label: {
-                                Label("Messages", systemImage: "bubble.left.and.bubble.right")
+                                Label("Messages", glyph: "bubble.left.and.bubble.right")
                             }
                         }
                         NavigationLink {
                             FeedBookmarksView(api: FeedAPI(account: account, userID: userID))
                         } label: {
-                            Label("Bookmarks", systemImage: "bookmark")
+                            Label("Bookmarks", glyph: "bookmark")
                         }
                         NavigationLink {
                             ActivityReplayView(api: .init(account: account, userID: userID))
                         } label: {
-                            Label("Activity Replay", systemImage: "clock.arrow.circlepath")
+                            Label("Activity Replay", glyph: "clock.arrow.circlepath")
                         }
                         NavigationLink {
                             MemberProgressView(api: .init(account: account, userID: userID))
                         } label: {
-                            Label("Missions", systemImage: "trophy")
+                            Label("Missions", glyph: "trophy")
                         }
                     }
                     if !account.onboardingComplete {
                         NavigationLink {
                             NativeOnboarding(account: account)
                         } label: {
-                            Label("Finish account setup", systemImage: "person.crop.circle.badge.checkmark")
+                            Label("Finish account setup", glyph: "person.crop.circle.badge.checkmark")
                         }
                         Button("Check account setup", systemImage: "arrow.clockwise") { Task { await account.recheckOnboarding() } }
                             .disabled(account.isBusy)
@@ -107,13 +107,27 @@ struct AccountView: View {
                     .listRowBackground(slipPalette.surface)
             }
             Section("Display") {
-                Picker(selection: $appearance) {
-                    ForEach(Appearance.allCases, id: \.self) { option in
-                        Label(option.rawValue, systemImage: option.symbol).tag(option)
+                Menu {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases, id: \.self) { option in
+                            Label(option.rawValue, systemImage: option.symbol).tag(option)
+                        }
                     }
                 } label: {
-                    Label("Appearance", systemImage: "paintpalette")
+                    HStack {
+                        Label("Appearance", glyph: "paintpalette")
+                            .foregroundStyle(slipPalette.text)
+                        Spacer(minLength: 8)
+                        Text(appearance.rawValue)
+                        Image(systemName: "chevron.up.chevron.down").font(.caption)
+                    }
+                    .foregroundStyle(slipPalette.secondaryText)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
                 }
+                .accessibilityLabel("Appearance")
+                .accessibilityValue(appearance.rawValue)
+                .accessibilityIdentifier("appearance-picker")
                 if let replayIntroduction {
                     Button("Replay introduction", systemImage: "play.rectangle", action: replayIntroduction)
                 }
@@ -122,7 +136,7 @@ struct AccountView: View {
             Section {
                 NavigationLink {
                     NativeMembershipOverview(account: account)
-                } label: { Label("Memberships", systemImage: "person.crop.circle.badge.checkmark") }
+                } label: { Label("Memberships", glyph: "person.crop.circle.badge.checkmark") }
                 InformationLink(page: .support, account: account)
                 InformationLink(page: .faq, account: account)
                 InformationLink(page: .about, account: account)

@@ -160,8 +160,11 @@ struct MemberProfileView: View {
                         DisclosureGroup {
                             creatorPanel(profile, creator).padding(.top, 10)
                         } label: {
-                            Label("Creator memberships", systemImage: "storefront").font(.subheadline.weight(.semibold))
-                        }.padding(.vertical, 5)
+                            Label("Creator memberships", glyph: "storefront").font(.subheadline.weight(.semibold))
+                                .frame(minHeight: 44)
+                        }
+                        .padding(.horizontal, 11)
+                        .background(slipPalette.surface, in: .rect(cornerRadius: 12))
                     }
                     if profile.canView, let page {
                         SocialSectionBar(title: "Profile activity", sections: ProfileTab.allCases, selection: $tab, fillsWidth: false) { section in

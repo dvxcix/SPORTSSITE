@@ -15,6 +15,7 @@ struct SlipSurgeApp: App {
                 .environmentObject(push)
                 .environment(\.slipAppearance, appearance)
                 .environment(\.symbolVariants, appearance == .color ? .fill : .none)
+                .symbolRenderingMode(appearance == .color ? .multicolor : nil)
                 .preferredColorScheme(appearance.scheme)
                 .onOpenURL { url in
                     if url.scheme == EmailAuthAttempt.scheme {

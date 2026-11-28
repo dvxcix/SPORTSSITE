@@ -42,6 +42,7 @@ struct SlipSurgeTabs: View {
     @State private var opensAccountSetup = false
     @AppStorage("hasSeenNativeIntroduction") private var hasSeenNativeIntroduction = false
     @State private var launchReveal = true
+    @State private var returnedFromBackground = false
     @State private var suppressIntroduction = false
     @State private var replaysIntroduction = false
     @State private var opensIntroductionRegistration = false
@@ -66,17 +67,17 @@ struct SlipSurgeTabs: View {
         let link: ResearchDeepLink
     }
 
-    private var startupAvailable: Bool {
-        !suppressIntroduction && incomingURL == nil && notificationOpen == nil &&
+    private var canShowLaunch: Bool {
+        incomingURL == nil && notificationOpen == nil &&
             !account.needsNewPassword && !account.needsVerification
     }
 
     private var showsNativeWelcome: Bool {
-        startupAvailable && (replaysIntroduction || !hasSeenNativeIntroduction)
+        canShowLaunch && !suppressIntroduction && (replaysIntroduction || !hasSeenNativeIntroduction)
     }
 
     private var showsLaunchReveal: Bool {
-        startupAvailable && launchReveal && !reduceMotion && (replaysIntroduction || !hasSeenNativeIntroduction)
+        canShowLaunch && launchReveal && !reduceMotion
     }
 
     private var appSheet: Binding<SitePresentation?> {
@@ -154,6 +155,7 @@ struct SlipSurgeTabs: View {
                             .toolbar {
                                 ToolbarItem(placement: .topBarLeading) {
                                     Button("Account and settings", systemImage: "gearshape") { opensAccountSettings = true }
+                                        .tint(slipPalette == .color ? Color(rgb: 0xB9C5CC) : slipPalette.accent)
                                 }
                             }
                     } else {
@@ -264,7 +266,7 @@ struct SlipSurgeTabs: View {
         }
         .task(id: showsLaunchReveal) {
             guard showsLaunchReveal else { return }
-            do { try await Task.sleep(for: .milliseconds(560)) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(470)) } catch { return }
             endLaunchReveal()
         }
         .task(id: account.memberID) { await account.refreshProfileIdentity() }
@@ -311,6 +313,10 @@ struct SlipSurgeTabs: View {
         .onChange(of: account.didRestoreAccount) { routeIncomingURL() }
         .onChange(of: phase) { _, phase in
             if phase == .active {
+                if returnedFromBackground {
+                    returnedFromBackground = false
+                    launchReveal = canShowLaunch && !reduceMotion
+                }
                 Task {
                     await account.restore()
                     await account.refreshMembershipAccess()
@@ -319,13 +325,15 @@ struct SlipSurgeTabs: View {
                     await resume.refresh(account: account, userID: account.memberID)
                 }
             } else if phase == .background {
+                returnedFromBackground = true
+                launchReveal = false
                 Task { await resume.flush(account: account) }
             }
         }
     }
 
     private func endLaunchReveal() {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) { launchReveal = false }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) { launchReveal = false }
         presentNextRelease()
     }
 
@@ -636,14 +644,18 @@ private struct ResearchHome: View {
     @State private var dugoutAvailable = false
     private var book: String? { preferences?.read(for: account.memberID)?.preferences.primaryBook }
     private var columns: [GridItem] {
-        [GridItem(textSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: 290), spacing: 12, alignment: .top)]
+        [GridItem(textSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: 245), spacing: 12, alignment: .top)]
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 19) {
                 LazyVGrid(columns: columns, spacing: 12) {
-                    researchCards
+                    leagueCards
+                }
+                if let id = account.memberID {
+                    Text("Tools").font(.headline).accessibilityAddTraits(.isHeader)
+                    LazyVGrid(columns: columns, spacing: 12) { tools(for: id) }
                 }
                 if account.showsUltimateOffer {
                     UltimateSpotlightButton(account: account)
@@ -663,86 +675,119 @@ private struct ResearchHome: View {
         }
     }
 
-    @ViewBuilder private var researchCards: some View {
-        NavigationLink {
-            if let userID = account.memberID {
-                SidelineView(api: SidelineAPI(scope: .member(account, userID)), book: book)
-            } else {
-                SidelineView(api: SidelineAPI())
+    @ViewBuilder private var leagueCards: some View {
+        leagueCard("NFL", color: Color(rgb: 0x5C9EE3)) {
+            NavigationLink { sideline(.core) } label: {
+                leagueTitle("The Sideline", league: "NFL", fallback: "football")
             }
-        } label: {
-            destination("The Sideline", league: "NFL", logo: "nfl")
+            leagueShortcut("Odds Board", league: "NFL", glyph: .oddsBoard) { sideline(.oddsBoard) }
         }
-        NavigationLink {
-            if let userID = account.memberID {
-                CourtView(scope: .member(account, userID), book: book)
-            } else {
-                CourtView(scope: .preview)
+        leagueCard("NBA", color: Color(rgb: 0xF19161)) {
+            NavigationLink { court(.research) } label: {
+                leagueTitle("The Court", league: "NBA", fallback: "basketball")
             }
-        } label: {
-            destination("The Court", league: "NBA", logo: "nba")
+            leagueShortcut("Odds Board", league: "NBA", glyph: .oddsBoard) { court(.oddsBoard) }
         }
         if let userID = account.memberID, dugoutAvailable {
-            NavigationLink {
-                DugoutView(api: .init(account: account, userID: userID))
-            } label: {
-                destination("The Dugout", league: "MLB", logo: "mlb")
-            }
-        }
-        if let id = account.memberID {
-            NavigationLink {
-                NativeMarketplaceView(api: .init(account: account, userID: id), userID: id, target: .init())
-            } label: {
-                ResearchToolCard(color: slipPalette.accent) {
-                    Label("Matrix Marketplace", systemImage: "storefront").font(.title3.weight(.semibold))
-                } content: { EmptyView() }
-            }
-            .buttonStyle(SlipSurgePressStyle())
-            NavigationLink {
-                ResearchLibraryView(api: ResearchLibraryAPI(account: account, userID: id))
-            } label: {
-                ResearchToolCard(color: slipPalette.accent) {
-                    Label("Workspace", systemImage: "square.grid.2x2").font(.title3.weight(.semibold))
-                } content: {
-                    Text("Watchlist, comparisons, notes and shared research").font(.subheadline).foregroundStyle(.secondary)
+            leagueCard("MLB", color: Color(rgb: 0x7899DF)) {
+                NavigationLink { DugoutView(api: .init(account: account, userID: userID)) } label: {
+                    leagueTitle("The Dugout", league: "MLB", fallback: "baseball")
                 }
             }
-            .buttonStyle(SlipSurgePressStyle())
-            NavigationLink {
-                MyPicksView(api: DiscoverAPI(account: account, userID: id))
-            } label: {
-                ResearchToolCard(color: slipPalette.accent) {
-                    Label("My Picks", systemImage: "list.clipboard").font(.title3.weight(.semibold))
-                } content: {
-                    Text("Active picks, parlays and results").font(.subheadline).foregroundStyle(.secondary)
-                }
-            }
-            .buttonStyle(SlipSurgePressStyle())
         }
     }
 
-    private func destination(_ title: String, league: String, logo: String) -> some View {
-        HStack(spacing: 15) {
-            ResearchArtwork(
-                urls: LeagueArtwork.logo(logo).map { [$0] } ?? [],
-                fallback: ["nfl": "football", "nba": "basketball", "mlb": "baseball"][logo] ?? "sportscourt"
-            )
-            .frame(width: 39, height: 39)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(league).font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
-                Text(title).font(.title3.weight(.semibold))
+    private func sideline(_ entry: SidelineView.Entry) -> SidelineView {
+        SidelineView(api: account.memberID.map { SidelineAPI(scope: .member(account, $0)) } ?? SidelineAPI(), entry: entry, book: book)
+    }
+
+    private func court(_ entry: CourtView.Entry) -> CourtView {
+        CourtView(scope: account.memberID.map { .member(account, $0) } ?? .preview, entry: entry, book: book)
+    }
+
+    @ViewBuilder private func tools(for id: UUID) -> some View {
+        tool("Workspace", symbol: "square.grid.2x2", detail: "Watchlist, comparisons and notes") {
+            ResearchLibraryView(api: ResearchLibraryAPI(account: account, userID: id))
+        }
+        tool("My Picks", symbol: "list.clipboard", detail: "Open picks and results") {
+            MyPicksView(api: DiscoverAPI(account: account, userID: id))
+        }
+        tool("Matrix Marketplace", symbol: "storefront", detail: nil) {
+            NativeMarketplaceView(api: .init(account: account, userID: id), userID: id, target: .init())
+        }
+    }
+
+    private func leagueCard<Content: View>(_ league: String, color: Color,
+        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 2, content: content)
+            .buttonStyle(SlipSurgePressStyle())
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .background(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 16).fill(slipPalette.surface)
             }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+            .overlay(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 16).strokeBorder(color.opacity(0.30)).allowsHitTesting(false)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("\(league) research")
+    }
+
+    private func leagueTitle(_ title: String, league: String, fallback: String) -> some View {
+        HStack(spacing: 12) {
+            ResearchArtwork(urls: LeagueArtwork.logo(league).map { [$0] } ?? [], fallback: fallback, pointSize: 46)
+                .frame(width: 42, height: 42)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(league).font(.caption.weight(.semibold)).foregroundStyle(slipPalette.secondaryText)
+                Text(title).font(.title3.weight(.bold))
+            }
+            Spacer(minLength: 4)
+            chevron
         }
-        .padding(15)
-        .background(slipPalette.surface, in: .rect(cornerRadius: 14))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14).strokeBorder(.secondary.opacity(0.2))
-        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    private func leagueShortcut<Destination: View>(_ title: String, league: String, glyph: SlipGlyph,
+        @ViewBuilder destination: () -> Destination) -> some View {
+        VStack(spacing: 0) {
+            Divider()
+            NavigationLink(destination: destination) {
+                HStack {
+                    Label(title, glyph: glyph.rawValue).font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 4)
+                    chevron
+                }
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .accessibilityLabel("\(league) \(title)")
+        }
+    }
+
+    private func tool<Destination: View>(_ title: String, symbol: String, detail: String?,
+        @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink(destination: destination) {
+            HStack(spacing: 11) {
+                SlipGlyph.view(symbol, size: 23).frame(width: 37, height: 37)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.subheadline.weight(.semibold))
+                    if let detail { Text(detail).font(.caption).foregroundStyle(slipPalette.secondaryText) }
+                }
+                Spacer(minLength: 4)
+                chevron
+            }
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .frame(minHeight: 55)
+            .background(slipPalette.surface, in: .rect(cornerRadius: 13))
+            .contentShape(.rect)
+        }
+        .buttonStyle(SlipSurgePressStyle())
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary).accessibilityHidden(true)
     }
 }

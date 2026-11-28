@@ -11,6 +11,8 @@ struct ChannelDirectoryView: View {
         ScrollView {
             RoomDirectory(api: api, group: group, groupName: groupName, revision: revision, showsSearch: true)
                 .padding(16)
+                .frame(maxWidth: 720)
+                .frame(maxWidth: .infinity)
         }
         .background(slipPalette.background)
         .navigationTitle(groupName ?? "Live Rooms")
@@ -38,7 +40,7 @@ struct RoomDirectory: View {
                 roomList(rooms)
             } else if group == nil, let status = error as? SlipSurgeHTTP.Status, status.code == 403 {
                 ContentUnavailableView {
-                    Label("Live Rooms require membership", systemImage: "lock")
+                    Label("Live Rooms require membership", glyph: "lock")
                 } actions: {
                     NavigationLink("Compare memberships") { NativeMembershipOverview(account: api.account) }
                         .buttonStyle(.borderedProminent)
@@ -55,8 +57,10 @@ struct RoomDirectory: View {
 
     private var searchField: some View {
         HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            TextField("Find a room", text: $filter).autocorrectionDisabled()
+            SlipGlyph.view("magnifyingglass", size: 16).foregroundStyle(.secondary)
+            TextField("Find a room", text: $filter,
+                prompt: Text("Find a room").foregroundStyle(slipPalette.secondaryText))
+                .autocorrectionDisabled()
                 .focused($filterFocused)
                 .submitLabel(.search)
                 .onSubmit { filterFocused = false }
@@ -108,7 +112,7 @@ struct RoomDirectory: View {
         HStack(spacing: 12) {
             Group {
                 if let icon = room.icon, icon != "#", !icon.isEmpty { Text(String(icon.prefix(6))) }
-                else { Image(systemName: room.symbol).foregroundStyle(slipPalette.accent) }
+                else { SlipGlyph.view(room.symbol, size: 21).foregroundStyle(slipPalette.accent) }
             }
             .frame(width: 36, height: 36)
             .background(slipPalette.accent.opacity(0.13), in: .rect(cornerRadius: 10))
@@ -121,10 +125,9 @@ struct RoomDirectory: View {
             }
             Spacer(minLength: 4)
             if room.preferred == true {
-                Image(systemName: "star.fill").font(.caption).foregroundStyle(slipPalette.accent)
-                    .accessibilityLabel("Favorite room")
+                Label("Favorite room", glyph: "star.fill").labelStyle(.iconOnly).font(.caption).foregroundStyle(slipPalette.accent)
             } else if room.isPinned == true {
-                Image(systemName: "pin.fill").font(.caption).accessibilityLabel("Pinned")
+                Label("Pinned", glyph: "pin.fill").labelStyle(.iconOnly).font(.caption)
             }
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 .accessibilityHidden(true)

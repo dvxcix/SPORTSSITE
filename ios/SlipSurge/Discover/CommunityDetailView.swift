@@ -112,6 +112,8 @@ struct CommunityDetailView: View {
                 }
             }
             .padding(16)
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if let page, page.canView {
@@ -119,6 +121,7 @@ struct CommunityDetailView: View {
                     selection: $feed) { section in
                     Label(section.rawValue, glyph: section.glyph, filled: slipPalette == .color)
                 }
+                .frame(maxWidth: 720).frame(maxWidth: .infinity).background(slipPalette.background)
             }
         }
         .background(slipPalette.background)
@@ -126,28 +129,29 @@ struct CommunityDetailView: View {
         .navigationTitle(group.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if page?.canView == true, page?.role != nil, let userID = api.userID {
+            let isMember = page?.canView == true && page?.role != nil
+            if let userID = api.userID, isMember || page?.canManage == true {
                 ToolbarItem(placement: .primaryAction) {
                     Menu("Community options", systemImage: "ellipsis") {
-                        Button("Preferences", systemImage: "slider.horizontal.3") { memberPreferences = true }
-                        if let discordAccess {
-                            NavigationLink {
-                                CommunityDiscordView(api: .init(account: api.account, userID: userID, groupID: group.id))
-                            } label: { Label("Discord access · \(discordAccess.guildName)", systemImage: "link") }
+                        if isMember {
+                            Button("Preferences", systemImage: "slider.horizontal.3") { memberPreferences = true }
+                            if let discordAccess {
+                                NavigationLink {
+                                    CommunityDiscordView(api: .init(account: api.account, userID: userID, groupID: group.id))
+                                } label: { Label("Discord access · \(discordAccess.guildName)", systemImage: "link") }
+                            }
                         }
-                        if page?.canLeave == true {
+                        if page?.canManage == true {
+                            NavigationLink {
+                                CommunitySettingsView(api: .init(account: api.account, userID: userID, groupID: group.id))
+                            } label: { Label("Community settings", systemImage: "gearshape") }
+                        }
+                        if isMember, page?.canLeave == true {
                             Button("Leave community", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                                 confirmLeave = true
                             }.disabled(mutation)
                         }
                     }
-                }
-            }
-            if page?.canManage == true, let userID = api.userID {
-                ToolbarItem(placement: .primaryAction) {
-                    NavigationLink {
-                        CommunitySettingsView(api: .init(account: api.account, userID: userID, groupID: group.id))
-                    } label: { Label("Community settings", systemImage: "gearshape") }
                 }
             }
         }

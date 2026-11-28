@@ -96,8 +96,7 @@ struct NativeMemberAvatar: View {
     }
 
     var body: some View {
-        ResearchArtwork(urls: [url].compactMap { $0 }.filter(FeedPostCard.allowedMedia), fallback: "person.crop.circle.fill",
-            contentMode: .fill, fallbackText: initials, pointSize: size)
+        NativeProfileArtwork(url: url, pointSize: size, initials: initials, animated: animated)
             .font(.system(size: size * 0.3, weight: .semibold))
             .frame(width: size, height: size)
             .background(slipPalette.surface, in: .circle)
@@ -177,7 +176,8 @@ struct AvatarStillDecoration: View {
 
     var body: some View {
         let image = rendered?.id == item.id ? rendered?.image : AvatarArtwork.still(item)
-        Group {
+        // A concrete placeholder keeps the load alive before the atlas has a tile.
+        Color.clear.overlay {
             if let image { Image(decorative: image, scale: 1).resizable().scaledToFit() }
         }
         .task(id: item.id) {

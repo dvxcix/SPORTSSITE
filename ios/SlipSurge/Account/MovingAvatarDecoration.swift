@@ -15,7 +15,7 @@ struct MovingAvatarDecoration: View {
     }
 
     var body: some View {
-        Group {
+        Color.clear.overlay {
             if let sprite, sprite.key == key {
                 AvatarFramePlayer(sprite: sprite, playing: playing && visible)
             } else {
@@ -38,8 +38,8 @@ private struct AvatarFramePlayer: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PlayerView {
         let player = PlayerView()
-        player.layer.contentsGravity = .resizeAspect
-        player.layer.actions = ["contents": NSNull()]
+        player.layer.contentsGravity = .resize
+        player.layer.actions = ["contents": NSNull(), "contentsRect": NSNull()]
         player.isUserInteractionEnabled = false
         player.isAccessibilityElement = false
         return player
@@ -78,10 +78,12 @@ private struct AvatarFramePlayer: UIViewRepresentable {
 
         private func updatePlayback() {
             layer.removeAnimation(forKey: animationKey)
-            layer.contents = sprite?.frames.first
-            guard window != nil, playing, let sprite, let first = sprite.frames.first else { return }
-            let animation = CAKeyframeAnimation(keyPath: "contents")
-            animation.values = sprite.frames + [first]
+            layer.contents = sprite?.image
+            layer.contentsRect = sprite?.tiles.first ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+            guard window != nil, playing, let sprite else { return }
+            let animation = CAKeyframeAnimation(keyPath: "contentsRect")
+            animation.values = sprite.tiles.map(NSValue.init(cgRect:))
+            animation.keyTimes = (0...sprite.tiles.count).map { NSNumber(value: Double($0) / Double(sprite.tiles.count)) }
             animation.calculationMode = .discrete
             animation.duration = sprite.duration
             animation.repeatCount = .infinity
@@ -114,15 +116,16 @@ private struct AvatarFramePlayer: UIViewRepresentable {
 
     final class Sprite: Sendable {
         let key: Key
-        let frames: [CGImage]
+        let image: CGImage
+        let tiles: [CGRect]
         let duration: Double
-        let memoryCost: Int
+        var memoryCost: Int { image.bytesPerRow * image.height }
 
-        init(key: Key, frames: [CGImage], duration: Double, memoryCost: Int) {
+        init(key: Key, image: CGImage, tiles: [CGRect], duration: Double) {
             self.key = key
-            self.frames = frames
+            self.image = image
+            self.tiles = tiles
             self.duration = duration
-            self.memoryCost = memoryCost
         }
     }
 
@@ -189,11 +192,11 @@ private struct AvatarFramePlayer: UIViewRepresentable {
         drawing.draw(original, in: CGRect(x: 0, y: 0, width: width, height: height))
         guard let atlas = drawing.makeImage() else { return nil }
         guard atlas.width == width, atlas.height == height else { return nil }
-        let frames = (0..<entry.frames).compactMap { frame in
-            atlas.cropping(to: CGRect(x: frame % index.columns * size, y: frame / index.columns * size,
-                width: size, height: size))
+        let tiles = (0..<entry.frames).map { frame in
+            CGRect(x: CGFloat(frame % index.columns * size) / CGFloat(width),
+                y: CGFloat(frame / index.columns * size) / CGFloat(height),
+                width: CGFloat(size) / CGFloat(width), height: CGFloat(size) / CGFloat(height))
         }
-        guard frames.count == entry.frames else { return nil }
-        return Sprite(key: key, frames: frames, duration: entry.duration, memoryCost: atlas.bytesPerRow * atlas.height)
+        return Sprite(key: key, image: atlas, tiles: tiles, duration: entry.duration)
     }
 }

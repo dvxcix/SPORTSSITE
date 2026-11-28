@@ -3,11 +3,12 @@ import SwiftUI
 struct ActivityView: View {
     let api: ActivityAPI
     var inInbox = false
+    var selection: Binding<Filter>? = nil
     var initialActivity: (() -> [ActivityNotification]?)? = nil
     var sharedInbox: InboxUnread? = nil
     var onUnreadChange: (Int) -> Void = { _ in }
     @Environment(\.slipPalette) private var slipPalette
-    @State private var selection = Filter.all
+    @State private var localSelection = Filter.all
     @State private var destination: ActivityNotification.Destination?
     @State private var rows: [ActivityNotification] = []
     @State private var state = State.loading
@@ -22,7 +23,7 @@ struct ActivityView: View {
         case loading, ready, unavailable, denied
     }
 
-    private enum Filter: String, CaseIterable {
+    enum Filter: String, CaseIterable {
         case all = "All"
         case unread = "Unread"
         case mentions = "Mentions"
@@ -39,7 +40,7 @@ struct ActivityView: View {
     }
 
     private var filtered: [ActivityNotification] {
-        switch selection {
+        switch filter.wrappedValue {
         case .all: rows
         case .unread: rows.filter { !$0.read }
         case .mentions: rows.filter { $0.type == "mention" }
@@ -47,6 +48,7 @@ struct ActivityView: View {
     }
 
     private var visibleUnreadIDs: [UUID] { filtered.filter { !$0.read }.map(\.id) }
+    private var filter: Binding<Filter> { selection ?? $localSelection }
 
     var body: some View {
         List {
@@ -128,11 +130,11 @@ struct ActivityView: View {
 
     @ViewBuilder
     private var activityRows: some View {
-        Picker("Filter", selection: $selection) {
+        Picker("Filter", selection: filter) {
             ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.segmented)
-        .listRowBackground(slipPalette.surface)
+        .listRowBackground(Color.clear)
 
         if filtered.isEmpty {
             ContentUnavailableView("No notifications", systemImage: "bell")
@@ -191,8 +193,7 @@ struct ActivityView: View {
                     Circle().fill(slipPalette.accent.opacity(0.12))
                         .frame(width: 40, height: 40)
                 }
-                Image(systemName: row.icon)
-                    .font((hasImage ? Font.caption2 : .body).weight(.semibold))
+                SlipGlyph.view(row.icon, size: hasImage ? 13 : 22)
                     .foregroundStyle(slipPalette.accent)
                     .frame(width: hasImage ? 21 : 40, height: hasImage ? 21 : 40)
                     .background(hasImage ? slipPalette.surface : .clear, in: .circle)
@@ -204,7 +205,10 @@ struct ActivityView: View {
                     Text(row.title).font(.caption.weight(.semibold))
                     Spacer(minLength: 2)
                     if let date = SidelineBoard.timestamp(row.createdAt) {
-                        Text(date, style: .relative).font(.caption2).monospacedDigit().lineLimit(1)
+                        Text(date, format: Calendar.current.isDateInToday(date)
+                            ? .dateTime.hour().minute() : .dateTime.month(.abbreviated).day())
+                            .font(.caption2).monospacedDigit().lineLimit(1)
+                            .accessibilityLabel(date.formatted(date: .abbreviated, time: .shortened))
                     }
                 }
                 .foregroundStyle(.secondary)

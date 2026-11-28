@@ -46,7 +46,7 @@ struct DiscoverView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 13) {
-                if opensJoined { communityShortcuts }
+                if joinedOnly { communityShortcuts }
                 if !joinedOnly { browseDirectory }
                 if !joinedOnly || communities?.joinedIds.isEmpty == false { filters }
                 switch section {
@@ -62,14 +62,18 @@ struct DiscoverView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
         .keyboardDone { searchFocused = false }
         .safeAreaInset(edge: .top, spacing: 0) {
             if opensJoined {
                 SocialSectionBar(title: "Community view", sections: [true, false], selection: $yours) { joined in
-                    Label(joined ? "Joined" : "Browse", systemImage: joined ? "person.badge.checkmark" : "square.grid.2x2")
+                    Label(joined ? "Joined" : "Browse", glyph: joined ? "person.badge.checkmark" : "square.grid.2x2")
                 }
+                .frame(maxWidth: 720).frame(maxWidth: .infinity)
+                .background(slipPalette.background)
             }
         }
         .navigationTitle(opensJoined ? "Community" : "Discover")
@@ -80,6 +84,7 @@ struct DiscoverView: View {
                     NavigationLink {
                         NativeSearchView(api: .init(viewer: api))
                     } label: { Label("Search", systemImage: "magnifyingglass") }
+                    .tint(slipPalette == .color ? Color(rgb: 0xBBD2E9) : slipPalette.accent)
                 }
             }
         }
@@ -157,7 +162,20 @@ struct DiscoverView: View {
 
     private func reloadGroups() { revision += 1 }
 
-    @ViewBuilder private var communityShortcuts: some View {
+    private var communityShortcuts: some View {
+        Group {
+            if opensJoined {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { shortcuts }
+                    VStack(spacing: 8) { shortcuts }
+                }
+            } else {
+                VStack(spacing: 8) { shortcuts }
+            }
+        }
+    }
+
+    @ViewBuilder private var shortcuts: some View {
         if let userID = api.userID {
             NavigationLink {
                 ChannelDirectoryView(api: .init(account: api.account, userID: userID))
@@ -178,13 +196,13 @@ struct DiscoverView: View {
 
     private func shortcut(_ title: String, symbol: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).foregroundStyle(slipPalette.accent).accessibilityHidden(true)
-            Text(title).fixedSize(horizontal: false, vertical: true)
+            SlipGlyph.view(symbol, size: 19).foregroundStyle(slipPalette.accent)
+            Text(title).fixedSize(horizontal: true, vertical: false)
         }
         .font(.subheadline.weight(.semibold))
         .padding(.horizontal, 11)
         .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .background(slipPalette.surface, in: .rect(cornerRadius: 13))
         .contentShape(.rect)
     }
@@ -198,7 +216,7 @@ struct DiscoverView: View {
             NavigationLink {
                 NativeExploreView(api: api)
             } label: {
-                Label("Explore", systemImage: "safari")
+                Label("Explore", glyph: "safari")
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
@@ -217,7 +235,7 @@ struct DiscoverView: View {
 
     private var scoresEntry: some View {
         HStack(spacing: 12) {
-            Image(systemName: "waveform.path").font(.title2.weight(.heavy))
+            SlipGlyph.view("waveform.path", size: 24)
                 .foregroundStyle(slipPalette.accent)
                 .frame(width: 45, height: 45)
                 .background(slipPalette.accent.opacity(0.15), in: .rect(cornerRadius: 12))
@@ -262,8 +280,10 @@ struct DiscoverView: View {
                 }
             }
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").accessibilityHidden(true)
-                TextField("Search \(section.rawValue.lowercased())", text: $search).autocorrectionDisabled()
+                SlipGlyph.view("magnifyingglass", size: 16)
+                let prompt = "Search \(section.rawValue.lowercased())"
+                TextField(prompt, text: $search, prompt: Text(prompt).foregroundStyle(slipPalette.secondaryText))
+                    .autocorrectionDisabled()
                     .focused($searchFocused)
                     .submitLabel(.search)
                     .onSubmit { searchFocused = false }
@@ -287,7 +307,7 @@ struct DiscoverView: View {
         if let userID = api.userID, search.isEmpty, !joinedOnly {
             NavigationLink {
                 CreatorStoreView(api: .init(account: api.account, userID: userID))
-            } label: { Label("Create community", systemImage: "plus.circle") }
+            } label: { Label("Create community", glyph: "plus.circle") }
             .buttonStyle(.bordered)
         }
         if !data.invitations.isEmpty, search.isEmpty {
@@ -308,8 +328,19 @@ struct DiscoverView: View {
         } else if groups.isEmpty {
             ContentUnavailableView("No communities found", systemImage: "person.2")
         }
-        LazyVStack(spacing: 9) {
-            ForEach(groups) { communityLink($0, member: joined.contains($0.id)) }
+        if joinedOnly, !groups.isEmpty {
+            Text("Your communities").font(.headline).accessibilityAddTraits(.isHeader)
+            LazyVStack(spacing: 0) {
+                ForEach(groups) { group in
+                    communityLink(group, member: joined.contains(group.id))
+                    if group.id != groups.last?.id { Divider().padding(.leading, 66) }
+                }
+            }
+            .background(slipPalette.surface, in: .rect(cornerRadius: 15))
+        } else {
+            LazyVStack(spacing: 9) {
+                ForEach(groups) { communityLink($0, member: joined.contains($0.id)) }
+            }
         }
     }
 
@@ -328,12 +359,20 @@ struct DiscoverView: View {
             }
         }
         .buttonStyle(SlipSurgePressStyle())
+        .accessibilityHint(joinedOnly && member ? "Opens rooms" : "")
     }
 
     private func joinedCommunityRow(_ group: DiscoverAPI.Communities.Community) -> some View {
         HStack(spacing: 12) {
-            ResearchArtwork(urls: [group.avatarUrl, group.bannerUrl].compactMap { $0 }, fallback: "person.2.fill", contentMode: .fill, pointSize: 44)
+            Color.clear.overlay {
+                if group.avatarUrl != nil || group.bannerUrl != nil {
+                    ResearchArtwork(urls: [group.avatarUrl, group.bannerUrl].compactMap { $0 }, fallback: "person.2.fill", contentMode: .fill, pointSize: 44)
+                } else {
+                    SlipGlyph.view("person.2.fill", size: 23)
+                }
+            }
                 .frame(width: 44, height: 44)
+                .background(slipPalette.accent.opacity(0.09))
                 .clipShape(.rect(cornerRadius: 12))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -350,7 +389,6 @@ struct DiscoverView: View {
                 .foregroundStyle(.tertiary).accessibilityHidden(true)
         }
         .padding(11)
-        .background(slipPalette.surface, in: .rect(cornerRadius: 14))
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

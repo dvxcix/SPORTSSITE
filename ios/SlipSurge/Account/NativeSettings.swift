@@ -321,9 +321,9 @@ struct NativeSettings: View {
         ZStack(alignment: .bottomLeading) {
             Rectangle().fill(slipPalette.accent.opacity(0.18))
             GeometryReader { geometry in
-                AsyncImage(url: profile.bannerUrl) { image in
-                    image.resizable().scaledToFill().frame(width: geometry.size.width, height: geometry.size.height).clipped()
-                } placeholder: { Color.clear }
+                NativeProfileArtwork(url: profile.bannerUrl, pointSize: geometry.size.width)
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipped()
             }.frame(height: 128)
             NativeMemberAvatar(url: profile.avatarUrl, name: profileName, size: 56, style: profile.ringStyle, color: profile.ringColor)
                 .padding(15)

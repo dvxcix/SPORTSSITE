@@ -19,34 +19,67 @@ enum SlipGlyph: String {
         return Image(filled ? "\(glyph.rawValue)-filled" : glyph.rawValue).renderingMode(.template)
     }
 
-    static func view(_ name: String, size: CGFloat) -> some View {
+    static func view(_ name: String, size: CGFloat) -> SlipGlyphView {
         SlipGlyphView(name: name, size: size)
     }
 }
 
-extension Label where Title == Text, Icon == Image {
+extension Label where Title == Text, Icon == SlipGlyphView {
     init(_ title: String, glyph: String, filled: Bool = false) {
-        self.init(title: { Text(title) }, icon: { SlipGlyph.image(glyph, filled: filled) })
+        self.init(title: { Text(title) }, icon: { SlipGlyphView(name: glyph, filled: filled) })
     }
 }
 
-private struct SlipGlyphView: View {
+struct SlipGlyphView: View {
     let name: String
-    let size: CGFloat
+    var size: CGFloat? = nil
+    var filled = false
     @Environment(\.slipPalette) private var palette
+    @ScaledMetric(relativeTo: .body) private var labelSize = 17.0
 
     var body: some View {
-        let image = SlipGlyph.image(name, filled: palette == .color)
-            .resizable()
-            .scaledToFit()
+        let extent = size ?? labelSize
+        let image = SlipGlyph.image(name, filled: filled)
         Group {
-            if palette == .color {
-                SlipPalette.iconGradient.mask { image }
+            if palette == .color, let artwork = Self.artwork[name] {
+                Text(artwork).font(.system(size: extent * 0.93)).fixedSize()
+            } else if size != nil {
+                image.resizable().scaledToFit().symbolRenderingMode(palette == .color ? .multicolor : .monochrome)
             } else {
-                image
+                image.symbolRenderingMode(palette == .color ? .multicolor : .monochrome)
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
+
+    private static let artwork: [String: String] = [
+        SlipGlyph.feed.rawValue: "📰",
+        SlipGlyph.research.rawValue: "📊",
+        SlipGlyph.community.rawValue: "👥",
+        SlipGlyph.inbox.rawValue: "📬",
+        SlipGlyph.you.rawValue: "👤",
+        SlipGlyph.oddsBoard.rawValue: "📋",
+        SlipGlyph.mismatch.rawValue: "🎯",
+        SlipGlyph.cheatsheets.rawValue: "📝",
+        SlipGlyph.slateEdge.rawValue: "🧭",
+        SlipGlyph.compareBooks.rawValue: "⚖️",
+        SlipGlyph.firstBasket.rawValue: "🏀",
+        SlipGlyph.marketStory.rawValue: "📈",
+        "football": "🏈", "basketball": "🏀", "baseball": "⚾️", "sportscourt": "🏟️",
+        "bell": "🔔", "bubble.left.and.bubble.right": "💬", "bubble.left": "💬", "text.bubble": "💬",
+        "storefront": "🏪", "storefront.fill": "🏪", "square.grid.2x2": "🗂️", "list.clipboard": "📋",
+        "person.badge.checkmark": "🤝", "person.crop.circle.badge.plus": "🌱", "person.2": "👥", "person.2.fill": "👥",
+        "calendar": "📅", "tray": "📥", "square.and.pencil": "📝", "safari": "🧭",
+        "suitcase": "💼", "bookmark": "🔖", "trophy": "🏆", "ticket": "🎟️", "photo": "🖼️",
+        "photo.on.rectangle": "🖼️", "play.rectangle": "🎞️", "face.smiling": "🙂", "number": "#️⃣",
+        "megaphone": "📣", "dot.radiowaves.left.and.right": "📡", "star.fill": "⭐️", "pin.fill": "📌",
+        "person.text.rectangle": "🪪", "clock.arrow.circlepath": "🕒", "paintpalette": "🎨", "paintpalette.fill": "🎨",
+        "sun.max": "☀️", "moon": "🌙", "person.crop.circle.badge.checkmark": "🪪", "lock": "🔒",
+        "gearshape": "⚙️", "gearshape.fill": "⚙️", "lock.fill": "🔒", "mappin": "📍",
+        "person.badge.plus": "👋", "heart": "❤️", "cross.case.fill": "🩹", "chart.line.uptrend.xyaxis": "📈",
+        "arrow.left.arrow.right": "🔁", "arrow.2.squarepath": "🔁", "at": "📣", "checkmark.seal": "✅",
+        "hand.raised.fill": "✋", "person.crop.square": "🪪", "chart.bar.xaxis": "📊",
+        "magnifyingglass": "🔍", "whistle": "📣", "camera": "📷", "paperplane.fill": "✈️"
+    ]
 }

@@ -18,6 +18,10 @@ enum NativeGIFSource {
     static func canPlay(_ url: URL) -> Bool {
         url.pathExtension.lowercased() == "gif" && (isProvider(url) || FeedPostCard.allowedMedia(url))
     }
+
+    static func canPlayProfileArtwork(_ url: URL) -> Bool {
+        ["gif", "webp", "apng"].contains(url.pathExtension.lowercased()) && FeedPostCard.allowedMedia(url)
+    }
 }
 
 struct NativeGIFPlayback: View {
@@ -112,11 +116,16 @@ struct NativeGIFPlayback: View {
         return image
     }
 
-    nonisolated private static func imageData(_ url: URL, limit: Int) async throws -> Data {
-        guard NativeGIFSource.canPlay(url) else { throw URLError(.unsupportedURL) }
+    nonisolated static func profileArtwork(_ url: URL, pixels: Int) async throws -> Animation {
+        try await decode(imageData(url, limit: byteLimit, profileArtwork: true), url: url, frameSize: pixels, profileArtwork: true)
+    }
+
+    nonisolated private static func imageData(_ url: URL, limit: Int, profileArtwork: Bool = false) async throws -> Data {
+        let allowed = profileArtwork ? NativeGIFSource.canPlayProfileArtwork : NativeGIFSource.canPlay
+        guard allowed(url) else { throw URLError(.unsupportedURL) }
         let (body, response) = try await session.bytes(from: url)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200,
-              let resolved = response.url, NativeGIFSource.canPlay(resolved),
+              let resolved = response.url, allowed(resolved),
               response.expectedContentLength <= Int64(limit) else { throw URLError(.badServerResponse) }
         var data = Data()
         if response.expectedContentLength > 0 { data.reserveCapacity(Int(response.expectedContentLength)) }
@@ -128,11 +137,14 @@ struct NativeGIFPlayback: View {
         return data
     }
 
-    nonisolated private static func decode(_ data: Data, url: URL, frameSize: Int = 320) throws -> Animation {
+    nonisolated private static func decode(_ data: Data, url: URL, frameSize: Int = 320, profileArtwork: Bool = false) throws -> Animation {
+        let allowedTypes = profileArtwork ? ["com.compuserve.gif", "org.webmproject.webp", "public.png"] : ["com.compuserve.gif"]
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              CGImageSourceGetType(source) as String? == "com.compuserve.gif" else { throw URLError(.cannotDecodeContentData) }
+              let type = CGImageSourceGetType(source) as String?, allowedTypes.contains(type) else {
+            throw URLError(.cannotDecodeContentData)
+        }
         let count = CGImageSourceGetCount(source)
-        guard count > 0 else { throw URLError(.cannotDecodeContentData) }
+        guard count >= (profileArtwork ? 2 : 1) else { throw URLError(.cannotDecodeContentData) }
         let stride = max(1, Int(ceil(Double(count) / 100)))
         let maxFrameWidth = min(frameSize, Int(sqrt(3_000_000 / Double(min(100, count)))))
         let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: maxFrameWidth,
@@ -151,8 +163,15 @@ struct NativeGIFPlayback: View {
 
     nonisolated private static func delay(_ source: CGImageSource, index: Int) -> Double {
         let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
-        let metadata = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
-        let measured = (metadata?[kCGImagePropertyGIFUnclampedDelayTime] as? Double) ?? (metadata?[kCGImagePropertyGIFDelayTime] as? Double)
+        let measured: Double?
+        if let metadata = properties?[kCGImagePropertyWebPDictionary] as? [CFString: Any] {
+            measured = (metadata[kCGImagePropertyWebPUnclampedDelayTime] as? Double) ?? (metadata[kCGImagePropertyWebPDelayTime] as? Double)
+        } else if let metadata = properties?[kCGImagePropertyPNGDictionary] as? [CFString: Any] {
+            measured = (metadata[kCGImagePropertyAPNGUnclampedDelayTime] as? Double) ?? (metadata[kCGImagePropertyAPNGDelayTime] as? Double)
+        } else {
+            let metadata = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+            measured = (metadata?[kCGImagePropertyGIFUnclampedDelayTime] as? Double) ?? (metadata?[kCGImagePropertyGIFDelayTime] as? Double)
+        }
         if let measured, measured.isFinite, measured >= 0.02 { return min(60, measured) }
         return 0.1
     }
@@ -160,13 +179,14 @@ struct NativeGIFPlayback: View {
     private final class Redirects: NSObject, URLSessionTaskDelegate {
         nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
             newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
-            completionHandler(request.url.map(NativeGIFSource.canPlay) == true ? request : nil)
+            completionHandler(request.url.map(NativeGIFSource.canPlayProfileArtwork) == true ? request : nil)
         }
     }
 
-    private struct AnimatedLayer: UIViewRepresentable {
+    struct AnimatedLayer: UIViewRepresentable {
         let clip: Animation
         let playing: Bool
+        var fills = false
 
         final class Coordinator {
             var url: URL?
@@ -177,7 +197,7 @@ struct NativeGIFPlayback: View {
 
         func makeUIView(context: Context) -> UIView {
             let view = UIView()
-            view.layer.contentsGravity = .resizeAspect
+            view.layer.contentsGravity = fills ? .resizeAspectFill : .resizeAspect
             view.clipsToBounds = true
             return view
         }
@@ -198,7 +218,7 @@ struct NativeGIFPlayback: View {
                 layer.beginTime = 0
                 layer.contents = clip.frames.first?.image
             }
-            if playing, layer.animation(forKey: key) == nil, clip.frames.count > 1, let first = clip.frames.first {
+            if playing, layer.animation(forKey: key) == nil, clip.frames.count > 1 {
                 let schedule = CAKeyframeAnimation(keyPath: "contents")
                 let duration = clip.frames.reduce(0) { $0 + $1.duration }
                 var elapsed = 0.0
@@ -206,7 +226,7 @@ struct NativeGIFPlayback: View {
                     defer { elapsed += frame.duration }
                     return NSNumber(value: elapsed / duration)
                 } + [1]
-                schedule.values = clip.frames.map(\.image) + [first.image]
+                schedule.values = clip.frames.map(\.image)
                 schedule.calculationMode = .discrete
                 schedule.duration = duration
                 schedule.repeatCount = .infinity

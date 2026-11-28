@@ -4,13 +4,14 @@ struct MessagesView: View {
     let api: MessagesAPI
     var startsComposing = false
     var inInbox = false
+    var inboxQuery: Binding<String>? = nil
     var initialInbox: (() -> MessageInbox?)? = nil
     var sharedInbox: InboxUnread? = nil
     var onUnreadChange: (Int) -> Void = { _ in }
     @Environment(\.slipPalette) private var slipPalette
     @State private var inbox: MessageInbox?
     @State private var error: (any Error)?
-    @State private var query = ""
+    @State private var localQuery = ""
     @State private var showingRequests = false
     @State private var revision = 0
     @State private var composing = false
@@ -18,6 +19,9 @@ struct MessagesView: View {
     @State private var pending = Set<UUID>()
     @State private var actionError = false
     @State private var activeRequest: UUID?
+    @FocusState private var searching: Bool
+    private var search: Binding<String> { inboxQuery ?? $localQuery }
+    private var query: String { search.wrappedValue }
 
     private enum Conversation: Identifiable {
         case direct(MessageInbox.Direct)
@@ -39,30 +43,18 @@ struct MessagesView: View {
     }
 
     var body: some View {
-        List {
-            if let inbox {
-                if error != nil {
-                    Button("Couldn’t refresh messages. Retry", systemImage: "arrow.clockwise") { revision += 1 }
-                        .font(.subheadline)
-                        .frame(minHeight: 44)
-                        .listRowBackground(slipPalette.surface)
-                }
-                if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { requestsEntry(inbox) }
-                conversations(inbox)
-            } else {
-                ResearchToolMessage(title: "Messages couldn’t load", error: error, loadingLabel: "Loading conversations") { revision += 1 }
-                    .listRowBackground(slipPalette.surface)
-            }
-        }
-        .listStyle(.plain)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search conversations")
+        searchContent
         .scrollDismissesKeyboard(.interactively)
+        .keyboardDone { searching = false }
         .navigationTitle(inInbox ? "Inbox" : "Messages")
         .scrollContentBackground(.hidden)
-        .background(slipPalette.surface)
+        .background(inInbox ? slipPalette.background : slipPalette.surface)
         .foregroundStyle(slipPalette.text)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { Button("New message", systemImage: "square.and.pencil") { composing = true } }
+            ToolbarItem(placement: .primaryAction) {
+                Button("New message", systemImage: "square.and.pencil") { composing = true }
+                    .tint(slipPalette == .color ? Color(rgb: 0xF3D59D) : slipPalette.accent)
+            }
         }
         .sheet(isPresented: $composing) {
             MessageRecipientsView(api: api) { destination in
@@ -91,13 +83,65 @@ struct MessagesView: View {
         .alert("Request couldn’t be updated", isPresented: $actionError) { Button("OK", role: .cancel) {} }
     }
 
+    @ViewBuilder private var searchContent: some View {
+        if inInbox {
+            messageList
+        } else {
+            messageList.searchable(text: search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search conversations")
+        }
+    }
+
+    private var messageList: some View {
+        List {
+            if inInbox { inboxSearch }
+            if let inbox {
+                if error != nil {
+                    Button("Couldn’t refresh messages. Retry", systemImage: "arrow.clockwise") { revision += 1 }
+                        .font(.subheadline)
+                        .frame(minHeight: 44)
+                        .listRowBackground(slipPalette.surface)
+                }
+                if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { requestsEntry(inbox) }
+                conversations(inbox)
+            } else {
+                ResearchToolMessage(title: "Messages couldn’t load", error: error, loadingLabel: "Loading conversations") { revision += 1 }
+                    .listRowBackground(slipPalette.surface)
+            }
+        }
+        .listStyle(.plain)
+    }
+
+    private var inboxSearch: some View {
+        HStack(spacing: 8) {
+            SlipGlyph.view("magnifyingglass", size: 16).foregroundStyle(slipPalette.secondaryText)
+            TextField("Search conversations", text: search,
+                prompt: Text("Search conversations").foregroundStyle(slipPalette.secondaryText))
+                .autocorrectionDisabled()
+                .focused($searching)
+                .submitLabel(.search)
+                .onSubmit { searching = false }
+            if !query.isEmpty {
+                Button("Clear search", systemImage: "xmark.circle.fill") { search.wrappedValue = "" }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(slipPalette.secondaryText)
+                    .frame(width: 44, height: 44)
+            }
+        }
+        .padding(.leading, 12).padding(.trailing, query.isEmpty ? 12 : 0)
+        .frame(minHeight: 44)
+        .background(slipPalette.surface, in: .rect(cornerRadius: 12))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+
     private func requestsEntry(_ inbox: MessageInbox) -> some View {
         let count = inbox.conversations.filter(\.isRequest).count
         return Button {
             showingRequests = true
         } label: {
             HStack(spacing: 10) {
-                Label("Message requests", systemImage: "tray")
+                Label("Message requests", glyph: "tray")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if count > 0 { Text(count.formatted()).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }

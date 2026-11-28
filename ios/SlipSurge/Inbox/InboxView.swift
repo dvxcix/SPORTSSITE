@@ -23,6 +23,8 @@ struct InboxView: View {
     private var scheme: ColorScheme { slipPalette.colorScheme }
     @State private var openedDestination: ActivityNotification.Destination?
     @State private var problem: NotificationProblem?
+    @State private var activityFilter = ActivityView.Filter.all
+    @State private var messageQuery = ""
 
     private enum NotificationProblem: String, Identifiable {
         case unavailable = "This notification is no longer available."
@@ -42,6 +44,8 @@ struct InboxView: View {
 
     var body: some View {
         content
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
             .navigationTitle("Inbox")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .top, spacing: 0) { sectionPicker }
@@ -90,19 +94,19 @@ struct InboxView: View {
         if let memberID = account.memberID {
             switch section {
             case .activity:
-                ActivityView(api: .init(account: account, userID: memberID), inInbox: true,
+                ActivityView(api: .init(account: account, userID: memberID), inInbox: true, selection: $activityFilter,
                     initialActivity: { unread.recentActivity(for: memberID) }, sharedInbox: unread) {
                     update(.activity, count: $0, memberID: memberID)
                 }
             case .messages:
-                MessagesView(api: .init(account: account, userID: memberID), inInbox: true,
+                MessagesView(api: .init(account: account, userID: memberID), inInbox: true, inboxQuery: $messageQuery,
                     initialInbox: { unread.recentMessages(for: memberID) }, sharedInbox: unread) {
                     update(.messages, count: $0, memberID: memberID)
                 }
             }
         } else {
             ContentUnavailableView {
-                Label(section == .activity ? "See your activity" : "Start a conversation", systemImage: section.symbol)
+                Label(section == .activity ? "See your activity" : "Start a conversation", glyph: section.symbol)
             } description: {
                 Text(section == .activity ? "Sign in to see replies, mentions and updates." : "Sign in to send and receive messages.")
             } actions: {
@@ -128,6 +132,8 @@ struct InboxView: View {
             .accessibilityElement(children: .combine)
             .accessibilityValue(count > 0 ? "\(count.formatted()) unread" : "")
         }
+        .frame(maxWidth: 720).frame(maxWidth: .infinity)
+        .background(slipPalette.background)
     }
 
     private func update(_ section: InboxSection, count: Int, memberID: UUID) {

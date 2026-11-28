@@ -70,8 +70,7 @@ struct FeedPostCard: View {
     private var authorLabel: some View {
         HStack(spacing: 10) {
             NativeMemberAvatar(url: post.author?.avatar, name: post.author?.displayName ?? post.author?.username ?? "Member",
-                size: 36, style: post.author?.avatarRingStyle, color: post.author?.avatarRingColor, tone: post.author?.avatarTone,
-                animated: post.author?.avatarRingStyle != AvatarArtwork.Ring.surge.rawValue)
+                size: 36, style: post.author?.avatarRingStyle, color: post.author?.avatarRingColor, tone: post.author?.avatarTone)
             VStack(alignment: .leading, spacing: 2) {
                 if let author = post.author {
                     HStack(spacing: 5) {
