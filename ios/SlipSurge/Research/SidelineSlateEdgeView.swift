@@ -99,15 +99,15 @@ struct SidelineSlateEdgeView: View {
         }.sorted { rank($0) > rank($1) }
 
         if let missing = data.unavailableGames, !missing.isEmpty {
-            Label("Pregame research unavailable for \(missing.count) matchups.", systemImage: "clock")
+            Label("Pregame research unavailable for \(missing.count) matchups.", slipSymbol: "clock")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if let legacy = data.legacyUnverifiedGames, !legacy.isEmpty {
-            Label("Some ranks were withheld because their original inputs couldn’t be verified.", systemImage: "info.circle")
+            Label("Some ranks were withheld because their original inputs couldn’t be verified.", slipSymbol: "info.circle")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if visible.isEmpty {
-            ContentUnavailableView("No Slate Edge rows for these filters", systemImage: "chart.bar.xaxis")
+            SlipEmptyState("No Slate Edge rows for these filters", slipSymbol: "chart.bar.xaxis")
         } else {
             LazyVStack(spacing: 9) {
                 ForEach(visible) { row in
@@ -142,7 +142,7 @@ struct SidelineSlateEdgeView: View {
                 .init(label: "Book gap", text: ResearchFormat.decimal(offer.bookGap))
             ])
             if let value = savedAt.flatMap(SidelineBoard.timestamp) {
-                Label("Pregame snapshot \(value.formatted(date: .abbreviated, time: .shortened))", systemImage: "clock")
+                Label("Pregame snapshot \(value.formatted(date: .abbreviated, time: .shortened))", slipSymbol: "clock")
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }

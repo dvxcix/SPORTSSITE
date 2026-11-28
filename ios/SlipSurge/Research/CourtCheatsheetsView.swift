@@ -164,10 +164,10 @@ struct CourtCheatsheetsView: View {
                 && (search.isEmpty || "\(player.firstName) \(player.lastName)".localizedCaseInsensitiveContains(search))
         }.sorted { rank($0) > rank($1) }
         if !data.complete {
-            Label("Some research inputs are unavailable.", systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+            Label("Some research inputs are unavailable.", slipSymbol: "info.circle").font(.caption).foregroundStyle(.secondary)
         }
         if rows.isEmpty {
-            ContentUnavailableView("No Cheatsheet rows for these filters", systemImage: "tablecells")
+            SlipEmptyState("No Cheatsheet rows for these filters", slipSymbol: "tablecells")
         } else {
             LazyVStack(spacing: 9) {
                 ForEach(rows) { row in
@@ -204,7 +204,7 @@ struct CourtCheatsheetsView: View {
                         portraits: player.headshot.map { [$0] } ?? [], teamLogo: player.team.logo,
                         primary: colors.primary, secondary: colors.secondary)
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    SlipSymbol("chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
             }

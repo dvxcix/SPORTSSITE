@@ -154,7 +154,7 @@ struct NativeOnboarding: View {
         .toolbar {
             if stepIndex > 0 {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Previous step", systemImage: "chevron.backward") { navigate(to: stepIndex - 1) }
+                    Button("Previous step", systemImage: "chevron.backward") { navigate(to: stepIndex - 1) }.slipNativeIcon("chevron.backward")
                         .labelStyle(.iconOnly)
                         .disabled(busy)
                 }
@@ -170,7 +170,7 @@ struct NativeOnboarding: View {
             ProgressView(value: Double(stepIndex + 1), total: Double(Step.allCases.count))
                 .accessibilityLabel("Setup progress")
                 .accessibilityValue("Step \(stepIndex + 1) of \(Step.allCases.count)")
-            Image(systemName: step.icon)
+            SlipSymbol(step.icon)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(slipPalette.accent)
                 .frame(width: 50, height: 50)
@@ -274,7 +274,7 @@ struct NativeOnboarding: View {
                 if let logo { ResearchArtwork(urls: [logo], fallback: "shield").frame(width: 22, height: 22) }
                 Text(label).font(.caption.weight(.semibold))
                 Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark").font(.caption.weight(.bold)).accessibilityHidden(true) }
+                if selected { SlipSymbol("checkmark").font(.caption.weight(.bold)).accessibilityHidden(true) }
             }
             .padding(.horizontal, 8)
             .frame(minHeight: 44)

@@ -75,7 +75,7 @@ struct AdminSocialPlatformsView: View {
         List {
             if let platforms {
                 if let feedback { Text(feedback).font(.subheadline).foregroundStyle(.orange) }
-                if platforms.isEmpty { ContentUnavailableView("No platforms yet", systemImage: "at") }
+                if platforms.isEmpty { SlipEmptyState("No platforms yet", slipSymbol: "at") }
                 ForEach(platforms) { platform in
                     Button { feedback = nil; editor = Editor(platform: platform) } label: {
                         HStack(spacing: 10) {
@@ -87,9 +87,9 @@ struct AdminSocialPlatformsView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         }.contentShape(.rect)
-                    }.buttonStyle(.plain)
+                    }.slipNativeIcon("chevron.right").buttonStyle(.plain)
                     .swipeActions {
-                        Button("Delete", systemImage: "trash", role: .destructive) { feedback = nil; deletion = platform }
+                        Button("Delete", systemImage: "trash", role: .destructive) { feedback = nil; deletion = platform }.slipNativeIcon("trash")
                     }
                 }
             } else {
@@ -103,7 +103,7 @@ struct AdminSocialPlatformsView: View {
         .toolbar {
             if platforms != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New platform", systemImage: "plus") { feedback = nil; editor = Editor() }.labelStyle(.iconOnly)
+                    Button("New platform", systemImage: "plus") { feedback = nil; editor = Editor() }.slipNativeIcon("plus").labelStyle(.iconOnly)
                 }
             }
         }

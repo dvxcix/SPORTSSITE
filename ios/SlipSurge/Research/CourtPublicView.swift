@@ -65,7 +65,7 @@ struct CourtPublicView: View {
                 if let snapshot = captures.captures.first?.snapshot {
                     cards(snapshot, prior: captures.captures.dropFirst().first?.snapshot)
                 } else {
-                    ContentUnavailableView("No public activity recorded", systemImage: "person.2")
+                    SlipEmptyState("No public activity recorded", slipSymbol: "person.2")
                 }
             } else {
                 ResearchToolMessage(title: "Public activity couldn’t load", error: error) { retry += 1 }
@@ -123,7 +123,7 @@ struct CourtPublicView: View {
             Text("Game results are incomplete.").font(.caption).foregroundStyle(.secondary)
         }
         if rows.isEmpty {
-            ContentUnavailableView("No activity matches these filters", systemImage: "person.2")
+            SlipEmptyState("No activity matches these filters", slipSymbol: "person.2")
         }
         LazyVStack(spacing: 9) {
             ForEach(rows) { row in

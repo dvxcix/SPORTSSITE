@@ -26,7 +26,7 @@ struct DugoutProfilePitchView: View {
         Group {
             if let payload {
                 if payload.rows.isEmpty {
-                    ContentUnavailableView(kind == .spray ? "No recorded batted balls" : "No recorded pitches", systemImage: "baseball")
+                    SlipEmptyState(kind == .spray ? "No recorded batted balls" : "No recorded pitches", slipSymbol: "baseball")
                 } else if kind == .spray {
                     DugoutProfileSprayChart(profile: profile, log: payload)
                 } else {
@@ -136,7 +136,7 @@ struct DugoutProfilePitchView: View {
                     } label: {
                         if pitch == "all" { Label("All pitch types", systemImage: "chevron.up.chevron.down") }
                         else { DugoutProfilePitchBadge(pitch: profile.pitch(pitch)) }
-                    }
+                    }.slipNativeIcon("chevron.up.chevron.down")
                 }
                 Picker(kind == .batting ? "Pitcher hand" : "Batter hand", selection: $hand) {
                     Text("Both hands").tag("all")
@@ -188,7 +188,7 @@ struct DugoutProfilePitchView: View {
                 ForEach(metrics) { Text($0.label).tag($0.id) }
             }
             Toggle("Ascending", isOn: $ascending)
-        } label: { Label("Sort pitches", systemImage: "arrow.up.arrow.down") }
+        } label: { Label("Sort pitches", systemImage: "arrow.up.arrow.down") }.slipNativeIcon("arrow.up.arrow.down")
         ForEach(ordered(lines), id: \.self) { code in
             if let line = lines[code] {
                 DisclosureGroup {
@@ -235,10 +235,10 @@ struct DugoutProfilePitchView: View {
                 HStack {
                     DatePicker(title, selection: Binding(get: { date ?? value }, set: { date = $0 }), displayedComponents: .date)
                         .environment(\.timeZone, SlateDate.zone)
-                    Button("Clear \(title.lowercased()) date", systemImage: "xmark.circle") { date = nil }.labelStyle(.iconOnly)
+                    Button("Clear \(title.lowercased()) date", slipSymbol: "xmark.circle") { date = nil }.labelStyle(.iconOnly)
                 }
             } else {
-                Button("Add \(title.lowercased()) date", systemImage: "calendar.badge.plus") { date = .now }
+                Button("Add \(title.lowercased()) date", slipSymbol: "calendar.badge.plus") { date = .now }
             }
         }
     }

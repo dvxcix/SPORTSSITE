@@ -30,7 +30,7 @@ struct NflPlayDiagram: View {
                 }
                 Spacer(minLength: 6)
                 if let field, field.yards != 0, !reduceMotion {
-                    Button("Replay", systemImage: "play.fill") { replay += 1 }
+                    Button("Replay", slipSymbol: "play.fill") { replay += 1 }
                         .font(.caption.bold())
                         .buttonStyle(.bordered).buttonBorderShape(.capsule)
                         .frame(minHeight: 44)

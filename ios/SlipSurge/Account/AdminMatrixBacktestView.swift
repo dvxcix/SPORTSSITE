@@ -100,15 +100,15 @@ struct AdminMatrixBacktestView: View {
         .disabled(running)
         Section {
             if availability.paused {
-                Label("MLB backtesting is paused for the off-season.", systemImage: "pause.circle")
+                Label("MLB backtesting is paused for the off-season.", slipSymbol: "pause.circle")
                     .font(.subheadline).foregroundStyle(.secondary)
             } else if running {
                 ProgressView("Running backtest")
             } else {
-                Button("Run backtest", systemImage: "chart.line.uptrend.xyaxis") { Task { await run() } }
+                Button("Run backtest", slipSymbol: "chart.line.uptrend.xyaxis") { Task { await run() } }
                     .disabled(!canRun)
             }
-            if let error { Label(error, systemImage: "exclamationmark.circle").font(.footnote) }
+            if let error { Label(error, slipSymbol: "exclamationmark.circle").font(.footnote) }
         }
     }
 
@@ -172,7 +172,7 @@ struct AdminMatrixBacktestView: View {
             Text("Flagged by the Matrix").font(.footnote.weight(.semibold))
             if game.winners.isEmpty { Text("No players flagged").font(.caption).foregroundStyle(.secondary) }
             ForEach(Array(game.winners.enumerated()), id: \.offset) { _, player in
-                Label("\(player.name) · \(player.team)", systemImage: player.hit ? "checkmark.circle.fill" : "xmark.circle")
+                Label("\(player.name) · \(player.team)", slipSymbol: player.hit ? "checkmark.circle.fill" : "xmark.circle")
                     .font(.caption).foregroundStyle(player.hit ? Color.green : Color.red)
                     .accessibilityValue(player.hit ? "Hit" : "False positive")
             }

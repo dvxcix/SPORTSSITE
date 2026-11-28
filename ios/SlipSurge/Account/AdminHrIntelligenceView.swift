@@ -129,13 +129,13 @@ struct AdminHrIntelligenceView: View {
                     DatePicker("Slate date", selection: $date, displayedComponents: .date).environment(\.timeZone, SlateDate.zone)
                         .disabled(loading)
                     if availability.paused {
-                        Label("MLB analysis is paused for the off-season.", systemImage: "pause.circle").foregroundStyle(.secondary)
+                        Label("MLB analysis is paused for the off-season.", slipSymbol: "pause.circle").foregroundStyle(.secondary)
                     } else if loading {
                         ProgressView("Analyzing slate")
                     } else {
-                        Button("Analyze full slate", systemImage: "chart.bar.xaxis") { Task { await analyze() } }
+                        Button("Analyze full slate", slipSymbol: "chart.bar.xaxis") { Task { await analyze() } }
                     }
-                    if let error { Label(error, systemImage: "exclamationmark.triangle").font(.footnote) }
+                    if let error { Label(error, slipSymbol: "exclamationmark.triangle").font(.footnote) }
                 }
             } else {
                 ResearchToolMessage(title: "HR Intelligence couldn’t load", error: availabilityError) { retry += 1 }
@@ -153,7 +153,7 @@ struct AdminHrIntelligenceView: View {
 
     @ViewBuilder private func slate(_ data: HrIntelSlate) -> some View {
         if data.games.isEmpty {
-            ContentUnavailableView("No games found", systemImage: "baseball", description: Text("Choose another slate date."))
+            SlipEmptyState("No games found", slipSymbol: "baseball", description: Text("Choose another slate date."))
         } else {
             Section {
                 ResearchArtworkPicker(title: "Select game", options: data.games.map { game in
@@ -218,7 +218,7 @@ private struct HrIntelGameBoard: View {
         if let warnings = game.warnings, !warnings.isEmpty {
             Section {
                 ForEach(warnings, id: \.self) { warning in
-                    Label(warning, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
+                    Label(warning, slipSymbol: "exclamationmark.triangle").font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
@@ -235,7 +235,7 @@ private struct HrIntelGameBoard: View {
                 else if let first = validation.firstHrName { LabeledContent("First home run", value: first) }
                 ForEach(game.pair) { player in
                     let homered = game.homerIDs.contains(player.id)
-                    Label(player.name, systemImage: homered ? "checkmark.circle.fill" : "xmark.circle")
+                    Label(player.name, slipSymbol: homered ? "checkmark.circle.fill" : "xmark.circle")
                         .foregroundStyle(homered ? Color.green : Color.red)
                         .accessibilityValue(homered ? "Home run" : "No home run")
                 }
@@ -274,7 +274,7 @@ private struct HrIntelGameBoard: View {
 
     @ViewBuilder private func recommendation(id: Int?, title: String, score: Double?, icon: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            LabeledContent { Text(metric(score)) } label: { Label(title, systemImage: icon) }
+            LabeledContent { Text(metric(score)) } label: { Label(title, slipSymbol: icon) }
                 .font(.subheadline.weight(.semibold))
             if let player = game.players.first(where: { $0.id == id }) {
                 identity(player)
@@ -297,7 +297,7 @@ private struct HrIntelGameBoard: View {
                 Section(player.name) {
                     HrIntelPlayerIdentity(name: player.name, detail: player.firstHr ? "First home run" : player.team,
                         photo: player.headshot, logo: player.teamLogo, colors: player.teamColors)
-                    if player.grandSlam { Label("Grand slam", systemImage: "star.fill") }
+                    if player.grandSlam { Label("Grand slam", slipSymbol: "star.fill") }
                     if player.hits == nil {
                         Text("Box score unavailable").foregroundStyle(.secondary)
                     } else {
@@ -311,8 +311,8 @@ private struct HrIntelGameBoard: View {
                     LabeledContent("RBI on largest home run", value: player.maxHrSwingRbi.formatted())
                     if player.additionalHit == true { Text("Additional hit recorded") }
                     if player.onlyHitWasHr == true { Text("Homer was the only hit") }
-                    if !player.cashedMarkets.isEmpty { Label(player.cashedMarkets.joined(separator: " · "), systemImage: "checkmark.circle") }
-                    if !player.missedMarkets.isEmpty { Label(player.missedMarkets.joined(separator: " · "), systemImage: "xmark.circle") }
+                    if !player.cashedMarkets.isEmpty { Label(player.cashedMarkets.joined(separator: " · "), slipSymbol: "checkmark.circle") }
+                    if !player.missedMarkets.isEmpty { Label(player.missedMarkets.joined(separator: " · "), slipSymbol: "xmark.circle") }
                 }
             }
         }

@@ -112,7 +112,7 @@ struct AdminMlbArchiveView: View {
             }), displayedComponents: .date)
             .environment(\.timeZone, SlateDate.zone)
             if let latest = archive?.latestDate, latest != archive?.date {
-                Button("Latest archived slate", systemImage: "calendar.badge.clock") { selection = .init(date: latest) }
+                Button("Latest archived slate", slipSymbol: "calendar.badge.clock") { selection = .init(date: latest) }
             }
             if let archive, !archive.games.isEmpty {
                 ResearchArtworkPicker(title: "Saved games", options: archive.games.map(\.option), selection: Binding(get: {
@@ -137,7 +137,7 @@ struct AdminMlbArchiveView: View {
 
     @ViewBuilder private func observations(_ data: Archive) -> some View {
         if data.games.isEmpty {
-            ContentUnavailableView("No archived games", systemImage: "calendar", description: Text("Choose a date with a saved pregame slate."))
+            SlipEmptyState("No archived games", slipSymbol: "calendar", description: Text("Choose a date with a saved pregame slate."))
         } else if let cutoff = data.cutoff {
             Section {
                 LabeledContent("Saved pregame cutoff", value: timestamp(cutoff))
@@ -161,7 +161,7 @@ struct AdminMlbArchiveView: View {
             }
             quotes(data)
         } else {
-            ContentUnavailableView("Saved cutoff unavailable", systemImage: "clock.badge.xmark",
+            SlipEmptyState("Saved cutoff unavailable", slipSymbol: "clock.badge.xmark",
                 description: Text("This game has no verified pregame cutoff in the archive."))
         }
     }
@@ -235,7 +235,7 @@ struct AdminMlbArchiveView: View {
                         Text(verbatim: content).font(.caption.monospaced()).textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
-                        ContentUnavailableView("Snapshot is too large to display", systemImage: "doc.text.magnifyingglass")
+                        SlipEmptyState("Snapshot is too large to display", slipSymbol: "doc.text.magnifyingglass")
                     }
                 }
                 .padding(14)

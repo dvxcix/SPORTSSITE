@@ -74,7 +74,7 @@ struct NativeLinkedSiteView: View {
                         if let feed = URL(string: "slipsurge-app://site/feed?refresh=stories") { openURL(feed) }
                     }
                 } else {
-                    ContentUnavailableView(page.enabled ? "Basic access required" : "Stories unavailable", systemImage: "lock")
+                    SlipEmptyState(page.enabled ? "Basic access required" : "Stories unavailable", slipSymbol: "lock")
                 }
             }
         case .community(let slug, let section): linkedCommunity(slug, section: section)
@@ -255,13 +255,13 @@ private struct NativeLinkLookup<Value, Destination: View>: View {
     @ViewBuilder private var placeholder: some View {
         switch (error as? SlipSurgeHTTP.Status)?.code {
         case 401, 403:
-            ContentUnavailableView("Access required", systemImage: "lock")
+            SlipEmptyState("Access required", slipSymbol: "lock")
         case 404:
-            ContentUnavailableView("Link unavailable", systemImage: "link.badge.plus")
+            SlipEmptyState("Link unavailable", slipSymbol: "link.badge.plus")
         default:
             if error != nil {
                 ContentUnavailableView {
-                    Label("Link couldn’t load", systemImage: "exclamationmark.circle")
+                    Label("Link couldn’t load", slipSymbol: "exclamationmark.circle")
                 } actions: {
                     Button("Retry") { revision += 1 }
                 }

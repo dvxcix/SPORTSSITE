@@ -57,7 +57,7 @@ struct CommunityPageEditor: View {
                 }
                 Section("Visibility") { Toggle("Published", isOn: $draft.published) }
                 Section {
-                    Button("Delete page", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                    Button("Delete page", systemImage: "trash", role: .destructive) { confirmingDelete = true }.slipNativeIcon("trash")
                 }
             }
             if let issue { Section { Text(issue).font(.subheadline).foregroundStyle(.secondary) } }

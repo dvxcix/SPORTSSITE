@@ -18,10 +18,10 @@ struct ArticlesView: View {
                 if let entries {
                     if entries.isEmpty {
                         ContentUnavailableView {
-                            Label(mine ? "Your library is empty" : "No articles yet", systemImage: "book.closed")
+                            Label(mine ? "Your library is empty" : "No articles yet", slipSymbol: "book.closed")
                         } actions: {
-                            Button("Write an article", systemImage: "square.and.pencil") { editor = true }
-                                .buttonStyle(.borderedProminent)
+                            Button("Write an article", slipSymbol: "square.and.pencil") { editor = true }
+                                .buttonStyle(.borderedProminent).slipFilledControlIcon()
                         }
                     }
                     ForEach(entries) { entry in
@@ -42,7 +42,7 @@ struct ArticlesView: View {
                 } else if let gate = CommunityMembershipNotice.Requirement(issue) {
                     CommunityMembershipNotice(requirement: gate, subject: "Articles", account: api.viewer.account)
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Articles are currently unavailable", systemImage: "book.closed")
+                    SlipEmptyState("Articles are currently unavailable", slipSymbol: "book.closed")
                 } else {
                     ResearchToolMessage(title: "Articles couldn’t load", error: issue) { revision += 1 }
                 }
@@ -60,9 +60,9 @@ struct ArticlesView: View {
                     if !mine {
                         NavigationLink { ArticlesView(api: api, mine: true) } label: {
                             Label("My articles", systemImage: "text.document")
-                        }
+                        }.slipNativeIcon("text.document")
                     }
-                    Button("Write an article", systemImage: "square.and.pencil") { editor = true }
+                    Button("Write an article", systemImage: "square.and.pencil") { editor = true }.slipNativeIcon("square.and.pencil")
                 }
             }
         }
@@ -124,7 +124,7 @@ struct ArticleReader: View {
                         if let name = article.author?.username {
                             NavigationLink {
                                 MemberProfileView(api: api.viewer, target: name)
-                            } label: { Label("Author profile", systemImage: "person.crop.circle") }
+                            } label: { Label("Author profile", systemImage: "person.crop.circle") }.slipNativeIcon("person.crop.circle")
                                 .buttonStyle(.bordered)
                         }
                         Spacer()
@@ -133,7 +133,7 @@ struct ArticleReader: View {
                         } label: {
                             Label((likes ?? article.likeCount ?? 0).formatted(), systemImage: isLiked(result) ? "heart.fill" : "heart")
                                 .contentTransition(.numericText())
-                        }
+                        }.slipNativeIcon(isLiked(result) ? "heart.fill" : "heart")
                         .buttonStyle(.bordered)
                         .disabled(savingLike)
                         .accessibilityLabel(isLiked(result) ? "Remove like" : "Like article")
@@ -155,9 +155,9 @@ struct ArticleReader: View {
                 } else if let gate = CommunityMembershipNotice.Requirement(issue) {
                     CommunityMembershipNotice(requirement: gate, subject: "Article", account: api.viewer.account)
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 404 {
-                    ContentUnavailableView("Article unavailable", systemImage: "book.closed")
+                    SlipEmptyState("Article unavailable", slipSymbol: "book.closed")
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Articles are currently unavailable", systemImage: "book.closed")
+                    SlipEmptyState("Articles are currently unavailable", slipSymbol: "book.closed")
                 } else {
                     ResearchToolMessage(title: "Article couldn’t load", error: issue) { revision += 1 }
                 }
@@ -173,7 +173,7 @@ struct ArticleReader: View {
             if let article = result?.article {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if article.authorId == api.viewer.userID {
-                        Button("Edit article", systemImage: "pencil") { editing = true }
+                        Button("Edit article", systemImage: "pencil") { editing = true }.slipNativeIcon("pencil")
                     }
                     if let url = URL(string: "https://\(SlipSurgeHTTP.site)/blog/\(article.slug)") {
                         ShareLink(item: url).accessibilityLabel("Share article")
@@ -276,13 +276,13 @@ private struct ArticleCoverCard: View {
                     .frame(width: 29, height: 29).clipShape(.circle)
                     .overlay { if hasRing { Circle().strokeBorder(ring, lineWidth: 2) } }
                 if let name = author.displayName ?? author.username { Text(name).lineLimit(1) }
-                if author.isVerified == true { Image(systemName: "checkmark.seal.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Verified") }
+                if author.isVerified == true { SlipSymbol("checkmark.seal.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Verified") }
                 Spacer(minLength: 0)
             }
             if let date = value.createdAt.flatMap(SidelineBoard.timestamp) {
                 Text(date.formatted(date: .abbreviated, time: .omitted))
             }
-            if let count = views ?? value.viewCount, count > 0 { Label(count.formatted(), systemImage: "eye").accessibilityLabel("\(count) views") }
+            if let count = views ?? value.viewCount, count > 0 { Label(count.formatted(), slipSymbol: "eye").accessibilityLabel("\(count) views") }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -297,7 +297,7 @@ struct ArticleCover: View {
         GeometryReader { space in
             AsyncImage(url: url) { phase in
                 if let image = phase.image { image.resizable().scaledToFill() }
-                else { Image(systemName: "photo").foregroundStyle(.secondary) }
+                else { SlipSymbol("photo").foregroundStyle(.secondary) }
             }
             .frame(width: space.size.width, height: space.size.height)
             .clipped()

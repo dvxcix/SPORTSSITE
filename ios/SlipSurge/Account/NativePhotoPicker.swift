@@ -16,7 +16,7 @@ struct NativePhotoPicker: View {
             if pending {
                 ProgressView("Uploading photo")
             } else {
-                Label(title, systemImage: "photo.on.rectangle")
+                Label(title, slipSymbol: "photo.on.rectangle")
             }
         }
         .disabled(uploading)

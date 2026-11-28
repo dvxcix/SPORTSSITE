@@ -81,7 +81,7 @@ struct SidelineLaddersView: View {
         VStack(alignment: .leading, spacing: 9) {
             filters
             if linkedQuoteUnavailable {
-                Label("The linked player price is unavailable for this book and matchup.", systemImage: "clock.badge.questionmark")
+                Label("The linked player price is unavailable for this book and matchup.", slipSymbol: "clock.badge.questionmark")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let data {
@@ -157,7 +157,7 @@ struct SidelineLaddersView: View {
     @ViewBuilder
     private func information(_ data: SidelineLadderData) -> some View {
         if let cutoff = data.cutoffAt.flatMap(SidelineBoard.timestamp) {
-            Label("Pregame cutoff \(cutoff.formatted(date: .abbreviated, time: .shortened))", systemImage: "clock")
+            Label("Pregame cutoff \(cutoff.formatted(date: .abbreviated, time: .shortened))", slipSymbol: "clock")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if data.availabilityStale { Text("Player availability could not be verified for this saved observation.").font(.caption).foregroundStyle(.secondary) }
@@ -183,7 +183,7 @@ struct SidelineLaddersView: View {
             }
         }
         if rows.isEmpty {
-            ContentUnavailableView("No contracts for these filters", systemImage: "chart.bar")
+            SlipEmptyState("No contracts for these filters", slipSymbol: "chart.bar")
         } else {
             LazyVStack(spacing: 9) {
                 ForEach(rows.filter { $0.contracts.contains { visible.contains($0.line) } }) { row in
@@ -203,7 +203,7 @@ struct SidelineLaddersView: View {
                         subtitle: [row.player.team, row.player.position, row.status].compactMap { $0 }.joined(separator: " · "),
                         portraits: row.player.portraits, teamLogo: visual.logo, primary: color, secondary: visual.secondary ?? color)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
             }.buttonStyle(SlipSurgePressStyle()).accessibilityHint("Opens player trends")
         } content: {
@@ -258,9 +258,9 @@ struct SidelineLaddersView: View {
                 LabeledContent(item.contract.estimated ? "Estimated picks" : "Observed picks", value: item.contract.picks?.formatted() ?? "—")
             }
             if let leg = item.contract.leg, case .member(let account, let userID) = api.scope {
-                Button("Save to Watchlist", systemImage: "star") { Task { await save(leg, account: account, userID: userID) } }.disabled(saving)
+                Button("Save to Watchlist", slipSymbol: "star") { Task { await save(leg, account: account, userID: userID) } }.disabled(saving)
                 if item.canPost {
-                    Button("Compose tracked pick", systemImage: "square.and.pencil") { pendingShare = leg; selection = nil }
+                    Button("Compose tracked pick", slipSymbol: "square.and.pencil") { pendingShare = leg; selection = nil }
                 }
             }
             if let notice { Text(notice).foregroundStyle(.secondary) }

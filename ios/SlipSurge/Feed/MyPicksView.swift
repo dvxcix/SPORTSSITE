@@ -47,7 +47,7 @@ struct MyPicksView: View {
         .foregroundStyle(slipPalette.text)
         .navigationDestination(item: $focused) { id in FeedThreadView(api: feed, id: id) }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { Button("Post a pick", systemImage: "square.and.pencil") { compose = true } }
+            ToolbarItem(placement: .primaryAction) { Button("Post a pick", systemImage: "square.and.pencil") { compose = true }.slipNativeIcon("square.and.pencil") }
         }
         .sheet(isPresented: $compose) {
             if let id = api.userID {
@@ -70,7 +70,7 @@ struct MyPicksView: View {
             }, selection: $sport)
         }
         let filtered = page.posts.filter { sport.isEmpty || $0.sport?.uppercased() == sport }
-        if filtered.isEmpty { ContentUnavailableView(view == .active ? "No active picks" : "No picks yet", systemImage: "list.clipboard") }
+        if filtered.isEmpty { SlipEmptyState(view == .active ? "No active picks" : "No picks yet", slipSymbol: "list.clipboard") }
         ForEach(filtered) { post in
             FeedPostCard(post: post, discussion: { focused = post.postID }, actionsAPI: feed, postChanged: { _ in revision += 1 })
                 .padding(12).background(slipPalette.surface, in: .rect(cornerRadius: 16))

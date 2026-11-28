@@ -148,7 +148,7 @@ private struct CourtPropTrendsView: View {
             let available = rows
             if available.isEmpty {
                 ContentUnavailableView {
-                    Label("No props match these filters", systemImage: "magnifyingglass")
+                    Label("No props match these filters", slipSymbol: "magnifyingglass")
                 } description: {
                     Text("Try another market, price, or game sample.")
                 } actions: {
@@ -229,7 +229,7 @@ private struct CourtPropTrendsView: View {
                         portraits: player.headshot.map { [$0] } ?? [], teamLogo: player.team.logo,
                         primary: colors.primary, secondary: colors.secondary)
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    SlipSymbol("chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
             }

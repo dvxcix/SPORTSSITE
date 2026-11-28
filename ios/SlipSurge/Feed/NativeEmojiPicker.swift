@@ -11,8 +11,8 @@ struct NativeEmojiButton: View {
             open = true
         } label: {
             Group {
-                if compact { Image(systemName: "face.smiling") }
-                else { Label(title, systemImage: "face.smiling") }
+                if compact { SlipSymbol("face.smiling") }
+                else { Label(title, slipSymbol: "face.smiling") }
             }
             .frame(minWidth: compact ? 34 : nil, minHeight: 44)
         }
@@ -137,7 +137,7 @@ struct NativeReactionArtwork: View {
         } else if let glyph = library?.unicode(for: code) {
             Text(glyph)
         } else {
-            Image(systemName: "face.smiling").resizable().scaledToFit().opacity(0.55)
+            SlipSymbol("face.smiling").resizable().scaledToFit().opacity(0.55)
         }
     }
 }

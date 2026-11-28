@@ -55,7 +55,7 @@ struct StoryComposerView: View {
                     NativeGIFPickerButton(account: api.account, userID: userID, uploadKind: .stories) { photo = $0 }
                         .buttonStyle(.bordered)
                 }
-                if let failure { Label(failure, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(.red) }
+                if let failure { Label(failure, slipSymbol: "exclamationmark.circle").font(.footnote).foregroundStyle(.red) }
             }
             .padding(16)
             .disabled(saving)
@@ -90,7 +90,7 @@ struct StoryComposerView: View {
                     .font(.title3.weight(.bold)).foregroundStyle(.white)
                     .multilineTextAlignment(.center).lineLimit(8).padding(18)
             } else {
-                Image(systemName: "photo.on.rectangle").font(.largeTitle).foregroundStyle(.white.opacity(0.68))
+                SlipSymbol("photo.on.rectangle").font(.largeTitle).foregroundStyle(.white.opacity(0.68))
             }
         }
         .frame(width: 160, height: 270)
@@ -106,7 +106,7 @@ struct StoryComposerView: View {
                         color = code
                     } label: {
                         Circle().fill(Color(hex: code) ?? .black)
-                            .overlay { if color == code { Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) } }
+                            .overlay { if color == code { SlipSymbol("checkmark").font(.caption.bold()).foregroundStyle(.white) } }
                             .frame(width: 34, height: 34).frame(width: 44, height: 44)
                             .contentShape(.rect)
                     }

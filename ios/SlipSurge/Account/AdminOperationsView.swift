@@ -95,7 +95,7 @@ struct AdminOperationsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if mode != .groups {
-                ToolbarItem(placement: .topBarTrailing) { Button("Filters", systemImage: "line.3.horizontal.decrease") { filters = true } }
+                ToolbarItem(placement: .topBarTrailing) { Button("Filters", systemImage: "line.3.horizontal.decrease") { filters = true }.slipNativeIcon("line.3.horizontal.decrease") }
             }
         }
         .task(id: request) {
@@ -124,13 +124,13 @@ struct AdminOperationsView: View {
             if let index {
                 switch mode {
                 case .audit:
-                    if index.events?.isEmpty != false { ContentUnavailableView("No audit events match", systemImage: "list.bullet.rectangle") }
+                    if index.events?.isEmpty != false { SlipEmptyState("No audit events match", slipSymbol: "list.bullet.rectangle") }
                     ForEach(index.events ?? []) { event in auditRow(event) }
                 case .notifications:
-                    if index.notifications?.isEmpty != false { ContentUnavailableView("No notifications match", systemImage: "bell") }
+                    if index.notifications?.isEmpty != false { SlipEmptyState("No notifications match", slipSymbol: "bell") }
                     ForEach(index.notifications ?? []) { item in notificationRow(item) }
                 case .groups:
-                    if index.groups?.isEmpty != false { ContentUnavailableView("No communities yet", systemImage: "person.3") }
+                    if index.groups?.isEmpty != false { SlipEmptyState("No communities yet", slipSymbol: "person.3") }
                     ForEach(index.groups ?? []) { group in communityRow(group) }
                 }
             } else {
@@ -163,7 +163,7 @@ struct AdminOperationsView: View {
 
     private func notificationRow(_ item: Delivery) -> some View {
         HStack(alignment: .top, spacing: 9) {
-            Image(systemName: item.read == true ? "circle" : "circle.fill")
+            SlipSymbol(item.read == true ? "circle" : "circle.fill")
                 .font(.caption2).foregroundStyle(item.read == true ? .secondary : slipPalette.accent)
                 .padding(.top, 5).accessibilityLabel(item.read == true ? "Read" : "Unread")
             VStack(alignment: .leading, spacing: 4) {
@@ -196,11 +196,11 @@ struct AdminOperationsView: View {
                 }
             }.buttonStyle(SlipSurgePressStyle())
             Spacer()
-            Menu("Community actions", systemImage: "ellipsis") {
+            Menu("Community actions", slipSymbol: "ellipsis") {
                 if let owner = group.owner?.username {
-                    Button("Open owner profile", systemImage: "person.crop.circle") { member = owner }
+                    Button("Open owner profile", systemImage: "person.crop.circle") { member = owner }.slipNativeIcon("person.crop.circle")
                 }
-                Button("Delete community", systemImage: "trash", role: .destructive) { deleting = group }
+                Button("Delete community", systemImage: "trash", role: .destructive) { deleting = group }.slipNativeIcon("trash")
             }.labelStyle(.iconOnly).disabled(busy)
         }
         .listRowBackground(slipPalette.surface)
@@ -228,7 +228,7 @@ struct AdminOperationsView: View {
     private func dateField(_ title: String, date: Binding<Date?>) -> some View {
         Group {
             if date.wrappedValue == nil {
-                Button("Add \(title.lowercased()) date", systemImage: "calendar") { date.wrappedValue = .now }
+                Button("Add \(title.lowercased()) date", slipSymbol: "calendar") { date.wrappedValue = .now }
             } else {
                 DatePicker(title, selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }), displayedComponents: .date)
                 Button("Clear \(title.lowercased()) date") { date.wrappedValue = nil }
@@ -291,7 +291,7 @@ private struct AdminCommunityDestination: View {
                 if let group = (directory.groups + directory.invitations).first(where: { $0.id == id }) {
                     CommunityDetailView(api: viewer, group: group, initialMember: directory.joinedIds.contains(id))
                 } else {
-                    ContentUnavailableView("Community posts unavailable", systemImage: "lock",
+                    SlipEmptyState("Community posts unavailable", slipSymbol: "lock",
                         description: Text("This account does not have access to this community’s feed."))
                 }
             } else {

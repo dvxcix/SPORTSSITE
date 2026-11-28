@@ -224,7 +224,7 @@ struct LinkedResearchView: View {
                         purpose: "Sign in to continue to the research you opened.")
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
-                                Button("Close", systemImage: "xmark") { signingIn = false }
+                                Button("Close", systemImage: "xmark") { signingIn = false }.slipNativeIcon("xmark")
                                     .labelStyle(.iconOnly)
                             }
                         }
@@ -267,7 +267,7 @@ struct LinkedResearchView: View {
 
     private func accessGate(_ title: String) -> some View {
         ContentUnavailableView {
-            Label(title, systemImage: "lock")
+            Label(title, slipSymbol: "lock")
         } actions: {
             Button("Sign in") { signingIn = true }.buttonStyle(.borderedProminent)
         }

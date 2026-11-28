@@ -44,7 +44,7 @@ struct AccountDeletionView: View {
             } else if loaded {
                 Section {
                     if hasPaidPlan {
-                        Label("Manage your paid membership before deleting your account. Deletion does not cancel billing.", systemImage: "exclamationmark.triangle")
+                        Label("Manage your paid membership before deleting your account. Deletion does not cancel billing.", systemImage: "exclamationmark.triangle").slipNativeIcon("exclamationmark.triangle")
                     }
                     TextField("Optional reason", text: $reason, axis: .vertical).lineLimit(2...5)
                         .onChange(of: reason) { _, value in reason = String(value.prefix(1000)) }
@@ -60,7 +60,7 @@ struct AccountDeletionView: View {
             } else {
                 Button("Retry") { Task { await load() } }
             }
-            if let failure { Label(failure, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+            if let failure { Label(failure, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").foregroundStyle(.red) }
         }
         .scrollContentBackground(.hidden)
         .background(slipPalette.background)

@@ -39,12 +39,12 @@ struct ResearchOddsFilterSheet: View, Identifiable {
                     Picker(selection: $filter.comparison) {
                         ForEach(OddsComparison.allCases, id: \.self) { Label($0.label(live: live), systemImage: $0.symbol).tag($0) }
                     } label: {
-                        Label("Compare with", systemImage: "clock")
+                        Label("Compare with", systemImage: "clock").slipNativeIcon("clock")
                     }
                     Picker(selection: Binding(get: { selectedSort }, set: { filter.sort = $0; filter.sortedPriceLine = nil; filter.ascendingName = true })) {
                         ForEach(OddsSort.allCases, id: \.self) { Label($0.rawValue, systemImage: $0.symbol).tag($0) }
                     } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
+                        Label("Sort", systemImage: "arrow.up.arrow.down").slipNativeIcon("arrow.up.arrow.down")
                     }
                     if allowsMilestones {
                         Picker(selection: $filter.target) {
@@ -53,7 +53,7 @@ struct ResearchOddsFilterSheet: View, Identifiable {
                                 Label("\($0.formatted())+", systemImage: "plus.circle").tag(Optional($0))
                             }
                         } label: {
-                            Label("Milestone", systemImage: "target")
+                            Label("Milestone", systemImage: "target").slipNativeIcon("target")
                         }
                     }
                 } header: {

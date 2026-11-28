@@ -46,9 +46,9 @@ struct DugoutWorkspaceView: View {
 
     @ViewBuilder private func slate(_ board: DugoutBoard) -> some View {
         if board.batterCostAccess != true {
-            ContentUnavailableView("Ultimate access required", systemImage: "lock")
+            SlipEmptyState("Ultimate access required", slipSymbol: "lock")
         } else if board.games.isEmpty {
-            ContentUnavailableView("No games on this slate", systemImage: "calendar",
+            SlipEmptyState("No games on this slate", slipSymbol: "calendar",
                 description: Text("Choose another date to review its pregame research."))
         } else {
             let game = activeGame(board.games)
@@ -60,9 +60,9 @@ struct DugoutWorkspaceView: View {
                         ResearchMatchup(away: game.away.matchup, home: game.home.matchup,
                             subtitle: lineupStatus(game), fullWidth: true)
                     } else {
-                        Label("Choose a game", systemImage: "baseball.diamond").frame(maxWidth: .infinity, minHeight: 52)
+                        Label("Choose a game", slipSymbol: "baseball.diamond").frame(maxWidth: .infinity, minHeight: 52)
                     }
-                    Image(systemName: "chevron.down").font(.caption.weight(.semibold)).padding(.trailing, 12)
+                    SlipSymbol("chevron.down").font(.caption.weight(.semibold)).padding(.trailing, 12)
                 }
             }
             .buttonStyle(SlipSurgePressStyle())
@@ -74,7 +74,7 @@ struct DugoutWorkspaceView: View {
                     initialPanel: ignoresInitialGame ? nil : initialPanel, initialPlayer: ignoresInitialGame ? nil : initialPlayer)
                     .id("\(board.date):\(game.id)")
             } else {
-                ContentUnavailableView("Matchup unavailable on this slate", systemImage: "baseball.diamond")
+                SlipEmptyState("Matchup unavailable on this slate", slipSymbol: "baseball.diamond")
             }
         }
     }

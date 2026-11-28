@@ -24,8 +24,8 @@ struct CommunityPagesView: View {
                     }, selection: $category)
                     if pages.isEmpty {
                         ContentUnavailableView {
-                            Label(mine ? "You haven’t created a page" : "No pages here yet", systemImage: "rectangle.grid.2x2")
-                        } actions: { Button("Create page", systemImage: "plus") { creating = true }.buttonStyle(.borderedProminent) }
+                            Label(mine ? "You haven’t created a page" : "No pages here yet", slipSymbol: "rectangle.grid.2x2")
+                        } actions: { Button("Create page", slipSymbol: "plus") { creating = true }.buttonStyle(.borderedProminent).slipFilledControlIcon() }
                     }
                     ForEach(pages) { page in
                         NavigationLink { CommunityPageDetail(api: api, slug: page.slug) } label: { pageCard(page) }
@@ -34,7 +34,7 @@ struct CommunityPagesView: View {
                 } else if let gate = CommunityMembershipNotice.Requirement(issue) {
                     CommunityMembershipNotice(requirement: gate, subject: "Pages", account: api.viewer.account)
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Pages are currently unavailable", systemImage: "rectangle.grid.2x2")
+                    SlipEmptyState("Pages are currently unavailable", slipSymbol: "rectangle.grid.2x2")
                 } else {
                     ResearchToolMessage(title: "Pages couldn’t load", error: issue) { revision += 1 }
                 }
@@ -47,8 +47,8 @@ struct CommunityPagesView: View {
         .toolbar {
             if pages != nil {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button(mine ? "All pages" : "My pages", systemImage: mine ? "rectangle.grid.2x2" : "person.crop.rectangle") { mine.toggle() }
-                    Button("Create page", systemImage: "plus") { creating = true }
+                    Button(mine ? "All pages" : "My pages", systemImage: mine ? "rectangle.grid.2x2" : "person.crop.rectangle") { mine.toggle() }.slipNativeIcon(mine ? "rectangle.grid.2x2" : "person.crop.rectangle")
+                    Button("Create page", systemImage: "plus") { creating = true }.slipNativeIcon("plus")
                 }
             }
         }
@@ -86,13 +86,13 @@ struct CommunityPagesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
                         Text(page.name).font(.headline).foregroundStyle(.primary)
-                        if page.isVerified == true { Image(systemName: "checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
-                        if mine, page.isPublished == false { Image(systemName: "lock.fill").foregroundStyle(.secondary).accessibilityLabel("Unpublished") }
+                        if page.isVerified == true { SlipSymbol("checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
+                        if mine, page.isPublished == false { SlipSymbol("lock.fill").foregroundStyle(.secondary).accessibilityLabel("Unpublished") }
                     }
                     if let description = page.description ?? page.category {
                         Text(description).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     }
-                    Label("\((page.followerCount ?? 0).formatted()) followers", systemImage: "person.2")
+                    Label("\((page.followerCount ?? 0).formatted()) followers", slipSymbol: "person.2")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 2)
@@ -174,9 +174,9 @@ struct CommunityPageDetail: View {
                 if let detail {
                     header(detail)
                     if detail.owner {
-                        Button("Create post", systemImage: "square.and.pencil") { composing = true }.buttonStyle(.borderedProminent)
+                        Button("Create post", systemImage: "square.and.pencil") { composing = true }.slipNativeIcon("square.and.pencil").buttonStyle(.borderedProminent)
                     }
-                    if posts.isEmpty && next == nil { ContentUnavailableView("No posts yet", systemImage: "text.bubble") }
+                    if posts.isEmpty && next == nil { SlipEmptyState("No posts yet", slipSymbol: "text.bubble") }
                     ForEach(posts) { post in
                         FeedPostCard(post: post, operation: { action in Task { await update(post, action: action) } },
                             discussion: { thread = post }, showAuthor: post.author.map { author in { member = author.username } },
@@ -194,9 +194,9 @@ struct CommunityPageDetail: View {
                 } else if let gate = CommunityMembershipNotice.Requirement(issue) {
                     CommunityMembershipNotice(requirement: gate, subject: "Page", account: api.viewer.account)
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 404 {
-                    ContentUnavailableView("Page unavailable", systemImage: "rectangle.slash")
+                    SlipEmptyState("Page unavailable", slipSymbol: "rectangle.slash")
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Pages are currently unavailable", systemImage: "rectangle.grid.2x2")
+                    SlipEmptyState("Pages are currently unavailable", slipSymbol: "rectangle.grid.2x2")
                 } else {
                     ResearchToolMessage(title: "Page couldn’t load", error: issue) { revision += 1 }
                 }
@@ -209,7 +209,7 @@ struct CommunityPageDetail: View {
         .toolbar {
             if let detail {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if detail.owner { Button("Manage page", systemImage: "gearshape") { managing = true } }
+                    if detail.owner { Button("Manage page", systemImage: "gearshape") { managing = true }.slipNativeIcon("gearshape") }
                     if detail.page.isPublished == true, let url = URL(string: "https://\(SlipSurgeHTTP.site)/pages/\(slug)") {
                         ShareLink(item: url).accessibilityLabel("Share page")
                     }
@@ -258,24 +258,24 @@ struct CommunityPageDetail: View {
                     CommunityPageAvatar(page: page, size: 58)
                     Spacer()
                     if !detail.owner {
-                        Button(following ? "Following" : "Follow", systemImage: following ? "checkmark" : "person.badge.plus") {
+                        Button(following ? "Following" : "Follow", slipSymbol: following ? "checkmark" : "person.badge.plus") {
                             Task { await follow(!following, id: page.id) }
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).slipFilledControlIcon()
                         .disabled(savingFollow)
                         .accessibilityAddTraits(following ? .isSelected : [])
                     }
                 }
                 HStack(spacing: 6) {
                     Text(page.name).font(.title2.bold())
-                    if page.isVerified == true { Image(systemName: "checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
+                    if page.isVerified == true { SlipSymbol("checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
                 }
                 HStack(spacing: 6) {
                     if let sport = page.sport, let logo = LeagueArtwork.logo(sport) {
                         ResearchArtwork(urls: [logo], fallback: "sportscourt").frame(width: 22, height: 22)
                     }
                     if let category = page.category { Text(category).foregroundStyle(slipPalette.accent) }
-                    if page.isPublished == false { Label("Unpublished", systemImage: "lock") }
+                    if page.isPublished == false { Label("Unpublished", slipSymbol: "lock") }
                 }
                 .font(.subheadline.weight(.semibold))
                 if let description = page.description { Text(description).font(.subheadline) }
@@ -293,10 +293,10 @@ struct CommunityPageDetail: View {
 
     @ViewBuilder private func metadata(_ page: CommunityPagesAPI.Page) -> some View {
         let followers = followState?.followerCount ?? page.followerCount ?? 0
-        Label("\(followers.formatted()) followers", systemImage: "person.2").contentTransition(.numericText())
+        Label("\(followers.formatted()) followers", slipSymbol: "person.2").contentTransition(.numericText())
             .font(.footnote).foregroundStyle(.secondary)
         if let created = page.createdAt.flatMap(SidelineBoard.timestamp) {
-            Label(created.formatted(date: .abbreviated, time: .omitted), systemImage: "calendar")
+            Label(created.formatted(date: .abbreviated, time: .omitted), slipSymbol: "calendar")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }

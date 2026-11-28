@@ -219,7 +219,7 @@ struct SidelineResearchView: View {
     @ViewBuilder
     private func data(_ data: SidelineResearchPayload) -> some View {
         if let cutoff = data.cutoffAt.flatMap(SidelineBoard.timestamp) {
-            Label("Pregame cutoff \(cutoff.formatted(date: .abbreviated, time: .shortened))", systemImage: "clock")
+            Label("Pregame cutoff \(cutoff.formatted(date: .abbreviated, time: .shortened))", slipSymbol: "clock")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if data.availabilityStale || data.status != "calculated" {
@@ -279,7 +279,7 @@ struct SidelineResearchView: View {
                     HStack {
                         portrait(row.player)
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     }
                 }
                 .buttonStyle(SlipSurgePressStyle())
@@ -422,7 +422,7 @@ struct SidelineResearchView: View {
         LazyVStack(spacing: 9) {
             ForEach(visible) { row in
                 ResearchToolCard(color: visual(row.team).primary) {
-                    Label("\(row.team) · \(SidelineResearchMarket.title(row.gap))", systemImage: "arrow.triangle.branch").font(.headline)
+                    Label("\(row.team) · \(SidelineResearchMarket.title(row.gap))", slipSymbol: "arrow.triangle.branch").font(.headline)
                 } content: {
                     ResearchToolValues(items: [
                         .init(label: "Edge", text: ResearchFormat.signedDecimal(row.edge), tone: Brand.signal(row.edge, for: scheme)),
@@ -444,7 +444,7 @@ struct SidelineResearchView: View {
         LazyVStack(spacing: 9) {
             ForEach(visible) { row in
                 ResearchToolCard(color: visual(row.defense).primary) {
-                    Label("\(row.defense) · \(row.position) · \(SidelineResearchMarket.title(row.stat))", systemImage: "shield")
+                    Label("\(row.defense) · \(row.position) · \(SidelineResearchMarket.title(row.stat))", slipSymbol: "shield")
                         .font(.headline)
                 } content: {
                     ResearchToolValues(items: [
@@ -457,7 +457,7 @@ struct SidelineResearchView: View {
     }
 
     private var empty: some View {
-        ContentUnavailableView("No rows for these filters", systemImage: mismatch ? "chart.bar.xaxis" : "tablecells")
+        SlipEmptyState("No rows for these filters", slipSymbol: mismatch ? "chart.bar.xaxis" : "tablecells")
     }
 
     private func portrait(_ player: SidelineResearchPayload.Player) -> some View {

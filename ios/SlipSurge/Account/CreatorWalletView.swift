@@ -46,7 +46,7 @@ struct CreatorWalletView: View {
                 if disconnected {
                     NavigationLink {
                         CreatorStoreView(api: api)
-                    } label: { Label("Set up payments", systemImage: "creditcard") }.buttonStyle(.borderedProminent)
+                    } label: { Label("Set up payments", slipSymbol: "creditcard") }.buttonStyle(.borderedProminent).slipFilledControlIcon()
                 } else {
                     balances
                 }
@@ -62,7 +62,7 @@ struct CreatorWalletView: View {
         .foregroundStyle(slipPalette.text)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Refresh", systemImage: "arrow.clockwise") { revision += 1 }.labelStyle(.iconOnly).disabled(loadingWallet)
+                Button("Refresh", systemImage: "arrow.clockwise") { revision += 1 }.slipNativeIcon("arrow.clockwise").labelStyle(.iconOnly).disabled(loadingWallet)
             }
         }
         .task(id: revision) { await loadWallet() }
@@ -77,7 +77,7 @@ struct CreatorWalletView: View {
     private var controls: some View {
         HStack(spacing: 10) {
             if let updated = page.flatMap({ SidelineBoard.timestamp($0.checkedAt) }) {
-                Label(updated.formatted(date: .omitted, time: .shortened), systemImage: "clock")
+                Label(updated.formatted(date: .omitted, time: .shortened), slipSymbol: "clock")
                     .font(.footnote).foregroundStyle(.secondary)
                     .accessibilityLabel("Updated \(updated.formatted())")
             }
@@ -90,7 +90,7 @@ struct CreatorWalletView: View {
 
     private var balances: some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label("Balance", systemImage: "wallet.bifold").font(.headline)
+            Label("Balance", slipSymbol: "wallet.bifold").font(.headline)
         } content: {
             if let page {
                 let row = page.balances?.first { $0.currency == currency }

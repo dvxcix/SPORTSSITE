@@ -76,7 +76,7 @@ struct ResearchCollaborationView: View {
                 }
             }
             Picker("Workspace role", selection: $role) { ForEach(Role.allCases, id: \.self) { Text($0.title).tag($0) } }
-            Button("Add member", systemImage: "person.badge.plus") {
+            Button("Add member", slipSymbol: "person.badge.plus") {
                 Task {
                     if await mutate(.init(kind: "invite", id: workspaceKey, username: candidate?.username ?? query, role: role.rawValue)) {
                         candidate = nil; query = ""
@@ -101,7 +101,7 @@ struct ResearchCollaborationView: View {
                         Circle().fill(slipPalette.accent).frame(width: 7, height: 7).accessibilityLabel("Active now")
                     }
                     if snapshot.owner || person.userId == api.userID {
-                        Button("Remove", systemImage: "person.crop.circle.badge.minus", role: .destructive) { removing = person }
+                        Button("Remove", slipSymbol: "person.crop.circle.badge.minus", role: .destructive) { removing = person }
                             .buttonStyle(.borderless).labelStyle(.iconOnly)
                     }
                 }
@@ -112,7 +112,7 @@ struct ResearchCollaborationView: View {
     private func discussion(_ snapshot: ResearchCollaborationData) -> some View {
         Section("Discussion") {
             TextField("Add a comment", text: $bodyText, axis: .vertical).lineLimit(2...5)
-            Button("Post comment", systemImage: "arrow.up.circle.fill") { Task { await comment() } }
+            Button("Post comment", slipSymbol: "arrow.up.circle.fill") { Task { await comment() } }
                 .disabled(busy || bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || bodyText.utf16.count > 5_000)
             ForEach(snapshot.comments) { comment in
                 HStack(alignment: .top, spacing: 9) {

@@ -56,17 +56,17 @@ struct DugoutSlateBreakdown: View {
     @ViewBuilder
     private func content(_ slate: DugoutSlateBreakdownData, request: Request) -> some View {
         if slate.paused == true {
-            ContentUnavailableView("MLB is on its offseason pause", systemImage: "moon.stars",
+            SlipEmptyState("MLB is on its offseason pause", slipSymbol: "moon.stars",
                 description: Text("Choose an earlier date to review its saved slate."))
         } else if slate.liveUnavailable == true {
-            ContentUnavailableView("Live is available for today’s slate", systemImage: "calendar.badge.clock")
+            SlipEmptyState("Live is available for today’s slate", slipSymbol: "calendar.badge.clock")
         } else if slate.games.isEmpty {
-            ContentUnavailableView("No games on this slate", systemImage: "calendar")
+            SlipEmptyState("No games on this slate", slipSymbol: "calendar")
         } else {
             let game = selectedGame.flatMap { id in slate.games.first { $0.id == id } } ?? (selectedGame == nil ? slate.games.first : nil)
             rail(slate.games, selection: game?.id)
             if let game, game.locked {
-                ContentUnavailableView("Advanced access required", systemImage: "lock",
+                SlipEmptyState("Advanced access required", slipSymbol: "lock",
                     description: Text("This plan can open the slate’s featured matchup."))
                 if let featured = slate.games.first(where: { !$0.locked }) {
                     Button("Open \(featured.title)") { selectedGame = featured.id }.buttonStyle(.borderedProminent)
@@ -74,7 +74,7 @@ struct DugoutSlateBreakdown: View {
             } else if let game {
                 DugoutSlateMatchup(api: api, date: request.day, mode: request.mode, game: game).id("\(request.day):\(request.mode.rawValue):\(game.id)")
             } else {
-                ContentUnavailableView("Matchup unavailable on this slate", systemImage: "baseball.diamond")
+                SlipEmptyState("Matchup unavailable on this slate", slipSymbol: "baseball.diamond")
             }
         }
     }
@@ -118,7 +118,7 @@ struct DugoutSlateMatchup: View {
     var body: some View {
         Group {
             if let matchup {
-                Label(matchup.archive.label, systemImage: matchup.archive.live ? "dot.radiowaves.left.and.right" : "clock")
+                Label(matchup.archive.label, slipSymbol: matchup.archive.live ? "dot.radiowaves.left.and.right" : "clock")
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 if let roster = matchup.roster {
                     sides(roster)
@@ -128,7 +128,7 @@ struct DugoutSlateMatchup: View {
                             workspaceWindow: workspaceWindow).id(side)
                     }
                 } else {
-                    ContentUnavailableView("No pregame matchup archive", systemImage: "clock.badge.exclamationmark")
+                    SlipEmptyState("No pregame matchup archive", slipSymbol: "clock.badge.exclamationmark")
                 }
             } else {
                 ResearchToolMessage(title: "Matchup couldn’t load", error: failure) { revision += 1 }
@@ -172,7 +172,7 @@ struct DugoutSlateMatchup: View {
                         ResearchArtwork(urls: [team.logo].compactMap { $0 }, fallback: "baseball.diamond").frame(width: 24, height: 24)
                         Text(team.code).font(.caption.bold())
                         Spacer()
-                        if side == option { Image(systemName: "checkmark.circle.fill").font(.caption) }
+                        if side == option { SlipSymbol("checkmark.circle.fill").font(.caption) }
                     }
                     DugoutOpponentArtwork(name: starter?.name ?? "Starter TBD", subtitle: starter?.hand.map { "\($0)HP" },
                         headshot: starter?.headshot)

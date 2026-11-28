@@ -100,13 +100,13 @@ struct AdminCommunityEventsView: View {
         List {
             if let events {
                 if events.isEmpty {
-                    ContentUnavailableView("No events yet", systemImage: "calendar")
+                    SlipEmptyState("No events yet", slipSymbol: "calendar")
                 }
                 ForEach(events) { event in
                     CommunityEventRow(event: event)
                         .swipeActions { Button("Delete", role: .destructive) { deletion = event } }
                         .contextMenu {
-                            Button("Delete event", systemImage: "trash", role: .destructive) { deletion = event }
+                            Button("Delete event", systemImage: "trash", role: .destructive) { deletion = event }.slipNativeIcon("trash")
                         }
                 }
             } else {

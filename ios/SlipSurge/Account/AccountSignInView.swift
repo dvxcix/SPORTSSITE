@@ -51,7 +51,7 @@ struct AccountSignInView: View {
                             Label(option.rawValue, systemImage: option.symbol).tag(option)
                         }
                     }
-                }
+                }.slipNativeIcon(appearance.symbol)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -103,7 +103,7 @@ struct AccountSignInView: View {
                     .submitLabel(.go).accessibilityLabel("Password").onSubmit(submit)
             }
             if let notice = account.notice {
-                Label(notice, systemImage: "exclamationmark.circle")
+                Label(notice, slipSymbol: "exclamationmark.circle")
                     .font(.footnote).foregroundStyle(.primary)
             }
             Button(action: submit) {
@@ -131,7 +131,7 @@ struct AccountSignInView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.footnote.weight(.semibold))
             HStack(spacing: 10) {
-                Image(systemName: icon).foregroundStyle(.secondary).accessibilityHidden(true)
+                SlipSymbol(icon).foregroundStyle(.secondary).accessibilityHidden(true)
                 content().disabled(account.isBusy || !account.isConfigured)
             }
             .padding(.horizontal, 12)
@@ -222,7 +222,7 @@ struct BrandedSignInProviders: View {
             if opening == provider {
                 ProgressView().tint(provider == .whop ? Color(rgb: 0x150E0C) : slipPalette.text)
             } else {
-                Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                SlipSymbol("arrow.up.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 9)

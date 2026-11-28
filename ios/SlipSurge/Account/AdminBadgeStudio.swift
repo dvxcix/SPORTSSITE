@@ -74,7 +74,7 @@ struct AdminBadgeStudio: View {
     var body: some View {
         List {
             if let badges {
-                if badges.isEmpty { ContentUnavailableView("No badges yet", systemImage: "rosette") }
+                if badges.isEmpty { SlipEmptyState("No badges yet", slipSymbol: "rosette") }
                 ForEach(badges) { badge in
                     HStack(spacing: 10) {
                         ResearchArtwork(urls: [badge.icon].compactMap { $0 }, fallback: "rosette").frame(width: 38, height: 38)
@@ -88,9 +88,9 @@ struct AdminBadgeStudio: View {
                             }
                         }
                         Menu("Badge actions", systemImage: "ellipsis") {
-                            Button("Edit badge", systemImage: "pencil") { edit = .init(badge: badge) }
-                            Button("Delete badge", systemImage: "trash", role: .destructive) { removing = badge }
-                        }
+                            Button("Edit badge", systemImage: "pencil") { edit = .init(badge: badge) }.slipNativeIcon("pencil")
+                            Button("Delete badge", systemImage: "trash", role: .destructive) { removing = badge }.slipNativeIcon("trash")
+                        }.slipNativeIcon("ellipsis")
                         .labelStyle(.iconOnly).disabled(working)
                     }
                 }
@@ -105,7 +105,7 @@ struct AdminBadgeStudio: View {
         .background(slipPalette.background)
         .navigationTitle("Badge studio")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("New badge", systemImage: "plus") { edit = .init() } } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("New badge", systemImage: "plus") { edit = .init() }.slipNativeIcon("plus") } }
         .sheet(item: $edit) { context in
             NavigationStack { BadgeEditor(api: api, badge: context.badge) { revision += 1 } }
         }
@@ -262,7 +262,7 @@ private struct AdminBadgeMembers: View {
                 }
             }
             Section {
-                Button("Award to eligible members", systemImage: "person.3") { Task { await prepareBulk() } }.disabled(working)
+                Button("Award to eligible members", systemImage: "person.3") { Task { await prepareBulk() } }.slipNativeIcon("person.3").disabled(working)
             }
             if let problem { Text(problem).font(.subheadline).foregroundStyle(.secondary) }
         }
@@ -290,7 +290,7 @@ private struct AdminBadgeMembers: View {
                 .frame(width: 34, height: 34).clipShape(.circle)
             Text(person.name)
             Spacer()
-            Image(systemName: action)
+            SlipSymbol(action)
         }
     }
 

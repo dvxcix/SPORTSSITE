@@ -40,7 +40,7 @@ struct InformationLink: View {
             if let label {
                 Text(label)
             } else {
-                Label(page.title, systemImage: page.symbol)
+                Label(page.title, slipSymbol: page.symbol)
             }
         }
             .sheet(isPresented: $presented) { InformationNavigation(page: page, account: account) }
@@ -142,9 +142,9 @@ private struct InformationDocumentView: View {
                     if let document {
                         if let subtitle = document.subtitle { Text(verbatim: subtitle).font(.footnote).foregroundStyle(.secondary) }
                         if document.sections.count > 4 {
-                            Menu("On this page", systemImage: "list.bullet") {
+                            Menu("On this page", slipSymbol: "list.bullet") {
                                 ForEach(document.sections) { section in
-                                    if let title = section.title { Button(title, systemImage: "text.alignleft") { proxy.scrollTo(section.id, anchor: .top) } }
+                                    if let title = section.title { Button(title, systemImage: "text.alignleft") { proxy.scrollTo(section.id, anchor: .top) }.slipNativeIcon("text.alignleft") }
                                 }
                             }.buttonStyle(.bordered)
                         }

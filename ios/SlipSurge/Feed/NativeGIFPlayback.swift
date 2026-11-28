@@ -67,7 +67,7 @@ struct NativeGIFPlayback: View {
                     .frame(maxWidth: maxWidth, maxHeight: maxHeight)
                     .accessibilityLabel(label)
             } else if failed {
-                Button("Retry GIF", systemImage: "arrow.clockwise") { revision += 1 }.font(.subheadline)
+                Button("Retry GIF", slipSymbol: "arrow.clockwise") { revision += 1 }.font(.subheadline)
             } else {
                 ProgressView().frame(maxWidth: maxWidth, minHeight: min(maxHeight, 46), maxHeight: maxHeight)
                     .accessibilityLabel("Loading GIF")

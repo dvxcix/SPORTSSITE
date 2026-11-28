@@ -63,7 +63,7 @@ struct AdminEmailOperationsView: View {
         .background(slipPalette.background)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Send me a test", systemImage: "paperplane") { confirmation = true }
+                Button("Send me a test", systemImage: "paperplane") { confirmation = true }.slipNativeIcon("paperplane")
                     .disabled(sending || snapshot?.configuration.api != true)
             }
         }
@@ -103,7 +103,7 @@ struct AdminEmailOperationsView: View {
         Section("Template previews") {
             ForEach(Template.allCases) { template in
                 Button { selected = template } label: {
-                    Label(template.title, systemImage: template.icon)
+                    Label(template.title, slipSymbol: template.icon)
                 }
             }
         }
@@ -113,7 +113,7 @@ struct AdminEmailOperationsView: View {
                 DisclosureGroup {
                     if let providerID = entry.providerMessage { LabeledContent("Message reference", value: providerID + "…") }
                     if let status = entry.providerStatus { LabeledContent("Provider status", value: status.formatted()) }
-                    if entry.hasError { Label("Provider reported an error", systemImage: "exclamationmark.circle").font(.caption) }
+                    if entry.hasError { Label("Provider reported an error", slipSymbol: "exclamationmark.circle").font(.caption) }
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(entry.status.capitalized).font(.headline)
@@ -130,7 +130,7 @@ struct AdminEmailOperationsView: View {
 
     private func readiness(_ label: String, _ ready: Bool) -> some View {
         LabeledContent(label) {
-            Label(ready ? "Ready" : "Needs setup", systemImage: ready ? "checkmark.circle.fill" : "exclamationmark.circle")
+            Label(ready ? "Ready" : "Needs setup", slipSymbol: ready ? "checkmark.circle.fill" : "exclamationmark.circle")
                 .foregroundStyle(ready ? Brand.signal(1, for: scheme) : .orange)
         }
     }

@@ -25,7 +25,7 @@ struct CommunityMembersManager: View {
                 }.listRowBackground(slipPalette.surface)
             }
             if state.invite {
-                Button("Invite a member", systemImage: "person.badge.plus") { showInvites = true }
+                Button("Invite a member", systemImage: "person.badge.plus") { showInvites = true }.slipNativeIcon("person.badge.plus")
                     .listRowBackground(slipPalette.surface)
             }
             if let problem { Text(problem).foregroundStyle(.red) }
@@ -63,15 +63,15 @@ struct CommunityMembersManager: View {
             Text(member.user?.name ?? "Member").font(.subheadline.weight(.semibold))
             Spacer()
             if member.role != "owner", member.id != api.userID {
-                Menu(member.role.capitalized, systemImage: roleSymbol(member.role)) {
+                Menu(member.role.capitalized, slipSymbol: roleSymbol(member.role)) {
                     if state.owner {
                         ForEach(Self.roles, id: \.self) { role in
                             Button(role.capitalized, systemImage: roleSymbol(role)) {
                                 Task { await change(.init(action: "member-role", user: member.id.uuidString.lowercased(), role: role)) }
-                            }.disabled(role == member.role)
+                            }.slipNativeIcon(roleSymbol(role)).disabled(role == member.role)
                         }
                     }
-                    Button("Remove member", systemImage: "person.badge.minus", role: .destructive) { removing = member }
+                    Button("Remove member", systemImage: "person.badge.minus", role: .destructive) { removing = member }.slipNativeIcon("person.badge.minus")
                 }.disabled(busy)
             } else {
                 Text(member.role.capitalized).font(.footnote).foregroundStyle(.secondary)
@@ -116,7 +116,7 @@ private struct CommunityInviteView: View {
                             Text("@\(person.username)").font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        if pending.contains(person.id) { Label("Invited", systemImage: "checkmark").font(.footnote) }
+                        if pending.contains(person.id) { Label("Invited", slipSymbol: "checkmark").font(.footnote) }
                         else {
                             Button("Invite") { Task { await invite(person) } }.buttonStyle(.bordered).disabled(sending.contains(person.id))
                         }

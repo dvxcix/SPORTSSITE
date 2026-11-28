@@ -97,7 +97,7 @@ struct FeedView: View {
                         .frame(width: 52, height: 52)
                         .background(slipPalette == .color ? slipPalette.actionFill : AnyShapeStyle(slipPalette.accent), in: .circle)
                         .contentShape(.circle)
-                }
+                }.slipNativeIcon("square.and.pencil")
                 .buttonStyle(SlipSurgePressStyle())
                 .accessibilityLabel("Compose")
                 .padding(.trailing, 16)
@@ -202,7 +202,7 @@ struct FeedView: View {
         NavigationLink {
             NativeSearchView(api: .init(viewer: .init(account: api.account, userID: api.userID)))
         } label: {
-            let icon = Label("Search", systemImage: "magnifyingglass")
+            let icon = Label("Search", slipSymbol: "magnifyingglass")
                 .labelStyle(.iconOnly)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(slipPalette.text)
@@ -239,13 +239,13 @@ struct FeedView: View {
                     ProgressView("Loading feed").frame(maxWidth: .infinity).padding(.vertical, 24)
                 case .unavailable:
                     ContentUnavailableView {
-                        Label("Feed unavailable", systemImage: "bubble.left")
+                        Label("Feed unavailable", slipSymbol: "bubble.left")
                     } actions: {
                         Button("Retry") { revision += 1 }
                     }
                 case .ready:
                     if refreshFailed {
-                        Button("Couldn’t refresh. Retry", systemImage: "arrow.clockwise") { Task { await firstPage() } }
+                        Button("Couldn’t refresh. Retry", slipSymbol: "arrow.clockwise") { Task { await firstPage() } }
                             .font(.subheadline).padding(.horizontal, 15).padding(.vertical, 8)
                     }
                     feedRows
@@ -261,7 +261,7 @@ struct FeedView: View {
         HStack(spacing: 4) {
             Button(action: open) {
                 HStack(spacing: 10) {
-                    Image(systemName: "bolt.fill").foregroundStyle(slipPalette.accent)
+                    SlipSymbol("bolt.fill").foregroundStyle(slipPalette.accent)
                         .frame(width: 32, height: 32)
                         .background(slipPalette.accent.opacity(0.13), in: .rect(cornerRadius: 9))
                         .accessibilityHidden(true)
@@ -270,7 +270,7 @@ struct FeedView: View {
                         Text("Full NBA and NFL research").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
                 .padding(.leading, 10)
@@ -279,7 +279,7 @@ struct FeedView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(SlipSurgePressStyle())
-            Button("Hide Ultimate offer", systemImage: "xmark") {
+            Button("Hide Ultimate offer", slipSymbol: "xmark") {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.17)) { dismissedUltimateOffer = true }
             }
             .labelStyle(.iconOnly)

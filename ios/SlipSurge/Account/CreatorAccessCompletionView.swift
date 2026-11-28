@@ -24,24 +24,24 @@ struct CreatorAccessCompletionView: View {
                     if access?.active == true, let group = access?.group {
                         NavigationLink {
                             CommunityDetailView(api: api.client, group: group, initialMember: true)
-                        } label: { Label("Open \(group.name)", systemImage: "person.2") }
-                            .buttonStyle(.borderedProminent)
+                        } label: { Label("Open \(group.name)", slipSymbol: "person.2") }
+                            .buttonStyle(.borderedProminent).slipFilledControlIcon()
                     } else {
-                        Button("Refresh access", systemImage: "arrow.clockwise") { Task { await check(poll: false) } }
-                            .buttonStyle(.borderedProminent).disabled(running)
+                        Button("Refresh access", slipSymbol: "arrow.clockwise") { Task { await check(poll: false) } }
+                            .buttonStyle(.borderedProminent).slipFilledControlIcon().disabled(running)
                     }
                     if outcome != nil, access?.active != true {
                         NavigationLink {
                             LinkedCreatorOfferView(api: .init(client: api.client), id: offerID)
-                        } label: { Label("Return to membership", systemImage: "arrow.right") }.buttonStyle(.bordered)
+                        } label: { Label("Return to membership", slipSymbol: "arrow.right") }.buttonStyle(.bordered)
                     }
                     if let access, access.status != "pending" {
-                        Button("Manage billing", systemImage: "creditcard") { Task { await billing() } }
+                        Button("Manage billing", slipSymbol: "creditcard") { Task { await billing() } }
                             .buttonStyle(.bordered).disabled(managing)
                     }
                     NavigationLink {
                         DiscoverView(api: api.client)
-                    } label: { Label("My communities", systemImage: "person.2") }.buttonStyle(.bordered)
+                    } label: { Label("My communities", slipSymbol: "person.2") }.buttonStyle(.bordered)
                     if problem { Text("Access couldn’t be confirmed. Try again.").font(.caption).foregroundStyle(.secondary) }
                 }
             }.padding(16)
@@ -110,7 +110,7 @@ struct LinkedCreatorOfferView: View {
                 CreatorMembershipView(account: api.client.account, offer: value.offer, creatorID: value.creator?.id,
                     artwork: value.creator?.avatarUrl, community: value.community, creatorUsername: value.creator?.username)
             } else if (error as? SlipSurgeHTTP.Status)?.code == 404 {
-                ContentUnavailableView("Membership unavailable", systemImage: "person.crop.circle.badge.xmark")
+                SlipEmptyState("Membership unavailable", slipSymbol: "person.crop.circle.badge.xmark")
             } else {
                 ResearchToolMessage(title: "Membership couldn’t load", error: error) { retry += 1 }
             }

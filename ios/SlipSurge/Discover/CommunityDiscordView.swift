@@ -24,7 +24,7 @@ struct CommunityDiscordView: View {
                             detail: receipt != nil || membership.ready ? "Member roles ready" : "Discord member access")
                     } content: {
                         ForEach(receipt?.roles ?? membership.roles, id: \.self) { role in
-                            Label(role, systemImage: receipt != nil || membership.ready ? "checkmark.seal.fill" : "checkmark.shield")
+                            Label(role, slipSymbol: receipt != nil || membership.ready ? "checkmark.seal.fill" : "checkmark.shield")
                                 .font(.subheadline.weight(.medium))
                         }
                         Button {
@@ -33,23 +33,23 @@ struct CommunityDiscordView: View {
                             if pending {
                                 ProgressView().tint(.white)
                             } else {
-                                Label(claimTitle(membership), systemImage: membership.ready ? "arrow.clockwise" : "person.badge.key")
+                                Label(claimTitle(membership), slipSymbol: membership.ready ? "arrow.clockwise" : "person.badge.key")
                             }
                         }
                         .buttonStyle(DiscordCommunityButtonStyle())
                         .disabled(pending)
                         if let url = CommunityDiscordAPI.invite(membership.inviteUrl) {
-                            Button("Open Discord server", systemImage: "arrow.up.right") { openURL(url) }
+                            Button("Open Discord server", slipSymbol: "arrow.up.right") { openURL(url) }
                                 .buttonStyle(.bordered)
                         }
                     }
                 } else if loading || error == nil {
                     ProgressView("Checking Discord access").frame(maxWidth: .infinity).padding()
                 } else {
-                    Button("Retry", systemImage: "arrow.clockwise") { Task { await load() } }
+                    Button("Retry", slipSymbol: "arrow.clockwise") { Task { await load() } }
                         .buttonStyle(.bordered)
                 }
-                if let error { Label(error, systemImage: "exclamationmark.circle").font(.subheadline).foregroundStyle(.secondary) }
+                if let error { Label(error, slipSymbol: "exclamationmark.circle").font(.subheadline).foregroundStyle(.secondary) }
             }
             .padding(16)
         }

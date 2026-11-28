@@ -80,7 +80,7 @@ struct DugoutMatrixEditor: View {
                 ForEach(Self.colors, id: \.self) { hex in
                     Button { draft.color = hex } label: {
                         Circle().fill(Color(hex: hex) ?? .green).frame(width: 29, height: 29)
-                            .overlay { if draft.color == hex { Image(systemName: "checkmark").foregroundStyle(.black) } }
+                            .overlay { if draft.color == hex { SlipSymbol("checkmark").foregroundStyle(.black) } }
                             .frame(width: 43, height: 43)
                     }.buttonStyle(.plain)
                         .accessibilityLabel(Text(hex)).accessibilityAddTraits(draft.color == hex ? .isSelected : [])
@@ -138,7 +138,7 @@ struct DugoutMatrixRules: View {
         .onDelete { rules.remove(atOffsets: $0) }
         .onMove { rules.move(fromOffsets: $0, toOffset: $1) }
         if pipe {
-            Menu("Add step", systemImage: "plus") {
+            Menu("Add step", slipSymbol: "plus") {
                 ForEach(kinds, id: \.self) { kind in
                     let symbol = switch kind {
                     case "filter": "line.3.horizontal.decrease"
@@ -146,11 +146,11 @@ struct DugoutMatrixRules: View {
                     case "rank": "list.number"
                     default: "exclamationmark.circle"
                     }
-                    Button(kind.capitalized, systemImage: symbol) { rules.append(.step(kind, previous: rules.last)) }
+                    Button(kind.capitalized, systemImage: symbol) { rules.append(.step(kind, previous: rules.last)) }.slipNativeIcon(symbol)
                 }
             }.disabled(rules.count >= 50)
         } else {
-            Button("Add factor", systemImage: "plus") { rules.append(.init()) }.disabled(rules.count >= 40)
+            Button("Add factor", slipSymbol: "plus") { rules.append(.init()) }.disabled(rules.count >= 40)
         }
     }
 }
@@ -253,7 +253,7 @@ struct DugoutMatrixRuleEditor: View {
                         }
                         Text(Sportsbook.name(Sportsbook.normalized(book)))
                         Spacer()
-                        if (rule.books ?? ["fanduel"]).contains(book) { Image(systemName: "checkmark.circle.fill") }
+                        if (rule.books ?? ["fanduel"]).contains(book) { SlipSymbol("checkmark.circle.fill") }
                     }
                 }.buttonStyle(.plain)
             }
@@ -323,7 +323,7 @@ struct DugoutMatrixRuleEditor: View {
             }
             .onDelete { ties.wrappedValue.remove(atOffsets: $0) }
             .onMove { ties.wrappedValue.move(fromOffsets: $0, toOffset: $1) }
-            Button("Add tiebreaker", systemImage: "plus") { ties.wrappedValue.append(.init()) }.disabled(ties.wrappedValue.count >= 5)
+            Button("Add tiebreaker", slipSymbol: "plus") { ties.wrappedValue.append(.init()) }.disabled(ties.wrappedValue.count >= 5)
         }
     }
 

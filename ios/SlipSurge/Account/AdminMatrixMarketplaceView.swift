@@ -60,10 +60,10 @@ struct AdminMatrixMarketplaceView: View {
                 }.pickerStyle(.segmented)
                 if let notice { Text(notice).font(.subheadline).foregroundStyle(.secondary) }
                 if let rows, rows.0 == requested {
-                    if rows.1.isEmpty { ContentUnavailableView("No matching publications", systemImage: "square.grid.3x3") }
+                    if rows.1.isEmpty { SlipEmptyState("No matching publications", slipSymbol: "square.grid.3x3") }
                     ForEach(rows.1, content: card)
                 } else if let failure, failure.0 == requested, let status = failure.1 as? SlipSurgeHTTP.Status, [401, 403].contains(status.code) {
-                    ContentUnavailableView("Admin access required", systemImage: "lock")
+                    SlipEmptyState("Admin access required", slipSymbol: "lock")
                 } else {
                     ResearchToolMessage(title: "Matrix listings couldn’t load", error: failure.flatMap { $0.0 == requested ? $0.1 : nil }) { revision += 1 }
                 }
@@ -103,15 +103,15 @@ struct AdminMatrixMarketplaceView: View {
                     ResearchArtwork(urls: [author.avatarUrl].compactMap { $0 }.filter(FeedPostCard.allowedMedia), fallback: "person.crop.circle")
                         .frame(width: 25, height: 25)
                     Text(author.displayName ?? author.username ?? "Member").font(.subheadline)
-                    if author.isVerified == true { Image(systemName: "checkmark.seal.fill").accessibilityLabel("Verified") }
+                    if author.isVerified == true { SlipSymbol("checkmark.seal.fill").accessibilityLabel("Verified") }
                 }
             }
             if let description = listing.description, !description.isEmpty { Text(description).font(.subheadline).foregroundStyle(.secondary) }
             if let tags = listing.tags, !tags.isEmpty { Text(tags.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
             let date = listing.publishedAt.flatMap(SidelineBoard.timestamp).map { $0.formatted(date: .abbreviated, time: .omitted) }
             Label([listing.matrixType.capitalized, "\(listing.copyCount.formatted()) adds", date].compactMap { $0 }.joined(separator: " · "),
-                systemImage: "square.grid.3x3").font(.caption).foregroundStyle(.secondary)
-            Button(listing.willRemove ? "Remove" : "Restore", systemImage: listing.willRemove ? "minus.circle" : "arrow.uturn.backward",
+                slipSymbol: "square.grid.3x3").font(.caption).foregroundStyle(.secondary)
+            Button(listing.willRemove ? "Remove" : "Restore", slipSymbol: listing.willRemove ? "minus.circle" : "arrow.uturn.backward",
                 role: listing.willRemove ? .destructive : nil) { confirmation = listing }
                 .buttonStyle(.bordered).disabled(busy)
         }

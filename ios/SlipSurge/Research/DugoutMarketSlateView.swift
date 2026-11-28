@@ -93,7 +93,7 @@ struct DugoutMarketSlateView: View {
                     if mode == .cost ? slate.batterCostAccess == true : slate.publicAccess == true {
                         table(slate)
                     } else {
-                        ContentUnavailableView(mode == .cost ? "Ultimate access required" : "Advanced access required", systemImage: "lock")
+                        SlipEmptyState(mode == .cost ? "Ultimate access required" : "Advanced access required", slipSymbol: "lock")
                         NavigationLink {
                             NativeMembershipOverview(account: api.account)
                         } label: { Text("Compare memberships") }
@@ -134,12 +134,12 @@ struct DugoutMarketSlateView: View {
         return VStack(alignment: .leading, spacing: 10) {
             controls(slate)
             if mode == .publicPicks, games.contains(where: { $0.snapshot.unavailable == true }) {
-                Label("Some pregame public picks are unavailable", systemImage: "clock.badge.exclamationmark")
+                Label("Some pregame public picks are unavailable", slipSymbol: "clock.badge.exclamationmark")
                     .font(.caption).foregroundStyle(.secondary)
             }
             if filtered.isEmpty {
-                ContentUnavailableView(slate.games.isEmpty ? "No games on this date" : "No matching \(mode == .cost ? "opening prices" : "public picks")",
-                    systemImage: mode == .cost ? "chart.line.uptrend.xyaxis" : "person.2")
+                SlipEmptyState(slate.games.isEmpty ? "No games on this date" : "No matching \(mode == .cost ? "opening prices" : "public picks")",
+                    slipSymbol: mode == .cost ? "chart.line.uptrend.xyaxis" : "person.2")
             } else {
                 ForEach(filtered) { row in
                     card(row)
@@ -239,7 +239,7 @@ struct DugoutMarketSlateView: View {
                         portraits: [row.batter.headshot], teamLogo: team.logo, primary: team.color, secondary: team.secondaryColor)
                     Spacer()
                     if mode == .publicPicks { grade(row) }
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    SlipSymbol("chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
                 }
                 .contentShape(.rect)
             }
@@ -259,13 +259,13 @@ struct DugoutMarketSlateView: View {
                             tone: cost.firstHomeRunVsSeason.flatMap { tone(-$0) }),
                     ])
                     if cost.power {
-                        Label("Power Vehicle", systemImage: "bolt.fill").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
+                        Label("Power Vehicle", slipSymbol: "bolt.fill").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
                     }
                 }
             }
             if let crowd = row.crowd {
                 HStack {
-                    Label("\(crowd.count.formatted()) picks", systemImage: "person.2.fill").font(.caption.weight(.semibold))
+                    Label("\(crowd.count.formatted()) picks", slipSymbol: "person.2.fill").font(.caption.weight(.semibold))
                     if let delta = crowd.movement?.delta {
                         Text(ResearchFormat.signed(delta)).font(.caption.weight(.bold)).foregroundStyle(tone(Double(delta)) ?? .secondary)
                     }
@@ -279,7 +279,7 @@ struct DugoutMarketSlateView: View {
     @ViewBuilder
     private func grade(_ row: Row) -> some View {
         if row.game.isVoid {
-            Label("Void", systemImage: "minus.circle").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Label("Void", slipSymbol: "minus.circle").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
         } else if ["Live", "Final"].contains(row.game.status), let key = row.market.outcome,
                   let outcome = row.batter.outcome?[key] ?? nil {
             let label = outcome == 0 && row.game.status == "Live" ? "Live" : ResearchFormat.decimal(outcome)
@@ -298,7 +298,7 @@ struct DugoutMarketSlateView: View {
             ForEach(row.market.rungs.filter { value >= Double($0.1) }, id: \.0) { key, threshold in
                 let quotes = row.batter.markets.first { $0.key == key }?.quotes.filter { $0.price != nil } ?? []
                 if !quotes.isEmpty {
-                    Label("\(threshold)+ cleared", systemImage: "checkmark.circle.fill")
+                    Label("\(threshold)+ cleared", slipSymbol: "checkmark.circle.fill")
                         .font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
                     quoteStrip(quotes)
                 }
@@ -309,7 +309,7 @@ struct DugoutMarketSlateView: View {
                     return value > line
                 }
                 if !cleared.isEmpty {
-                    Label("Cleared lines", systemImage: "checkmark.circle.fill")
+                    Label("Cleared lines", slipSymbol: "checkmark.circle.fill")
                         .font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
                     quoteStrip(cleared)
                 }

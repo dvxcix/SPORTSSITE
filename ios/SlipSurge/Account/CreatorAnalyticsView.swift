@@ -70,7 +70,7 @@ struct CreatorAnalyticsView: View {
                     audience(snapshot)
                     offers(snapshot)
                     if snapshot.limited {
-                        Label("Some activity exceeds the report’s current history limit.", systemImage: "info.circle")
+                        Label("Some activity exceeds the report’s current history limit.", slipSymbol: "info.circle")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else {
@@ -103,7 +103,7 @@ struct CreatorAnalyticsView: View {
 
     private func metric(_ title: String, icon: String, value: String, detail: String, change: Double? = nil) -> some View {
         ResearchToolCard(color: change.flatMap { dugoutTone($0, scheme: scheme) } ?? slipPalette.accent) {
-            Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
+            Label(title, slipSymbol: icon).font(.subheadline.weight(.semibold))
         } content: {
             Text(value).font(.title3.weight(.bold).monospacedDigit())
             Text(detail).font(.caption).foregroundStyle(change.flatMap { dugoutTone($0, scheme: scheme) } ?? .secondary)
@@ -133,7 +133,7 @@ struct CreatorAnalyticsView: View {
             .chartYAxis {
                 AxisMarks { value in
                     if let title = value.as(String.self), let stage = stages.first(where: { $0.title == title }) {
-                        AxisValueLabel { Label(stage.title, systemImage: stage.icon).font(.caption) }
+                        AxisValueLabel { Label(stage.title, slipSymbol: stage.icon).font(.caption) }
                     }
                 }
             }

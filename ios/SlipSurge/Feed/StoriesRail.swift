@@ -39,7 +39,7 @@ struct StoriesRail: View {
                         if page.canCreate {
                             Button { composer = true } label: {
                                 VStack(spacing: 6) {
-                                    Image(systemName: "plus")
+                                    SlipSymbol("plus")
                                         .font(.title3.weight(.semibold))
                                         .foregroundStyle(slipPalette.accent)
                                         .frame(width: 58, height: 58)

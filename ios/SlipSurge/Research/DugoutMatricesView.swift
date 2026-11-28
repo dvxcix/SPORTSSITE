@@ -24,22 +24,22 @@ struct DugoutMatricesView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 7) {
-                    Button("New Matrix", systemImage: "plus") { editor = .init(original: nil) }
+                    Button("New Matrix", systemImage: "plus") { editor = .init(original: nil) }.slipNativeIcon("plus")
                         .buttonStyle(SlipSurgePrimaryButtonStyle())
                         .disabled(matrices == nil || (matrices?.count ?? 0) >= 10 || busy)
                     NavigationLink {
                         DugoutMatrixMarketplace(api: api) { await load() }
-                    } label: { Label("Marketplace", systemImage: "storefront") }
+                    } label: { Label("Marketplace", systemImage: "storefront") }.slipNativeIcon("storefront")
                     .buttonStyle(.bordered)
                 }
-                Button("Import Element Code", systemImage: "arrow.down.document") { code = ""; importing = true }
+                Button("Import Element Code", systemImage: "arrow.down.document") { code = ""; importing = true }.slipNativeIcon("arrow.down.document")
                     .buttonStyle(.bordered).disabled(busy)
                 if let matrices {
-                    if matrices.isEmpty { ContentUnavailableView("No MLB Matrices", systemImage: "square.grid.3x3") }
+                    if matrices.isEmpty { SlipEmptyState("No MLB Matrices", slipSymbol: "square.grid.3x3") }
                     ForEach(matrices) { matrix in card(matrix) }
                 } else if let notice {
                     ContentUnavailableView {
-                        Label("Matrices couldn’t load", systemImage: "exclamationmark.circle")
+                        Label("Matrices couldn’t load", systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle")
                     } description: { Text(notice) } actions: { Button("Retry") { Task { await load() } } }
                 } else { ProgressView().frame(maxWidth: .infinity).padding() }
                 if let notice, matrices != nil { Text(notice).font(.subheadline).foregroundStyle(.secondary) }
@@ -97,22 +97,22 @@ struct DugoutMatricesView: View {
                     .foregroundStyle(tone)
                 Text(matrix.name).font(.headline)
                 Spacer()
-                Menu("Matrix actions", systemImage: "ellipsis") {
-                    Button("Edit", systemImage: "pencil") { editor = .init(original: matrix) }
+                Menu("Matrix actions", slipSymbol: "ellipsis") {
+                    Button("Edit", systemImage: "pencil") { editor = .init(original: matrix) }.slipNativeIcon("pencil")
                     Button(matrix.enabled ? "Disable" : "Enable", systemImage: matrix.enabled ? "eye.slash" : "eye") {
                         Task { await change { try await api.enable(matrix, enabled: !matrix.enabled) } }
-                    }
+                    }.slipNativeIcon(matrix.enabled ? "eye.slash" : "eye")
                     if let code = matrix.element_code { ShareLink(item: code) { Label("Share Element Code", systemImage: "square.and.arrow.up") } }
-                    Button("Publish to Marketplace", systemImage: "storefront") { publication = matrix }
-                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = matrix }
-                }.labelStyle(.iconOnly).disabled(busy)
+                    Button("Publish to Marketplace", systemImage: "storefront") { publication = matrix }.slipNativeIcon("storefront")
+                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = matrix }.slipNativeIcon("trash")
+                }.slipNativeIcon("square.and.arrow.up").labelStyle(.iconOnly).disabled(busy)
             }
         } content: {
             HStack(spacing: 8) {
                 Text(matrix.matrix_type.capitalized)
                 Text("·")
                 Text("\(matrix.count) \(matrix.matrix_type == "pipeline" ? "steps" : "factors")")
-                if !matrix.enabled { Label("Disabled", systemImage: "eye.slash") }
+                if !matrix.enabled { Label("Disabled", slipSymbol: "eye.slash") }
             }.font(.caption).foregroundStyle(.secondary)
             if let code = matrix.element_code {
                 Text(code).font(.caption.monospaced()).textSelection(.enabled)
@@ -215,7 +215,7 @@ struct DugoutMatrixMarketplace: View {
                     Toggle("My listings", isOn: $mine).toggleStyle(.button)
                 }
                 if let listings {
-                    if listings.isEmpty { ContentUnavailableView("No matching Matrices", systemImage: "storefront") }
+                    if listings.isEmpty { SlipEmptyState("No matching Matrices", slipSymbol: "storefront") }
                     ForEach(listings) { listing in
                         Button { selection = listing } label: { listingCard(listing) }
                             .buttonStyle(SlipSurgePressStyle())
@@ -255,15 +255,15 @@ struct DugoutMatrixMarketplace: View {
                         listingCard(listing)
                         ForEach(listing.matrix_type == "pipeline" ? listing.snapshot.pipeline_steps ?? [] : listing.snapshot.factors ?? []) { rule in
                             let title = DugoutMatrixCatalog.field(rule.category, rule.field_key)?.label ?? rule.field_key
-                            Label(title, systemImage: rule.kind == "rank" ? "arrow.up.arrow.down" : "line.3.horizontal.decrease")
+                            Label(title, systemImage: rule.kind == "rank" ? "arrow.up.arrow.down" : "line.3.horizontal.decrease").slipNativeIcon(rule.kind == "rank" ? "arrow.up.arrow.down" : "line.3.horizontal.decrease")
                         }
-                        Button("Import Matrix", systemImage: "arrow.down.doc") { Task { await takeCopy(listing) } }
+                        Button("Import Matrix", systemImage: "arrow.down.doc") { Task { await takeCopy(listing) } }.slipNativeIcon("arrow.down.doc")
                             .buttonStyle(SlipSurgePrimaryButtonStyle()).disabled(busy)
                         if listing.is_owner {
-                            Button("Remove listing", systemImage: "trash", role: .destructive) { removal = listing }.disabled(busy)
+                            Button("Remove listing", systemImage: "trash", role: .destructive) { removal = listing }.slipNativeIcon("trash").disabled(busy)
                         }
                         if let share = URL(string: "https://" + SlipSurgeHTTP.site + "/marketplace/" + listing.id.uuidString.lowercased()) {
-                            ShareLink(item: share) { Label("Share listing", systemImage: "square.and.arrow.up") }
+                            ShareLink(item: share) { Label("Share listing", systemImage: "square.and.arrow.up").slipNativeIcon("square.and.arrow.up") }
                                 .buttonStyle(.bordered)
                         }
                         if let notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
@@ -290,12 +290,12 @@ struct DugoutMatrixMarketplace: View {
                     ResearchArtwork(urls: [author.avatar_url].compactMap { $0 }.filter(FeedPostCard.allowedMedia), fallback: "person.crop.circle")
                         .frame(width: 23, height: 23)
                     Text(author.display_name ?? author.username ?? "Member").font(.caption.weight(.semibold))
-                    if author.is_verified == true { Image(systemName: "checkmark.seal.fill").accessibilityLabel("Verified") }
+                    if author.is_verified == true { SlipSymbol("checkmark.seal.fill").accessibilityLabel("Verified") }
                 }
             }
             if let description = listing.description, !description.isEmpty { Text(description).font(.subheadline).foregroundStyle(.secondary) }
             if let tags = listing.tags, !tags.isEmpty { Text(tags.joined(separator: " · ")).font(.caption) }
-            Label("\(listing.matrix_type.capitalized) · \(listing.copy_count) copies", systemImage: "square.on.square")
+            Label("\(listing.matrix_type.capitalized) · \(listing.copy_count) copies", slipSymbol: "square.on.square")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

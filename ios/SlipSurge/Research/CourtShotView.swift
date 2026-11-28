@@ -101,7 +101,7 @@ struct CourtShotView: View {
                         error: failure.flatMap { $0.0 == request ? $0.1 : nil }) { retry += 1 }
                 }
             } else {
-                ContentUnavailableView("No completed games with shot data", systemImage: "scope")
+                SlipEmptyState("No completed games with shot data", slipSymbol: "scope")
             }
         }
     }
@@ -168,8 +168,8 @@ struct CourtShotView: View {
             } content: {
                 CourtHalfCourt(shots: located, selected: selected, heat: style == .heat, color: colors.primary) { selected = $0 }
                 HStack(spacing: 15) {
-                    Label("Made", systemImage: "circle.fill").foregroundStyle(Brand.signal(1, for: scheme))
-                    Label("Missed", systemImage: "circle").foregroundStyle(Brand.signal(-1, for: scheme))
+                    Label("Made", slipSymbol: "circle.fill").foregroundStyle(Brand.signal(1, for: scheme))
+                    Label("Missed", slipSymbol: "circle").foregroundStyle(Brand.signal(-1, for: scheme))
                 }
                 .font(.caption.weight(.semibold))
                 if shots.count != located.count {
@@ -185,7 +185,7 @@ struct CourtShotView: View {
                 }
             }
             if shots.isEmpty {
-                ContentUnavailableView("No shots match these filters", systemImage: "basketball")
+                SlipEmptyState("No shots match these filters", slipSymbol: "basketball")
             } else {
                 DisclosureGroup("Browse \(shots.count) shots") {
                     ForEach(shots) { shot in

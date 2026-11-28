@@ -39,7 +39,7 @@ struct MessageRecipientsView: View {
                                     Spacer()
                                     Image(systemName: "xmark.circle")
                                 }
-                            }
+                            }.slipNativeIcon("xmark.circle")
                             .accessibilityHint("Remove \(person.name)")
                         }
                     } header: { Text("\(selected.count) of 19 selected") }
@@ -69,7 +69,7 @@ struct MessageRecipientsView: View {
                                     Image(systemName: included ? "checkmark.circle.fill" : "circle")
                                 }
                             }
-                        }
+                        }.slipNativeIcon(included ? "checkmark.circle.fill" : "circle")
                         .accessibilityAddTraits(included ? .isSelected : [])
                         .disabled(working)
                     }
@@ -143,7 +143,7 @@ struct RecipientLabel: View {
                 HStack(spacing: 5) {
                     Text(verbatim: person.name).font(.subheadline.weight(.semibold))
                     if person.isVerified == true {
-                        Image(systemName: "checkmark.seal.fill").accessibilityLabel("Verified")
+                        SlipSymbol("checkmark.seal.fill").accessibilityLabel("Verified")
                     }
                 }
                 Text("@\(person.username)").font(.caption).foregroundStyle(.secondary)

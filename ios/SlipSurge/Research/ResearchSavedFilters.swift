@@ -34,16 +34,16 @@ struct ResearchSavedFilters<Filters: Codable & Equatable>: View {
                     apply(preset.filters)
                 } label: {
                     Label(preset.name, systemImage: preset.filters == current ? "checkmark" : "line.3.horizontal.decrease")
-                }
+                }.slipNativeIcon(preset.filters == current ? "checkmark" : "line.3.horizontal.decrease")
             }
-            Button("Save current filters", systemImage: "bookmark.badge.plus") { sheet = .save }
+            Button("Save current filters", systemImage: "bookmark.badge.plus") { sheet = .save }.slipNativeIcon("bookmark.badge.plus")
                 .disabled(presets.count >= 24)
-            Button("Manage saved filters", systemImage: "slider.horizontal.3") { sheet = .manage }
+            Button("Manage saved filters", systemImage: "slider.horizontal.3") { sheet = .manage }.slipNativeIcon("slider.horizontal.3")
         } label: {
             Label("Saved filters", systemImage: "bookmark")
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: 44)
-        }
+        }.slipNativeIcon("bookmark")
         .buttonStyle(.bordered)
         .sheet(item: $sheet) { destination in
             Settings(data: $data, current: current, startNaming: destination == .save, apply: apply)
@@ -90,7 +90,7 @@ struct ResearchSavedFilters<Filters: Codable & Equatable>: View {
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(presets) { preset in presetRow(preset) }
-                        Button("Save current filters", systemImage: "bookmark.badge.plus") { beginNaming() }
+                        Button("Save current filters", slipSymbol: "bookmark.badge.plus") { beginNaming() }
                             .disabled(presets.count >= 24)
                     }
                     if let message { Text(message).foregroundStyle(.secondary) }
@@ -111,8 +111,8 @@ struct ResearchSavedFilters<Filters: Codable & Equatable>: View {
                 }
                 .buttonStyle(.borderless)
                 Spacer()
-                Menu("Actions for \(preset.name)", systemImage: "ellipsis") {
-                    Button("Rename", systemImage: "pencil") { beginNaming(preset) }
+                Menu("Actions for \(preset.name)", slipSymbol: "ellipsis") {
+                    Button("Rename", systemImage: "pencil") { beginNaming(preset) }.slipNativeIcon("pencil")
                     Button("Update with current filters", systemImage: "arrow.clockwise") {
                         let updated = presets.map { item in
                             guard item.id == preset.id else { return item }
@@ -121,10 +121,10 @@ struct ResearchSavedFilters<Filters: Codable & Equatable>: View {
                             return result
                         }
                         persist(updated)
-                    }
+                    }.slipNativeIcon("arrow.clockwise")
                     Button("Delete", systemImage: "trash", role: .destructive) {
                         persist(presets.filter { $0.id != preset.id })
-                    }
+                    }.slipNativeIcon("trash")
                 }
                 .labelStyle(.iconOnly)
             }

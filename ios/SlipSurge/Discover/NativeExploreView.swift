@@ -54,7 +54,7 @@ struct NativeExploreView: View {
                     people("Community standouts", rows: data.members)
                 } else if let status = error as? SlipSurgeHTTP.Status, status.code == 403 {
                     ContentUnavailableView {
-                        Label("Basic membership required", systemImage: "lock")
+                        Label("Basic membership required", systemImage: "lock").slipNativeIcon("lock")
                     } actions: {
                         NavigationLink("Compare memberships") { NativeMembershipOverview(account: api.account) }
                             .buttonStyle(.borderedProminent)
@@ -73,7 +73,7 @@ struct NativeExploreView: View {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     NativeSearchView(api: .init(viewer: api))
-                } label: { Label("Search", systemImage: "magnifyingglass") }
+                } label: { Label("Search", systemImage: "magnifyingglass") }.slipNativeIcon("magnifyingglass")
             }
         }
         .task(id: revision) { await load() }
@@ -107,7 +107,7 @@ struct NativeExploreView: View {
             HStack {
                 heading("Around the slate")
                 Spacer()
-                NavigationLink { ScoresView(api: api) } label: { Label("Live Scores", systemImage: "arrow.right.circle") }
+                NavigationLink { ScoresView(api: api) } label: { Label("Live Scores", slipSymbol: "arrow.right.circle") }
                     .buttonStyle(.bordered)
             }
             if let scoreboard {
@@ -168,13 +168,13 @@ struct NativeExploreView: View {
 
     private var research: some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label("Research", systemImage: "chart.bar.xaxis").font(.title3.bold())
+            Label("Research", slipSymbol: "chart.bar.xaxis").font(.title3.bold())
         } content: {
             VStack(alignment: .leading, spacing: 9) {
                 if leagueIDs.contains("mlb") { researchLink("The Dugout", league: "mlb", path: "/dugout") }
                 researchLink("The Sideline", league: "nfl", path: "/the-sideline")
                 researchLink("The Court", league: "nba", path: "/the-paint")
-                siteButton("/pricing") { Label("Compare memberships", systemImage: "bolt.circle").font(.subheadline) }
+                siteButton("/pricing") { Label("Compare memberships", slipSymbol: "bolt.circle").font(.subheadline) }
             }
         }
     }
@@ -239,7 +239,7 @@ struct NativeExploreView: View {
             HStack(spacing: 5) {
                 Text(verbatim: name).font(.headline)
                 if verified {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Verified")
+                    SlipSymbol("checkmark.seal.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Verified")
                 }
             }
             if let detail, !detail.isEmpty { Text(verbatim: detail).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
@@ -251,13 +251,13 @@ struct NativeExploreView: View {
             Text(verbatim: title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let path {
-                siteButton(path) { Label("See all \(title.lowercased())", systemImage: "arrow.right.circle").labelStyle(.iconOnly) }
+                siteButton(path) { Label("See all \(title.lowercased())", slipSymbol: "arrow.right.circle").labelStyle(.iconOnly) }
             }
         }
     }
 
     private var chevron: some View {
-        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+        SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
     }
 
     private func siteURL(_ path: String) -> URL? {

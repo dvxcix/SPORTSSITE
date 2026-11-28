@@ -15,7 +15,7 @@ struct ArticleEditorLoader: View {
             } else if let requirement = CommunityMembershipNotice.Requirement(issue) {
                 CommunityMembershipNotice(requirement: requirement, subject: "Article editor", account: api.viewer.account)
             } else if (issue as? SlipSurgeHTTP.Status)?.code == 404 {
-                ContentUnavailableView("Article unavailable", systemImage: "text.document")
+                SlipEmptyState("Article unavailable", slipSymbol: "text.document")
             } else {
                 ResearchToolMessage(title: "Article couldn’t load", error: issue) { revision += 1 }
             }
@@ -69,7 +69,7 @@ struct ArticleEditor: View {
             ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.disabled(saving) }
             if draft.article == nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Draft with AI", systemImage: "sparkles") { showingAI = true }.disabled(saving)
+                    Button("Draft with AI", systemImage: "sparkles") { showingAI = true }.slipNativeIcon("sparkles").disabled(saving)
                 }
             }
         }
@@ -77,11 +77,11 @@ struct ArticleEditor: View {
             VStack(spacing: 6) {
                 if let issue { Text(issue).font(.footnote).foregroundStyle(.secondary) }
                 HStack {
-                    Button("Save draft", systemImage: "square.and.arrow.down") { Task { await save(.draft) } }
+                    Button("Save draft", systemImage: "square.and.arrow.down") { Task { await save(.draft) } }.slipNativeIcon("square.and.arrow.down")
                         .buttonStyle(.bordered)
                     Spacer()
                     if saving { ProgressView().accessibilityLabel("Saving article") }
-                    Button(draft.article == nil ? "Publish" : "Save & publish", systemImage: "arrow.up.right") { publishing = true }
+                    Button(draft.article == nil ? "Publish" : "Save & publish", systemImage: "arrow.up.right") { publishing = true }.slipNativeIcon("arrow.up.right")
                         .buttonStyle(.borderedProminent)
                 }
                 .disabled(!valid || saving)
@@ -200,8 +200,8 @@ private struct ArticleDraftAssistant: View {
                     Text(draft.excerpt).foregroundStyle(.secondary)
                     ArticleParagraphs(content: draft.content)
                 }
-                Button("Edit in article writer", systemImage: "pencil") { use(draft, sport) }
-                Button("Start over", systemImage: "arrow.counterclockwise") { self.draft = nil }
+                Button("Edit in article writer", slipSymbol: "pencil") { use(draft, sport) }
+                Button("Start over", slipSymbol: "arrow.counterclockwise") { self.draft = nil }
             } else {
                 Section("Topic") {
                     TextField("What should the article be about?", text: $prompt, axis: .vertical).lineLimit(2...5)
@@ -213,7 +213,7 @@ private struct ArticleDraftAssistant: View {
                 Section("Starting points") {
                     ForEach(suggestions, id: \.self) { example in Button(example) { prompt = example } }
                 }
-                Button("Generate draft", systemImage: "sparkles") { Task { await generate() } }
+                Button("Generate draft", slipSymbol: "sparkles") { Task { await generate() } }
                     .disabled(loading || prompt.trimmingCharacters(in: .whitespacesAndNewlines).count < 3 || prompt.utf16.count > 500)
             }
             if loading { ProgressView("Generating draft") }

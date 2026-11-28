@@ -123,7 +123,7 @@ struct AdminMembersView: View {
                     } label: { memberRow(member) }
                     .listRowBackground(slipPalette.surface)
                 }
-                if result.isEmpty { ContentUnavailableView(banned ? "No banned accounts on this page" : "No matching members", systemImage: "person.crop.circle") }
+                if result.isEmpty { SlipEmptyState(banned ? "No banned accounts on this page" : "No matching members", slipSymbol: "person.crop.circle") }
                 if hasMore {
                     Button("Load more") { Task { await load(filter, from: page + 1) } }.disabled(loading)
                 }
@@ -152,7 +152,7 @@ struct AdminMembersView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     Text(verbatim: member.name).font(.subheadline.weight(.semibold))
-                    if member.isVerified == true { Image(systemName: "checkmark.seal.fill").font(.caption).accessibilityLabel("Verified") }
+                    if member.isVerified == true { SlipSymbol("checkmark.seal.fill").font(.caption).accessibilityLabel("Verified") }
                 }
                 Text("@\(member.username)").font(.caption).foregroundStyle(.secondary)
             }
@@ -242,13 +242,13 @@ private struct AdminMemberDetail: View {
                         case "ultimate": "crown"
                         default: "person"
                         }
-                        Button(tier.capitalized, systemImage: symbol) { planned = .init(title: "Grant \(tier.capitalized)", endpoint: "manage", action: "grantTier", value: tier) }
+                        Button(tier.capitalized, systemImage: symbol) { planned = .init(title: "Grant \(tier.capitalized)", endpoint: "manage", action: "grantTier", value: tier) }.slipNativeIcon(symbol)
                     }
-                }
+                }.slipNativeIcon("person.crop.circle.badge.plus")
                 if let grant = member.adminGrantedTier {
                     Button("Revoke \(grant.capitalized) grant", systemImage: "minus.circle", role: .destructive) {
                         planned = .init(title: "Revoke membership grant", endpoint: "manage", action: "revokeGrantedTier", destructive: true)
-                    }
+                    }.slipNativeIcon("minus.circle")
                 }
                 support("Reconcile Whop membership", icon: "arrow.trianglehead.clockwise", action: "reconcileMembership")
             }
@@ -262,28 +262,28 @@ private struct AdminMemberDetail: View {
                         }
                         Button(role == "user" ? "Member" : role.capitalized, systemImage: symbol) {
                             planned = .init(title: "Change account type", endpoint: "manage", action: "setType", value: role)
-                        }.disabled(member.accountType == role)
+                        }.slipNativeIcon(symbol).disabled(member.accountType == role)
                     }
-                }
+                }.slipNativeIcon("checkmark.shield")
                 Button(member.isVerified == true ? "Remove verification badge" : "Verify profile", systemImage: "checkmark.seal") {
                     planned = .init(title: member.isVerified == true ? "Remove verification badge" : "Verify profile", endpoint: "manage",
                         action: "verify", boolean: member.isVerified != true)
-                }
+                }.slipNativeIcon("checkmark.seal")
                 if member.id != api.userID {
                     if detail?.authAvailable == true {
                         Button(member.banned ? "Lift ban" : "Ban account", systemImage: "nosign", role: member.banned ? nil : .destructive) {
                             planned = .init(title: member.banned ? "Lift ban" : "Ban account", endpoint: "ban", ban: !member.banned, destructive: !member.banned)
-                        }
+                        }.slipNativeIcon("nosign")
                     }
                     Button("Delete member", systemImage: "trash", role: .destructive) {
                         planned = .init(title: "Delete member", endpoint: "manage", action: "delete", destructive: true)
-                    }
+                    }.slipNativeIcon("trash")
                 }
             }
             Section("Account support") {
                 support("Send password reset", icon: "key", action: "sendPasswordReset")
                 if member.emailVerified == false { support("Resend verification", icon: "checkmark.envelope", action: "resendVerification") }
-                Button("Request an email change", systemImage: "envelope.badge") { email = ""; editEmail = true }
+                Button("Request an email change", systemImage: "envelope.badge") { email = ""; editEmail = true }.slipNativeIcon("envelope.badge")
             }
             if let notice { Text(notice).font(.subheadline).foregroundStyle(.secondary) }
         }
@@ -322,7 +322,7 @@ private struct AdminMemberDetail: View {
     }
 
     private func support(_ title: String, icon: String, action: String) -> some View {
-        Button(title, systemImage: icon) { planned = .init(title: title, endpoint: "support", action: action) }
+        Button(title, slipSymbol: icon) { planned = .init(title: title, endpoint: "support", action: action) }
     }
 
     private func load() async {

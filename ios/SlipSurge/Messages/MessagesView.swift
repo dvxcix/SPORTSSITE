@@ -52,7 +52,7 @@ struct MessagesView: View {
         .foregroundStyle(slipPalette.text)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("New message", systemImage: "square.and.pencil") { composing = true }
+                Button("New message", systemImage: "square.and.pencil") { composing = true }.slipNativeIcon("square.and.pencil")
                     .tint(slipPalette == .color ? Color(rgb: 0xF3D59D) : slipPalette.accent)
             }
         }
@@ -96,7 +96,7 @@ struct MessagesView: View {
             if inInbox { inboxSearch }
             if let inbox {
                 if error != nil {
-                    Button("Couldn’t refresh messages. Retry", systemImage: "arrow.clockwise") { revision += 1 }
+                    Button("Couldn’t refresh messages. Retry", slipSymbol: "arrow.clockwise") { revision += 1 }
                         .font(.subheadline)
                         .frame(minHeight: 44)
                         .listRowBackground(slipPalette.surface)
@@ -121,7 +121,7 @@ struct MessagesView: View {
                 .submitLabel(.search)
                 .onSubmit { searching = false }
             if !query.isEmpty {
-                Button("Clear search", systemImage: "xmark.circle.fill") { search.wrappedValue = "" }
+                Button("Clear search", slipSymbol: "xmark.circle.fill") { search.wrappedValue = "" }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
                     .foregroundStyle(slipPalette.secondaryText)
@@ -145,7 +145,7 @@ struct MessagesView: View {
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if count > 0 { Text(count.formatted()).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                SlipSymbol("chevron.right").font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary).accessibilityHidden(true)
             }
             .frame(minHeight: 44).contentShape(.rect)
@@ -158,7 +158,7 @@ struct MessagesView: View {
         let requests = inbox?.conversations.filter(\.isRequest) ?? []
         return List {
             if requests.isEmpty {
-                ContentUnavailableView("No message requests", systemImage: "tray")
+                SlipEmptyState("No message requests", slipSymbol: "tray")
                     .listRowSeparator(.hidden)
             }
             ForEach(requests) { item in
@@ -194,8 +194,8 @@ struct MessagesView: View {
             .sorted { $0.1 > $1.1 }
             .map(\.0)
         if recent.isEmpty {
-            ContentUnavailableView(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "No conversations" : "No matching conversations",
-                systemImage: "bubble.left.and.bubble.right")
+            SlipEmptyState(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "No conversations" : "No matching conversations",
+                slipSymbol: "bubble.left.and.bubble.right")
                 .listRowBackground(slipPalette.surface)
                 .listRowSeparator(.hidden)
         }
@@ -303,7 +303,7 @@ struct MessageAvatar: View {
             NativeMemberAvatar(url: person.avatarUrl, name: person.name, size: size,
                 style: person.avatarRingStyle, color: person.avatarRingColor)
         } else {
-            Image(systemName: "person.crop.circle.fill")
+            SlipSymbol("person.crop.circle.fill")
                 .font(.system(size: size * 0.65))
                 .foregroundStyle(slipPalette.accent)
                 .frame(width: size, height: size)

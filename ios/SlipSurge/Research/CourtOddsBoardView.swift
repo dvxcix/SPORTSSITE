@@ -87,7 +87,7 @@ struct CourtOddsBoardView: View {
                 }
             case .denied:
                 ContentUnavailableView {
-                    Label("Ultimate research", systemImage: "lock")
+                    Label("Ultimate research", slipSymbol: "lock")
                 } description: {
                     Text("Ultimate includes the full Odds Board.")
                 } actions: {
@@ -97,7 +97,7 @@ struct CourtOddsBoardView: View {
                 }
             case .failed:
                 ContentUnavailableView {
-                    Label("Odds Board couldn’t load", systemImage: "wifi.exclamationmark")
+                    Label("Odds Board couldn’t load", slipSymbol: "wifi.exclamationmark")
                 } actions: {
                     Button("Retry") { attempt += 1 }
                 }

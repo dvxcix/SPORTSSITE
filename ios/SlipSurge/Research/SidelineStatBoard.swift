@@ -255,13 +255,13 @@ struct SidelineStatBoard: View {
                 ResearchToolRail(title: "Matchup research", choices: Category.allCases, selection: $category, label: \.rawValue, glyph: \.glyph)
             }
             if mode == .custom {
-                Button("Customize columns", systemImage: "slider.horizontal.3") { configuring = true }.buttonStyle(.bordered)
+                Button("Customize columns", slipSymbol: "slider.horizontal.3") { configuring = true }.buttonStyle(.bordered)
             }
             if mode != .team {
                 TextField("Find a player", text: $search).textFieldStyle(.roundedBorder).autocorrectionDisabled()
                 if !comparing.isEmpty {
-                    Button("Compare (\(comparing.count))", systemImage: "rectangle.split.2x1") { comparisonOpen = true }
-                        .buttonStyle(.borderedProminent)
+                    Button("Compare (\(comparing.count))", slipSymbol: "rectangle.split.2x1") { comparisonOpen = true }
+                        .buttonStyle(.borderedProminent).slipFilledControlIcon()
                         .tint(slipPalette.accent)
                         .foregroundStyle(scheme == .dark ? Color(rgb: 0x0C1118) : .white)
                         .controlSize(.large)
@@ -271,7 +271,7 @@ struct SidelineStatBoard: View {
     }
 
     private var sortPicker: some View {
-        Menu("Sort", systemImage: ascending ? "arrow.up" : "arrow.down") {
+        Menu("Sort", slipSymbol: ascending ? "arrow.up" : "arrow.down") {
             Picker("Sort", selection: $sort) {
                 Text("Default").tag(nil as String?)
                 Text("Name").tag(Optional("name"))
@@ -283,15 +283,15 @@ struct SidelineStatBoard: View {
 
     @ViewBuilder private func board(_ data: Projection) -> some View {
         if let cutoff = data.cutoffAt.flatMap(SidelineBoard.timestamp) {
-            Label("Pregame cutoff \(cutoff.formatted(date: .abbreviated, time: .shortened))", systemImage: "clock")
+            Label("Pregame cutoff \(cutoff.formatted(date: .abbreviated, time: .shortened))", slipSymbol: "clock")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if data.status == "awaiting-data" {
-            Label(data.headline, systemImage: "clock.badge.questionmark").font(.subheadline.weight(.semibold))
+            Label(data.headline, slipSymbol: "clock.badge.questionmark").font(.subheadline.weight(.semibold))
             Text(data.headlineDetail).font(.caption).foregroundStyle(.secondary)
         }
         if data.availabilityStale {
-            Label("Player prices and ranks are unavailable until lineup verification.", systemImage: "clock")
+            Label("Player prices and ranks are unavailable until lineup verification.", slipSymbol: "clock")
                 .font(.caption).foregroundStyle(.secondary)
         }
         let teamFields = mode == .matchup ? SidelineStatColumn.columns.filter { $0.category == .team }
@@ -302,7 +302,7 @@ struct SidelineStatBoard: View {
         if mode != .team {
             let rows = filtered(data.rows)
             if rows.isEmpty {
-                ContentUnavailableView("No player data in this sample", systemImage: "person.crop.circle.badge.questionmark")
+                SlipEmptyState("No player data in this sample", slipSymbol: "person.crop.circle.badge.questionmark")
             } else {
                 ScrollView(.horizontal) {
                     HStack(spacing: 2) {
@@ -317,7 +317,7 @@ struct SidelineStatBoard: View {
                 }
             }
         } else if data.profiles.isEmpty {
-            ContentUnavailableView("No team data in this sample", systemImage: "football")
+            SlipEmptyState("No team data in this sample", slipSymbol: "football")
         }
     }
 
@@ -364,12 +364,12 @@ struct SidelineStatBoard: View {
                     HStack(spacing: 6) {
                         portrait(row, colors: colors)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     }.contentShape(.rect)
                 }.buttonStyle(SlipSurgePressStyle())
                 let selected = comparing.contains(row.id)
                 Button(selected ? "Remove \(row.player.name) from comparison" : "Compare \(row.player.name)",
-                    systemImage: selected ? "checkmark.circle.fill" : "plus.circle") { toggleComparison(row.id) }
+                    slipSymbol: selected ? "checkmark.circle.fill" : "plus.circle") { toggleComparison(row.id) }
                     .labelStyle(.iconOnly).font(.title3)
                     .foregroundStyle(selected ? slipPalette.accent : .secondary)
                     .frame(minWidth: 44, minHeight: 44)

@@ -45,7 +45,7 @@ struct DugoutTeamView: View {
                     header(team)
                     roster(team)
                 } else if (error as? SlipSurgeHTTP.Status)?.code == 404 {
-                    ContentUnavailableView("MLB team unavailable", systemImage: "baseball.diamond")
+                    SlipEmptyState("MLB team unavailable", slipSymbol: "baseball.diamond")
                 } else {
                     ResearchToolMessage(title: "MLB roster couldn’t load", error: error) { revision += 1 }
                 }
@@ -67,8 +67,8 @@ struct DugoutTeamView: View {
             ResearchToolPortrait(name: team.name, subtitle: [team.league, team.division].compactMap { $0 }.joined(separator: " · "),
                 portraits: [], teamLogo: team.logo, primary: primary, secondary: secondary)
         } content: {
-            if let venue = team.venue { Label(venue, systemImage: "baseball.diamond").font(.subheadline) }
-            Label("\(team.roster.count.formatted()) active players", systemImage: "person.2").font(.caption).foregroundStyle(.secondary)
+            if let venue = team.venue { Label(venue, slipSymbol: "baseball.diamond").font(.subheadline) }
+            Label("\(team.roster.count.formatted()) active players", slipSymbol: "person.2").font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -81,7 +81,7 @@ struct DugoutTeamView: View {
             let b = positionOrder.firstIndex(of: right) ?? positionOrder.count
             return a == b ? left < right : a < b
         }
-        if players.isEmpty { ContentUnavailableView(search.isEmpty ? "No active roster" : "No matching players", systemImage: "person.2") }
+        if players.isEmpty { SlipEmptyState(search.isEmpty ? "No active roster" : "No matching players", slipSymbol: "person.2") }
         ForEach(order, id: \.self) { group in
             ResearchToolCard(color: Color(hex: team.primary) ?? slipPalette.accent) {
                 ResearchSectionTitle(title: group)
@@ -93,7 +93,7 @@ struct DugoutTeamView: View {
                         HStack {
                             DugoutOpponentArtwork(name: player.name, subtitle: player.subtitle, headshot: player.headshot, logo: team.logo)
                             Spacer(minLength: 2)
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         }.frame(minHeight: 44)
                     }.buttonStyle(SlipSurgePressStyle())
                 }

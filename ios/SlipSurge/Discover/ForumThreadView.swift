@@ -38,9 +38,9 @@ struct ForumThreadView: View {
                     else if let requirement = CommunityMembershipNotice.Requirement(issue) {
                         CommunityMembershipNotice(requirement: requirement, subject: "Discussion", account: api.viewer.account)
                     } else if (issue as? SlipSurgeHTTP.Status)?.code == 404 {
-                        ContentUnavailableView("Discussion unavailable", systemImage: "bubble.left")
+                        SlipEmptyState("Discussion unavailable", slipSymbol: "bubble.left")
                     } else if (issue as? SlipSurgeHTTP.Status)?.code == 403 {
-                        ContentUnavailableView("Discussions are currently unavailable", systemImage: "bubble.left")
+                        SlipEmptyState("Discussions are currently unavailable", slipSymbol: "bubble.left")
                     } else {
                         ResearchToolMessage(title: "Discussion couldn’t load", error: issue) { revision += 1 }
                     }
@@ -109,18 +109,18 @@ struct ForumThreadView: View {
             }
         }
         if let next {
-            Button("Load more replies", systemImage: "chevron.down.circle") {
+            Button("Load more replies", slipSymbol: "chevron.down.circle") {
                 Task { await load(after: next) }
             }
             .buttonStyle(.bordered)
             .disabled(paging)
         }
         if topic.isLocked == true {
-            Label("This thread is locked", systemImage: "lock").font(.subheadline).foregroundStyle(.secondary)
+            Label("This thread is locked", slipSymbol: "lock").font(.subheadline).foregroundStyle(.secondary)
         } else if api.viewer.userID != nil {
-            Button("Reply", systemImage: "arrowshape.turn.up.left") { target = .init() }.buttonStyle(.borderedProminent)
+            Button("Reply", slipSymbol: "arrowshape.turn.up.left") { target = .init() }.buttonStyle(.borderedProminent).slipFilledControlIcon()
         } else {
-            Button("Sign in to reply", systemImage: "person.crop.circle") { signIn = true }.buttonStyle(.borderedProminent)
+            Button("Sign in to reply", slipSymbol: "person.crop.circle") { signIn = true }.buttonStyle(.borderedProminent).slipFilledControlIcon()
         }
     }
 
@@ -142,11 +142,11 @@ struct ForumThreadView: View {
             if let userID = api.viewer.userID, value.isDeleted != true {
                 HStack(spacing: 12) {
                     if !locked {
-                        Button("Reply", systemImage: "arrowshape.turn.up.left") { target = .init(parent: value) }
+                        Button("Reply", slipSymbol: "arrowshape.turn.up.left") { target = .init(parent: value) }
                     }
                     if value.authorId == userID {
-                        Button("Edit", systemImage: "pencil") { target = .init(existing: value) }
-                        Button("Delete", systemImage: "trash", role: .destructive) { deleting = value }
+                        Button("Edit", slipSymbol: "pencil") { target = .init(existing: value) }
+                        Button("Delete", slipSymbol: "trash", role: .destructive) { deleting = value }
                     }
                 }
                 .font(.caption.weight(.semibold))
@@ -193,7 +193,7 @@ struct ForumThreadView: View {
                         if let time { Text(time).font(.caption).foregroundStyle(.secondary) }
                     }
                     if person.isVerified == true {
-                        Image(systemName: "checkmark.seal.fill").font(.caption)
+                        SlipSymbol("checkmark.seal.fill").font(.caption)
                             .foregroundStyle(slipPalette.accent).accessibilityLabel("Verified")
                     }
                 }
@@ -233,7 +233,7 @@ struct ForumThreadView: View {
             else { Task { await react(emoji: emoji, id: targetID, type: type, enabled: !active) } }
         } label: {
             HStack(spacing: 3) {
-                if let icon { Image(systemName: icon).font(.caption.weight(.semibold)) }
+                if let icon { SlipSymbol(icon).font(.caption.weight(.semibold)) }
                 else {
                     Text(emoji)
                     if let count = state?.count, count > 0 { Text(count.formatted()).font(.caption.monospacedDigit()) }
@@ -344,11 +344,11 @@ struct AdminForumView: View {
                             .contextMenu {
                                 Button(thread.isPinned == true ? "Unpin" : "Pin", systemImage: "pin") {
                                     Task { await moderate(thread, action: "pin") }
-                                }
+                                }.slipNativeIcon("pin")
                                 Button(thread.isLocked == true ? "Unlock" : "Lock", systemImage: "lock") {
                                     Task { await moderate(thread, action: "lock") }
-                                }
-                                Button("Delete thread", systemImage: "trash", role: .destructive) { removal = thread }
+                                }.slipNativeIcon("lock")
+                                Button("Delete thread", systemImage: "trash", role: .destructive) { removal = thread }.slipNativeIcon("trash")
                             }
                     }
                 }

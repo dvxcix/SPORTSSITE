@@ -26,7 +26,7 @@ struct AdminRecentSignInsView: View {
     var body: some View {
         List {
             if let entries, entries.isEmpty {
-                ContentUnavailableView("No sign-in data", systemImage: "person.crop.circle.badge.clock")
+                SlipEmptyState("No sign-in data", slipSymbol: "person.crop.circle.badge.clock")
             } else if let entries {
                 Section {
                     ForEach(entries) { entry in
@@ -58,7 +58,7 @@ struct AdminRecentSignInsView: View {
                     Text(date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
                 }
                 if entry.recent {
-                    Label("Recent", systemImage: "clock.badge.checkmark").font(.caption.weight(.semibold))
+                    Label("Recent", slipSymbol: "clock.badge.checkmark").font(.caption.weight(.semibold))
                         .foregroundStyle(slipPalette.accent)
                 }
             }

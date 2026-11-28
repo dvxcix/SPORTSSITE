@@ -19,7 +19,7 @@ struct NativeGIFPickerButton: View {
                         .padding(.horizontal, 5)
                         .padding(.vertical, 3)
                         .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(.foreground, lineWidth: 1) }
-                } else { Label("GIF", systemImage: "play.rectangle") }
+                } else { Label("GIF", slipSymbol: "play.rectangle") }
             }
             .frame(minWidth: compact ? 38 : nil, minHeight: 44)
         }
@@ -149,7 +149,7 @@ private struct NativeGIFPicker: View {
             .overlay {
                 if searchFailed || count == 0 {
                     ContentUnavailableView {
-                        Label(searchFailed ? "GIFs couldn’t load" : "No GIFs found", systemImage: "magnifyingglass")
+                        Label(searchFailed ? "GIFs couldn’t load" : "No GIFs found", slipSymbol: "magnifyingglass")
                     } actions: { Button("Try again") { count = nil; searchFailed = false; revision += 1 } }
                 } else if count == nil {
                     ProgressView("Loading GIFs")
@@ -161,7 +161,7 @@ private struct NativeGIFPicker: View {
                 Image("GiphyAttribution").resizable().scaledToFit().frame(width: 120)
                     .accessibilityLabel("Powered by GIPHY")
                 Spacer()
-                Button("Link or Photos", systemImage: "paperclip") { showAttachments = true }
+                Button("Link or Photos", slipSymbol: "paperclip") { showAttachments = true }
                     .buttonStyle(.bordered)
             }
             .padding(.horizontal, 14)
@@ -243,7 +243,7 @@ private struct GIFThumbnail: View {
         GeometryReader { proxy in
             Group {
                 if let image { Image(decorative: image, scale: 1).resizable().scaledToFill() }
-                else { Image(systemName: "gif").foregroundStyle(.secondary) }
+                else { SlipSymbol("gif").foregroundStyle(.secondary) }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
             .clipped()

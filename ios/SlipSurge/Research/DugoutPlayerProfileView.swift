@@ -39,7 +39,7 @@ struct DugoutPlayerProfileView: View {
                         content(data)
                     }
                 } else if let status = failure as? SlipSurgeHTTP.Status, status.code == 403 {
-                    ContentUnavailableView("Basic access required", systemImage: "lock",
+                    SlipEmptyState("Basic access required", slipSymbol: "lock",
                         description: Text("Player profiles are available with Basic and higher memberships."))
                 } else {
                     ResearchToolMessage(title: "Player profile couldn’t load", error: failure) { revision += 1 }

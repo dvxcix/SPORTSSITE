@@ -21,7 +21,7 @@ struct CommunityMembershipNotice: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(subject, systemImage: "lock.fill")
+            Label(subject, slipSymbol: "lock.fill")
         } description: {
             Text(requirement == .signIn ? "Sign in to continue." : "Requires Basic membership or higher.")
         } actions: {

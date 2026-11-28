@@ -87,16 +87,16 @@ struct DugoutSynergy: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if let response, response.mode == mode {
                     if response.paused {
-                        ContentUnavailableView("Synergy is paused for the offseason", systemImage: "baseball")
+                        SlipEmptyState("Synergy is paused for the offseason", slipSymbol: "baseball")
                     } else if mode == .pregame {
                         ContentUnavailableView {
-                            Label("Synergy uses today’s live slate", systemImage: "sparkles")
+                            Label("Synergy uses today’s live slate", slipSymbol: "sparkles")
                         } actions: {
-                            Button("Open Live", systemImage: "dot.radiowaves.left.and.right") { mode = .live }
+                            Button("Open Live", slipSymbol: "dot.radiowaves.left.and.right") { mode = .live }
                                 .buttonStyle(SlipSurgePrimaryButtonStyle())
                         }
                     } else if response.matchups.isEmpty {
-                        ContentUnavailableView("No Synergy matchups today", systemImage: "baseball")
+                        SlipEmptyState("No Synergy matchups today", slipSymbol: "baseball")
                     } else {
                         board(response)
                     }
@@ -113,7 +113,7 @@ struct DugoutSynergy: View {
         .toolbar {
             if let shareURL, mode == .live {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: shareURL) { Label("Share Synergy", systemImage: "square.and.arrow.up").labelStyle(.iconOnly) }
+                    ShareLink(item: shareURL) { Label("Share Synergy", systemImage: "square.and.arrow.up").slipNativeIcon("square.and.arrow.up").labelStyle(.iconOnly) }
                 }
             }
         }
@@ -137,7 +137,7 @@ struct DugoutSynergy: View {
                 ForEach(Ranking.allCases, id: \.self) { Text($0.title).tag($0) }
             }.pickerStyle(.segmented)
             if visible.isEmpty {
-                ContentUnavailableView("No matchups for this game", systemImage: "baseball")
+                SlipEmptyState("No matchups for this game", slipSymbol: "baseball")
             }
             LazyVStack(alignment: .leading, spacing: 11) {
                 ForEach(visible) { pair in matchup(pair, game: byID[pair.game]) }
@@ -149,7 +149,7 @@ struct DugoutSynergy: View {
         ResearchToolCard(color: pair.batter.team?.color ?? .green) {
             if let game { ResearchMatchup(away: game.away.matchup, home: game.home.matchup, subtitle: game.subtitle, selected: false) }
         } content: {
-            if !pair.confirmed { Label("Projected lineup", systemImage: "clock").font(.caption).foregroundStyle(.secondary) }
+            if !pair.confirmed { Label("Projected lineup", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary) }
             playerScore(pair.batter, score: pair.batterScore, label: "Home runs vs. similar pitchers", rows: pair.evidenceAgainstPitchers)
             Divider()
             playerScore(pair.pitcher, score: pair.pitcherScore, label: "Home runs allowed to similar batters", rows: pair.evidenceAgainstHitters)
@@ -178,7 +178,7 @@ struct DugoutSynergy: View {
                             Text(row.match, format: .percent.precision(.fractionLength(0))).font(.caption.weight(.semibold))
                         }
                         if let pitch = row.pitch {
-                            Label(pitch, systemImage: "circle.fill").font(.caption)
+                            Label(pitch, slipSymbol: "circle.fill").font(.caption)
                                 .foregroundStyle(Color(hex: row.pitchColor) ?? .secondary)
                         }
                         ResearchToolValues(items: [

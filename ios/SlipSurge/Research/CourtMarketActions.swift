@@ -32,7 +32,7 @@ struct CourtMarketActions: View {
                 VStack(alignment: .leading, spacing: 6) { actions }
             }
             if let blocked {
-                Label(blocked, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary)
+                Label(blocked, slipSymbol: "info.circle").font(.caption).foregroundStyle(.secondary)
             }
         }
         .task(id: game.id) { await refresh() }
@@ -44,14 +44,14 @@ struct CourtMarketActions: View {
     @ViewBuilder private var actions: some View {
         if result != nil {
             Button(existing == nil ? "Save to Watchlist" : "Remove from Watchlist",
-                systemImage: existing == nil ? "star" : "star.fill") {
+                slipSymbol: existing == nil ? "star" : "star.fill") {
                     Task { await toggleSaved() }
                 }
                 .buttonStyle(.bordered).disabled(busy)
         } else if blocked != nil {
-            Button("Retry Watchlist", systemImage: "arrow.clockwise") { Task { await refresh() } }.buttonStyle(.bordered)
+            Button("Retry Watchlist", slipSymbol: "arrow.clockwise") { Task { await refresh() } }.buttonStyle(.bordered)
         }
-        Button("Compose pick", systemImage: "square.and.pencil") { draft = selection }.buttonStyle(.bordered)
+        Button("Compose pick", slipSymbol: "square.and.pencil") { draft = selection }.buttonStyle(.bordered)
     }
 
     private func refresh() async {

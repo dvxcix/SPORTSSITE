@@ -27,7 +27,7 @@ struct ChatMemberPreview: View {
                         }
                         if let record = profile.record, let rate = record.rate {
                             Label("\(record.wins)–\(record.losses) · \(rate.formatted(.percent.precision(.fractionLength(0)))) win rate",
-                                systemImage: "chart.line.uptrend.xyaxis")
+                                slipSymbol: "chart.line.uptrend.xyaxis")
                                 .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                         }
                     }
@@ -55,7 +55,7 @@ struct ChatMemberPreview: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close member preview", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
+                    Button("Close member preview", systemImage: "xmark") { dismiss() }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                 }
             }
         }
@@ -99,11 +99,11 @@ struct ChatMemberPreview: View {
             HStack(spacing: 6) {
                 Text(profile?.name ?? member.name).font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
                 if profile?.verified ?? member.isVerified ?? false {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(slipPalette.accent)
+                    SlipSymbol("checkmark.seal.fill").foregroundStyle(slipPalette.accent)
                         .accessibilityLabel("Verified member")
                 }
                 if profile?.isPrivate == true {
-                    Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary)
+                    SlipSymbol("lock.fill").font(.caption).foregroundStyle(.secondary)
                         .accessibilityLabel("Private profile")
                 }
             }
@@ -119,10 +119,10 @@ struct ChatMemberPreview: View {
     }
 
     @ViewBuilder private var actionButtons: some View {
-        Button("View profile", systemImage: "person.crop.circle") { path.append(.profile) }
+        Button("View profile", slipSymbol: "person.crop.circle") { path.append(.profile) }
             .buttonStyle(SlipSurgePrimaryButtonStyle())
         if canMessage {
-            Button("Message", systemImage: "bubble") { path.append(.message) }
+            Button("Message", slipSymbol: "bubble") { path.append(.message) }
                 .buttonStyle(.bordered).controlSize(.large)
         }
     }

@@ -52,18 +52,18 @@ struct GamePlayCard: View {
                                   enabled: canReact, react: react)
                 Spacer(minLength: 3)
                 if play.pitches?.isEmpty == false {
-                    Button("Pitch details", systemImage: "scope", action: showPitches)
+                    Button("Pitch details", slipSymbol: "scope", action: showPitches)
                         .labelStyle(.iconOnly).frame(width: 44, height: 44)
                 }
                 if let showDiagram {
-                    Button("View play diagram", systemImage: "football", action: showDiagram)
+                    Button("View play diagram", slipSymbol: "football", action: showDiagram)
                         .labelStyle(.iconOnly).frame(width: 44, height: 44)
                 }
-                Button("Discuss this play in Game Room", systemImage: "bubble.left", action: discuss)
+                Button("Discuss this play in Game Room", slipSymbol: "bubble.left", action: discuss)
                     .labelStyle(.iconOnly).frame(width: 44, height: 44)
                 if let url = GameLink(sport: game.sport, id: game.id, play: play.id).url {
                     ShareLink(item: url, subject: Text(entry.headline)) {
-                        Image(systemName: "arrowshape.turn.up.right").frame(width: 44, height: 44)
+                        SlipSymbol("arrowshape.turn.up.right").frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Share this play")
                 }
@@ -95,7 +95,7 @@ struct GamePlayCard: View {
         let outcome = game.sport == "nba" ? entry.madeShot : nil
         return HStack(alignment: .firstTextBaseline, spacing: 5) {
             if let outcome {
-                Image(systemName: outcome ? "checkmark.circle.fill" : "xmark.circle")
+                SlipSymbol(outcome ? "checkmark.circle.fill" : "xmark.circle")
                     .font(.caption.weight(.semibold)).accessibilityHidden(true)
             }
             Text(entry.headline)
@@ -119,10 +119,10 @@ struct GamePlayCard: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
             if let attempt = entry.freeThrow {
-                Label("\(attempt.attempt)/\(attempt.total)", systemImage: "basketball")
+                Label("\(attempt.attempt)/\(attempt.total)", slipSymbol: "basketball")
                     .fontWeight(.semibold).accessibilityLabel("Free throw \(attempt.attempt) of \(attempt.total)")
             } else if basket {
-                Image(systemName: "basketball.fill")
+                SlipSymbol("basketball.fill")
                     .foregroundStyle(slipPalette.accent).accessibilityLabel("Scoring play")
             }
         }
@@ -141,7 +141,7 @@ struct GamePlayCard: View {
                 .background(LinearGradient(colors: [primary.opacity(0.32), secondary.opacity(0.20)],
                                           startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 10))
         } else {
-            Image(systemName: "sportscourt").foregroundStyle(.secondary)
+            SlipSymbol("sportscourt").foregroundStyle(.secondary)
                 .frame(width: 48, height: 48).background(.quaternary, in: .rect(cornerRadius: 10))
                 .accessibilityHidden(true)
         }
@@ -165,7 +165,7 @@ struct GamePlayCard: View {
                 }
             }
             if let secondary = entry.secondary, entry.detail?.localizedCaseInsensitiveContains(secondary.name) != true {
-                Label(game.sport == "nba" ? secondary.shortName : secondary.name, systemImage: "arrow.turn.down.right").font(.caption)
+                Label(game.sport == "nba" ? secondary.shortName : secondary.name, slipSymbol: "arrow.turn.down.right").font(.caption)
                     .foregroundStyle(.secondary)
             }
         } else if let playTeam {
@@ -187,7 +187,7 @@ struct GamePlayCard: View {
             Text("\(Text(note.title).fontWeight(.semibold))\(detail.isEmpty ? "" : "  ·  \(detail)")")
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: note.glyph)
+            SlipSymbol(note.glyph)
                 .foregroundStyle(slipPalette.accent)
         }
         .font(.caption)
@@ -219,8 +219,8 @@ struct GamePlayCard: View {
                     if let url = GameLink(sport: game.sport, id: game.id, play: note.play.id).url {
                         ShareLink(item: url, subject: Text(note.title))
                     }
-                    Button("Discuss in Game Room", systemImage: "bubble.left") { discussNote(note.play) }
-                    if canReact { Button("React", systemImage: "face.smiling") { reactToNote(note.play) } }
+                    Button("Discuss in Game Room", systemImage: "bubble.left") { discussNote(note.play) }.slipNativeIcon("bubble.left")
+                    if canReact { Button("React", systemImage: "face.smiling") { reactToNote(note.play) }.slipNativeIcon("face.smiling") }
                 }
         }
     }

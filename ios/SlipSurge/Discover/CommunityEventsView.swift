@@ -17,7 +17,7 @@ struct CommunityEventsView: View {
                 if let calendar {
                     ResearchSectionTitle(title: "Upcoming")
                     if calendar.upcoming.isEmpty {
-                        ContentUnavailableView("Nothing scheduled yet", systemImage: "calendar")
+                        SlipEmptyState("Nothing scheduled yet", slipSymbol: "calendar")
                     }
                     events(calendar.upcoming)
                     if !calendar.past.isEmpty {
@@ -27,7 +27,7 @@ struct CommunityEventsView: View {
                 } else if let requirement = CommunityMembershipNotice.Requirement(failure) {
                     CommunityMembershipNotice(requirement: requirement, subject: "Events", account: api.viewer.account)
                 } else if (failure as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Events are currently unavailable", systemImage: "calendar")
+                    SlipEmptyState("Events are currently unavailable", slipSymbol: "calendar")
                 } else {
                     ResearchToolMessage(title: "Events couldn’t load", error: failure) { revision += 1 }
                 }
@@ -43,7 +43,7 @@ struct CommunityEventsView: View {
         .toolbar {
             if let calendar, api.viewer.userID != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Create event", systemImage: "calendar.badge.plus") { creating = true }
+                    Button("Create event", systemImage: "calendar.badge.plus") { creating = true }.slipNativeIcon("calendar.badge.plus")
                         .labelStyle(.iconOnly)
                         .sheet(isPresented: $creating) {
                             NavigationStack {
@@ -128,14 +128,14 @@ struct CommunityEventRow: View {
     @ViewBuilder
     private var metadata: some View {
         if let date = event.start {
-            Label(date.formatted(date: .omitted, time: .shortened), systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+            Label(date.formatted(date: .omitted, time: .shortened), slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
         }
         if event.isOnline {
-            Label("Online", systemImage: "dot.radiowaves.left.and.right").font(.caption).foregroundStyle(.secondary)
+            Label("Online", slipSymbol: "dot.radiowaves.left.and.right").font(.caption).foregroundStyle(.secondary)
         } else if let location = event.location {
-            Label(location, systemImage: "mappin").font(.caption).foregroundStyle(.secondary)
+            Label(location, slipSymbol: "mappin").font(.caption).foregroundStyle(.secondary)
         }
-        Label((event.goingCount ?? 0).formatted(), systemImage: "person.2").font(.caption).foregroundStyle(.secondary)
+        Label((event.goingCount ?? 0).formatted(), slipSymbol: "person.2").font(.caption).foregroundStyle(.secondary)
     }
 }
 
@@ -160,9 +160,9 @@ struct CommunityEventDetail: View {
                 } else if let requirement = CommunityMembershipNotice.Requirement(failure) {
                     CommunityMembershipNotice(requirement: requirement, subject: "Event", account: api.viewer.account)
                 } else if (failure as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Events are currently unavailable", systemImage: "calendar")
+                    SlipEmptyState("Events are currently unavailable", slipSymbol: "calendar")
                 } else if (failure as? SlipSurgeHTTP.Status)?.code == 404 {
-                    ContentUnavailableView("Event unavailable", systemImage: "calendar.badge.exclamationmark")
+                    SlipEmptyState("Event unavailable", slipSymbol: "calendar.badge.exclamationmark")
                 } else {
                     ResearchToolMessage(title: "Event couldn’t load", error: failure) { revision += 1 }
                 }
@@ -219,21 +219,21 @@ struct CommunityEventDetail: View {
                 }
             } content: {
                 if let start = event.start {
-                    Label(start.formatted(.dateTime.weekday(.wide).month(.wide).day()), systemImage: "calendar")
+                    Label(start.formatted(.dateTime.weekday(.wide).month(.wide).day()), slipSymbol: "calendar")
                         .font(.subheadline)
                     let time = start.formatted(date: .omitted, time: .shortened)
                     let finish = event.end.map { " – " + $0.formatted(date: .omitted, time: .shortened) } ?? ""
-                    Label(time + finish, systemImage: "clock").font(.subheadline)
+                    Label(time + finish, slipSymbol: "clock").font(.subheadline)
                 }
-                if let location = event.location { Label(location, systemImage: "mappin").font(.subheadline) }
-                if event.isOnline { Label("Online", systemImage: "dot.radiowaves.left.and.right").font(.subheadline) }
+                if let location = event.location { Label(location, slipSymbol: "mappin").font(.subheadline) }
+                if event.isOnline { Label("Online", slipSymbol: "dot.radiowaves.left.and.right").font(.subheadline) }
                 ResearchToolValues(items: [
                     .init(label: "Going", text: (event.goingCount ?? 0).formatted()),
                     .init(label: "Interested", text: (event.interestedCount ?? 0).formatted()),
                 ])
             }
             if api.viewer.userID == nil {
-                Button("Sign in to RSVP", systemImage: "person.crop.circle") { signIn = true }.buttonStyle(.borderedProminent)
+                Button("Sign in to RSVP", slipSymbol: "person.crop.circle") { signIn = true }.buttonStyle(.borderedProminent).slipFilledControlIcon()
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack { attendance(result) }
@@ -247,7 +247,7 @@ struct CommunityEventDetail: View {
                     .background(slipPalette.surface, in: .rect(cornerRadius: 12))
             }
             if let url = event.url {
-                Link(destination: url) { Label("Open event link", systemImage: "arrow.up.right") }.buttonStyle(.bordered)
+                Link(destination: url) { Label("Open event link", slipSymbol: "arrow.up.right") }.buttonStyle(.bordered)
             }
         }
     }
@@ -259,7 +259,7 @@ struct CommunityEventDetail: View {
             Button {
                 Task { await change(selected ? nil : response) }
             } label: {
-                Label(response.label, systemImage: response.symbol).font(.subheadline.weight(.semibold))
+                Label(response.label, slipSymbol: response.symbol).font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: true, vertical: false)
                     .padding(9)
                     .frame(minHeight: 44)

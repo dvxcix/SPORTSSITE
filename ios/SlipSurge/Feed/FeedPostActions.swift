@@ -18,18 +18,18 @@ struct FeedPostActions: View {
         Menu("Post actions", systemImage: "ellipsis") {
             if mine {
                 if let date = SidelineBoard.timestamp(post.createdAt), date.addingTimeInterval(600) > .now {
-                    Button("Edit post", systemImage: "pencil") { draft = post.content; edit = true }
+                    Button("Edit post", systemImage: "pencil") { draft = post.content; edit = true }.slipNativeIcon("pencil")
                 }
-                Button("Delete post", systemImage: "trash", role: .destructive) { delete = true }
+                Button("Delete post", systemImage: "trash", role: .destructive) { delete = true }.slipNativeIcon("trash")
             } else {
-                Button("Not interested", systemImage: "eye.slash") { Task { _ = await save(.init(kind: "post-hide"), removed: true) } }
+                Button("Not interested", systemImage: "eye.slash") { Task { _ = await save(.init(kind: "post-hide"), removed: true) } }.slipNativeIcon("eye.slash")
                 if let username = post.author?.username {
-                    Button("Mute @\(username)", systemImage: "speaker.slash") { Task { _ = await save(.init(kind: "author-mute"), removed: true) } }
-                    if post.authorId != nil { Button("Block @\(username)", systemImage: "hand.raised", role: .destructive) { block = true } }
+                    Button("Mute @\(username)", systemImage: "speaker.slash") { Task { _ = await save(.init(kind: "author-mute"), removed: true) } }.slipNativeIcon("speaker.slash")
+                    if post.authorId != nil { Button("Block @\(username)", systemImage: "hand.raised", role: .destructive) { block = true }.slipNativeIcon("hand.raised") }
                 }
-                Button("Report post", systemImage: "flag", role: .destructive) { report = true }
+                Button("Report post", systemImage: "flag", role: .destructive) { report = true }.slipNativeIcon("flag")
             }
-        }
+        }.slipNativeIcon("ellipsis")
         .labelStyle(.iconOnly)
         .disabled(busy)
         .confirmationDialog("Delete post?", isPresented: $delete, titleVisibility: .visible) {
@@ -112,7 +112,7 @@ struct NativeReportView: View {
                             HStack {
                                 Text(option)
                                 Spacer()
-                                if reason == option { Image(systemName: "checkmark") }
+                                if reason == option { SlipSymbol("checkmark") }
                             }
                         }
                         .accessibilityAddTraits(reason == option ? .isSelected : [])

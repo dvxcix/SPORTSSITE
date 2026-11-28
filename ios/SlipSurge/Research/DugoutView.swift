@@ -76,23 +76,23 @@ struct DugoutView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("Dugout tools", systemImage: mode == .live ? "dot.radiowaves.left.and.right" : "square.grid.2x2") {
-                    Button("Pitcher Report", systemImage: "gauge") { tool = .pitcher }
-                    Button("Slate Breakdown", systemImage: "chart.bar.xaxis") { tool = .slateBreakdown }
-                    Button("Research Workspace", systemImage: "rectangle.3.group") { tool = .workspace }
-                    Button("Daily Recap", systemImage: "calendar.badge.clock") { tool = .recap }
-                    Button("The Public", systemImage: "chart.pie") { tool = .publicPicks }
-                    Button("Batter Cost", systemImage: "banknote") { tool = .batterCost }
-                    Button("Weather Lab", systemImage: "cloud.sun") { tool = .weather }
-                    Button("Spray Charts", systemImage: "scope") { tool = .spray }
+                    Button("Pitcher Report", systemImage: "gauge") { tool = .pitcher }.slipNativeIcon("gauge")
+                    Button("Slate Breakdown", systemImage: "chart.bar.xaxis") { tool = .slateBreakdown }.slipNativeIcon("chart.bar.xaxis")
+                    Button("Research Workspace", systemImage: "rectangle.3.group") { tool = .workspace }.slipNativeIcon("rectangle.3.group")
+                    Button("Daily Recap", systemImage: "calendar.badge.clock") { tool = .recap }.slipNativeIcon("calendar.badge.clock")
+                    Button("The Public", systemImage: "chart.pie") { tool = .publicPicks }.slipNativeIcon("chart.pie")
+                    Button("Batter Cost", systemImage: "banknote") { tool = .batterCost }.slipNativeIcon("banknote")
+                    Button("Weather Lab", systemImage: "cloud.sun") { tool = .weather }.slipNativeIcon("cloud.sun")
+                    Button("Spray Charts", systemImage: "scope") { tool = .spray }.slipNativeIcon("scope")
                     Button { tool = .oddsMovement } label: { Label("Odds Movement Terminal", glyph: SlipGlyph.marketStory.rawValue, filled: slipPalette == .color) }
-                    Button("Synergy", systemImage: "sparkles") { tool = .synergy }
-                    Button("MLB Matrices", systemImage: "square.grid.3x3") { tool = .matrices }
+                    Button("Synergy", systemImage: "sparkles") { tool = .synergy }.slipNativeIcon("sparkles")
+                    Button("MLB Matrices", systemImage: "square.grid.3x3") { tool = .matrices }.slipNativeIcon("square.grid.3x3")
                     Divider()
                     Picker("Research mode", selection: $mode) {
                         Label("Pregame", systemImage: "clock").tag(DugoutMode.pregame)
                         Label("Live", systemImage: "dot.radiowaves.left.and.right").tag(DugoutMode.live)
                     }
-                }
+                }.slipNativeIcon(mode == .live ? "dot.radiowaves.left.and.right" : "square.grid.2x2")
             }
         }
         .navigationDestination(item: $tool) { destination in
@@ -134,7 +134,7 @@ struct DugoutView: View {
     private func slate(_ games: [DugoutBoard.Game]) -> some View {
         if let selectedGameID, !games.contains(where: { $0.id == selectedGameID }) {
             ContentUnavailableView {
-                Label("Matchup unavailable on this slate", systemImage: "calendar")
+                Label("Matchup unavailable on this slate", slipSymbol: "calendar")
             } actions: {
                 if !games.isEmpty { Button("Show this slate") { selectGame(nil) } }
             }
@@ -165,7 +165,7 @@ struct DugoutView: View {
                 NavigationLink {
                     NativeMembershipOverview(account: api.account)
                 } label: {
-                    Label("Unlock this matchup with Ultimate", systemImage: "lock")
+                    Label("Unlock this matchup with Ultimate", slipSymbol: "lock")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -180,7 +180,7 @@ struct DugoutView: View {
                     rankedBoard(game)
                 }
                 if !comparisonIDs.isEmpty {
-                    Button("Compare players (\(comparisonIDs.count))", systemImage: "rectangle.split.2x1") {
+                    Button("Compare players (\(comparisonIDs.count))", slipSymbol: "rectangle.split.2x1") {
                         showComparison = true
                     }
                     .buttonStyle(SlipSurgePrimaryButtonStyle())
@@ -190,7 +190,7 @@ struct DugoutView: View {
                 }
             }
         } else {
-            ContentUnavailableView("No games on this date", systemImage: "calendar")
+            SlipEmptyState("No games on this date", slipSymbol: "calendar")
         }
     }
 
@@ -208,13 +208,13 @@ struct DugoutView: View {
             }
         } content: {
             if mode == .live {
-                Label("Live research", systemImage: "dot.radiowaves.left.and.right")
+                Label("Live research", slipSymbol: "dot.radiowaves.left.and.right")
                     .font(.caption.weight(.semibold)).foregroundStyle(.orange)
             } else if game.snapshot.unavailable == true {
-                Label("Some pregame research is unavailable", systemImage: "clock.badge.exclamationmark")
+                Label("Some pregame research is unavailable", slipSymbol: "clock.badge.exclamationmark")
                     .font(.caption.weight(.medium)).foregroundStyle(.secondary)
             } else if game.snapshot.frozen == true {
-                Label("Pregame snapshot", systemImage: "clock.badge.checkmark")
+                Label("Pregame snapshot", slipSymbol: "clock.badge.checkmark")
                     .font(.caption.weight(.medium)).foregroundStyle(.secondary)
             }
             if let noHr = game.noHr, !game.locked {
@@ -302,7 +302,7 @@ struct DugoutView: View {
                         ResearchToolPortrait(name: pitcher.name, subtitle: pitcher.hand == "L" ? "Left-handed starter" : "Right-handed starter",
                             portraits: [pitcher.headshot], teamLogo: team.logo, primary: team.color, secondary: team.secondaryColor)
                         Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                        SlipSymbol("chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     }
                     .padding(11)
                     .background(slipPalette.surface, in: .rect(cornerRadius: 13))
@@ -334,7 +334,7 @@ struct DugoutView: View {
             case .odds: "No posted prices for these filters"
             case .matrices: "No Matrix matches"
             }
-            ContentUnavailableView(title, systemImage: board.glyph)
+            SlipEmptyState(title, slipSymbol: board.glyph)
         } else {
             ForEach(filtered) { player in playerCard(player, game: game) }
         }
@@ -352,7 +352,7 @@ struct DugoutView: View {
                         ResearchToolPortrait(name: player.name, subtitle: "\(player.order) · \(player.position) · \(team.code)",
                             portraits: [player.headshot], teamLogo: team.logo, primary: team.color, secondary: team.secondaryColor)
                         Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                        SlipSymbol("chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                             .accessibilityHidden(true)
                     }
                     .contentShape(.rect)
@@ -361,7 +361,7 @@ struct DugoutView: View {
                 Button {
                     if selected { comparisonIDs.remove(player.id) } else { comparisonIDs.insert(player.id) }
                 } label: {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "plus.circle")
+                    SlipSymbol(selected ? "checkmark.circle.fill" : "plus.circle")
                         .font(.title3)
                         .foregroundStyle(selected ? slipPalette.accent : .secondary)
                         .frame(width: 44, height: 44)
@@ -379,7 +379,7 @@ struct DugoutView: View {
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
                         ForEach(player.matrixMatches) { matrix in
-                            Label(matrix.name, systemImage: "diamond.fill")
+                            Label(matrix.name, slipSymbol: "diamond.fill")
                                 .font(.caption2.weight(.semibold))
                                 .padding(.horizontal, 8).padding(.vertical, 5)
                                 .background((Color(hex: matrix.color) ?? slipPalette.accent).opacity(0.15), in: .capsule)

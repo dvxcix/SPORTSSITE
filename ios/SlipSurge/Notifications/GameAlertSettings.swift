@@ -40,13 +40,13 @@ struct GameAlertSettings: View {
                 if isAvailable == true {
                     Section {
                         Toggle(isOn: $draft.scoring) {
-                            Label("Scoring plays", systemImage: "sportscourt")
+                            Label("Scoring plays", slipSymbol: "sportscourt")
                         }
                         Toggle(isOn: $draft.major) {
-                            Label("Big plays", systemImage: "bolt")
+                            Label("Big plays", slipSymbol: "bolt")
                         }
                         Toggle(isOn: $draft.milestone) {
-                            Label("Period and final scores", systemImage: "clock")
+                            Label("Period and final scores", slipSymbol: "clock")
                         }
                     } header: {
                         Text(matchup)
@@ -61,7 +61,7 @@ struct GameAlertSettings: View {
                     }
                     if let status { Text(status).foregroundStyle(.secondary) }
                 } else if isAvailable == false {
-                    ContentUnavailableView("Game alerts unavailable", systemImage: "bell.slash")
+                    SlipEmptyState("Game alerts unavailable", slipSymbol: "bell.slash")
                         .listRowBackground(palette.surface)
                 } else if let status {
                     Section {

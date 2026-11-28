@@ -73,14 +73,14 @@ struct DugoutOddsTerminal: View {
                     matchupControl(slate)
                     if let game {
                         if game.locked {
-                            ContentUnavailableView("Ultimate access required", systemImage: "lock")
+                            SlipEmptyState("Ultimate access required", slipSymbol: "lock")
                         } else if let history, history.date == key, history.gameId == game.id {
                             contents(history, game: game)
                         } else {
                             ResearchToolMessage(title: "Odds movement couldn’t load", error: historyError) { revision += 1 }
                         }
                     } else {
-                        ContentUnavailableView(slate.games.isEmpty ? "No games on this date" : "Choose a matchup on this slate", systemImage: "calendar")
+                        SlipEmptyState(slate.games.isEmpty ? "No games on this date" : "Choose a matchup on this slate", slipSymbol: "calendar")
                     }
                 } else {
                     ResearchToolMessage(title: "The slate couldn’t load", error: slateError) { revision += 1 }
@@ -100,7 +100,7 @@ struct DugoutOddsTerminal: View {
         .refreshable { revision += 1 }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Presets", systemImage: "bookmark") { managesPresets = true }.labelStyle(.iconOnly)
+                Button("Presets", systemImage: "bookmark") { managesPresets = true }.slipNativeIcon("bookmark").labelStyle(.iconOnly)
             }
         }
         .sheet(isPresented: $choosesPlayers) { if let game { playerSheet(game) } }
@@ -130,25 +130,25 @@ struct DugoutOddsTerminal: View {
                 ResearchSectionTitle(title: "Pregame history")
             } content: {
                 HStack {
-                    Label("\(history.sourceCount.formatted()) captures", systemImage: "waveform.path")
+                    Label("\(history.sourceCount.formatted()) captures", slipSymbol: "waveform.path")
                     Spacer()
-                    if history.firstPitchAt != nil { Label("Frozen at first pitch", systemImage: "lock") }
+                    if history.firstPitchAt != nil { Label("Frozen at first pitch", slipSymbol: "lock") }
                 }
                 .font(.caption).foregroundStyle(.secondary)
             }
             if menu.isEmpty {
-                ContentUnavailableView("No saved sportsbook history", systemImage: "chart.line.uptrend.xyaxis")
+                SlipEmptyState("No saved sportsbook history", slipSymbol: "chart.line.uptrend.xyaxis")
             } else {
                 filtersPanel(menu, history: history)
                 if rows.isEmpty {
-                    ContentUnavailableView("No matching lines", systemImage: "line.3.horizontal.decrease")
+                    SlipEmptyState("No matching lines", slipSymbol: "line.3.horizontal.decrease")
                 } else {
                     let displayed = Array(rows.prefix(14))
                     chart(displayed, names: names, color: game.home.color)
                     HStack {
                         ResearchSectionTitle(title: "Price changes")
                         Spacer()
-                        Menu("Sort", systemImage: "arrow.up.arrow.down") {
+                        Menu("Sort", slipSymbol: "arrow.up.arrow.down") {
                             Picker("Sort", selection: $ranking) {
                                 ForEach(Ranking.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                             }
@@ -174,15 +174,15 @@ struct DugoutOddsTerminal: View {
                 ForEach(Axis.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }.pickerStyle(.segmented)
             HStack {
-                Button(players.isEmpty ? "All batters" : "\(players.count) batters", systemImage: "person.2") { choosesPlayers = true }
+                Button(players.isEmpty ? "All batters" : "\(players.count) batters", slipSymbol: "person.2") { choosesPlayers = true }
                     .buttonStyle(.bordered)
                 Menu {
                     Picker("Time window", selection: $filters.hours) {
                         ForEach([0, 12, 6, 2, 1], id: \.self) { hours in Text(hours == 0 ? "All captures" : "Last \(hours)h").tag(hours) }
                     }
-                } label: { Label(filters.hours == 0 ? "All captures" : "Last \(filters.hours)h", systemImage: "clock") }
+                } label: { Label(filters.hours == 0 ? "All captures" : "Last \(filters.hours)h", systemImage: "clock") }.slipNativeIcon("clock")
                 .buttonStyle(.bordered)
-                Button(filters.movers ? "Movers" : "All lines", systemImage: filters.movers ? "arrow.up.arrow.down" : "line.horizontal.3") {
+                Button(filters.movers ? "Movers" : "All lines", slipSymbol: filters.movers ? "arrow.up.arrow.down" : "line.horizontal.3") {
                     filters.movers.toggle()
                 }.buttonStyle(.bordered)
             }
@@ -243,7 +243,7 @@ struct DugoutOddsTerminal: View {
                 ResearchToolPortrait(name: player.name, subtitle: team.name, portraits: [player.headshot], teamLogo: team.logo,
                     primary: team.color, secondary: team.secondaryColor)
                 Spacer()
-                Button(pinned.contains(series.id) ? "Unpin line" : "Pin line", systemImage: pinned.contains(series.id) ? "pin.fill" : "pin") {
+                Button(pinned.contains(series.id) ? "Unpin line" : "Pin line", slipSymbol: pinned.contains(series.id) ? "pin.fill" : "pin") {
                     withAnimation(reduceMotion ? nil : .snappy) {
                         if pinned.contains(series.id) { pinned.remove(series.id) } else { pinned.insert(series.id) }
                     }
@@ -295,7 +295,7 @@ struct DugoutOddsTerminal: View {
                         ResearchToolPortrait(name: player.name, subtitle: team.name, portraits: [player.headshot], teamLogo: team.logo,
                             primary: team.color, secondary: team.secondaryColor)
                         Spacer()
-                        if players.contains(player.id) { Image(systemName: "checkmark.circle.fill") }
+                        if players.contains(player.id) { SlipSymbol("checkmark.circle.fill") }
                     }
                 }.buttonStyle(.plain)
                 .accessibilityAddTraits(players.contains(player.id) ? .isSelected : [])
@@ -314,7 +314,7 @@ struct DugoutOddsTerminal: View {
             List {
                 Section("Save these filters") {
                     TextField("Preset name", text: $presetTitle)
-                    Button("Save preset", systemImage: "bookmark") {
+                    Button("Save preset", slipSymbol: "bookmark") {
                         savePresets(Array((presets + [Preset(title: String(presetTitle.trimmingCharacters(in: .whitespacesAndNewlines).prefix(36)), filters: filters)]).suffix(6)))
                         presetTitle = ""
                     }.disabled(presetTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

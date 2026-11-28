@@ -60,7 +60,7 @@ struct CommunityMemberPreferences: View {
                                 Toggle(isOn: included(channel.id)) {
                                     HStack(spacing: 8) {
                                         if let icon = channel.icon, icon != "#" { Text(icon).accessibilityHidden(true) }
-                                        else { Image(systemName: "number").accessibilityHidden(true) }
+                                        else { SlipSymbol("number").accessibilityHidden(true) }
                                         VStack(alignment: .leading, spacing: 3) {
                                             Text(channel.name).font(.subheadline.weight(.semibold))
                                             if let detail = channel.description { Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
@@ -76,7 +76,7 @@ struct CommunityMemberPreferences: View {
                             ForEach(Alerts.allCases, id: \.self) { Text($0.title).tag($0) }
                         }
                     }.listRowBackground(slipPalette.surface)
-                    if let message { Label(message, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+                    if let message { Label(message, slipSymbol: "exclamationmark.circle").foregroundStyle(.red) }
                 } else {
                     ResearchToolMessage(title: "Preferences couldn’t load", error: error) { retry += 1 }
                 }

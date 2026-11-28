@@ -83,7 +83,7 @@ struct CommunityDetailView: View {
                 if let feedback { Text(feedback).font(.footnote).foregroundStyle(.secondary) }
                 if api.userID == nil {
                     if group.creatorProductId != nil { paidMembership }
-                    else { Label("Sign in to join the conversation.", systemImage: "person.crop.circle").font(.subheadline).foregroundStyle(.secondary) }
+                    else { Label("Sign in to join the conversation.", systemImage: "person.crop.circle").slipNativeIcon("person.crop.circle").font(.subheadline).foregroundStyle(.secondary) }
                 } else if let invitation = group.invitationId, !responseComplete {
                     invitationActions(invitation)
                 } else if let page {
@@ -94,18 +94,18 @@ struct CommunityDetailView: View {
                                 RoomDirectory(api: .init(account: api.account, userID: userID), group: group.id,
                                     groupName: group.name, revision: roomRevision)
                             } else {
-                                Button(feed == .picks ? "Share a pick" : "Write a post", systemImage: "square.and.pencil") { composing = true }
+                                Button(feed == .picks ? "Share a pick" : "Write a post", systemImage: "square.and.pencil") { composing = true }.slipNativeIcon("square.and.pencil")
                                     .buttonStyle(SlipSurgePrimaryButtonStyle())
                             }
                         }
                         if feed != .rooms { postsContent(page) }
                         else if error != nil { reloadButton }
                     } else {
-                        Label("Members-only community", systemImage: "lock").foregroundStyle(.secondary)
+                        Label("Members-only community", systemImage: "lock").slipNativeIcon("lock").foregroundStyle(.secondary)
                         paidMembership
                     }
                 } else if group.accessType == "paid", !initialMember, (error as? SlipSurgeHTTP.Status)?.code == 404 {
-                    Label("Membership required", systemImage: "lock").foregroundStyle(.secondary)
+                    Label("Membership required", systemImage: "lock").slipNativeIcon("lock").foregroundStyle(.secondary)
                     paidMembership
                 } else {
                     ResearchToolMessage(title: "Community couldn’t load", error: error, loadingLabel: "Loading community") { Task { await load(postFeed) } }
@@ -134,24 +134,24 @@ struct CommunityDetailView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu("Community options", systemImage: "ellipsis") {
                         if isMember {
-                            Button("Preferences", systemImage: "slider.horizontal.3") { memberPreferences = true }
+                            Button("Preferences", systemImage: "slider.horizontal.3") { memberPreferences = true }.slipNativeIcon("slider.horizontal.3")
                             if let discordAccess {
                                 NavigationLink {
                                     CommunityDiscordView(api: .init(account: api.account, userID: userID, groupID: group.id))
-                                } label: { Label("Discord access · \(discordAccess.guildName)", systemImage: "link") }
+                                } label: { Label("Discord access · \(discordAccess.guildName)", systemImage: "link") }.slipNativeIcon("link")
                             }
                         }
                         if page?.canManage == true {
                             NavigationLink {
                                 CommunitySettingsView(api: .init(account: api.account, userID: userID, groupID: group.id))
-                            } label: { Label("Community settings", systemImage: "gearshape") }
+                            } label: { Label("Community settings", systemImage: "gearshape") }.slipNativeIcon("gearshape")
                         }
                         if isMember, page?.canLeave == true {
                             Button("Leave community", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                                 confirmLeave = true
-                            }.disabled(mutation)
+                            }.slipNativeIcon("rectangle.portrait.and.arrow.right").disabled(mutation)
                         }
-                    }
+                    }.slipNativeIcon("ellipsis")
                 }
             }
         }
@@ -211,7 +211,7 @@ struct CommunityDetailView: View {
         if loadedFeed != postFeed {
             if error == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 80) }
         } else if posts.isEmpty {
-            ContentUnavailableView("No \(feed.rawValue.lowercased()) yet", systemImage: "bubble.left")
+            SlipEmptyState("No \(feed.rawValue.lowercased()) yet", slipSymbol: "bubble.left")
         } else {
             LazyVStack(spacing: 9) {
                 ForEach(posts) { post in
@@ -236,7 +236,7 @@ struct CommunityDetailView: View {
     }
 
     private var reloadButton: some View {
-        Button("Couldn’t refresh community. Retry", systemImage: "arrow.clockwise") {
+        Button("Couldn’t refresh community. Retry", slipSymbol: "arrow.clockwise") {
             Task { await load(postFeed) }
         }
         .font(.subheadline)
@@ -252,15 +252,15 @@ struct CommunityDetailView: View {
                     description: group.description, price: group.price, currency: "USD", productType: group.productType,
                     status: group.price != nil ? "active" : "paused", billingPeriodDays: group.billingPeriodDays),
                     creatorID: nil, artwork: group.avatarUrl)
-            } label: { Label("View membership", systemImage: "lock.open") }
-            .buttonStyle(.borderedProminent)
+            } label: { Label("View membership", slipSymbol: "lock.open") }
+            .buttonStyle(.borderedProminent).slipFilledControlIcon()
         }
     }
 
     private func invitationActions(_ invitation: UUID) -> some View {
         HStack(spacing: 12) {
-            Button("Accept invitation", systemImage: "checkmark") { Task { await respond(invitation, accept: true) } }
-                .buttonStyle(.borderedProminent)
+            Button("Accept invitation", slipSymbol: "checkmark") { Task { await respond(invitation, accept: true) } }
+                .buttonStyle(.borderedProminent).slipFilledControlIcon()
             Button("Decline", role: .destructive) { Task { await respond(invitation, accept: false) } }
                 .buttonStyle(.bordered)
         }
@@ -270,11 +270,11 @@ struct CommunityDetailView: View {
     @ViewBuilder
     private func membershipActions(_ page: Page) -> some View {
         if page.canJoin {
-            Button("Join community", systemImage: "person.badge.plus") {
+            Button("Join community", slipSymbol: "person.badge.plus") {
                 Task { await changeMembership(true) }
-            }.buttonStyle(.borderedProminent).disabled(mutation)
+            }.buttonStyle(.borderedProminent).slipFilledControlIcon().disabled(mutation)
         } else if page.canLeave, page.role == nil {
-            Button("Leave community", systemImage: "person.badge.minus") { confirmLeave = true }
+            Button("Leave community", slipSymbol: "person.badge.minus") { confirmLeave = true }
                 .buttonStyle(.bordered).disabled(mutation)
         }
     }

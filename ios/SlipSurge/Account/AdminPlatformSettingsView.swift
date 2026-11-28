@@ -88,7 +88,7 @@ struct AdminPlatformSettingsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(field.label).foregroundStyle(.primary)
                                 if field.kind == .toggle {
-                                    Label(field.value == "true" ? "On" : "Off", systemImage: field.value == "true" ? "checkmark.circle.fill" : "circle")
+                                    Label(field.value == "true" ? "On" : "Off", slipSymbol: field.value == "true" ? "checkmark.circle.fill" : "circle")
                                         .font(.subheadline).foregroundStyle(.secondary)
                                 } else {
                                     Text(field.kind == .code ? (field.value.isEmpty ? "Empty" : "\(field.value.count.formatted()) characters") :
@@ -97,7 +97,7 @@ struct AdminPlatformSettingsView: View {
                                 }
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "pencil").foregroundStyle(.secondary).accessibilityHidden(true)
+                            SlipSymbol("pencil").foregroundStyle(.secondary).accessibilityHidden(true)
                         }
                         .frame(minHeight: 44).contentShape(.rect)
                     }
@@ -147,7 +147,7 @@ struct AdminPlatformSettingsView: View {
 
         var body: some View {
             LabeledContent(label) {
-                Label(active ? "Configured" : "Needs setup", systemImage: active ? "checkmark.circle.fill" : "exclamationmark.circle")
+                Label(active ? "Configured" : "Needs setup", slipSymbol: active ? "checkmark.circle.fill" : "exclamationmark.circle")
                     .foregroundStyle(active ? Color.green : Color.orange)
             }
         }
@@ -210,7 +210,7 @@ private struct PlatformSettingEditor: View {
             }
             .disabled(saving)
             if let message {
-                Label(message, systemImage: "exclamationmark.circle").font(.footnote).foregroundStyle(.secondary)
+                Label(message, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").font(.footnote).foregroundStyle(.secondary)
             }
             if saving { ProgressView("Saving setting") }
         }

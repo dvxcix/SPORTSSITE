@@ -30,7 +30,7 @@ struct VoltTeaser: View {
                     Text("VOLT Sparks").font(.headline)
                     Text("Coming soon").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
                 }
-                Button("Close", systemImage: "xmark") { open = false }
+                Button("Close", slipSymbol: "xmark") { open = false }
                     .labelStyle(.iconOnly).buttonStyle(.borderless).frame(minWidth: 44, minHeight: 44)
             }
             .foregroundStyle(slipPalette.text)

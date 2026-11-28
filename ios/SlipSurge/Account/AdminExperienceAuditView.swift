@@ -148,7 +148,7 @@ struct AdminExperienceAuditView: View {
     }
 
     private func filters(_ routes: [Route]) -> some View {
-        Menu("Filter and sort", systemImage: "line.3.horizontal.decrease") {
+        Menu("Filter and sort", slipSymbol: "line.3.horizontal.decrease") {
             Picker("Priority", selection: $priority) {
                 Text("All priorities").tag("")
                 ForEach(["P0", "P1", "P2"], id: \.self) { Text($0).tag($0) }
@@ -175,7 +175,7 @@ struct AdminExperienceAuditView: View {
         }
         Section("Routes needing attention") {
             if telemetry.routeHealth.isEmpty {
-                ContentUnavailableView("No route telemetry yet", systemImage: "waveform.path")
+                SlipEmptyState("No route telemetry yet", slipSymbol: "waveform.path")
             }
             ForEach(telemetry.routeHealth) { health in
                 NavigationLink {
@@ -212,7 +212,7 @@ struct AdminExperienceAuditView: View {
             LabeledContent("Missing state systems", value: all.filter { $0.states == .missing }.count.formatted())
         }
         Section {
-            if visible.isEmpty { ContentUnavailableView("No matching routes", systemImage: "magnifyingglass") }
+            if visible.isEmpty { SlipEmptyState("No matching routes", slipSymbol: "magnifyingglass") }
             ForEach(visible) { route in
                 NavigationLink {
                     routeDetails(route)
@@ -270,7 +270,7 @@ struct AdminExperienceAuditView: View {
 
     private func status(_ label: String, _ value: RouteState) -> some View {
         LabeledContent(label) {
-            Label(value.title, systemImage: value.icon).symbolRenderingMode(.monochrome)
+            Label(value.title, slipSymbol: value.icon).symbolRenderingMode(.monochrome)
                 .foregroundStyle(value.color)
         }
     }

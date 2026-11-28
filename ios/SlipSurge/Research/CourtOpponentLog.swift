@@ -90,12 +90,12 @@ struct CourtOpponentLog: View {
             if visible.isEmpty {
                 if let opponent, filters.scope == .matchup, !all.isEmpty {
                     ContentUnavailableView {
-                        Label("No games against \(opponent.abbreviation) match these filters", systemImage: "list.bullet.rectangle")
+                        Label("No games against \(opponent.abbreviation) match these filters", slipSymbol: "list.bullet.rectangle")
                     } actions: {
                         Button("Show all opponents") { filters.scope = .all }
                     }
                 } else {
-                    ContentUnavailableView("No recorded games match these filters", systemImage: "list.bullet.rectangle")
+                    SlipEmptyState("No recorded games match these filters", slipSymbol: "list.bullet.rectangle")
                 }
             } else {
                 let result = line.map { metric.rate(visible[...], against: $0, side: side) }
@@ -150,7 +150,7 @@ struct CourtOpponentLog: View {
                     Text(metric.isBinary ? (value > 0 ? "Yes" : "No") : value.formatted())
                         .monospacedDigit().fontWeight(.semibold)
                     if line != nil {
-                        Label(result.rawValue, systemImage: result.icon)
+                        Label(result.rawValue, slipSymbol: result.icon)
                             .font(.caption.weight(.semibold)).foregroundStyle(result.color(in: palette))
                     }
                 }

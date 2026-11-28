@@ -30,14 +30,14 @@ struct NativeEntityFavorite: View {
 
     var body: some View {
         if let selected {
-            Button(selected ? "Favorite" : "Add favorite", systemImage: selected ? "star.fill" : "star") {
+            Button(selected ? "Favorite" : "Add favorite", slipSymbol: selected ? "star.fill" : "star") {
                 Task { await change(selected) }
             }
             .buttonStyle(.bordered)
             .disabled(busy)
             .sensoryFeedback(.selection, trigger: self.selected)
         } else if failed {
-            Button("Retry favorites", systemImage: "arrow.clockwise") { Task { await load() } }.buttonStyle(.bordered)
+            Button("Retry favorites", slipSymbol: "arrow.clockwise") { Task { await load() } }.buttonStyle(.bordered)
         } else {
             ProgressView().controlSize(.small).accessibilityLabel("Loading favorites")
                 .task { await load() }

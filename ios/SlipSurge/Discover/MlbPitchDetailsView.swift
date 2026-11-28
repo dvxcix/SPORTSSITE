@@ -37,7 +37,7 @@ struct MlbPitchDetailsView: View {
 
     private var zone: some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label("Pitch locations", systemImage: "scope").font(.headline).accessibilityAddTraits(.isHeader)
+            Label("Pitch locations", slipSymbol: "scope").font(.headline).accessibilityAddTraits(.isHeader)
         } content: {
             Chart {
                 if let lower = active?.zoneBottom, let upper = active?.zoneTop, upper > lower {

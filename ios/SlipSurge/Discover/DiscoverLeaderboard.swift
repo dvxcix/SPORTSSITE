@@ -44,7 +44,7 @@ struct DiscoverLeaderboard: View {
                 }
             }
             if ranked.isEmpty {
-                ContentUnavailableView(search.isEmpty ? "No rankings yet" : "No matching members", systemImage: "trophy",
+                SlipEmptyState(search.isEmpty ? "No rankings yet" : "No matching members", slipSymbol: "trophy",
                     description: search.isEmpty && thisWeek ? Text("No picks have been graded this week.") : nil)
             } else {
                 LazyVStack(spacing: 7) {
@@ -86,8 +86,8 @@ struct DiscoverLeaderboard: View {
             ])
             Button {
                 if api.userID == nil { signIn = true } else { composing = true }
-            } label: { Label("Drop a Pick", systemImage: "chart.line.uptrend.xyaxis") }
-                .buttonStyle(.borderedProminent)
+            } label: { Label("Drop a Pick", slipSymbol: "chart.line.uptrend.xyaxis") }
+                .buttonStyle(.borderedProminent).slipFilledControlIcon()
         }
     }
 
@@ -117,7 +117,7 @@ struct DiscoverLeaderboard: View {
         } label: {
             let tone = medal(place.rank)
             VStack(spacing: 5) {
-                Label("#\(place.rank)", systemImage: "medal.fill").font(.caption.weight(.heavy)).foregroundStyle(tone)
+                Label("#\(place.rank)", slipSymbol: "medal.fill").font(.caption.weight(.heavy)).foregroundStyle(tone)
                 avatar(place, size: place.rank == 1 ? 57 : 45)
                 Text(place.name).font(.caption.weight(.bold)).lineLimit(2).multilineTextAlignment(.center)
                 Text(percentage(place.record)).font(.title3.weight(.heavy).monospacedDigit()).foregroundStyle(winColor(place.record))
@@ -145,7 +145,7 @@ struct DiscoverLeaderboard: View {
                 HStack(spacing: 4) {
                     Text(place.name).font(.subheadline.weight(.bold))
                     if place.member.isVerified == true {
-                        Image(systemName: "checkmark.seal.fill").font(.caption)
+                        SlipSymbol("checkmark.seal.fill").font(.caption)
                             .foregroundStyle(slipPalette.accent).accessibilityLabel("Verified")
                     }
                     if place.member.accountType == "creator" {

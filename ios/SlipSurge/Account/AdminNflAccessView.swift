@@ -110,9 +110,9 @@ struct AdminNflAccessView: View {
                         identity(member)
                         Spacer()
                         if member.granted == true {
-                            Label("Added", systemImage: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
+                            Label("Added", slipSymbol: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
                         } else {
-                            Button("Grant", systemImage: "person.badge.plus") { propose(member, grant: true) }
+                            Button("Grant", slipSymbol: "person.badge.plus") { propose(member, grant: true) }
                                 .buttonStyle(.borderless).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                                 .accessibilityLabel("Grant NFL access to \(member.username)").disabled(busy)
                         }
@@ -126,7 +126,7 @@ struct AdminNflAccessView: View {
         Section {
             if let grants {
                 if grants.grants.isEmpty {
-                    ContentUnavailableView("No testers added", systemImage: "person.badge.shield.checkmark",
+                    SlipEmptyState("No testers added", slipSymbol: "person.badge.shield.checkmark",
                         description: Text("Find a member by username or name."))
                 }
                 ForEach(grants.grants) { row in
@@ -134,7 +134,7 @@ struct AdminNflAccessView: View {
                         HStack {
                             identity(member, granted: row.grantedAt)
                             Spacer()
-                            Button("Revoke", systemImage: "person.badge.minus") { propose(member, grant: false) }
+                            Button("Revoke", slipSymbol: "person.badge.minus") { propose(member, grant: false) }
                                 .buttonStyle(.borderless).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                                 .accessibilityLabel("Revoke NFL access for \(member.username)").disabled(busy)
                         }
@@ -142,12 +142,12 @@ struct AdminNflAccessView: View {
                 }
                 if grants.count > 50 {
                     HStack {
-                        Button("Previous", systemImage: "chevron.left") { goToPage(page - 1) }
+                        Button("Previous", slipSymbol: "chevron.left") { goToPage(page - 1) }
                             .labelStyle(.iconOnly).disabled(page == 0 || busy)
                         Spacer()
                         Text("Page \(page + 1) of \((grants.count + 49) / 50)").font(.footnote).monospacedDigit()
                         Spacer()
-                        Button("Next", systemImage: "chevron.right") { goToPage(page + 1) }
+                        Button("Next", slipSymbol: "chevron.right") { goToPage(page + 1) }
                             .labelStyle(.iconOnly).disabled((page + 1) * 50 >= grants.count || busy)
                     }
                     .buttonStyle(.borderless)

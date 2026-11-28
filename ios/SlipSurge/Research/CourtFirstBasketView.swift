@@ -104,11 +104,11 @@ struct CourtFirstBasketView: View {
                         selection: Binding(get: { selection }, set: { book = $0 }))
                 }
                 if odds.payload.status == "partial" || odds.payload.status == "connection_unavailable" {
-                    Label("Some sportsbook prices are unavailable.", systemImage: "info.circle")
+                    Label("Some sportsbook prices are unavailable.", slipSymbol: "info.circle")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if visible.isEmpty {
-                    ContentUnavailableView("No prices for this selection", systemImage: "basketball")
+                    SlipEmptyState("No prices for this selection", slipSymbol: "basketball")
                 } else {
                     LazyVStack(spacing: 9) {
                         ForEach(visible) { row in
@@ -120,7 +120,7 @@ struct CourtFirstBasketView: View {
                                     ResearchToolBook(book: row.offer.vendor, price: row.offer.price(.over))
                                     Spacer()
                                     if let movement = row.movement?.change, movement != 0 {
-                                        Label(ResearchFormat.points(movement), systemImage: movement > 0 ? "arrow.up.right" : "arrow.down.right")
+                                        Label(ResearchFormat.points(movement), slipSymbol: movement > 0 ? "arrow.up.right" : "arrow.down.right")
                                             .font(.caption.weight(.semibold))
                                             .accessibilityLabel("Change in implied probability, \(ResearchFormat.points(movement))")
                                     }
@@ -155,7 +155,7 @@ struct CourtFirstBasketView: View {
                 play = .init(game: row.game, selection: selection)
             } label: {
                 Label("\(side == .under ? "No" : "Yes") \(ResearchFormat.price(price))",
-                    systemImage: side == .under ? "minus.circle" : "plus.circle").monospacedDigit()
+                    slipSymbol: side == .under ? "minus.circle" : "plus.circle").monospacedDigit()
             }
             .buttonStyle(.bordered)
         }
@@ -191,10 +191,10 @@ struct CourtFirstBasketView: View {
             Text("\(history.coveredGames) of \(history.requestedGames) games covered")
                 .font(.caption).foregroundStyle(.secondary)
             if history.stale == true {
-                Label("Showing the last saved history.", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+                Label("Showing the last saved history.", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
             }
             if history.rows.isEmpty {
-                ContentUnavailableView("First Basket history unavailable", systemImage: "clock")
+                SlipEmptyState("First Basket history unavailable", slipSymbol: "clock")
             }
             ForEach(teams, id: \.id) { team in
                 let colors = CourtTeamColors.colors(for: team.abbreviation)

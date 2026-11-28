@@ -23,13 +23,13 @@ struct AccountConnectionsView: View {
                 } else if failure == nil {
                     ProgressView("Loading connections").padding(24)
                 } else {
-                    Button("Retry", systemImage: "arrow.clockwise") { Task { try? await load() } }.buttonStyle(.bordered)
+                    Button("Retry", systemImage: "arrow.clockwise") { Task { try? await load() } }.slipNativeIcon("arrow.clockwise").buttonStyle(.bordered)
                 }
                 if let feedback {
-                    Label(feedback, systemImage: "checkmark.circle").font(.subheadline).foregroundStyle(slipPalette.accent)
+                    Label(feedback, systemImage: "checkmark.circle").slipNativeIcon("checkmark.circle").font(.subheadline).foregroundStyle(slipPalette.accent)
                 }
                 if let failure {
-                    Label(failure, systemImage: "exclamationmark.circle").font(.subheadline).foregroundStyle(.red)
+                    Label(failure, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").font(.subheadline).foregroundStyle(.red)
                 }
             }
             .padding(16).frame(maxWidth: 520).frame(maxWidth: .infinity)
@@ -66,7 +66,7 @@ struct AccountConnectionsView: View {
                 }
                 Spacer()
                 if connection.connected {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Connected")
+                    SlipSymbol("checkmark.seal.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Connected")
                 }
             }
         } content: {
@@ -75,7 +75,7 @@ struct AccountConnectionsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if connection.connected {
                 if connection.canDisconnect {
-                    Button("Disconnect", systemImage: "link.badge.minus") { disconnecting = connection }
+                    Button("Disconnect", slipSymbol: "link.badge.minus") { disconnecting = connection }
                         .buttonStyle(.bordered).disabled(working != nil)
                 } else {
                     Text("Add another sign-in method to disconnect this account.").font(.footnote).foregroundStyle(.secondary)
@@ -91,7 +91,7 @@ struct AccountConnectionsView: View {
         let button = Button {
             Task { await connect(provider) }
         } label: {
-            Label("Connect \(provider.title)", systemImage: "arrow.up.right")
+            Label("Connect \(provider.title)", slipSymbol: "arrow.up.right")
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(provider == .whop ? Color(rgb: 0x180A05) : slipPalette.text)

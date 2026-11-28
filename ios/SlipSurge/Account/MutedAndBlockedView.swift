@@ -45,7 +45,7 @@ struct MutedAndBlockedView: View {
     var body: some View {
         List {
             if let actionProblem {
-                Label(actionProblem, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+                Label(actionProblem, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").foregroundStyle(.red)
             }
             ForEach(Kind.allCases) { kind in
                 Section(kind.title) { rows(kind) }
@@ -71,7 +71,7 @@ struct MutedAndBlockedView: View {
     @ViewBuilder private func rows(_ kind: Kind) -> some View {
         if let page = pages[kind] {
             if page.people.isEmpty {
-                Label(kind == .muted ? "No muted accounts" : "No blocked accounts", systemImage: kind.symbol)
+                Label(kind == .muted ? "No muted accounts" : "No blocked accounts", slipSymbol: kind.symbol)
                     .foregroundStyle(.secondary)
             }
             ForEach(page.people) { person in
@@ -120,7 +120,7 @@ struct MutedAndBlockedView: View {
                 HStack(spacing: 4) {
                     Text(verbatim: person.name).font(.headline)
                     if person.isVerified == true {
-                        Image(systemName: "checkmark.seal.fill").foregroundStyle(slipPalette.accent)
+                        SlipSymbol("checkmark.seal.fill").foregroundStyle(slipPalette.accent)
                             .accessibilityLabel("Verified")
                     }
                 }

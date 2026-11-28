@@ -27,7 +27,7 @@ struct CommunityRoleList: View {
                     }
                 }
                 .swipeActions(allowsFullSwipe: false) {
-                    if !role.isDefault { Button("Delete", systemImage: "trash", role: .destructive) { removing = role } }
+                    if !role.isDefault { Button("Delete", systemImage: "trash", role: .destructive) { removing = role }.slipNativeIcon("trash") }
                 }
             }.listRowBackground(slipPalette.surface)
             if let problem { Text(problem).foregroundStyle(.red) }
@@ -37,7 +37,7 @@ struct CommunityRoleList: View {
         .foregroundStyle(slipPalette.text)
         .navigationTitle("Roles and permissions")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("New role", systemImage: "plus") { creating = true } }
+        .toolbar { Button("New role", systemImage: "plus") { creating = true }.slipNativeIcon("plus") }
         .refreshable { await reload() }
         .sheet(isPresented: $creating) {
             NavigationStack { CommunityRoleEditor(api: api, initial: state, original: nil) { await reload() } }
@@ -117,7 +117,7 @@ private struct CommunityRoleEditor: View {
                         NavigationLink {
                             CommunityOverrideEditor(api: api, role: original, channel: channel,
                                 previous: state.overrides.first { $0.channelId == channel.id && $0.roleId == original.id }) { await reload() }
-                        } label: { Label(channel.name, systemImage: "number") }
+                        } label: { Label(channel.name, slipSymbol: "number") }
                     }
                 }.listRowBackground(slipPalette.surface)
             }

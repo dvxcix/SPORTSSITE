@@ -97,7 +97,7 @@ struct DugoutPitcherReport: View {
                         starterHeader(starter)
                         report(starter)
                     } else {
-                        ContentUnavailableView("No starters available", systemImage: "baseball")
+                        SlipEmptyState("No starters available", slipSymbol: "baseball")
                     }
                 } else {
                     ResearchToolMessage(title: "Pitcher Report couldn’t load", error: boardError) { revision += 1 }
@@ -153,7 +153,7 @@ struct DugoutPitcherReport: View {
                     NavigationLink {
                         DugoutPitcherView(pitcher: starter.pitcher, team: starter.team,
                             watchTarget: api.watchTarget(date: date, game: starter.game.id, player: starter.pitcher.id))
-                    } label: { Label("Odds", systemImage: "chart.bar").font(.caption.weight(.semibold)) }
+                    } label: { Label("Odds", slipSymbol: "chart.bar").font(.caption.weight(.semibold)) }
                 }
             }
         }
@@ -193,7 +193,7 @@ struct DugoutPitcherReport: View {
         }
         return VStack(alignment: .leading, spacing: 12) {
             if let from = value.window.dateFrom, let to = value.window.dateTo {
-                Label("\(value.window.games) starts · \(from) to \(to)", systemImage: "clock")
+                Label("\(value.window.games) starts · \(from) to \(to)", slipSymbol: "clock")
                     .font(.caption).foregroundStyle(.secondary)
             }
             ForEach(Hand.allCases, id: \.self) { hand in
@@ -204,7 +204,7 @@ struct DugoutPitcherReport: View {
                 }
             }
             if groups.isEmpty {
-                ContentUnavailableView("No pitches tracked in this window", systemImage: "chart.bar")
+                SlipEmptyState("No pitches tracked in this window", slipSymbol: "chart.bar")
             } else {
                 HStack {
                     ResearchSectionTitle(title: pins.isEmpty ? "Batter matchups" : "Pinned pitches")
@@ -239,7 +239,7 @@ struct DugoutPitcherReport: View {
                     Text(pitch.title).font(.headline)
                     Spacer()
                     Text(ResearchFormat.decimal(pitch.usagePct, suffix: "%")).font(.subheadline.weight(.semibold))
-                    Image(systemName: pinned ? "pin.fill" : "pin")
+                    SlipSymbol(pinned ? "pin.fill" : "pin")
                         .foregroundStyle(pinned ? slipPalette.accent : .secondary)
                 }.frame(minHeight: 40)
             }
@@ -272,7 +272,7 @@ struct DugoutPitcherReport: View {
                     NavigationLink {
                         DugoutPlayerView(player: batter, game: starter.game, window: .l5,
                             watchTarget: api.watchTarget(date: date, game: starter.game.id, player: batter.id), showsDone: false)
-                    } label: { Label("Player research", systemImage: "chart.bar.xaxis").font(.subheadline) }
+                    } label: { Label("Player research", slipSymbol: "chart.bar.xaxis").font(.subheadline) }
                 } label: {
                     HStack {
                         ResearchToolPortrait(name: batter.name, subtitle: "\(batter.team) · \(batter.position)", portraits: [batter.headshot],

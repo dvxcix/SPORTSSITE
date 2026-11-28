@@ -170,7 +170,7 @@ struct NativeWelcome: View {
                 Spacer(minLength: 4)
                 if !reduceMotion && !voiceOverEnabled && !textSize.isAccessibilitySize {
                     Button(scene == .creators ? "Replay preview" : playing ? "Pause preview" : "Play preview",
-                           systemImage: scene == .creators ? "arrow.counterclockwise" : playing ? "pause.fill" : "play.fill") {
+                           slipSymbol: scene == .creators ? "arrow.counterclockwise" : playing ? "pause.fill" : "play.fill") {
                         if scene == .creators {
                             withAnimation(.easeInOut(duration: 0.3)) { scene = .research }
                             playing = true

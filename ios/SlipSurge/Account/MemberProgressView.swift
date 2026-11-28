@@ -59,7 +59,7 @@ struct MemberProgressView: View {
                     }
                 } else if failed {
                     ContentUnavailableView {
-                        Label("Progress unavailable", systemImage: "trophy")
+                        Label("Progress unavailable", slipSymbol: "trophy")
                     } actions: {
                         Button("Retry") { Task { await load() } }
                     }
@@ -76,7 +76,7 @@ struct MemberProgressView: View {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink(destination: DiscoverView(api: api, opensDestination: .constant(.leaderboard))) {
                     Label("Leaderboard", systemImage: "chart.bar.xaxis")
-                }
+                }.slipNativeIcon("chart.bar.xaxis")
             }
         }
         .task { await load() }
@@ -85,7 +85,7 @@ struct MemberProgressView: View {
 
     private func levelCard(_ value: Mastery) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Level \(value.level)", systemImage: "trophy.fill")
+            Label("Level \(value.level)", slipSymbol: "trophy.fill")
                 .font(.subheadline.weight(.heavy)).foregroundStyle(slipPalette.accent)
             Text("\(value.points.formatted()) points").font(.largeTitle.weight(.heavy)).monospacedDigit()
             ProgressView(value: value.fraction).tint(slipPalette.accent)
@@ -115,7 +115,7 @@ struct MemberProgressView: View {
             ProgressView(value: mission.fraction).tint(slipPalette.accent)
                 .accessibilityLabel(mission.title)
             if mission.complete {
-                Label("Complete", systemImage: "checkmark.circle.fill")
+                Label("Complete", slipSymbol: "checkmark.circle.fill")
                     .font(.caption.weight(.bold)).foregroundStyle(slipPalette.accent)
             } else {
                 Text("\(mission.current) / \(mission.target)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -127,7 +127,7 @@ struct MemberProgressView: View {
 
     private func achievementRow(_ achievement: Achievement, earned: Bool) -> some View {
         HStack(spacing: 11) {
-            Image(systemName: achievement.icon)
+            SlipSymbol(achievement.icon)
                 .frame(width: 38, height: 38)
                 .foregroundStyle(earned ? slipPalette.accent : .secondary)
                 .background(slipPalette.background, in: .circle)
@@ -137,7 +137,7 @@ struct MemberProgressView: View {
                 Text(verbatim: achievement.detail).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Image(systemName: earned ? "checkmark.circle.fill" : "lock")
+            SlipSymbol(earned ? "checkmark.circle.fill" : "lock")
                 .foregroundStyle(earned ? slipPalette.accent : .secondary)
                 .accessibilityLabel(earned ? "Earned" : "Locked")
         }
@@ -205,7 +205,7 @@ struct ActivityReplayView: View {
             if let events {
                 if events.isEmpty {
                     ContentUnavailableView {
-                        Label("No recent activity", systemImage: "clock.arrow.circlepath")
+                        Label("No recent activity", slipSymbol: "clock.arrow.circlepath")
                     } actions: {
                         if let url = URL(string: "https://" + SlipSurgeHTTP.site + "/feed") {
                             Button("Open the feed") { openURL(url) }
@@ -221,7 +221,7 @@ struct ActivityReplayView: View {
                                     HStack {
                                         row(event)
                                         Spacer()
-                                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                        SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                                     }
                                 }.buttonStyle(.plain)
                             } else {
@@ -232,7 +232,7 @@ struct ActivityReplayView: View {
                 }
             } else if failed {
                 ContentUnavailableView {
-                    Label("Activity unavailable", systemImage: "clock")
+                    Label("Activity unavailable", slipSymbol: "clock")
                 } actions: {
                     Button("Retry") { Task { await load() } }
                 }
@@ -250,7 +250,7 @@ struct ActivityReplayView: View {
 
     private func row(_ event: Event) -> some View {
         HStack(spacing: 11) {
-            Image(systemName: event.symbol).foregroundStyle(slipPalette.accent)
+            SlipSymbol(event.symbol).foregroundStyle(slipPalette.accent)
                 .frame(width: 36, height: 36)
                 .background(slipPalette.background, in: .circle)
                 .accessibilityHidden(true)

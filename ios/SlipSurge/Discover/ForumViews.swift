@@ -17,7 +17,7 @@ struct ForumIndexView: View {
             LazyVStack(alignment: .leading, spacing: 10) {
                 if let categories {
                     if categories.isEmpty {
-                        ContentUnavailableView("No discussion categories", systemImage: "bubble.left.and.bubble.right")
+                        SlipEmptyState("No discussion categories", slipSymbol: "bubble.left.and.bubble.right")
                     }
                     ForEach(categories) { board in
                         NavigationLink {
@@ -28,7 +28,7 @@ struct ForumIndexView: View {
                 } else if let requirement = CommunityMembershipNotice.Requirement(issue) {
                     CommunityMembershipNotice(requirement: requirement, subject: "Discussions", account: api.viewer.account)
                 } else if (issue as? SlipSurgeHTTP.Status)?.code == 403 {
-                    ContentUnavailableView("Discussions are currently unavailable", systemImage: "bubble.left")
+                    SlipEmptyState("Discussions are currently unavailable", slipSymbol: "bubble.left")
                 } else {
                     ResearchToolMessage(title: "Discussions couldn’t load", error: issue) { revision += 1 }
                 }
@@ -42,7 +42,7 @@ struct ForumIndexView: View {
         .toolbar {
             if let categories, !categories.isEmpty, api.viewer.userID != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New thread", systemImage: "square.and.pencil") { creating = true }
+                    Button("New thread", systemImage: "square.and.pencil") { creating = true }.slipNativeIcon("square.and.pencil")
                         .labelStyle(.iconOnly)
                 }
             }
@@ -92,7 +92,7 @@ struct ForumCategoryView: View {
                 if let board {
                     ForumCategoryRow(category: board.category, showCount: false)
                     if board.threads.isEmpty {
-                        ContentUnavailableView("No threads yet", systemImage: "bubble.left.and.bubble.right")
+                        SlipEmptyState("No threads yet", slipSymbol: "bubble.left.and.bubble.right")
                     }
                     ForEach(board.threads) { topic in
                         NavigationLink {
@@ -103,7 +103,7 @@ struct ForumCategoryView: View {
                 } else if let requirement = CommunityMembershipNotice.Requirement(failure) {
                     CommunityMembershipNotice(requirement: requirement, subject: "Discussions", account: api.viewer.account)
                 } else if (failure as? SlipSurgeHTTP.Status)?.code == 404 {
-                    ContentUnavailableView("Category unavailable", systemImage: "bubble.left")
+                    SlipEmptyState("Category unavailable", slipSymbol: "bubble.left")
                 } else {
                     ResearchToolMessage(title: "Category couldn’t load", error: failure) { revision += 1 }
                 }
@@ -117,7 +117,7 @@ struct ForumCategoryView: View {
         .toolbar {
             if board != nil, api.viewer.userID != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New thread", systemImage: "square.and.pencil") { creating = true }.labelStyle(.iconOnly)
+                    Button("New thread", systemImage: "square.and.pencil") { creating = true }.slipNativeIcon("square.and.pencil").labelStyle(.iconOnly)
                 }
             }
         }
@@ -161,7 +161,7 @@ struct ForumCategoryRow: View {
                     } else if let icon = category.icon, !icon.isEmpty {
                         Text(icon).font(.title2)
                     } else {
-                        Image(systemName: "bubble.left.and.bubble.right").foregroundStyle(slipPalette.accent)
+                        SlipSymbol("bubble.left.and.bubble.right").foregroundStyle(slipPalette.accent)
                     }
                 }
                 .frame(width: 39, height: 39)
@@ -195,9 +195,9 @@ struct ForumTopicRow: View {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         if topic.isPinned == true {
-                            Image(systemName: "pin.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Pinned")
+                            SlipSymbol("pin.fill").foregroundStyle(slipPalette.accent).accessibilityLabel("Pinned")
                         }
-                        if topic.isLocked == true { Image(systemName: "lock").accessibilityLabel("Locked") }
+                        if topic.isLocked == true { SlipSymbol("lock").accessibilityLabel("Locked") }
                         Text(topic.title).font(.headline).foregroundStyle(.primary)
                     }
                     let name = topic.author.map { "@\($0.username)" }
@@ -205,7 +205,7 @@ struct ForumTopicRow: View {
                     Text([name, date].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
-                Label((topic.replyCount ?? 0).formatted(), systemImage: "bubble.left").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Label((topic.replyCount ?? 0).formatted(), slipSymbol: "bubble.left").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     .accessibilityLabel("\(topic.replyCount ?? 0) replies")
             }
         } content: {}

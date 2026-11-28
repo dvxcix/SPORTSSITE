@@ -80,7 +80,7 @@ struct CourtRoleView: View {
             ResearchToolRail(title: "Role metrics", choices: Group.allCases, selection: $group, label: \.rawValue, glyph: \.icon)
             if failed || season?.issues.isEmpty == false {
                 HStack {
-                    Label("Some season tracking is unavailable", systemImage: "clock.badge.exclamationmark")
+                    Label("Some season tracking is unavailable", slipSymbol: "clock.badge.exclamationmark")
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     if failed { Button("Retry") { retry += 1 }.font(.caption.weight(.semibold)) }
@@ -88,7 +88,7 @@ struct CourtRoleView: View {
             }
             let rows = makeRows()
             if rows.isEmpty {
-                ContentUnavailableView("No player roles available", systemImage: "person.2")
+                SlipEmptyState("No player roles available", slipSymbol: "person.2")
             } else {
                 LazyVStack(spacing: 8) { ForEach(rows) { row($0) } }
             }
@@ -115,7 +115,7 @@ struct CourtRoleView: View {
                     CourtPlayerIdentity(player: row.player)
                     Spacer()
                     Text("\(row.games) GP").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
                 }
             }.buttonStyle(SlipSurgePressStyle())
         } content: {
@@ -262,7 +262,7 @@ struct CourtTrackingView: View {
                 if let field = fields.first(where: { $0.key == metric }) ?? fields.first {
                     controls(fields, field: field)
                     if !data.complete || data.stale {
-                        Label(data.stale ? "Last available tracking" : "Partial tracking history", systemImage: "clock")
+                        Label(data.stale ? "Last available tracking" : "Partial tracking history", slipSymbol: "clock")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     let rows = makeRows(data, field: field)
@@ -274,7 +274,7 @@ struct CourtTrackingView: View {
                             .sheet(item: $player) { row in detail(row, field: field) }
                     }
                 } else {
-                    ContentUnavailableView("No tracking observations for this matchup", systemImage: "waveform.path")
+                    SlipEmptyState("No tracking observations for this matchup", slipSymbol: "waveform.path")
                 }
             } else {
                 ResearchToolMessage(title: "Game tracking unavailable", error: error) { retry += 1 }
@@ -306,7 +306,7 @@ struct CourtTrackingView: View {
                     ResearchToolFilter(title: "Venue", symbol: "sportscourt", selection: venue.rawValue) {
                         Picker("Venue", selection: $venue) { ForEach(Venue.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
                     }
-                    Button(ascending ? "Ascending" : "Descending", systemImage: ascending ? "arrow.up" : "arrow.down") {
+                    Button(ascending ? "Ascending" : "Descending", slipSymbol: ascending ? "arrow.up" : "arrow.down") {
                         ascending.toggle()
                     }.buttonStyle(.bordered)
                 }.padding(.vertical, 2)
@@ -356,7 +356,7 @@ struct CourtTrackingView: View {
                         Text(format(change, field: field, change: true))
                             .font(.caption.weight(.bold)).foregroundStyle(Brand.signal(field.lowerIsBetter ? -change : change, for: scheme))
                     }
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
                 }.contentShape(.rect)
             }.buttonStyle(SlipSurgePressStyle())
         } content: {

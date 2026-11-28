@@ -63,11 +63,11 @@ struct CourtResultLine: View {
                 Spacer(minLength: 4)
                 Text(ResearchFormat.decimal(actual)).monospacedDigit()
                 if let grade {
-                    Label(grade.rawValue, systemImage: grade.icon).foregroundStyle(grade.color(in: slipPalette))
+                    Label(grade.rawValue, slipSymbol: grade.icon).foregroundStyle(grade.color(in: slipPalette))
                 }
             }.font(.caption.weight(.semibold)).accessibilityElement(children: .combine)
         } else if results.isFinal && player?.played == false {
-            Label("Did not play", systemImage: "person.crop.circle.badge.minus").font(.caption).foregroundStyle(.secondary)
+            Label("Did not play", slipSymbol: "person.crop.circle.badge.minus").font(.caption).foregroundStyle(.secondary)
         }
     }
 }

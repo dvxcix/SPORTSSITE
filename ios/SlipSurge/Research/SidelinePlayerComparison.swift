@@ -134,7 +134,7 @@ struct SidelinePlayerComparison: View {
                         }.pickerStyle(.segmented)
                     }
                     if quotes?.availabilityStale == true {
-                        Label("Prices are unavailable until lineups are verified.", systemImage: "clock")
+                        Label("Prices are unavailable until lineups are verified.", slipSymbol: "clock")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     if page == .books, quotes == nil {
@@ -205,7 +205,7 @@ struct SidelinePlayerComparison: View {
                 Text(finals.map { "\($0.value.formatted()) \($0.label)" }.joined(separator: " · "))
                     .font(.caption2.weight(.semibold)).accessibilityLabel("Verified final statistics")
             }
-            Button("Remove \(player.name)", systemImage: "minus.circle") { remove(player.id) }
+            Button("Remove \(player.name)", slipSymbol: "minus.circle") { remove(player.id) }
                 .labelStyle(.iconOnly).buttonStyle(.borderless).frame(minWidth: 44, minHeight: 44)
         }.multilineTextAlignment(.center).frame(width: columnWidth)
     }

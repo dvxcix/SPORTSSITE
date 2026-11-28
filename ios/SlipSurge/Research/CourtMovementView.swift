@@ -141,7 +141,7 @@ struct CourtMovementView: View {
                 }.pickerStyle(.segmented)
             }
             if playerID == nil {
-                Menu("Movement filters", systemImage: "line.3.horizontal.decrease") {
+                Menu("Movement filters", slipSymbol: "line.3.horizontal.decrease") {
                     Picker("Direction", selection: $direction) {
                         ForEach(Direction.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
@@ -161,14 +161,14 @@ struct CourtMovementView: View {
     private func replay(_ captures: [String]) -> some View {
         let index = capture.flatMap { captures.firstIndex(of: $0) } ?? captures.count - 1
         return HStack {
-            Button("Previous capture", systemImage: "chevron.left") { capture = captures[index - 1] }
+            Button("Previous capture", slipSymbol: "chevron.left") { capture = captures[index - 1] }
                 .labelStyle(.iconOnly).buttonStyle(.borderless)
                 .disabled(index == 0).frame(minWidth: 44, minHeight: 44)
             Picker("Capture", selection: $capture) {
                 Text("Latest capture").tag(nil as String?)
                 ForEach(captures.dropLast().reversed(), id: \.self) { Text(displayTime($0)).tag(Optional($0)) }
             }.frame(maxWidth: .infinity)
-            Button("Next capture", systemImage: "chevron.right") {
+            Button("Next capture", slipSymbol: "chevron.right") {
                 capture = index == captures.count - 2 ? nil : captures[index + 1]
             }
             .labelStyle(.iconOnly).buttonStyle(.borderless)
@@ -198,10 +198,10 @@ struct CourtMovementView: View {
             return (first.playerId, first.line) < (second.playerId, second.line)
         }
         if rows.isEmpty {
-            ContentUnavailableView("No recorded movement for this selection", systemImage: "chart.line.uptrend.xyaxis")
+            SlipEmptyState("No recorded movement for this selection", slipSymbol: "chart.line.uptrend.xyaxis")
         } else {
             if let at = payload.selectedAt {
-                Label(displayTime(at), systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+                Label(displayTime(at), slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
             }
             LazyVStack(spacing: 8) {
                 ForEach(rows) { row in
@@ -237,7 +237,7 @@ struct CourtMovementView: View {
             ])
             if contract == .standard, let first = row.firstLine, let move = row.lineChange {
                 Label("\(first.formatted()) → \(row.line.formatted())",
-                    systemImage: move == 0 ? "minus" : move < 0 ? "arrow.down.right" : "arrow.up.right")
+                    slipSymbol: move == 0 ? "minus" : move < 0 ? "arrow.down.right" : "arrow.up.right")
                     .font(.caption.weight(.semibold)).foregroundStyle(Brand.signal(move, for: scheme))
             }
             if let first = row.firstAt { Text(displayTime(first)).font(.caption).foregroundStyle(.secondary) }

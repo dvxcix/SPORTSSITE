@@ -37,7 +37,7 @@ struct CourtLineupView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let value {
                 if value.unavailable {
-                    Label("Some lineup observations are unavailable.", systemImage: "info.circle")
+                    Label("Some lineup observations are unavailable.", slipSymbol: "info.circle")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 ForEach([board.game.visitorTeam, board.game.homeTeam], id: \.id) { team in
@@ -68,7 +68,7 @@ struct CourtLineupView: View {
             if let teamLineup {
                 let status = teamLineup.status == "actual" ? "Actual starters" :
                     teamLineup.status == "confirmed" ? "Confirmed pregame" : "Expected lineup"
-                Label(status, systemImage: teamLineup.status == "expected" ? "clock" : "checkmark.seal")
+                Label(status, slipSymbol: teamLineup.status == "expected" ? "clock" : "checkmark.seal")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(teamLineup.status == "expected" ? .secondary : slipPalette.accent)
                 if let date = SidelineBoard.timestamp(teamLineup.observedAt) {

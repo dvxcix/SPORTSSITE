@@ -74,7 +74,7 @@ struct CourtVolumeTrends: View {
             controls
             let available = rows
             if available.isEmpty {
-                ContentUnavailableView("No usage trends match these filters", systemImage: "chart.bar")
+                SlipEmptyState("No usage trends match these filters", slipSymbol: "chart.bar")
             } else {
                 Text("Recent games compared with earlier games in the selected venue.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -146,7 +146,7 @@ struct CourtVolumeTrends: View {
                 HStack {
                     CourtPlayerIdentity(player: row.player)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    SlipSymbol("chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
             }.buttonStyle(.plain)

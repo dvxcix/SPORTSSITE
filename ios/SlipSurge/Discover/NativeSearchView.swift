@@ -44,7 +44,7 @@ struct NativeSearchView: View {
             VStack(alignment: .leading, spacing: 13) {
                 if forbidden {
                     ContentUnavailableView {
-                        Label("Basic membership required", systemImage: "lock")
+                        Label("Basic membership required", slipSymbol: "lock")
                     } actions: {
                         NavigationLink("Compare memberships") { NativeMembershipOverview(account: api.viewer.account) }
                             .buttonStyle(.borderedProminent)
@@ -77,7 +77,7 @@ struct NativeSearchView: View {
         .toolbar {
             if loaded, !request.query.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Save search", systemImage: isSaved ? "bookmark.fill" : "bookmark") { Task { await save() } }
+                    Button("Save search", systemImage: isSaved ? "bookmark.fill" : "bookmark") { Task { await save() } }.slipNativeIcon(isSaved ? "bookmark.fill" : "bookmark")
                         .labelStyle(.iconOnly).disabled(changeInProgress)
                 }
             }
@@ -101,7 +101,7 @@ struct NativeSearchView: View {
             }
         } else if let error {
             ContentUnavailableView {
-                Label(error, systemImage: "magnifyingglass")
+                Label(error, slipSymbol: "magnifyingglass")
             } actions: {
                 Button("Retry") { revision += 1 }
             }
@@ -127,7 +127,7 @@ struct NativeSearchView: View {
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .buttonStyle(.plain)
-                    Button("Remove saved search", systemImage: "xmark") {
+                    Button("Remove saved search", slipSymbol: "xmark") {
                         Task { await change(entry.id, removing: true) }
                     }.labelStyle(.iconOnly).buttonStyle(.borderless).disabled(changeInProgress)
                 }
@@ -145,7 +145,7 @@ struct NativeSearchView: View {
                     Button { text = query } label: {
                         Text(verbatim: query).frame(maxWidth: .infinity, alignment: .leading)
                     }.buttonStyle(.plain)
-                    Button("Remove recent search", systemImage: "xmark") {
+                    Button("Remove recent search", slipSymbol: "xmark") {
                         updateRecent(recent.filter { $0 != query })
                     }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }.padding(12).background(slipPalette.surface, in: .rect(cornerRadius: 13))
@@ -155,7 +155,7 @@ struct NativeSearchView: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(Self.trending, id: \.self) { query in
-                    Button(query, systemImage: "number") { text = query }.buttonStyle(.bordered)
+                    Button(query, slipSymbol: "number") { text = query }.buttonStyle(.bordered)
                 }
             }
         }.scrollIndicators(.hidden)
@@ -187,11 +187,11 @@ struct NativeSearchView: View {
                         }
                     }
                     if let pitcherPath = hit.pitcherPath, let url = link(pitcherPath) {
-                        Button("Pitcher Report", systemImage: "chart.xyaxis.line") { remember(request.query); openURL(url) }
+                        Button("Pitcher Report", slipSymbol: "chart.xyaxis.line") { remember(request.query); openURL(url) }
                             .buttonStyle(.bordered)
                     }
                     if let gamePath = hit.gamePath, let url = link(gamePath) {
-                        Button("Game Center", systemImage: "baseball.diamond") { remember(request.query); openURL(url) }
+                        Button("Game Center", slipSymbol: "baseball.diamond") { remember(request.query); openURL(url) }
                             .buttonStyle(.bordered)
                     }
                 }
@@ -213,7 +213,7 @@ struct NativeSearchView: View {
                             HStack(spacing: 5) {
                                 Text(verbatim: member.displayName ?? member.username).font(.headline)
                                 if member.isVerified == true {
-                                    Image(systemName: "checkmark.seal.fill").foregroundStyle(slipPalette.accent)
+                                    SlipSymbol("checkmark.seal.fill").foregroundStyle(slipPalette.accent)
                                         .accessibilityLabel("Verified")
                                 }
                             }
@@ -241,7 +241,7 @@ struct NativeSearchView: View {
                             ResearchArtwork(urls: [artwork], fallback: symbol).frame(width: 39, height: 39).clipShape(.rect(cornerRadius: 8))
                         } else {
                             if let emoji = row.emoji, !emoji.isEmpty { Text(verbatim: emoji).frame(width: 39, height: 39).accessibilityHidden(true) }
-                            else { Image(systemName: symbol).frame(width: 39, height: 39).accessibilityHidden(true) }
+                            else { SlipSymbol(symbol).frame(width: 39, height: 39).accessibilityHidden(true) }
                         }
                         identity(row.name, detail: row.description ?? row.time.flatMap(SidelineBoard.timestamp)?.formatted(date: .abbreviated, time: .shortened))
                         Spacer(minLength: 0)
@@ -270,7 +270,7 @@ struct NativeSearchView: View {
     }
 
     private func heading(_ title: String, symbol: String) -> some View {
-        Label(title, systemImage: symbol).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+        Label(title, slipSymbol: symbol).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
     }
 
     private func identity(_ name: String, detail: String?) -> some View {
@@ -283,7 +283,7 @@ struct NativeSearchView: View {
     }
 
     private var chevron: some View {
-        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+        SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
     }
 
     @ViewBuilder private func routeButton<Label: View>(_ path: String, @ViewBuilder label: () -> Label) -> some View {

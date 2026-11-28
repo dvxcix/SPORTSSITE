@@ -66,7 +66,7 @@ struct CourtQuoteBoard: View {
                 ResearchSectionTitle(title: layout.title)
                 Spacer()
                 if oneBook == nil {
-                    Button("Books", systemImage: "line.3.horizontal.decrease") { filterBooks = true }
+                    Button("Books", slipSymbol: "line.3.horizontal.decrease") { filterBooks = true }
                         .buttonStyle(.bordered)
                 }
             }
@@ -78,22 +78,22 @@ struct CourtQuoteBoard: View {
                 }
             }
             if books.isEmpty || !list.contains(where: { !priceLines($0, books: books).isEmpty }) {
-                ContentUnavailableView("No recorded prices for this selection", systemImage: "chart.bar")
+                SlipEmptyState("No recorded prices for this selection", slipSymbol: "chart.bar")
             }
         }
         .sheet(isPresented: $filterBooks) { bookOptions }
     }
 
     private func sortMenu(_ books: [String]) -> some View {
-        Menu("Sort", systemImage: ascending ? "arrow.up" : "arrow.down") {
-            Button("Player name", systemImage: "person") { selectSort("") }
-            Button("MM", systemImage: "chart.bar.xaxis") { selectSort("mm") }
+        Menu("Sort", slipSymbol: ascending ? "arrow.up" : "arrow.down") {
+            Button("Player name", systemImage: "person") { selectSort("") }.slipNativeIcon("person")
+            Button("MM", systemImage: "chart.bar.xaxis") { selectSort("mm") }.slipNativeIcon("chart.bar.xaxis")
             ForEach(books, id: \.self) { book in
                 Button { selectSort(book) } label: {
                     if let logo = Sportsbook.artwork(Sportsbook.normalized(book)) {
                         Label(Sportsbook.name(book), image: logo)
                     } else { Label(Sportsbook.name(book), systemImage: "sportscourt") }
-                }
+                }.slipNativeIcon("sportscourt")
             }
         }.frame(minHeight: 44)
     }
@@ -101,7 +101,7 @@ struct CourtQuoteBoard: View {
     private var bookOptions: some View {
         NavigationStack {
             List {
-                Button("All available books", systemImage: "checkmark.circle") { filters.books = availableBooks }
+                Button("All available books", slipSymbol: "checkmark.circle") { filters.books = availableBooks }
                 ForEach(availableBooks, id: \.self) { book in
                     Button {
                         var selected = Set(filters.books ?? visibleBooks)
@@ -111,7 +111,7 @@ struct CourtQuoteBoard: View {
                         HStack {
                             ResearchToolBook(book: book, price: nil, showPrice: false)
                             Spacer()
-                            if visibleBooks.contains(book) { Image(systemName: "checkmark") }
+                            if visibleBooks.contains(book) { SlipSymbol("checkmark") }
                         }
                     }
                     .accessibilityAddTraits(visibleBooks.contains(book) ? .isSelected : [])

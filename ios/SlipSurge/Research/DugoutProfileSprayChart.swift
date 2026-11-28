@@ -64,7 +64,7 @@ struct DugoutProfileSprayChart: View {
             ResearchSectionTitle(title: "Spray Chart")
         } content: {
             if eligible.isEmpty {
-                ContentUnavailableView("No recorded landing points", systemImage: "baseball.diamond")
+                SlipEmptyState("No recorded landing points", slipSymbol: "baseball.diamond")
             } else {
                 ResearchArtworkPicker(title: "Ballpark", options: parks.map { key in
                     let details = log.parks?[key]

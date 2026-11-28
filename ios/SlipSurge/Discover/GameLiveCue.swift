@@ -28,7 +28,7 @@ struct GameLiveCue: View {
                 if let detail = cue.detail { Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
             }
             Spacer(minLength: 3)
-            Image(systemName: cue.glyph).foregroundStyle(slipPalette.accent).accessibilityHidden(true)
+            SlipSymbol(cue.glyph).foregroundStyle(slipPalette.accent).accessibilityHidden(true)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
         .background {

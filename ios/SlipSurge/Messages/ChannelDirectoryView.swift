@@ -74,7 +74,7 @@ struct RoomDirectory: View {
             filter.isEmpty || $0.name.localizedStandardContains(filter) || $0.description?.localizedStandardContains(filter) == true
         }
         if visible.isEmpty {
-            ContentUnavailableView(filter.isEmpty ? "No rooms yet" : "No matching rooms", systemImage: "number")
+            SlipEmptyState(filter.isEmpty ? "No rooms yet" : "No matching rooms", slipSymbol: "number")
         } else {
             let favorites = visible.filter { $0.preferred == true }
             let otherRooms = visible.filter { $0.preferred != true }
@@ -129,7 +129,7 @@ struct RoomDirectory: View {
             } else if room.isPinned == true {
                 Label("Pinned", glyph: "pin.fill").labelStyle(.iconOnly).font(.caption)
             }
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 11)

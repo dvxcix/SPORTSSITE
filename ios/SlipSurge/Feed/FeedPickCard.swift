@@ -103,7 +103,7 @@ struct FeedPickCard: View {
             let icon = state == "win" ? "checkmark" : state == "loss" ? "xmark" : state == "push" ? "minus" : "clock"
             let color = state == "win" ? Brand.signal(1, for: scheme) : state == "loss" ? Brand.signal(-1, for: scheme) : .secondary
             HStack(spacing: 4) {
-                Image(systemName: icon)
+                SlipSymbol(icon)
                 if !compact { Text(state.capitalized) }
             }
             .font(.caption2.weight(.semibold))

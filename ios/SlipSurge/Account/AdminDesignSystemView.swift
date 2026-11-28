@@ -47,7 +47,7 @@ struct AdminDesignSystemView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $preview) {
             NavigationStack {
-                ContentUnavailableView("Sheet preview", systemImage: "rectangle.bottomthird.inset.filled",
+                SlipEmptyState("Sheet preview", slipSymbol: "rectangle.bottomthird.inset.filled",
                     description: Text("A focused task with its own dismissal and confirmation controls."))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -94,17 +94,17 @@ struct AdminDesignSystemView: View {
             sectionTitle("Actions", image: "hand.tap")
         } content: {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-                Button("New item", systemImage: "plus") { feedback = "New item selected" }
+                Button("New item", slipSymbol: "plus") { feedback = "New item selected" }
                     .buttonStyle(SlipSurgePrimaryButtonStyle())
-                glassControl { preview = true } label: { Label("Preview", systemImage: "eye") }
-                Button("Notify", systemImage: "bell") { feedback = "Notify selected" }
+                glassControl { preview = true } label: { Label("Preview", slipSymbol: "eye") }
+                Button("Notify", slipSymbol: "bell") { feedback = "Notify selected" }
                     .buttonStyle(.bordered).controlSize(.large)
                 Button("Cancel") { feedback = nil }.buttonStyle(.borderless)
-                Button("Delete", systemImage: "trash", role: .destructive) { feedback = "Delete selected" }
+                Button("Delete", slipSymbol: "trash", role: .destructive) { feedback = "Delete selected" }
                     .buttonStyle(.bordered).controlSize(.large)
                 Button("Unavailable") {}.buttonStyle(SlipSurgePrimaryButtonStyle()).disabled(true)
                 glassControl { feedback = "Confirmed" } label: {
-                    Image(systemName: "checkmark").frame(minWidth: 28, minHeight: 28)
+                    SlipSymbol("checkmark").frame(minWidth: 28, minHeight: 28)
                 }.accessibilityLabel("Confirm")
             }
             if let feedback { Text(feedback).font(.caption).foregroundStyle(.secondary) }
@@ -128,7 +128,7 @@ struct AdminDesignSystemView: View {
             }
             Toggle("Notifications preview", isOn: $alerts).tint(accent)
             glassControl { preview = true } label: {
-                Label("Open sheet", systemImage: "rectangle.bottomthird.inset.filled")
+                Label("Open sheet", slipSymbol: "rectangle.bottomthird.inset.filled")
             }
         }
     }
@@ -151,7 +151,7 @@ struct AdminDesignSystemView: View {
                 state("You are offline", image: "wifi.slash", detail: "Cached data remains available.")
             }
             HStack(spacing: 12) {
-                Image(systemName: "person.crop.circle.fill").font(.largeTitle)
+                SlipSymbol("person.crop.circle.fill").font(.largeTitle)
                 VStack(alignment: .leading) {
                     Text("Loading data").font(.subheadline)
                     Text("Waiting for a response").font(.caption)
@@ -165,7 +165,7 @@ struct AdminDesignSystemView: View {
     }
 
     private func sectionTitle(_ title: String, image: String) -> some View {
-        Label(title, systemImage: image).font(.headline).accessibilityAddTraits(.isHeader)
+        Label(title, slipSymbol: image).font(.headline).accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder
@@ -176,13 +176,13 @@ struct AdminDesignSystemView: View {
     }
 
     private func status(_ title: String, icon: String, color: Color) -> some View {
-        Label(title, systemImage: icon).font(.caption.weight(.semibold)).foregroundStyle(color)
+        Label(title, slipSymbol: icon).font(.caption.weight(.semibold)).foregroundStyle(color)
             .padding(.horizontal, 8).padding(.vertical, 5).background(color.opacity(0.13), in: .capsule)
     }
 
     private func state(_ title: String, image: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: image).foregroundStyle(accent).accessibilityHidden(true)
+            SlipSymbol(image).foregroundStyle(accent).accessibilityHidden(true)
             Text(title).font(.subheadline.weight(.semibold))
             Text(detail).font(.caption).foregroundStyle(.secondary)
         }.padding(8)

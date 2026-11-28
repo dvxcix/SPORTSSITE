@@ -179,7 +179,7 @@ struct CourtPlayerView: View {
                 let reference = metric.reference(player, gameID: game.id, vendor: sportsbook.isEmpty ? nil : sportsbook,
                     side: side, contract: line?.contract, target: line?.line)
                 if let line, reference == nil {
-                    Label("Recorded price for \(lineLabel(line)) is unavailable.", systemImage: "clock.badge.questionmark")
+                    Label("Recorded price for \(lineLabel(line)) is unavailable.", slipSymbol: "clock.badge.questionmark")
                         .font(.caption).foregroundStyle(.secondary)
                         .listRowBackground(slipPalette.surface)
                 }
@@ -279,10 +279,10 @@ struct CourtPlayerView: View {
                 primary: palette.primary, secondary: palette.secondary)
         } content: {
             if let injury = player.injury, !injury.status.isEmpty {
-                Label(injury.status, systemImage: "cross.case").font(.subheadline).foregroundStyle(.secondary)
+                Label(injury.status, slipSymbol: "cross.case").font(.subheadline).foregroundStyle(.secondary)
             }
             if mode == .pregame, frozen {
-                Label("Saved pregame research", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+                Label("Saved pregame research", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -317,7 +317,7 @@ struct CourtPlayerView: View {
                     }
                 }
                 if let line, reference == nil {
-                    Label("Recorded price for \(lineLabel(line)) is unavailable.", systemImage: "clock.badge.questionmark")
+                    Label("Recorded price for \(lineLabel(line)) is unavailable.", slipSymbol: "clock.badge.questionmark")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if let results {
@@ -342,7 +342,7 @@ struct CourtPlayerView: View {
                     })
                 if let opponent = matchupOpponent {
                     opponentTrend(opponent, metric: metric, history: history, reference: reference)
-                    Button("Open opponent log", systemImage: "list.bullet.rectangle") { selectedPanel = .opponent }
+                    Button("Open opponent log", slipSymbol: "list.bullet.rectangle") { selectedPanel = .opponent }
                         .buttonStyle(.bordered)
                 }
                 Picker("Games shown", selection: $window) {

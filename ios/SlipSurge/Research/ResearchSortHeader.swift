@@ -12,7 +12,7 @@ struct ResearchSortHeader: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text(title)
-                Image(systemName: selected ? (ascending ? "arrow.up" : "arrow.down") : "arrow.up.arrow.down")
+                SlipSymbol(selected ? (ascending ? "arrow.up" : "arrow.down") : "arrow.up.arrow.down")
                     .imageScale(.small)
                     .opacity(selected ? 1 : 0.55)
                     .accessibilityHidden(true)

@@ -47,7 +47,7 @@ struct AdminCreatorBusinessView: View {
                     case .events: events(data)
                     }
                 } else if let error = failure as? SlipSurgeHTTP.Status, [401, 403].contains(error.code) {
-                    ContentUnavailableView("Admin access required", systemImage: "lock")
+                    SlipEmptyState("Admin access required", slipSymbol: "lock")
                 } else {
                     ResearchToolMessage(title: "Creator operations couldn’t load", error: failure) { revision += 1 }
                 }
@@ -98,7 +98,7 @@ struct AdminCreatorBusinessView: View {
             ForEach(CreatorFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
         let creators = data.creators.filter { inScope($0.id) && matches($0, data: data) }
-        if creators.isEmpty { ContentUnavailableView("No matching creators", systemImage: "person.2") }
+        if creators.isEmpty { SlipEmptyState("No matching creators", slipSymbol: "person.2") }
         ForEach(creators) { creator in
             let communities = data.groups.filter { $0.ownerId == creator.id }
             ResearchToolCard(color: slipPalette.accent) {
@@ -106,18 +106,18 @@ struct AdminCreatorBusinessView: View {
                     avatar: creator.avatarUrl, banner: nil, symbol: "person.crop.circle", count: nil)
             } content: {
                 Label(creator.linked ? pretty(creator.creatorCommerceStatus ?? "Needs check") : "Whop not connected",
-                    systemImage: "creditcard").font(.caption.weight(.semibold))
+                    slipSymbol: "creditcard").font(.caption.weight(.semibold))
                 if let verifiedAt = creator.creatorCommerceUpdatedAt.flatMap(SidelineBoard.timestamp) {
                     Text("Checked \(verifiedAt.formatted(date: .abbreviated, time: .omitted))").font(.caption).foregroundStyle(.secondary)
                 }
                 ForEach(communities) { group in
                     NavigationLink {
                         AdminOperationsView(viewer: api.viewer, mode: .groups, ownerID: creator.id)
-                    } label: { Label(group.name, systemImage: "person.3") }.buttonStyle(.bordered)
+                    } label: { Label(group.name, slipSymbol: "person.3") }.buttonStyle(.bordered)
                 }
-                Button("View offers", systemImage: "storefront") { selected = creator.id; panel = .offers }.buttonStyle(.bordered)
+                Button("View offers", slipSymbol: "storefront") { selected = creator.id; panel = .offers }.buttonStyle(.bordered)
                 if creator.linked {
-                    Button("Check Whop connection", systemImage: "arrow.clockwise") {
+                    Button("Check Whop connection", slipSymbol: "arrow.clockwise") {
                         management = .init(id: creator.id, action: "check_creator", title: "Check Whop connection", target: creator.name)
                     }.buttonStyle(.bordered)
                 }
@@ -125,12 +125,12 @@ struct AdminCreatorBusinessView: View {
         }
         NavigationLink {
             if let userID = api.viewer.userID { AdminQueueView(account: api.viewer.account, userID: userID, queue: .applications) }
-        } label: { Label("Creator applications", systemImage: "person.badge.plus") }.buttonStyle(.bordered)
+        } label: { Label("Creator applications", slipSymbol: "person.badge.plus") }.buttonStyle(.bordered)
     }
 
     @ViewBuilder private func offers(_ data: Data) -> some View {
         let offers = data.offers.filter { inScope($0.creatorId) }
-        if offers.isEmpty { ContentUnavailableView("No offers", systemImage: "storefront") }
+        if offers.isEmpty { SlipEmptyState("No offers", slipSymbol: "storefront") }
         ForEach(offers) { offer in
             ResearchToolCard(color: slipPalette.accent) {
                 ResearchSectionTitle(title: offer.title)
@@ -141,11 +141,11 @@ struct AdminCreatorBusinessView: View {
                 if offer.status == "active" {
                     NavigationLink {
                         LinkedCreatorOfferView(api: .init(client: api.viewer), id: offer.id)
-                    } label: { Label("View membership", systemImage: "arrow.up.right") }.buttonStyle(.bordered)
+                    } label: { Label("View membership", slipSymbol: "arrow.up.right") }.buttonStyle(.bordered)
                 }
                 if offer.status != "archived" {
                     let pause = offer.status == "active"
-                    Button(pause ? "Pause offer" : "Publish offer", systemImage: pause ? "pause.circle" : "checkmark.circle",
+                    Button(pause ? "Pause offer" : "Publish offer", slipSymbol: pause ? "pause.circle" : "checkmark.circle",
                         role: pause ? .destructive : nil) {
                         management = .init(id: offer.id, action: "set_product_status", title: pause ? "Pause offer" : "Publish offer", target: offer.title,
                             status: pause ? "paused" : "active")
@@ -157,7 +157,7 @@ struct AdminCreatorBusinessView: View {
 
     @ViewBuilder private func memberships(_ data: Data) -> some View {
         let members = data.members.filter { inScope($0.creatorId) }
-        if members.isEmpty { ContentUnavailableView("No memberships", systemImage: "person.2") }
+        if members.isEmpty { SlipEmptyState("No memberships", slipSymbol: "person.2") }
         ForEach(members) { member in
             ResearchToolCard(color: member.held ? .orange : slipPalette.accent) {
                 ResearchSectionTitle(title: member.name)
@@ -167,7 +167,7 @@ struct AdminCreatorBusinessView: View {
                     Text("Paid through \(date.formatted(date: .abbreviated, time: .omitted))").font(.caption)
                 }
                 if let reason = member.adminRevokedReason { Text(reason).font(.caption).foregroundStyle(.secondary) }
-                Button(member.held ? "Verify & restore access" : "Place access hold", systemImage: member.held ? "arrow.uturn.backward" : "pause.circle",
+                Button(member.held ? "Verify & restore access" : "Place access hold", slipSymbol: member.held ? "arrow.uturn.backward" : "pause.circle",
                     role: member.held ? nil : .destructive) {
                     management = .init(id: member.id, action: member.held ? "restore_entitlement" : "revoke_entitlement",
                         title: member.held ? "Restore access" : "Hold access", target: member.name, needsReason: true)
@@ -177,7 +177,7 @@ struct AdminCreatorBusinessView: View {
     }
 
     @ViewBuilder private func promotions(_ data: Data) -> some View {
-        if data.promotions.isEmpty { ContentUnavailableView("No published stores", systemImage: "megaphone") }
+        if data.promotions.isEmpty { SlipEmptyState("No published stores", slipSymbol: "megaphone") }
         ForEach(data.promotions) { store in
             Button { promotion = store } label: {
                 DiscoverIdentityCard(title: store.name, subtitle: store.featured ? "Featured · Rank \(store.featuredRank)" : "Published", detail: nil,
@@ -188,7 +188,7 @@ struct AdminCreatorBusinessView: View {
 
     @ViewBuilder private func events(_ data: Data) -> some View {
         let events = data.events.filter { inScope($0.creatorId) }
-        if events.isEmpty { ContentUnavailableView("No payment activity", systemImage: "creditcard") }
+        if events.isEmpty { SlipEmptyState("No payment activity", slipSymbol: "creditcard") }
         ForEach(events) { event in
             ResearchToolCard(color: slipPalette.accent) {
                 Text(pretty(event.eventType)).font(.headline)
@@ -248,7 +248,7 @@ private struct AdminCreatorDecision: View {
                     TextField("Reason", text: $reason, axis: .vertical).lineLimit(3...6)
                         .onChange(of: reason) { if reason.count > 500 { reason = String(reason.prefix(500)) } }
                 }
-                if let problem { Label(problem, systemImage: "exclamationmark.circle") }
+                if let problem { Label(problem, slipSymbol: "exclamationmark.circle") }
                 Button(title, role: destructive ? .destructive : nil) { Task { await confirm() } }
                     .disabled(running || needsReason && explanation.count < 3)
             }
@@ -293,7 +293,7 @@ private struct AdminCreatorPromotionEdit: View {
                 Text(store.name).font(.headline)
                 Toggle("Featured in discovery", isOn: $featured)
                 Stepper("Placement \(rank)", value: $rank, in: 0...999)
-                if let problem { Label(problem, systemImage: "exclamationmark.circle") }
+                if let problem { Label(problem, slipSymbol: "exclamationmark.circle") }
             }
             .disabled(running)
             .navigationTitle("Promotion")

@@ -27,7 +27,7 @@ struct CreatorMembersView: View {
                     filter.isEmpty || [record.member?.displayName, record.member?.username, record.product?.title, record.status]
                         .compactMap { $0 }.contains { $0.localizedStandardContains(filter) }
                 }
-                if visible.isEmpty { ContentUnavailableView("No members found", systemImage: "person.2") }
+                if visible.isEmpty { SlipEmptyState("No members found", slipSymbol: "person.2") }
                 ForEach(visible, content: row).listRowBackground(slipPalette.surface)
             } else {
                 ResearchToolMessage(title: "Members couldn’t load", error: error) { retry += 1 }

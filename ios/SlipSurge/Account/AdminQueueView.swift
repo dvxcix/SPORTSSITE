@@ -105,7 +105,7 @@ struct AdminQueueView: View {
                         AdminQueueDetailView(account: account, userID: userID, queue: queue, entry: entry) { revision += 1 }
                     } label: { row(entry) }
                 }.listRowBackground(slipPalette.surface)
-                if visible.isEmpty { ContentUnavailableView("No matching entries", systemImage: queue.icon) }
+                if visible.isEmpty { SlipEmptyState("No matching entries", slipSymbol: queue.icon) }
                 if more {
                     Button("Load more") { Task { await load(append: true) } }.disabled(loading)
                 }

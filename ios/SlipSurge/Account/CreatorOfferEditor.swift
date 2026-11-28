@@ -36,7 +36,7 @@ struct CreatorOfferEditor: View {
                 Picker(type == .recurring ? "Billing interval" : "Access duration", selection: $days) {
                     ForEach([7, 30, 90, 365], id: \.self) { Text("\($0) days").tag($0) }
                 }
-                if let problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+                if let problem { Label(problem, slipSymbol: "exclamationmark.circle").foregroundStyle(.red) }
             }
             .scrollDismissesKeyboard(.interactively)
             .keyboardDone()

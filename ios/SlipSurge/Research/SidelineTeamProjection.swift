@@ -46,7 +46,7 @@ struct SidelineTeamProjection: View {
                 }
             } else if archiveUnavailable {
                 ContentUnavailableView {
-                    Label("Projection unavailable", systemImage: "chart.line.uptrend.xyaxis")
+                    Label("Projection unavailable", slipSymbol: "chart.line.uptrend.xyaxis")
                 } description: {
                     Text("The archived team results couldn’t load.")
                 } actions: {
@@ -69,7 +69,7 @@ struct SidelineTeamProjection: View {
                     teamScore(away, score: projection.awayScore)
                     teamScore(home, score: projection.homeScore)
                 }
-                Label("Same-season scoring baseline", systemImage: "chart.line.uptrend.xyaxis")
+                Label("Same-season scoring baseline", slipSymbol: "chart.line.uptrend.xyaxis")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
                 Text("At least four completed games this season are needed for each team.")

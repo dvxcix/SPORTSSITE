@@ -69,13 +69,13 @@ struct SiteAnnouncementBanner: View {
                 Text(SiteAnnouncements.linkedText(banner.message)).font(.footnote.weight(.semibold))
                 if let url = banner.destination {
                     Link(destination: url) {
-                        Label(banner.label, systemImage: "arrow.up.right").font(.footnote.weight(.bold))
+                        Label(banner.label, slipSymbol: "arrow.up.right").font(.footnote.weight(.bold))
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if banner.dismissible, let onClose {
-                Button("Dismiss announcement", systemImage: "xmark", action: onClose)
+                Button("Dismiss announcement", slipSymbol: "xmark", action: onClose)
                     .labelStyle(.iconOnly)
                     .frame(width: 44, height: 44)
                     .buttonStyle(SlipSurgePressStyle())
@@ -111,7 +111,7 @@ struct ReleaseAnnouncementView: View {
             VStack(alignment: .leading, spacing: 15) {
                 HStack {
                     if release.audienceTier == "ultimate" {
-                        Label("Ultimate release", systemImage: "bolt.fill")
+                        Label("Ultimate release", slipSymbol: "bolt.fill")
                             .font(.caption.weight(.heavy)).foregroundStyle(slipPalette.accent)
                     }
                     if queueCount > 1 {

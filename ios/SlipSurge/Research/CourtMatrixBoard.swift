@@ -33,7 +33,7 @@ struct CourtMatrixBoard<Content: View>: View {
         VStack(alignment: .leading, spacing: 9) {
             if !matches.isEmpty {
                 ResearchToolCard(color: slipPalette.accent) {
-                    Label("NBA Matrices", systemImage: "square.grid.3x3").font(.headline)
+                    Label("NBA Matrices", slipSymbol: "square.grid.3x3").font(.headline)
                     Spacer()
                     Button("Manage", action: manage).font(.subheadline.weight(.semibold))
                 } content: {
@@ -46,7 +46,7 @@ struct CourtMatrixBoard<Content: View>: View {
                 }
                 .sensoryFeedback(.selection, trigger: selection)
             } else if issue {
-                Button("Retry NBA Matrices", systemImage: "arrow.clockwise") { retry += 1 }
+                Button("Retry NBA Matrices", slipSymbol: "arrow.clockwise") { retry += 1 }
                     .buttonStyle(.bordered)
             }
             content(matchIDs, filter)

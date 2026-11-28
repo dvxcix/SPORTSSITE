@@ -163,19 +163,19 @@ struct SidelineMarketTools: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if denied {
-                ContentUnavailableView("Ultimate research", systemImage: "lock", description: Text("Ultimate or NFL early access includes the full research workspace."))
+                SlipEmptyState("Ultimate research", slipSymbol: "lock", description: Text("Ultimate or NFL early access includes the full research workspace."))
             } else if failed {
                 ContentUnavailableView {
-                    Label("\(tool.rawValue) couldn’t load", systemImage: "wifi.exclamationmark")
+                    Label("\(tool.rawValue) couldn’t load", slipSymbol: "wifi.exclamationmark")
                 } actions: {
                     Button("Retry") { retry += 1 }
                 }
             } else if let data {
                 controls
                 if data.availabilityStale == true {
-                    ContentUnavailableView("Checking player availability", systemImage: "clock")
+                    SlipEmptyState("Checking player availability", slipSymbol: "clock")
                 } else if filtered.isEmpty {
-                    ContentUnavailableView("No captured data for these filters", systemImage: "chart.bar")
+                    SlipEmptyState("No captured data for these filters", slipSymbol: "chart.bar")
                 } else {
                     let matches = filtered
                     let total = matches.reduce(0) { $0 + ($1.picks ?? 0) }

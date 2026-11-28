@@ -218,11 +218,11 @@ struct ResearchOddsBoard: View {
             navigation
             activeFilters(sortedLine: sortedLine)
             ForEach(slate.notices, id: \.self) { notice in
-                Label(notice, systemImage: "info.circle")
+                Label(notice, slipSymbol: "info.circle")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             if rows.isEmpty {
-                ContentUnavailableView("No prices for these filters", systemImage: "chart.bar.xaxis")
+                SlipEmptyState("No prices for these filters", slipSymbol: "chart.bar.xaxis")
             } else {
                 table(rows, columns: filter.target.map { [$0] } ?? milestones, sortedLine: sortedLine)
             }
@@ -235,11 +235,11 @@ struct ResearchOddsBoard: View {
     private var navigation: some View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").accessibilityHidden(true)
+                SlipSymbol("magnifyingglass").accessibilityHidden(true)
                 TextField("Player or team", text: $filter.search).autocorrectionDisabled().submitLabel(.search)
                 if !filter.search.isEmpty {
                     Button { filter.search = "" } label: {
-                        Image(systemName: "xmark.circle.fill").frame(minWidth: 36, minHeight: 44)
+                        SlipSymbol("xmark.circle.fill").frame(minWidth: 36, minHeight: 44)
                     }
                     .accessibilityLabel("Clear search")
                 }
@@ -260,7 +260,7 @@ struct ResearchOddsBoard: View {
             presentOddsFilters(.init(slate: slate, marketLabel: marketLabel, live: live,
                 defaultSort: defaultSort, allowsMilestones: scorerLabel == nil, filter: filter))
         } label: {
-            Image(systemName: "slider.horizontal.3").frame(minWidth: 31, minHeight: 31)
+            SlipSymbol("slider.horizontal.3").frame(minWidth: 31, minHeight: 31)
         }
         .accessibilityLabel("Odds Board filters")
     }
@@ -307,7 +307,7 @@ struct ResearchOddsBoard: View {
         Button(action: clear) {
             HStack(spacing: 6) {
                 if logos.isEmpty {
-                    Image(systemName: icon).accessibilityHidden(true)
+                    SlipSymbol(icon).accessibilityHidden(true)
                 } else {
                     ForEach(logos.indices, id: \.self) { index in
                         ResearchArtwork(urls: [logos[index]], fallback: icon, pointSize: 17)
@@ -315,7 +315,7 @@ struct ResearchOddsBoard: View {
                     }
                 }
                 Text(title)
-                Image(systemName: "xmark").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                SlipSymbol("xmark").font(.caption2.weight(.bold)).accessibilityHidden(true)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(slipPalette.text)
@@ -450,7 +450,7 @@ struct ResearchOddsBoard: View {
                     Text("\(filter.comparison.label(live: live)) \(Self.price(price.baseline(filter.comparison)))")
                         .font(.caption2).foregroundStyle(.secondary)
                     if let move {
-                        Label(moveLabel(move), systemImage: move > 0 ? "arrow.up.right" : move < 0 ? "arrow.down.right" : "minus")
+                        Label(moveLabel(move), slipSymbol: move > 0 ? "arrow.up.right" : move < 0 ? "arrow.down.right" : "minus")
                             .font(.caption2.weight(.semibold)).foregroundStyle(color)
                     }
                     if let result = price.result {

@@ -88,10 +88,10 @@ struct AccountView: View {
                         } label: {
                             Label("Finish account setup", glyph: "person.crop.circle.badge.checkmark")
                         }
-                        Button("Check account setup", systemImage: "arrow.clockwise") { Task { await account.recheckOnboarding() } }
+                        Button("Check account setup", slipSymbol: "arrow.clockwise") { Task { await account.recheckOnboarding() } }
                             .disabled(account.isBusy)
                     }
-                    Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    Button("Sign out", slipSymbol: "rectangle.portrait.and.arrow.right", role: .destructive) {
                         Task { await push.signOut(account: account) }
                     }
                     .disabled(account.isBusy || push.signingOut)
@@ -124,12 +124,12 @@ struct AccountView: View {
                     .foregroundStyle(slipPalette.secondaryText)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
-                }
+                }.slipNativeIcon("chevron.up.chevron.down")
                 .accessibilityLabel("Appearance")
                 .accessibilityValue(appearance.rawValue)
                 .accessibilityIdentifier("appearance-picker")
                 if let replayIntroduction {
-                    Button("Replay introduction", systemImage: "play.rectangle", action: replayIntroduction)
+                    Button("Replay introduction", slipSymbol: "play.rectangle", action: replayIntroduction)
                 }
             }
             .listRowBackground(slipPalette.surface)

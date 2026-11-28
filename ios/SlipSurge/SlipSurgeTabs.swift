@@ -154,7 +154,7 @@ struct SlipSurgeTabs: View {
                             }
                             .toolbar {
                                 ToolbarItem(placement: .topBarLeading) {
-                                    Button("Account and settings", systemImage: "gearshape") { opensAccountSettings = true }
+                                    Button("Account and settings", systemImage: "gearshape") { opensAccountSettings = true }.slipNativeIcon("gearshape")
                                         .tint(slipPalette == .color ? Color(rgb: 0xB9C5CC) : slipPalette.accent)
                                 }
                             }
@@ -225,7 +225,7 @@ struct SlipSurgeTabs: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Dismiss release", systemImage: "xmark") { dismissRelease(current) }
+                        Button("Dismiss release", systemImage: "xmark") { dismissRelease(current) }.slipNativeIcon("xmark")
                             .labelStyle(.iconOnly)
                     }
                 }
@@ -248,7 +248,7 @@ struct SlipSurgeTabs: View {
                 NativeLinkedSiteView(account: account, target: site.target, appearance: $appearance)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Close profile", systemImage: "xmark") { profilePresentation = nil }.labelStyle(.iconOnly)
+                            Button("Close profile", systemImage: "xmark") { profilePresentation = nil }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                         }
                     }
             }
@@ -588,7 +588,7 @@ struct SlipSurgeTabs: View {
                 NativeLinkedSiteView(account: account, target: site.target, appearance: $appearance)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark") { sitePresentation = nil }.labelStyle(.iconOnly)
+                            Button("Close", systemImage: "xmark") { sitePresentation = nil }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                         }
                     }
             }
@@ -611,20 +611,20 @@ struct NativeResumeOffer: View {
         let content = HStack(spacing: 4) {
             Button(action: open) {
                 HStack(spacing: 9) {
-                    Image(systemName: "clock.arrow.circlepath").font(.title3)
+                    SlipSymbol("clock.arrow.circlepath").font(.title3)
                         .foregroundStyle(slipPalette.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Continue where you left off").font(.caption).foregroundStyle(.secondary)
                         Text(offer.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                     }
                     Spacer(minLength: 2)
-                    Image(systemName: "arrow.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                    SlipSymbol("arrow.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
                 }
                 .frame(minHeight: 45)
                 .contentShape(.rect)
             }
             .buttonStyle(SlipSurgePressStyle())
-            Button("Dismiss resume offer", systemImage: "xmark", action: dismiss)
+            Button("Dismiss resume offer", slipSymbol: "xmark", action: dismiss)
                 .labelStyle(.iconOnly).font(.caption.weight(.semibold))
                 .buttonStyle(.borderless).frame(minWidth: 44, minHeight: 44)
         }
@@ -787,7 +787,7 @@ private struct ResearchHome: View {
     }
 
     private var chevron: some View {
-        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+        SlipSymbol("chevron.right").font(.footnote.weight(.semibold))
             .foregroundStyle(.tertiary).accessibilityHidden(true)
     }
 }

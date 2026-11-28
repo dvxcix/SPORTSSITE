@@ -110,7 +110,7 @@ struct ResearchLibraryView: View {
                     ResearchToolRail(title: "Saved research", choices: Section.allCases, selection: $section, label: \.rawValue, glyph: \.glyph, compact: true)
                     if section != .notes { workspaceControls(data.workspaces) }
                     if error != nil {
-                        Button("Retry Workspace refresh", systemImage: "arrow.clockwise") { revision += 1 }
+                        Button("Retry Workspace refresh", systemImage: "arrow.clockwise") { revision += 1 }.slipNativeIcon("arrow.clockwise")
                             .buttonStyle(.bordered)
                     }
                     if let notice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
@@ -166,15 +166,15 @@ struct ResearchLibraryView: View {
                 }, selection: $selectedWorkspace)
             }
             Spacer(minLength: 0)
-            Button("New workspace", systemImage: "plus") { newWorkspace = true }
+            Button("New workspace", slipSymbol: "plus") { newWorkspace = true }
                 .labelStyle(.iconOnly).buttonStyle(.bordered).controlSize(.large).disabled(busy)
             if let workspace {
                 NavigationLink {
                     ResearchCollaborationView(api: api, workspace: workspace)
-                } label: { Label("Collaborate", systemImage: "person.2") }
+                } label: { Label("Collaborate", slipSymbol: "person.2") }
                     .labelStyle(.iconOnly).buttonStyle(.bordered).controlSize(.large)
                 if workspace.userId == api.userID {
-                    Button("Delete workspace", systemImage: "trash", role: .destructive) { deleteWorkspace = true }
+                    Button("Delete workspace", slipSymbol: "trash", role: .destructive) { deleteWorkspace = true }
                         .labelStyle(.iconOnly).buttonStyle(.bordered).controlSize(.large).disabled(busy)
                 }
             }
@@ -188,18 +188,18 @@ struct ResearchLibraryView: View {
             searching.isEmpty || [item.playerName, item.team, item.sport, item.propLabel, item.book].compactMap { $0 }
                 .contains { $0.localizedStandardContains(searching) }
         }
-        if visible.isEmpty { ContentUnavailableView("No saved markets", systemImage: "star") }
+        if visible.isEmpty { SlipEmptyState("No saved markets", slipSymbol: "star") }
         ForEach(visible) { market in
             marketCard(market, canRemove: true)
                 .contextMenu {
-                    Button("Remove from Watchlist", systemImage: "star.slash", role: .destructive) { removingMarket = market }
+                    Button("Remove from Watchlist", systemImage: "star.slash", role: .destructive) { removingMarket = market }.slipNativeIcon("star.slash")
                 }
         }
     }
 
     @ViewBuilder
     private func comparison(_ library: ResearchLibraryData) -> some View {
-        if selected.isEmpty { ContentUnavailableView("No markets selected", systemImage: "square.split.2x1", description: Text("Add up to four markets from Watchlist.")) }
+        if selected.isEmpty { SlipEmptyState("No markets selected", slipSymbol: "square.split.2x1", description: Text("Add up to four markets from Watchlist.")) }
         ForEach(selected.compactMap { id in library.items.first { $0.id == id } }) { market in marketCard(market) }
         if !library.nflMatrices.isEmpty || !library.mlbMatrices.isEmpty {
             ResearchToolCard(color: slipPalette.accent) { Text("Attached Matrices").font(.headline) } content: {
@@ -212,7 +212,7 @@ struct ResearchLibraryView: View {
             if hasChanges {
                 Text("Unsaved changes").font(.caption.weight(.medium)).foregroundStyle(.secondary)
             }
-            Button("Save comparison", systemImage: "checkmark") {
+            Button("Save comparison", slipSymbol: "checkmark") {
                 Task {
                     let submitted = selection
                     let id = key(workspace.id)
@@ -252,13 +252,13 @@ struct ResearchLibraryView: View {
                 ResearchToolPortrait(name: market.playerName, subtitle: [market.team, line].compactMap { $0 }.joined(separator: " · "),
                     portraits: [market.headshotUrl].compactMap { $0 }.filter(FeedPostCard.allowedMedia), teamLogo: market.teamLogo, primary: primary, secondary: secondary)
                 Spacer(minLength: 4)
-                Button(included ? "Remove from comparison" : "Add to comparison", systemImage: included ? "minus.circle" : "plus.circle") {
+                Button(included ? "Remove from comparison" : "Add to comparison", slipSymbol: included ? "minus.circle" : "plus.circle") {
                     if included { selection.items.removeAll { $0 == market.id } }
                     else if selected.count < 4 { selection.items.append(market.id) }
                 }.labelStyle(.iconOnly).buttonStyle(.bordered).disabled(workspace?.canEdit == false || !included && selected.count >= 4)
                 if canRemove {
-                    Menu("Saved market actions", systemImage: "ellipsis") {
-                        Button("Remove from Watchlist", systemImage: "star.slash", role: .destructive) { removingMarket = market }
+                    Menu("Saved market actions", slipSymbol: "ellipsis") {
+                        Button("Remove from Watchlist", systemImage: "star.slash", role: .destructive) { removingMarket = market }.slipNativeIcon("star.slash")
                     }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
@@ -280,20 +280,20 @@ struct ResearchLibraryView: View {
 
     @ViewBuilder
     private func notes(_ notes: [ResearchLibraryData.Note]) -> some View {
-        Button("New note", systemImage: "square.and.pencil") { note = DraftNote() }.buttonStyle(.borderedProminent)
-        if notes.isEmpty { ContentUnavailableView("No notes", systemImage: "note.text") }
+        Button("New note", slipSymbol: "square.and.pencil") { note = DraftNote() }.buttonStyle(.borderedProminent).slipFilledControlIcon()
+        if notes.isEmpty { SlipEmptyState("No notes", slipSymbol: "note.text") }
         ForEach(notes) { entry in
             ResearchToolCard(color: slipPalette.accent) {
                 HStack {
-                    if entry.pinned { Image(systemName: "pin.fill").accessibilityLabel("Pinned") }
+                    if entry.pinned { SlipSymbol("pin.fill").accessibilityLabel("Pinned") }
                     Text(entry.title).font(.headline)
                     Spacer()
-                    Menu("Note actions", systemImage: "ellipsis") {
-                        Button("Edit", systemImage: "pencil") { note = DraftNote(entry) }
+                    Menu("Note actions", slipSymbol: "ellipsis") {
+                        Button("Edit", systemImage: "pencil") { note = DraftNote(entry) }.slipNativeIcon("pencil")
                         Button(entry.pinned ? "Unpin" : "Pin", systemImage: entry.pinned ? "pin.slash" : "pin") {
                             Task { await save(.init(kind: "note-pin", id: key(entry.id), enabled: !entry.pinned)) }
-                        }
-                        Button("Delete", systemImage: "trash", role: .destructive) { removingNote = entry }
+                        }.slipNativeIcon(entry.pinned ? "pin.slash" : "pin")
+                        Button("Delete", systemImage: "trash", role: .destructive) { removingNote = entry }.slipNativeIcon("trash")
                     }.labelStyle(.iconOnly)
                 }
             } content: { Text(verbatim: entry.body).font(.subheadline) }
@@ -303,7 +303,7 @@ struct ResearchLibraryView: View {
     @ViewBuilder
     private func evidence(_ entries: [ResearchLibraryData.Evidence]) -> some View {
         let visible = entries.filter { $0.workspaceId == workspace?.id }
-        if visible.isEmpty { ContentUnavailableView("No captured evidence", systemImage: "square.stack") }
+        if visible.isEmpty { SlipEmptyState("No captured evidence", slipSymbol: "square.stack") }
         ForEach(visible) { item in
             ResearchToolCard(color: slipPalette.accent) {
                 Label {

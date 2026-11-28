@@ -122,7 +122,7 @@ struct CourtPlayerBoard: View {
                                 toggleComparison(player.id)
                             } label: {
                                 Label(active ? "Comparing" : "Compare",
-                                    systemImage: active ? "checkmark.circle.fill" : "rectangle.split.2x1")
+                                    slipSymbol: active ? "checkmark.circle.fill" : "rectangle.split.2x1")
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 12).frame(minHeight: 44)
                                     .contentShape(.rect)
@@ -147,7 +147,7 @@ struct CourtPlayerBoard: View {
                     .layoutPriority(1)
                 Spacer(minLength: 3)
                 if let rank = ranks[player.id] { mismatch(rank) }
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                SlipSymbol("chevron.right").font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
@@ -174,7 +174,7 @@ struct CourtPlayerBoard: View {
                 ScrollView(.horizontal) {
                     HStack(spacing: 5) {
                         ForEach(matches) { match in
-                            Label(match.name, systemImage: "square.grid.3x3")
+                            Label(match.name, slipSymbol: "square.grid.3x3")
                                 .font(.caption2.weight(.semibold))
                                 .padding(.horizontal, 7).padding(.vertical, 4)
                                 .background((Color(hex: match.color) ?? .secondary).opacity(0.18), in: Capsule())

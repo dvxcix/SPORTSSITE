@@ -45,16 +45,16 @@ struct MatricesView: View {
                     $0 == .mine ? "square.grid.3x3" : "person.2"
                 }
                 if tab == .mine, let matrices {
-                    Button("New \(api.league.title) Matrix", systemImage: "plus") { editing = Edit(matrix: nil) }
+                    Button("New \(api.league.title) Matrix", systemImage: "plus") { editing = Edit(matrix: nil) }.slipNativeIcon("plus")
                         .buttonStyle(SlipSurgePrimaryButtonStyle()).disabled(catalog == nil || busy || matrices.count >= 20)
                     ForEach(matrices, content: matrixCard)
-                    if matrices.isEmpty { ContentUnavailableView("No saved Matrices", systemImage: "square.grid.3x3") }
+                    if matrices.isEmpty { SlipEmptyState("No saved Matrices", slipSymbol: "square.grid.3x3") }
                     importField
                 } else if tab == .community, let listings {
                     ForEach(listings, content: listingCard)
-                    if listings.isEmpty { ContentUnavailableView("No published Matrices", systemImage: "person.2") }
+                    if listings.isEmpty { SlipEmptyState("No published Matrices", slipSymbol: "person.2") }
                 } else if let status = error as? SlipSurgeHTTP.Status, status.code == 403 {
-                    ContentUnavailableView(tab == .community || api.league == .nba ? "Ultimate required" : "NFL research access required", systemImage: "lock")
+                    SlipEmptyState(tab == .community || api.league == .nba ? "Ultimate required" : "NFL research access required", slipSymbol: "lock")
                 } else {
                     ResearchToolMessage(title: "Matrices couldn’t load", error: error) { retry += 1 }
                 }
@@ -94,7 +94,7 @@ struct MatricesView: View {
                 Image(systemName: "square.grid.3x3.fill").foregroundStyle(Color(hex: matrix.color) ?? slipPalette.accent)
                 Text(verbatim: matrix.name).font(.headline)
                 Spacer()
-                Button(matrix.enabled ? "Disable Matrix" : "Enable Matrix", systemImage: matrix.enabled ? "checkmark.circle.fill" : "circle") {
+                Button(matrix.enabled ? "Disable Matrix" : "Enable Matrix", slipSymbol: matrix.enabled ? "checkmark.circle.fill" : "circle") {
                     Task { await mutate { try await api.save(.init(enabled: !matrix.enabled, expected_updated_at: matrix.updatedAt), id: matrix.id) } }
                 }.labelStyle(.iconOnly).buttonStyle(.bordered).disabled(busy)
             }
@@ -103,12 +103,12 @@ struct MatricesView: View {
             Text("\(matrix.conditionCount) \(matrix.conditionCount == 1 ? rule : rule + "s")")
                 .font(.footnote).foregroundStyle(.secondary)
             HStack(spacing: 9) {
-                Button("Edit", systemImage: "slider.horizontal.3") { editing = Edit(matrix: matrix) }.disabled(catalog == nil)
-                ShareLink(item: matrix.elementCode) { Label("Share code", systemImage: "square.and.arrow.up") }
+                Button("Edit", slipSymbol: "slider.horizontal.3") { editing = Edit(matrix: matrix) }.disabled(catalog == nil)
+                ShareLink(item: matrix.elementCode) { Label("Share code", slipSymbol: "square.and.arrow.up") }
                 Spacer(minLength: 0)
-                Menu("More Matrix actions", systemImage: "ellipsis") {
-                    Button("Publish", systemImage: "person.2") { publishing = matrix }
-                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = matrix }
+                Menu("More Matrix actions", slipSymbol: "ellipsis") {
+                    Button("Publish", systemImage: "person.2") { publishing = matrix }.slipNativeIcon("person.2")
+                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = matrix }.slipNativeIcon("trash")
                 }.labelStyle(.iconOnly)
             }.font(.footnote).buttonStyle(.bordered).disabled(busy)
         }
@@ -120,13 +120,13 @@ struct MatricesView: View {
         } content: {
             if !listing.description.isEmpty { Text(verbatim: listing.description).font(.subheadline) }
             Text("\(listing.matrixType.capitalized) · \(listing.copyCount.formatted()) added").font(.footnote).foregroundStyle(.secondary)
-            Button("Add to My Matrices", systemImage: "plus.circle") { adding = listing }.buttonStyle(.bordered).disabled(busy)
+            Button("Add to My Matrices", slipSymbol: "plus.circle") { adding = listing }.buttonStyle(.bordered).disabled(busy)
         }
     }
 
     private var importField: some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label("Import by element code", systemImage: "tray.and.arrow.down").font(.headline)
+            Label("Import by element code", slipSymbol: "tray.and.arrow.down").font(.headline)
         } content: {
             HStack {
                 TextField("\(api.league.title)-XXXXXXXX", text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled()

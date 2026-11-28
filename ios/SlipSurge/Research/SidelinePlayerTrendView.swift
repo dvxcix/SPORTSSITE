@@ -29,7 +29,7 @@ struct SidelinePlayerTrendView: View {
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Close", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
+                Button("Close", systemImage: "xmark") { dismiss() }.slipNativeIcon("xmark").labelStyle(.iconOnly)
             }
         }
         .navigationTitle("Player trends")
@@ -135,7 +135,7 @@ private struct SidelineTrendCard: View {
 
     private var emptyLog: some View {
         ContentUnavailableView {
-            Label("No recorded games", systemImage: "list.bullet.rectangle")
+            Label("No recorded games", slipSymbol: "list.bullet.rectangle")
         } description: {
             if opponentOnly, let opponentCode {
                 Text("No games between \(visual.code) and \(opponentCode) are in this sample.")
@@ -212,7 +212,7 @@ private struct SidelineTrendCard: View {
             Text(game.value.formatted()).font(.subheadline.bold()).monospacedDigit()
                 .accessibilityLabel("\(game.value.formatted()) \(metric)")
             if game.result != .recorded {
-                Label(game.result.rawValue, systemImage: game.result.icon)
+                Label(game.result.rawValue, slipSymbol: game.result.icon)
                     .font(.caption.weight(.semibold)).foregroundStyle(game.result.color(in: slipPalette))
             }
         }
@@ -276,7 +276,7 @@ struct SidelineMMPlayerView: View {
                     SidelineTrendCard(row: trend, visual: visual, market: market, book: book, window: $window,
                                       opponentCode: matchup?.opponent(of: player.team))
                 } else if ready {
-                    ContentUnavailableView("No saved player history for this book and market", systemImage: "chart.bar.xaxis")
+                    SlipEmptyState("No saved player history for this book and market", slipSymbol: "chart.bar.xaxis")
                 } else {
                     ResearchToolMessage(title: "Player trends couldn’t load", error: error) { Task { await load(book) } }
                 }
@@ -290,7 +290,7 @@ struct SidelineMMPlayerView: View {
         .background(slipPalette.background)
         .foregroundStyle(slipPalette.text)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly) }
+            ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() }.slipNativeIcon("xmark").labelStyle(.iconOnly) }
         }
         .task(id: book) { await load(book) }
     }

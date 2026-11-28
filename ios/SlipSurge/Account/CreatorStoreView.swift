@@ -95,7 +95,7 @@ private struct CreatorStoreEditor: View {
                 case .publish: publishPanel
                 }
                 if let feedback {
-                    Label(feedback, systemImage: issue ? "exclamationmark.circle" : "checkmark.circle")
+                    Label(feedback, systemImage: issue ? "exclamationmark.circle" : "checkmark.circle").slipNativeIcon(issue ? "exclamationmark.circle" : "checkmark.circle")
                         .font(.subheadline).foregroundStyle(issue ? Color.red : .secondary)
                 }
             }.padding(16).disabled(blocked)
@@ -186,20 +186,20 @@ private struct CreatorStoreEditor: View {
                 Text(state.replacingOccurrences(of: "_", with: " ").capitalized).font(.subheadline)
             }
             if page.canOnboard {
-                Button("Open Whop setup", systemImage: "arrow.up.right.square") {
+                Button("Open Whop setup", slipSymbol: "arrow.up.right.square") {
                     Task { await run {
                         openURL(try await api.paymentSetup())
                         if let refreshed = try? await api.load() { page = refreshed }
                     } }
-                }.buttonStyle(.borderedProminent).tint(Color(rgb: 0xF96630))
+                }.buttonStyle(.borderedProminent).slipFilledControlIcon().tint(Color(rgb: 0xF96630))
             }
             if page.paymentConnected || payment != nil {
-                Button("Check payment status", systemImage: "arrow.clockwise") {
+                Button("Check payment status", slipSymbol: "arrow.clockwise") {
                     Task { await run { payment = try await api.payment(); page = try await api.load() } }
                 }.buttonStyle(.bordered)
             }
             ForEach(payment?.actions ?? []) { action in
-                Label(action.title, systemImage: action.pending ? "clock" : "circle").font(.caption)
+                Label(action.title, slipSymbol: action.pending ? "clock" : "circle").font(.caption)
             }
             if !page.offers.isEmpty {
                 Picker("Membership offer", selection: $draft.product) {
@@ -209,7 +209,7 @@ private struct CreatorStoreEditor: View {
                     }
                 }.disabled(accessLocked)
             }
-            if page.paymentConnected && !accessLocked { Button("New paid offer", systemImage: "plus") { showOffer = true }.buttonStyle(.bordered) }
+            if page.paymentConnected && !accessLocked { Button("New paid offer", slipSymbol: "plus") { showOffer = true }.buttonStyle(.bordered) }
         }
     }
 
@@ -247,8 +247,8 @@ private struct CreatorStoreEditor: View {
         ResearchToolCard(color: slipPalette.accent) { Text("Publish storefront").font(.headline) } content: {
             LabeledContent("Access", value: draft.access.capitalized)
             LabeledContent("Community", value: page.groups.first { $0.id == saved?.communityId }?.name ?? "Choose in Access")
-            Button(saved?.status == "published" ? "Publish changes" : "Publish", systemImage: "arrow.up.circle") { confirmPublish = true }
-                .buttonStyle(.borderedProminent)
+            Button(saved?.status == "published" ? "Publish changes" : "Publish", slipSymbol: "arrow.up.circle") { confirmPublish = true }
+                .buttonStyle(.borderedProminent).slipFilledControlIcon()
                 .disabled(saved?.communityId == nil || draft.name.count < 2 || draft.bio.count < 10 || draft.sports.isEmpty)
         }
     }

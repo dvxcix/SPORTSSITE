@@ -151,7 +151,7 @@ struct FeedComposerView: View {
                                 .focused($focused, equals: .pollOption(index))
                         }
                         if choices.count < 4 {
-                            Button("Add option", systemImage: "plus") { choices.append("") }
+                            Button("Add option", slipSymbol: "plus") { choices.append("") }
                         }
                         Picker("Duration", selection: $duration) {
                             ForEach([1, 6, 24, 48, 72], id: \.self) { Text("\($0) hours").tag($0) }
@@ -173,7 +173,7 @@ struct FeedComposerView: View {
                             }
                         }
                         .onDelete { legs.remove(atOffsets: $0) }
-                        Button(legs.isEmpty ? "Add a pick" : "Add a leg", systemImage: "plus.circle") {
+                        Button(legs.isEmpty ? "Add a pick" : "Add a leg", slipSymbol: "plus.circle") {
                             focused = nil
                             pickBuilder = true
                         }
@@ -197,7 +197,7 @@ struct FeedComposerView: View {
                         if NativeGIFSource.canPlay(image) {
                             NativeGIFPlayback(url: image, maxHeight: 170)
                         } else { ResearchArtwork(urls: [image], fallback: "photo").frame(maxHeight: 170) }
-                        Button("Remove attachment", systemImage: "trash", role: .destructive) { self.image = nil }
+                        Button("Remove attachment", slipSymbol: "trash", role: .destructive) { self.image = nil }
                     }
                 }
                 .listRowBackground(slipPalette.surface)
@@ -208,7 +208,7 @@ struct FeedComposerView: View {
                             .init(id: $0, title: LeagueArtwork.label($0), url: LeagueArtwork.logo($0), icon: "sportscourt")
                         }, selection: $sport)
                     }
-                    if community?.memberOnly == true { Label("Community members", systemImage: "person.2") }
+                    if community?.memberOnly == true { Label("Community members", slipSymbol: "person.2") }
                     else {
                         Picker("Audience", selection: $audience) {
                             ForEach(Audience.allCases.filter { $0 != .personal || personalAllowed }, id: \.self) { Text($0.label).tag($0) }

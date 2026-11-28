@@ -21,7 +21,7 @@ struct DugoutProfileSplits: View {
             }
             if !arsenal.isEmpty { DugoutArsenal(profile: profile, role: role, rows: arsenal) }
         } else {
-            ContentUnavailableView("No recorded Statcast splits", systemImage: "chart.bar.xaxis")
+            SlipEmptyState("No recorded Statcast splits", slipSymbol: "chart.bar.xaxis")
         }
     }
 }
@@ -151,9 +151,9 @@ private struct DugoutSplitCard: View {
                             else if grouping.count > 1 { grouping.remove(dimension) }
                         } label: {
                             Label(dimension.label, systemImage: grouping.contains(dimension) ? "checkmark.circle.fill" : "circle")
-                        }
+                        }.slipNativeIcon(grouping.contains(dimension) ? "checkmark.circle.fill" : "circle")
                     }
-                } label: { Label("Group by", systemImage: "square.stack") }
+                } label: { Label("Group by", systemImage: "square.stack") }.slipNativeIcon("square.stack")
                 Spacer()
                 Menu {
                     Picker("Order by", selection: $sorting) {
@@ -162,7 +162,7 @@ private struct DugoutSplitCard: View {
                         ForEach(config.metrics) { Text($0.label).tag($0.id) }
                     }
                     Toggle("Ascending", isOn: $ascending)
-                } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
+                } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }.slipNativeIcon("arrow.up.arrow.down")
             }
             .font(.subheadline.weight(.semibold))
             .padding(.vertical, 4)
@@ -264,7 +264,7 @@ private struct DugoutArsenal: View {
             Menu {
                 Picker("Arsenal sort", selection: $sorting) { ForEach(Self.metrics) { Text($0.label).tag($0.id) } }
                 Toggle("Ascending", isOn: $ascending)
-            } label: { Label("Sort pitches", systemImage: "arrow.up.arrow.down") }
+            } label: { Label("Sort pitches", systemImage: "arrow.up.arrow.down") }.slipNativeIcon("arrow.up.arrow.down")
             ForEach(Array(ordered.enumerated()), id: \.offset) { _, row in
                 DisclosureGroup {
                     ResearchToolValues(items: Self.metrics.map { $0.value(row) }).padding(.bottom, 6)
@@ -406,7 +406,7 @@ struct DugoutProfileHomeRuns: View {
                     Text("Category").tag("hr_cat")
                 }
                 Toggle("Ascending", isOn: $ascending)
-            } label: { Label("Sort home runs", systemImage: "arrow.up.arrow.down") }
+            } label: { Label("Sort home runs", systemImage: "arrow.up.arrow.down") }.slipNativeIcon("arrow.up.arrow.down")
             DisclosureGroup("Browse \(rows.count) home runs") {
                 ForEach(Array(ordered.enumerated()), id: \.offset) { _, row in
                     homeRun(row).padding(.vertical, 8)
@@ -446,7 +446,7 @@ struct DugoutProfileHomeRuns: View {
                 DugoutOpponentArtwork(name: name, subtitle: row["game_date"]?.text, headshot: shot, logo: logo)
             }
             if let category = row["hr_cat"]?.text {
-                Label(category, systemImage: "baseball").font(.caption.weight(.semibold))
+                Label(category, slipSymbol: "baseball").font(.caption.weight(.semibold))
                     .foregroundStyle(category == "No Doubter" ? .green : category == "Doubter" ? .red : .orange)
             }
             ResearchToolValues(items: [

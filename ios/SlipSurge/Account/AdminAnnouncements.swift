@@ -80,7 +80,7 @@ struct AdminAnnouncementsView: View {
                             AdminBannerEditor(banner: banner, presets: data.presets, api: api) { revision += 1 }
                                 .id(banner.updatedAt)
                         } else {
-                            ContentUnavailableView("No banner configuration", systemImage: "megaphone")
+                            SlipEmptyState("No banner configuration", slipSymbol: "megaphone")
                         }
                     case .changelog:
                         changelog(data.entries)
@@ -112,10 +112,10 @@ struct AdminAnnouncementsView: View {
 
     @ViewBuilder
     private func changelog(_ entries: [SiteAnnouncements.Release]) -> some View {
-        Button("New entry", systemImage: "plus") { edit = .init(release: nil) }
+        Button("New entry", slipSymbol: "plus") { edit = .init(release: nil) }
         Section("Updates") {
             if entries.isEmpty {
-                ContentUnavailableView("No changelog entries", systemImage: "doc.text")
+                SlipEmptyState("No changelog entries", slipSymbol: "doc.text")
             }
             ForEach(entries) { entry in
                 Button {
@@ -135,8 +135,8 @@ struct AdminAnnouncementsView: View {
                 }
                 .swipeActions { Button("Delete", role: .destructive) { pendingDelete = entry } }
                 .contextMenu {
-                    Button("Edit", systemImage: "pencil") { edit = .init(release: entry) }
-                    Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = entry }
+                    Button("Edit", systemImage: "pencil") { edit = .init(release: entry) }.slipNativeIcon("pencil")
+                    Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = entry }.slipNativeIcon("trash")
                 }
             }
         }
@@ -220,7 +220,7 @@ private struct AdminBannerEditor: View {
                 ForEach(presets) { preset in
                     Button(preset.label) { background = preset.bg; foreground = preset.text }
                 }
-            } label: { Label("Color presets", systemImage: "paintpalette") }
+            } label: { Label("Color presets", systemImage: "paintpalette") }.slipNativeIcon("paintpalette")
         }
         Section {
             Toggle("Active", isOn: $active)
@@ -327,7 +327,7 @@ private struct AdminReleaseEditor: View {
                         Spacer()
                         Button("Remove screenshot \(index + 1)", systemImage: "xmark.circle", role: .destructive) {
                             screenshots.remove(at: index)
-                        }.labelStyle(.iconOnly)
+                        }.slipNativeIcon("xmark.circle").labelStyle(.iconOnly)
                     }
                 }
                 if screenshots.count < 30 {
@@ -342,7 +342,7 @@ private struct AdminReleaseEditor: View {
                     Text("Ultimate").tag("ultimate")
                 }
                 Toggle("Active", isOn: $active)
-                Button("Preview popup", systemImage: "rectangle.on.rectangle") { preview = true }.disabled(!valid)
+                Button("Preview popup", systemImage: "rectangle.on.rectangle") { preview = true }.slipNativeIcon("rectangle.on.rectangle").disabled(!valid)
             }
             if let problem { Section { Text(problem).font(.caption).foregroundStyle(.red) } }
         }

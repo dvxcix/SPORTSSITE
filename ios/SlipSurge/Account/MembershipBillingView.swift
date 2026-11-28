@@ -73,7 +73,7 @@ struct MembershipBillingView: View {
                     }
                     Button("Check membership access", systemImage: "arrow.clockwise") {
                         Task { await checkAccess() }
-                    }
+                    }.slipNativeIcon("arrow.clockwise")
                     .buttonStyle(.bordered)
                     .disabled(operation || checkingCheckout)
                     if let apple = snapshot.membership.storeKit, apple.productId == UltimateAppleSubscription.productID {
@@ -81,12 +81,12 @@ struct MembershipBillingView: View {
                     } else if storefront == "USA", let options = snapshot.membership.billingOptions, !options.isEmpty {
                         choosePlan(options)
                     } else if snapshot.accessTier != "ultimate", snapshot.membership.billingOptions?.isEmpty == false {
-                        Label("New subscriptions are currently unavailable in your App Store region.", systemImage: "info.circle")
+                        Label("New subscriptions are currently unavailable in your App Store region.", systemImage: "info.circle").slipNativeIcon("info.circle")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     NavigationLink {
                         CreatorMembershipsView(api: .init(client: .init(account: account, userID: userID)))
-                    } label: { Label("Creator subscriptions", systemImage: "person.2") }
+                    } label: { Label("Creator subscriptions", systemImage: "person.2") }.slipNativeIcon("person.2")
                         .buttonStyle(.bordered)
                 } else {
                     ResearchToolMessage(title: "Membership couldn’t load", error: error) { retry += 1 }
@@ -130,7 +130,7 @@ struct MembershipBillingView: View {
 
     private func membershipCard(_ snapshot: Snapshot) -> some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label("\(snapshot.accessTier.capitalized) access", systemImage: "bolt.fill").font(.title3.weight(.bold))
+            Label("\(snapshot.accessTier.capitalized) access", slipSymbol: "bolt.fill").font(.title3.weight(.bold))
         } content: {
             LabeledContent("Purchased plan", value: snapshot.membership.planLabel ?? snapshot.membership.purchasedTier.capitalized)
             if snapshot.membership.provider == "whop" { LabeledContent("Billed through", value: "Whop") }
@@ -139,7 +139,7 @@ struct MembershipBillingView: View {
                 Link("Manage Apple subscription", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
             }
             if snapshot.role == "admin" {
-                Label("Full access as an administrator", systemImage: "checkmark.shield").font(.caption).foregroundStyle(.secondary)
+                Label("Full access as an administrator", slipSymbol: "checkmark.shield").font(.caption).foregroundStyle(.secondary)
             } else if snapshot.membership.betaAccess == true {
                 Text("Beta access is active for included tools. NBA research requires Ultimate.").font(.caption).foregroundStyle(.secondary)
             }
@@ -178,7 +178,7 @@ struct MembershipBillingView: View {
                 }
             }
             ForEach(["Full NFL and NBA slates", "The Sideline and The Court", "Odds Boards, player research and ladders"], id: \.self) {
-                Label($0, systemImage: "checkmark").font(.subheadline)
+                Label($0, slipSymbol: "checkmark").font(.subheadline)
             }
             Button {
                 Task { await checkout() }
@@ -207,7 +207,7 @@ struct MembershipBillingView: View {
                         .font(.subheadline)
                     Text("Renews monthly until canceled in your Apple Account settings.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Button("Subscribe with Apple", systemImage: "apple.logo") {
+                    Button("Subscribe with Apple", slipSymbol: "apple.logo") {
                         Task { await purchaseWithApple(appleProduct) }
                     }
                     .buttonStyle(SlipSurgePrimaryButtonStyle())
@@ -221,7 +221,7 @@ struct MembershipBillingView: View {
                         .disabled(operation)
                 }
             }
-            Button("Restore Apple purchases", systemImage: "arrow.clockwise") {
+            Button("Restore Apple purchases", slipSymbol: "arrow.clockwise") {
                 Task { await restoreApplePurchase() }
             }
             .buttonStyle(.bordered)

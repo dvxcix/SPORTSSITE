@@ -167,9 +167,9 @@ struct ResearchToolFilter<Options: View>: View {
             options
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.caption.weight(.semibold)).accessibilityHidden(true)
+                SlipSymbol(symbol).font(.caption.weight(.semibold)).accessibilityHidden(true)
                 Text(selection).font(.subheadline.weight(.semibold))
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+                SlipSymbol("chevron.up.chevron.down").font(.caption2.weight(.semibold))
             }
             .padding(.horizontal, 10)
             .frame(minHeight: 44)
@@ -236,14 +236,14 @@ struct ResearchToolMessage: View {
     var body: some View {
         if let error {
             if let status = error as? SlipSurgeHTTP.Status, status.code == 401 {
-                ContentUnavailableView("Sign in required", systemImage: "lock",
+                SlipEmptyState("Sign in required", slipSymbol: "lock",
                     description: Text("Sign in to SlipSurge and try again."))
             } else if let status = error as? SlipSurgeHTTP.Status, status.code == 403 {
-                ContentUnavailableView("Access required", systemImage: "lock",
+                SlipEmptyState("Access required", slipSymbol: "lock",
                     description: Text("This feature isn’t available to your account."))
             } else {
                 ContentUnavailableView {
-                    Label(title, systemImage: "exclamationmark.circle")
+                    Label(title, slipSymbol: "exclamationmark.circle")
                 } actions: {
                     if let retry { Button("Retry", action: retry) }
                 }

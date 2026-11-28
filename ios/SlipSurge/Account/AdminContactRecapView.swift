@@ -52,14 +52,14 @@ struct AdminContactRecapView: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if let queue {
                     if queue.paused {
-                        ResearchToolCard(color: .orange) { Label("Off-season pause", systemImage: "pause.circle").font(.headline) } content: {
+                        ResearchToolCard(color: .orange) { Label("Off-season pause", systemImage: "pause.circle").slipNativeIcon("pause.circle").font(.headline) } content: {
                             Text("New MLB exports are paused. Existing exports can be downloaded until they expire.")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                     }
                     Text("Export queue").font(.headline).accessibilityAddTraits(.isHeader)
                     if queue.jobs.isEmpty {
-                        ContentUnavailableView("No exports", systemImage: "film.stack")
+                        SlipEmptyState("No exports", slipSymbol: "film.stack")
                     }
                     ForEach(queue.jobs) { job in jobRow(job) }
                     if error != nil {
@@ -77,7 +77,7 @@ struct AdminContactRecapView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Refresh exports", systemImage: "arrow.clockwise") { revision += 1 }
+                Button("Refresh exports", systemImage: "arrow.clockwise") { revision += 1 }.slipNativeIcon("arrow.clockwise")
             }
         }
         .refreshable { await load() }
@@ -91,10 +91,10 @@ struct AdminContactRecapView: View {
         }
         .sheet(item: $exportFile, onDismiss: removeExport) { file in
             VStack(spacing: 14) {
-                Image(systemName: "film").font(.largeTitle).foregroundStyle(accent).accessibilityHidden(true)
+                Image(systemName: "film").slipNativeIcon("film").font(.largeTitle).foregroundStyle(accent).accessibilityHidden(true)
                 Text(file.url.lastPathComponent).font(.headline).multilineTextAlignment(.center)
                 ShareLink(item: file.url) {
-                    Label("Share or save export", systemImage: "square.and.arrow.up")
+                    Label("Share or save export", systemImage: "square.and.arrow.up").slipNativeIcon("square.and.arrow.up")
                 }.buttonStyle(SlipSurgePrimaryButtonStyle())
             }.padding(20).presentationDetents([.medium]).presentationDragIndicator(.visible)
         }
@@ -109,7 +109,7 @@ struct AdminContactRecapView: View {
         let color: Color = job.status == .failed ? .red : job.kind == "near" ? .orange : accent
         return ResearchToolCard(color: color) {
             HStack(alignment: .top, spacing: 8) {
-                Label(job.title, systemImage: job.kind == "near" ? "scope" : "film").font(.headline)
+                Label(job.title, slipSymbol: job.kind == "near" ? "scope" : "film").font(.headline)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(job.status.rawValue.capitalized).foregroundStyle(color)
                     .font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 5)
@@ -131,7 +131,7 @@ struct AdminContactRecapView: View {
                                job.attemptCount > 0 ? "\(job.attemptCount) attempts" : nil].compactMap { $0 }
                 if !details.isEmpty { Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
                 if job.downloadable {
-                    Button(downloading == job.id ? "Downloading…" : "Download", systemImage: "arrow.down.to.line") {
+                    Button(downloading == job.id ? "Downloading…" : "Download", slipSymbol: "arrow.down.to.line") {
                         Task { await download(job) }
                     }.buttonStyle(.bordered).disabled(downloading != nil)
                 }

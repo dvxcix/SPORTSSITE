@@ -94,7 +94,7 @@ struct NativeFeatureSpotlight: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
+                    Button("Close", systemImage: "xmark") { dismiss() }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                 }
             }
             .navigationDestination(for: Destination.self) { destination in
@@ -137,7 +137,7 @@ struct NativeFeatureSpotlight: View {
                 .scaleEffect(revealed || reduceMotion ? 1 : 0.95)
             } else {
                 SpotlightChart(accent: palette.accent, shown: revealed || reduceMotion)
-                Image(systemName: "bolt.fill")
+                SlipSymbol("bolt.fill")
                     .font(.title2.weight(.black))
                     .foregroundStyle(palette.background)
                     .frame(width: 51, height: 51)
@@ -152,7 +152,7 @@ struct NativeFeatureSpotlight: View {
     }
 
     private func artworkTile(_ symbol: String) -> some View {
-        Image(systemName: symbol)
+        SlipSymbol(symbol)
             .font(.title2.weight(.semibold))
             .foregroundStyle(palette.accent)
             .frame(width: 62, height: 62)
@@ -177,7 +177,7 @@ struct NativeFeatureSpotlight: View {
         Label {
             Text(title).font(.subheadline.weight(.medium))
         } icon: {
-            Image(systemName: symbol)
+            SlipSymbol(symbol)
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(palette.accent)
                 .frame(width: 27)
@@ -273,13 +273,13 @@ struct UltimateSpotlightButton: View {
 
     var body: some View {
         if let present {
-            Button("Explore Ultimate", systemImage: "bolt.fill") { present(spotlight) }
+            Button("Explore Ultimate", slipSymbol: "bolt.fill") { present(spotlight) }
                 .buttonStyle(SlipSurgePrimaryButtonStyle())
         } else {
             NavigationLink {
                 NativeMembershipOverview(account: account)
             } label: {
-                Label("Explore Ultimate", systemImage: "bolt.fill")
+                Label("Explore Ultimate", slipSymbol: "bolt.fill")
             }
             .buttonStyle(SlipSurgePrimaryButtonStyle())
         }

@@ -91,7 +91,7 @@ struct DugoutWorkspaceGame: View {
                 board
                 if let selected = players.first(where: { $0.id == playerID }) { mechanicsDetail(selected) }
             } else {
-                ContentUnavailableView("Pregame mechanics unavailable", systemImage: "clock.badge.exclamationmark",
+                SlipEmptyState("Pregame mechanics unavailable", slipSymbol: "clock.badge.exclamationmark",
                     description: Text("No verified mechanics sample was saved for this game and window."))
             }
         } else {
@@ -196,10 +196,10 @@ struct DugoutWorkspaceGame: View {
             ResearchToolValues(items: metrics.map { key, label, unit in
                 .init(label: label, text: ResearchFormat.decimal(player.metrics?[key]?.number, suffix: unit))
             })
-            ForEach(Array(player.reasons.enumerated()), id: \.offset) { _, reason in Label(reason, systemImage: "checkmark.circle").font(.caption) }
-            ForEach(Array(player.cautions.enumerated()), id: \.offset) { _, caution in Label(caution, systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.secondary) }
-            Button("Market receipt", systemImage: "chart.line.uptrend.xyaxis") { panel = .markets }.buttonStyle(.bordered)
-            Button("Matchup Lab", systemImage: "scope") { panel = .matchup }.buttonStyle(.bordered)
+            ForEach(Array(player.reasons.enumerated()), id: \.offset) { _, reason in Label(reason, slipSymbol: "checkmark.circle").font(.caption) }
+            ForEach(Array(player.cautions.enumerated()), id: \.offset) { _, caution in Label(caution, slipSymbol: "exclamationmark.circle").font(.caption).foregroundStyle(.secondary) }
+            Button("Market receipt", slipSymbol: "chart.line.uptrend.xyaxis") { panel = .markets }.buttonStyle(.bordered)
+            Button("Matchup Lab", slipSymbol: "scope") { panel = .matchup }.buttonStyle(.bordered)
         }
     }
 
@@ -213,7 +213,7 @@ struct DugoutWorkspaceGame: View {
             DugoutWorkspaceMarkets(game: game, playerID: id, batter: batters[id], history: history, historyFailed: historyFailed,
                 retry: { Task { await loadHistory() } })
         } else {
-            ContentUnavailableView("No archived players", systemImage: "person.crop.circle.badge.exclamationmark")
+            SlipEmptyState("No archived players", slipSymbol: "person.crop.circle.badge.exclamationmark")
         }
     }
 

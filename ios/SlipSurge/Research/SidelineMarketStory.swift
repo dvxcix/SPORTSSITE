@@ -125,7 +125,7 @@ struct SidelineMarketStory: View {
                 }.pickerStyle(.segmented)
             }
             if playerFilter != nil {
-                Button("Show all players", systemImage: "person.2") { playerFilter = nil }.buttonStyle(.bordered)
+                Button("Show all players", slipSymbol: "person.2") { playerFilter = nil }.buttonStyle(.bordered)
             }
             TextField("Find a player", text: $search).textFieldStyle(.roundedBorder).autocorrectionDisabled()
         }
@@ -136,7 +136,7 @@ struct SidelineMarketStory: View {
             let known = data.selectedAt.flatMap { data.captures.firstIndex(of: $0) }
             let index = known ?? (capture == nil ? data.captures.count - 1 : -1)
             HStack {
-                Button("Previous capture", systemImage: "chevron.left") {
+                Button("Previous capture", slipSymbol: "chevron.left") {
                     if index > 0 { capture = data.captures[index - 1] }
                 }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).disabled(index <= 0)
                 Picker("Capture", selection: Binding(get: { capture == nil ? nil : data.selectedAt ?? capture }, set: { capture = $0 })) {
@@ -144,7 +144,7 @@ struct SidelineMarketStory: View {
                     if let capture, data.selectedAt == nil { Text("Before first capture").tag(Optional(capture)) }
                     ForEach(data.captures.reversed(), id: \.self) { Text(displayTime($0)).tag(Optional($0)) }
                 }.frame(maxWidth: .infinity)
-                Button("Next capture", systemImage: "chevron.right") {
+                Button("Next capture", slipSymbol: "chevron.right") {
                     if index < data.captures.count - 1 { capture = data.captures[index + 1] }
                 }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).disabled(index >= data.captures.count - 1)
             }
@@ -155,20 +155,20 @@ struct SidelineMarketStory: View {
 
     @ViewBuilder private func content(_ data: Frame) -> some View {
         if let captured = data.selectedAt {
-            Label("Capture \(displayTime(captured))", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+            Label("Capture \(displayTime(captured))", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
             if let observed = data.observedAt, displayTime(observed) != displayTime(captured) {
                 Text("Prices observed \(displayTime(observed))").font(.caption).foregroundStyle(.secondary)
             }
         }
         if data.legacy {
-            Label("Historical capture with limited lineup verification", systemImage: "info.circle")
+            Label("Historical capture with limited lineup verification", slipSymbol: "info.circle")
                 .font(.caption).foregroundStyle(.secondary)
         }
         let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
         let rows = data.rows.filter { term.isEmpty || $0.name.localizedStandardContains(term) }
         if rows.isEmpty {
-            ContentUnavailableView(data.selectedAt == nil ? "No saved capture at this time" : "No recorded prices for this selection",
-                systemImage: "clock.arrow.circlepath")
+            SlipEmptyState(data.selectedAt == nil ? "No saved capture at this time" : "No recorded prices for this selection",
+                slipSymbol: "clock.arrow.circlepath")
         } else {
             LazyVStack(spacing: 8) {
                 ForEach(rows) { row in playerCard(row) }

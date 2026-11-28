@@ -219,9 +219,9 @@ struct SidelineView: View {
                         Button { tool = destination } label: { Label(destination.rawValue, glyph: destination.glyph, filled: slipPalette == .color) }
                     }
                     if !api.isFeatured {
-                        Button("NFL Matrices", systemImage: "square.grid.3x3") { matrices = true }
+                        Button("NFL Matrices", systemImage: "square.grid.3x3") { matrices = true }.slipNativeIcon("square.grid.3x3")
                     }
-                }
+                }.slipNativeIcon("square.grid.2x2")
             }
         }
         .task(id: dayRequest) { await loadSchedule() }
@@ -329,7 +329,7 @@ struct SidelineView: View {
             } else if let linkedGame, selectedGameID == linkedGame, (linkedDate == nil || dayRequest.date == linkedDate),
                       !slate.games.contains(where: { $0.id == linkedGame }) {
                 ContentUnavailableView {
-                    Label("Matchup unavailable on this slate", systemImage: "calendar")
+                    Label("Matchup unavailable on this slate", slipSymbol: "calendar")
                 } actions: {
                     if let first = slate.games.first { Button("Show this slate") { selectedGameID = first.id } }
                 }
@@ -359,7 +359,7 @@ struct SidelineView: View {
                     }
                 }
             } else {
-                ContentUnavailableView("No games on this date", systemImage: "calendar")
+                SlipEmptyState("No games on this date", slipSymbol: "calendar")
             }
         }
     }
@@ -488,7 +488,7 @@ struct SidelineView: View {
                 SidelineGameDay(api: api, gameID: game.id, away: matchupTeam(game.away, game, board), home: matchupTeam(game.home, game, board), date: board.date)
                     .id(game.id)
             } else if board.games.isEmpty {
-                ContentUnavailableView(api.isFeatured ? "Preview unavailable" : "No games on this date", systemImage: "calendar")
+                SlipEmptyState(api.isFeatured ? "Preview unavailable" : "No games on this date", slipSymbol: "calendar")
             } else if board.market == selection.market, board.book == selection.book {
                 if section == .props || section == .touchdowns {
                     if let game = board.games.first(where: { $0.id == selectedGameID }) ?? (api.isFeatured ? board.games.first : nil) {
@@ -499,7 +499,7 @@ struct SidelineView: View {
                 } else {
                     let settling = selectedGameID.map { board.resultsUnavailable?.contains($0) == true } ?? false
                     if settling {
-                        Label("Final results are being verified.", systemImage: "info.circle")
+                        Label("Final results are being verified.", slipSymbol: "info.circle")
                             .font(.caption).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -534,7 +534,7 @@ struct SidelineView: View {
 
     private var accessRequired: some View {
         ContentUnavailableView {
-            Label("Ultimate research", systemImage: "lock")
+            Label("Ultimate research", slipSymbol: "lock")
         } description: {
             Text("The full slate requires Ultimate or NFL early access.")
         } actions: {
@@ -547,7 +547,7 @@ struct SidelineView: View {
 
     private func unavailable(_ title: String) -> some View {
         ContentUnavailableView {
-            Label(title, systemImage: "wifi.exclamationmark")
+            Label(title, slipSymbol: "wifi.exclamationmark")
         } actions: {
             Button("Retry") { revision += 1 }
             if !api.isFeatured {

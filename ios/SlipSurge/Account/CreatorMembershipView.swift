@@ -33,7 +33,7 @@ struct CreatorMembershipView: View {
                 if let creatorUsername {
                     NavigationLink {
                         CreatorDetailView(api: client, username: creatorUsername)
-                    } label: { Label("@\(creatorUsername)", systemImage: "storefront") }
+                    } label: { Label("@\(creatorUsername)", slipSymbol: "storefront") }
                         .buttonStyle(.bordered)
                 }
                 if access?.active != true, !owner, let community {
@@ -46,11 +46,11 @@ struct CreatorMembershipView: View {
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     if access?.active == true || owner {
-                        Label("Access active", systemImage: "checkmark.seal.fill").foregroundStyle(slipPalette.accent)
+                        Label("Access active", slipSymbol: "checkmark.seal.fill").foregroundStyle(slipPalette.accent)
                         if let group = access?.group ?? community {
                             NavigationLink {
                                 CommunityDetailView(api: client, group: group, initialMember: true)
-                            } label: { Label("Open \(group.name)", systemImage: "person.2") }.buttonStyle(.borderedProminent)
+                            } label: { Label("Open \(group.name)", slipSymbol: "person.2") }.buttonStyle(.borderedProminent).slipFilledControlIcon()
                         }
                     } else if offer.status != "paused", let price = offer.price {
                         Text(price.formatted(.currency(code: offer.currency?.uppercased() ?? "USD"))).font(.title3.weight(.semibold))
@@ -95,7 +95,7 @@ struct CreatorMembershipView: View {
     @ViewBuilder
     private var membershipActions: some View {
         if account.memberID == nil {
-            Button("Sign in", systemImage: "person.crop.circle") { signIn = true }.buttonStyle(.borderedProminent)
+            Button("Sign in", slipSymbol: "person.crop.circle") { signIn = true }.buttonStyle(.borderedProminent).slipFilledControlIcon()
         } else if !owner {
             if access?.active != true && access != nil && storefront == "USA" && (offer.status == nil || offer.status == "active") {
                 Button { Task { await checkout() } } label: {
@@ -106,11 +106,11 @@ struct CreatorMembershipView: View {
                 }.buttonStyle(.borderedProminent).tint(Color(rgb: 0xF96630)).disabled(operation)
             }
             if access?.status != "pending" && access != nil || offer.accessStatus != nil {
-                Button("Manage through Whop", systemImage: "creditcard") { Task { await run { openURL(try await api.manage(offer.id)) } } }
+                Button("Manage through Whop", slipSymbol: "creditcard") { Task { await run { openURL(try await api.manage(offer.id)) } } }
                     .buttonStyle(.bordered).disabled(operation)
             }
             if access?.active != true {
-                Button("Restore Whop access", systemImage: "arrow.clockwise") { Task { await restore() } }
+                Button("Restore Whop access", slipSymbol: "arrow.clockwise") { Task { await restore() } }
                     .buttonStyle(.bordered).disabled(operation)
             }
         }
@@ -164,7 +164,7 @@ struct CreatorMembershipsView: View {
     var body: some View {
         List {
             if let offers {
-                if offers.isEmpty { ContentUnavailableView("No creator memberships", systemImage: "person.2") }
+                if offers.isEmpty { SlipEmptyState("No creator memberships", slipSymbol: "person.2") }
                 ForEach(offers) { offer in
                     NavigationLink {
                         CreatorMembershipView(account: api.client.account, offer: offer, creatorID: nil)

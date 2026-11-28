@@ -38,8 +38,8 @@ struct AccountCredentialsView: View {
             } header: { Text("Password") }
             .listRowBackground(slipPalette.surface)
 
-            if let failure { Label(failure, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
-            if let message { Label(message, systemImage: "checkmark.circle").foregroundStyle(slipPalette.accent) }
+            if let failure { Label(failure, slipSymbol: "exclamationmark.circle").foregroundStyle(.red) }
+            if let message { Label(message, slipSymbol: "checkmark.circle").foregroundStyle(slipPalette.accent) }
         }
         .scrollContentBackground(.hidden)
         .background(slipPalette.background)

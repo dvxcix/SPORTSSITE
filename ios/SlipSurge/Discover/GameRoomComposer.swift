@@ -42,11 +42,11 @@ struct GameRoomComposer: View {
         return VStack(alignment: .leading, spacing: 0) {
             if let play = draft.play {
                 HStack(spacing: 7) {
-                    Image(systemName: "arrow.turn.down.right").foregroundStyle(slipPalette.accent).accessibilityHidden(true)
+                    SlipSymbol("arrow.turn.down.right").foregroundStyle(slipPalette.accent).accessibilityHidden(true)
                     Text(play.text.isEmpty ? play.title ?? "Play" : play.text)
                         .font(.caption.weight(.medium)).lineLimit(2)
                     Spacer(minLength: 0)
-                    Button("Remove play context", systemImage: "xmark") { draft.play = nil }
+                    Button("Remove play context", slipSymbol: "xmark") { draft.play = nil }
                         .labelStyle(.iconOnly).frame(width: 44, height: 44)
                 }
                 .padding(.leading, 10)
@@ -57,7 +57,7 @@ struct GameRoomComposer: View {
                         .frame(width: 32, height: 32)
                     Text(NativeGIFSource.canPlay(attachment) ? "GIF attached" : "Photo attached").font(.caption.weight(.medium))
                     Spacer(minLength: 0)
-                    Button("Remove attachment", systemImage: "xmark") { draft.attachment = nil }
+                    Button("Remove attachment", slipSymbol: "xmark") { draft.attachment = nil }
                         .labelStyle(.iconOnly).frame(width: 44, height: 44)
                 }
                 .padding(.leading, 10)
@@ -68,15 +68,15 @@ struct GameRoomComposer: View {
                     Button("Photo", systemImage: "photo.on.rectangle") {
                         messageFocused = false
                         pickingPhoto = true
-                    }
+                    }.slipNativeIcon("photo.on.rectangle")
                     Button("GIF", systemImage: "play.rectangle") {
                         messageFocused = false
                         picker = .gif
-                    }
+                    }.slipNativeIcon("play.rectangle")
                     Button("Emoji", systemImage: "face.smiling") {
                         messageFocused = false
                         picker = .emoji
-                    }
+                    }.slipNativeIcon("face.smiling")
                 } label: {
                     Group {
                         if uploading { ProgressView() }
@@ -86,7 +86,7 @@ struct GameRoomComposer: View {
                     .frame(width: 44, height: 46)
                     .background(slipPalette.surface, in: .circle)
                     .contentShape(.rect)
-                }
+                }.slipNativeIcon("plus")
                 .menuOrder(.fixed)
                 .buttonStyle(SlipSurgePressStyle())
                 .accessibilityLabel("Add to message")
@@ -102,7 +102,7 @@ struct GameRoomComposer: View {
                         Button {
                             messageFocused = false
                         } label: {
-                            Image(systemName: "keyboard.chevron.compact.down")
+                            SlipSymbol("keyboard.chevron.compact.down")
                                 .foregroundStyle(.secondary)
                                 .frame(width: 44, height: 46)
                                 .contentShape(.rect)

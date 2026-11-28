@@ -88,7 +88,7 @@ struct AdminPipelineHealthView: View {
                     overview(health)
                     list(health.jobs)
                 } else if let error = error as? SlipSurgeHTTP.Status, [401, 403].contains(error.code) {
-                    ContentUnavailableView("Admin access required", systemImage: "lock")
+                    SlipEmptyState("Admin access required", slipSymbol: "lock")
                 } else {
                     ResearchToolMessage(title: "Pipeline health couldn’t load", error: error) { revision += 1 }
                 }
@@ -117,7 +117,7 @@ struct AdminPipelineHealthView: View {
                 .init(label: "Needs attention", text: data.jobs.filter { ["failed", "stale", "timed_out"].contains($0.state) }.count.formatted()),
             ])
             if let checked = SidelineBoard.timestamp(data.checkedAt) {
-                Label("Updated \(checked.formatted(date: .omitted, time: .standard))", systemImage: "clock")
+                Label("Updated \(checked.formatted(date: .omitted, time: .standard))", slipSymbol: "clock")
                     .font(.caption).foregroundStyle(.secondary)
             }
             DisclosureGroup("Operational queues") {
@@ -171,7 +171,7 @@ struct AdminPipelineHealthView: View {
             Text("All areas").tag("")
             ForEach(sections, id: \.self) { Text($0).tag($0) }
         }
-        if matching.isEmpty { ContentUnavailableView("No matching pipelines", systemImage: "waveform.path") }
+        if matching.isEmpty { SlipEmptyState("No matching pipelines", slipSymbol: "waveform.path") }
         ForEach(matching) { job in
             Button {
                 gameID = ""
@@ -200,19 +200,19 @@ struct AdminPipelineHealthView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(job.schedule).font(.subheadline).foregroundStyle(.secondary)
                 if !job.paused {
-                    Button(job.id == "market-dna-maintenance" ? "Archive" : "Run pipeline", systemImage: "play.circle") { select(job, action: "run") }
+                    Button(job.id == "market-dna-maintenance" ? "Archive" : "Run pipeline", systemImage: "play.circle") { select(job, action: "run") }.slipNativeIcon("play.circle")
                         .buttonStyle(.borderedProminent).disabled(running || queued.contains(job.id + ":run"))
                     if job.id == "market-dna-maintenance" {
-                        Button("Fit model", systemImage: "chart.xyaxis.line") { select(job, action: "fit") }
+                        Button("Fit model", systemImage: "chart.xyaxis.line") { select(job, action: "fit") }.slipNativeIcon("chart.xyaxis.line")
                             .buttonStyle(.bordered).disabled(running || queued.contains(job.id + ":fit"))
                     }
                     if job.id == "slate-drop" {
-                        Button("Preview slate", systemImage: "eye") { Task { await send(.init(jobName: job.id, action: "preview")) } }
+                        Button("Preview slate", systemImage: "eye") { Task { await send(.init(jobName: job.id, action: "preview")) } }.slipNativeIcon("eye")
                             .buttonStyle(.bordered).disabled(running)
                     }
                     if job.id == "poll-pikkit-nfl-picks" {
                         TextField("NFL game ID", text: $gameID).textFieldStyle(.roundedBorder).autocorrectionDisabled().textInputAutocapitalization(.characters)
-                        Button("Refresh NFL matchup", systemImage: "arrow.clockwise") { select(job, action: "nfl-game", game: gameID) }
+                        Button("Refresh NFL matchup", systemImage: "arrow.clockwise") { select(job, action: "nfl-game", game: gameID) }.slipNativeIcon("arrow.clockwise")
                             .buttonStyle(.bordered).disabled(running || gameID.range(of: #"^\d{4}_\d{1,2}_[A-Z]{2,3}_[A-Z]{2,3}$"#, options: .regularExpression) == nil)
                     }
                 }

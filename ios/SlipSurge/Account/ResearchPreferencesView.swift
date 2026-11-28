@@ -25,7 +25,7 @@ struct ResearchPreferencesView: View {
                 ProgressView("Loading your preferences")
             }
             if let problem { Text(problem).foregroundStyle(.red) }
-            if saved { Label("Preferences saved", systemImage: "checkmark.circle").foregroundStyle(slipPalette.accent) }
+            if saved { Label("Preferences saved", slipSymbol: "checkmark.circle").foregroundStyle(slipPalette.accent) }
         }
         .navigationTitle("Research preferences")
         .navigationBarTitleDisplayMode(.inline)
@@ -46,12 +46,13 @@ struct ResearchPreferencesView: View {
                     if !pages.isEmpty {
                         Section(group) {
                             ForEach(pages) { page in
+                                let icon = page.id == draft.launchPage ? "checkmark" : page.eligible ? "arrow.up.forward" : "lock"
                                 Button {
                                     edit { $0.launchPage = page.id }
                                 } label: {
-                                    let icon = page.id == draft.launchPage ? "checkmark" : page.eligible ? "arrow.up.forward" : "lock"
                                     Label(page.label, systemImage: icon)
                                 }
+                                .slipNativeIcon(icon)
                                 .disabled(!page.eligible)
                             }
                         }
@@ -87,7 +88,7 @@ struct ResearchPreferencesView: View {
                         }
                         Text(verbatim: book.label)
                         Spacer()
-                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        SlipSymbol(selected ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(selected ? slipPalette.accent : Color.secondary)
                             .accessibilityHidden(true)
                     }
@@ -111,13 +112,13 @@ struct ResearchPreferencesView: View {
                 Task { await save(draft, options: options) }
             } label: {
                 if saving { ProgressView() }
-                else { Label("Save preferences", systemImage: "checkmark") }
+                else { Label("Save preferences", slipSymbol: "checkmark") }
             }
             .disabled(saving || uncertain || options.preferences == draft)
-            Button("Reset defaults", systemImage: "arrow.counterclockwise") { edit { $0 = options.defaults } }
+            Button("Reset defaults", slipSymbol: "arrow.counterclockwise") { edit { $0 = options.defaults } }
                 .disabled(saving || uncertain || draft == options.defaults)
             if let launch = options.launch {
-                Button("Open my launch page", systemImage: "arrow.up.forward.app") { openURL(launch) }
+                Button("Open my launch page", slipSymbol: "arrow.up.forward.app") { openURL(launch) }
                     .disabled(saving)
             }
             if uncertain { Button("Reload settings") { Task { await load() } }.disabled(loading) }

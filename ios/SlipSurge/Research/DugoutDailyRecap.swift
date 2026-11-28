@@ -51,11 +51,11 @@ struct DugoutDailyRecap: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Recap tools", systemImage: "ellipsis.circle") {
-                    Button("MLB Matrices", systemImage: "square.grid.3x3") { opensMatrices = true }
+                    Button("MLB Matrices", systemImage: "square.grid.3x3") { opensMatrices = true }.slipNativeIcon("square.grid.3x3")
                     NavigationLink {
                         DugoutView(api: api, date: date)
-                    } label: { Label("The Dugout", systemImage: "baseball.diamond") }
-                }
+                    } label: { Label("The Dugout", systemImage: "baseball.diamond") }.slipNativeIcon("baseball.diamond")
+                }.slipNativeIcon("ellipsis.circle")
             }
         }
         .navigationDestination(isPresented: $opensMatrices) {
@@ -90,7 +90,7 @@ struct DugoutDailyRecap: View {
             return Entry(game: game, events: hits.sorted { $0.atBat < $1.atBat })
         }
         if entries.isEmpty {
-            ContentUnavailableView("No confirmed home runs", systemImage: "baseball.diamond",
+            SlipEmptyState("No confirmed home runs", slipSymbol: "baseball.diamond",
                 description: Text("Choose a different slate date to review its results."))
         } else {
             marketStory
@@ -148,7 +148,7 @@ struct DugoutDailyRecap: View {
                     subtitle: "\(entry.game.away.code) at \(entry.game.home.code) · \(entry.events.count) HR",
                     headshot: player?.headshot ?? portrait(entry.first.playerId), logo: player == nil ? nil : team.logo)
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             }
         } content: {
             ResearchToolValues(items: [
@@ -183,11 +183,11 @@ struct DugoutDailyRecap: View {
                     NavigationLink {
                         DugoutPlayerView(player: batter, game: entry.game, window: window,
                             watchTarget: api.watchTarget(date: date, game: entry.game.id, player: batter.id), profileAPI: profile, showsDone: false)
-                    } label: { Label("Pregame player research", systemImage: "chart.bar.xaxis") }.buttonStyle(.borderedProminent)
+                    } label: { Label("Pregame player research", slipSymbol: "chart.bar.xaxis") }.buttonStyle(.borderedProminent).slipFilledControlIcon()
                 } else if let id = entry.first.playerId {
                     NavigationLink {
                         DugoutPlayerProfileView(api: profile, playerID: id, preferredRole: .batter)
-                    } label: { Label("Player profile", systemImage: "person.crop.circle") }.buttonStyle(.bordered)
+                    } label: { Label("Player profile", slipSymbol: "person.crop.circle") }.buttonStyle(.bordered)
                 }
                 if let id = entry.first.playerId {
                     DugoutWorkspaceMarkets(game: entry.game, playerID: id, batter: entry.player, history: histories[entry.game.id],

@@ -56,12 +56,12 @@ struct CommunityCreateView: View {
                 } else if let page {
                     identity
                     access(page)
-                    if let problem { Label(problem, systemImage: "exclamationmark.circle").font(.subheadline).foregroundStyle(.secondary) }
-                    Button("Create community", systemImage: "plus.circle") { Task { await create() } }
+                    if let problem { Label(problem, slipSymbol: "exclamationmark.circle").font(.subheadline).foregroundStyle(.secondary) }
+                    Button("Create community", slipSymbol: "plus.circle") { Task { await create() } }
                         .buttonStyle(SlipSurgePrimaryButtonStyle()).disabled(!ready)
                 } else if let problem {
                     ContentUnavailableView {
-                        Label("Setup couldn’t load", systemImage: "exclamationmark.circle")
+                        Label("Setup couldn’t load", slipSymbol: "exclamationmark.circle")
                     } description: { Text(problem) } actions: { Button("Retry") { revision += 1 } }
                 } else { ProgressView("Loading community setup").frame(maxWidth: .infinity) }
             }.frame(maxWidth: 560).padding(16).frame(maxWidth: .infinity)
@@ -96,7 +96,7 @@ struct CommunityCreateView: View {
                 HStack { photos }
                 VStack(alignment: .leading) { photos }
             }
-            Button { chooseIcon = true } label: { Label("\(emoji) Community icon", systemImage: "face.smiling") }.buttonStyle(.bordered)
+            Button { chooseIcon = true } label: { Label("\(emoji) Community icon", slipSymbol: "face.smiling") }.buttonStyle(.bordered)
                 .sheet(isPresented: $chooseIcon) { iconPicker }
         }.disabled(saving)
     }
@@ -150,20 +150,20 @@ struct CommunityCreateView: View {
                 Text(visible ? "Anyone can find your community in Browse." : "Invite people from community settings.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                Label("Requires the selected membership", systemImage: "lock").font(.caption).foregroundStyle(.secondary)
+                Label("Requires the selected membership", slipSymbol: "lock").font(.caption).foregroundStyle(.secondary)
             }
         }.disabled(saving)
     }
 
     private func confirmation(_ receipt: Receipt) -> some View {
         ContentUnavailableView {
-            Label(receipt.existing ? "Community ready" : "Community created", systemImage: "checkmark.circle")
+            Label(receipt.existing ? "Community ready" : "Community created", slipSymbol: "checkmark.circle")
         } description: {
             if !receipt.artworkSaved { Text("Your community is ready. Review its images in settings.") }
         } actions: {
             NavigationLink {
                 CommunitySettingsView(api: .init(account: api.account, userID: api.userID, groupID: receipt.id))
-            } label: { Label("Set up channels and invitations", systemImage: "person.2.badge.plus") }.buttonStyle(.borderedProminent)
+            } label: { Label("Set up channels and invitations", slipSymbol: "person.2.badge.plus") }.buttonStyle(.borderedProminent).slipFilledControlIcon()
         }
     }
 

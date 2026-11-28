@@ -63,7 +63,7 @@ struct CreatorDetailView: View {
 
     @ViewBuilder private var status: some View {
         if (failure as? SlipSurgeHTTP.Status)?.code == 404 {
-            ContentUnavailableView("Creator unavailable", systemImage: "person.crop.circle.badge.xmark")
+            SlipEmptyState("Creator unavailable", slipSymbol: "person.crop.circle.badge.xmark")
         } else {
             ResearchToolMessage(title: "Storefront couldn’t load", error: failure) { Task { await load() } }
         }
@@ -75,7 +75,7 @@ struct CreatorDetailView: View {
                 avatar: creator.storefront?.logoUrl ?? creator.avatarUrl, banner: creator.storefront?.coverUrl ?? creator.bannerUrl,
                 symbol: "person.crop.circle", count: creator.followerCount.map { "\($0.formatted()) followers" })
             if creator.isVerified == true {
-                Label("Verified creator", systemImage: "checkmark.seal.fill").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
+                Label("Verified creator", slipSymbol: "checkmark.seal.fill").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
             }
             if !creator.sports.isEmpty {
                 ScrollView(.horizontal) {
@@ -104,18 +104,18 @@ struct CreatorDetailView: View {
 
     @ViewBuilder private func actions(_ creator: DiscoverAPI.Creators.Creator) -> some View {
         if let following {
-            Button(following ? "Following" : "Follow", systemImage: following ? "person.fill.checkmark" : "person.badge.plus") {
+            Button(following ? "Following" : "Follow", slipSymbol: following ? "person.fill.checkmark" : "person.badge.plus") {
                 Task { await change(!following, creator: creator.id) }
             }
-            .buttonStyle(.borderedProminent).disabled(saving).sensoryFeedback(.selection, trigger: following)
+            .buttonStyle(.borderedProminent).slipFilledControlIcon().disabled(saving).sensoryFeedback(.selection, trigger: following)
         }
         NavigationLink {
             MemberProfileView(api: api, target: creator.username)
-        } label: { Label("Public posts & record", systemImage: "person.crop.circle") }.buttonStyle(.bordered)
+        } label: { Label("Public posts & record", slipSymbol: "person.crop.circle") }.buttonStyle(.bordered)
         if api.userID == creator.id {
             NavigationLink {
                 CreatorStoreView(api: .init(account: api.account, userID: creator.id))
-            } label: { Label("Edit storefront", systemImage: "pencil") }.buttonStyle(.bordered)
+            } label: { Label("Edit storefront", slipSymbol: "pencil") }.buttonStyle(.bordered)
         }
     }
 
@@ -123,7 +123,7 @@ struct CreatorDetailView: View {
         switch section {
         case .memberships:
             if store.creator.creatorProducts.isEmpty {
-                ContentUnavailableView("No memberships listed", systemImage: "storefront")
+                SlipEmptyState("No memberships listed", slipSymbol: "storefront")
             } else {
                 ForEach(store.creator.creatorProducts) { membership in
                     if let id = UUID(uuidString: membership.id) { membershipCard(membership, id: id, store: store) }
@@ -131,9 +131,9 @@ struct CreatorDetailView: View {
             }
         case .research:
             if store.postsUnavailable {
-                ContentUnavailableView("Public posts temporarily unavailable", systemImage: "exclamationmark.circle")
+                SlipEmptyState("Public posts temporarily unavailable", slipSymbol: "exclamationmark.circle")
             } else if store.posts.isEmpty {
-                ContentUnavailableView("No public research yet", systemImage: "chart.line.uptrend.xyaxis")
+                SlipEmptyState("No public research yet", slipSymbol: "chart.line.uptrend.xyaxis")
             } else {
                 ForEach(store.posts) { post in
                     FeedPostCard(post: post, discussion: { selectedPost = post.postID }, actionsAPI: .init(account: api.account, userID: api.userID))
@@ -141,7 +141,7 @@ struct CreatorDetailView: View {
                 }
             }
         case .communities:
-            if store.groups.isEmpty { ContentUnavailableView("No listed communities", systemImage: "person.2") }
+            if store.groups.isEmpty { SlipEmptyState("No listed communities", slipSymbol: "person.2") }
             ForEach(store.groups) { group in community(group, member: store.joinedIds.contains(group.id)) }
         case .about:
             ResearchToolCard(color: slipPalette.accent) {
@@ -160,9 +160,9 @@ struct CreatorDetailView: View {
             ResearchSectionTitle(title: item.title)
         } content: {
             if let description = item.description { Text(description).font(.subheadline).foregroundStyle(.secondary) }
-            ForEach(related) { group in Label(group.name, systemImage: "checkmark.circle").font(.caption) }
+            ForEach(related) { group in Label(group.name, slipSymbol: "checkmark.circle").font(.caption) }
             if hasAccess {
-                Label("Access active", systemImage: "checkmark.seal.fill").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
+                Label("Access active", slipSymbol: "checkmark.seal.fill").font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
             } else {
                 Text(item.price.formatted(.currency(code: item.currency ?? "USD"))).font(.headline)
                 if let days = item.billingPeriodDays {
@@ -176,8 +176,8 @@ struct CreatorDetailView: View {
                         productType: item.productType, status: "active", billingPeriodDays: item.billingPeriodDays),
                     creatorID: store.creator.id, artwork: store.creator.storefront?.logoUrl ?? store.creator.avatarUrl,
                     community: related.first, creatorUsername: store.creator.username)
-            } label: { Label(hasAccess ? "Open membership" : "Membership details", systemImage: "chevron.right") }
-                .buttonStyle(.borderedProminent)
+            } label: { Label(hasAccess ? "Open membership" : "Membership details", slipSymbol: "chevron.right") }
+                .buttonStyle(.borderedProminent).slipFilledControlIcon()
         }
     }
 

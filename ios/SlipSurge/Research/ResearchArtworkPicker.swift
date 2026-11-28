@@ -44,7 +44,7 @@ struct ResearchArtworkPicker: View {
             HStack(spacing: 7) {
                 if let selected { artwork(selected, size: 22) }
                 Text(selected?.title ?? title).font(.subheadline.weight(.semibold))
-                Image(systemName: "chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                SlipSymbol("chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -60,7 +60,7 @@ struct ResearchArtworkPicker: View {
                     let matches = matchingOptions
                     if matches.isEmpty {
                         ContentUnavailableView {
-                            Label(search.isEmpty ? "No options available" : "No matches", systemImage: "magnifyingglass")
+                            Label(search.isEmpty ? "No options available" : "No matches", slipSymbol: "magnifyingglass")
                         } description: {
                             if !search.isEmpty { Text("Try a different search.") }
                         } actions: {
@@ -78,7 +78,7 @@ struct ResearchArtworkPicker: View {
                                 Text(option.title).font(.body.weight(.medium))
                                 Spacer()
                                 if selection == option.id {
-                                    Image(systemName: "checkmark").font(.headline).foregroundStyle(slipPalette.accent)
+                                    SlipSymbol("checkmark").font(.headline).foregroundStyle(slipPalette.accent)
                                         .accessibilityHidden(true)
                                 }
                             }
@@ -97,7 +97,7 @@ struct ResearchArtworkPicker: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { shown = false }.labelStyle(.iconOnly)
+                        Button("Close", systemImage: "xmark") { shown = false }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                     }
                 }
                 .modifier(SearchOptions(enabled: options.count > 8, search: $search))

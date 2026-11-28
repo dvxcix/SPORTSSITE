@@ -55,16 +55,16 @@ struct PickBuilderView: View {
                             .init(id: $0, title: $0, url: LeagueArtwork.logo($0), icon: "sportscourt")
                         }, selection: Binding(get: { sport }, set: { selectedSport = $0 }))
                             .disabled(!existing.isEmpty)
-                        Button(dateLabel, systemImage: "calendar") { showDate = true }
+                        Button(dateLabel, slipSymbol: "calendar") { showDate = true }
                             .buttonStyle(.bordered).controlSize(.large)
                     }
                     if slate?.paused == true {
-                        ContentUnavailableView("MLB picks are paused", systemImage: "baseball",
+                        SlipEmptyState("MLB picks are paused", slipSymbol: "baseball",
                             description: Text("Tracked MLB picks reopen when the site resumes baseball posting."))
                     } else if let slate {
                         slateContents(slate)
                     } else if let response = error as? SlipSurgeHTTP.Status, response.code == 403 {
-                        ContentUnavailableView("Access required", systemImage: "lock", description: Text(sport == "NBA"
+                        SlipEmptyState("Access required", slipSymbol: "lock", description: Text(sport == "NBA"
                             ? "The Court is available with Ultimate access." : "This league is unavailable for this account."))
                     } else {
                         ResearchToolMessage(title: "Pick markets couldn’t load", error: error) { revision += 1 }
@@ -78,7 +78,7 @@ struct PickBuilderView: View {
             .background(slipPalette.background)
             .foregroundStyle(slipPalette.text)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly) }
+                ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() }.slipNativeIcon("xmark").labelStyle(.iconOnly) }
             }
             .sheet(isPresented: $showDate) {
                 DatePicker("Slate date", selection: Binding(get: { date ?? slate.flatMap { SlateDate.fromKey($0.date) } ?? .now },
@@ -107,7 +107,7 @@ struct PickBuilderView: View {
     private func slateContents(_ slate: TrackedPickAPI.Slate) -> some View {
         let games = slate.games.filter { !$0.players.isEmpty }
         if games.isEmpty {
-            ContentUnavailableView("No open markets on this slate", systemImage: "sportscourt",
+            SlipEmptyState("No open markets on this slate", slipSymbol: "sportscourt",
                 description: Text("Choose a date with a pregame matchup and sportsbook prices."))
         } else {
             ResearchArtworkPicker(title: "Matchup", options: games.map { .init(id: $0.id, title: "\($0.awayAbbr) at \($0.homeAbbr)",
@@ -139,12 +139,12 @@ struct PickBuilderView: View {
             }
             if let activeLeg {
                 VStack(alignment: .leading, spacing: 9) {
-                    Button("Add \(activeLeg.player_name) pick", systemImage: "plus.circle.fill") {
+                    Button("Add \(activeLeg.player_name) pick", slipSymbol: "plus.circle.fill") {
                         onAdd(activeLeg)
                         dismiss()
                     }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    Button(lastSaved == activeLeg.id ? "Saved to Watchlist" : "Save to Watchlist", systemImage: lastSaved == activeLeg.id ? "star.fill" : "star") {
+                    .buttonStyle(.borderedProminent).slipFilledControlIcon().controlSize(.large)
+                    Button(lastSaved == activeLeg.id ? "Saved to Watchlist" : "Save to Watchlist", slipSymbol: lastSaved == activeLeg.id ? "star.fill" : "star") {
                         Task { await watch(activeLeg) }
                     }
                     .buttonStyle(.bordered).disabled(saving || lastSaved == activeLeg.id)

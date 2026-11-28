@@ -113,7 +113,7 @@ struct MessageThreadView: View {
             if let thread {
                 chat(thread)
             } else if let status = error as? SlipSurgeHTTP.Status, status.code == 404 {
-                ContentUnavailableView("Conversation unavailable", systemImage: "lock")
+                SlipEmptyState("Conversation unavailable", slipSymbol: "lock")
             } else {
                 ResearchToolMessage(title: "Messages couldn’t load", error: error, loadingLabel: "Loading messages") { revision += 1 }
             }
@@ -166,17 +166,17 @@ struct MessageThreadView: View {
                         Button(searching ? "Close search" : "Search messages", systemImage: searching ? "xmark" : "magnifyingglass") {
                             if searching { closeSearch() }
                             else { searching = true }
-                        }
+                        }.slipNativeIcon(searching ? "xmark" : "magnifyingglass")
                         if destination.kind == .direct {
-                            Button("Pinned messages", systemImage: "pin") { showPins = true }
+                            Button("Pinned messages", systemImage: "pin") { showPins = true }.slipNativeIcon("pin")
                         } else if destination.kind == .group {
-                            Button("Participants", systemImage: "person.2") { showPeople = true }
+                            Button("Participants", systemImage: "person.2") { showPeople = true }.slipNativeIcon("person.2")
                             Button(thread.muted ? "Unmute" : "Mute", systemImage: thread.muted ? "bell" : "bell.slash") {
                                 Task { await mutate(.init(action: "mute", enabled: !thread.muted)) }
-                            }
-                            if !thread.owner { Button("Leave group", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { leave = true } }
+                            }.slipNativeIcon(thread.muted ? "bell" : "bell.slash")
+                            if !thread.owner { Button("Leave group", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { leave = true }.slipNativeIcon("rectangle.portrait.and.arrow.right") }
                         }
-                    }
+                    }.slipNativeIcon("ellipsis.circle")
                 }
             }
         }
@@ -230,13 +230,13 @@ struct MessageThreadView: View {
                         let pinnedIDs = Set(thread.pins + history.flatMap { $0.result.pins })
                         let pins = (thread.messages + history.flatMap { $0.result.messages }).filter { pinnedIDs.contains($0.id) }
                         let uniquePins = Dictionary(pins.map { ($0.id, $0) }, uniquingKeysWith: { recent, _ in recent })
-                        if pins.isEmpty { ContentUnavailableView("No pinned messages", systemImage: "pin") }
+                        if pins.isEmpty { SlipEmptyState("No pinned messages", slipSymbol: "pin") }
                         ForEach(uniquePins.values.sorted { $0.createdAt > $1.createdAt }) { note in
                             Text(verbatim: note.content.isEmpty ? "Attachment" : note.content)
                                 .swipeActions(allowsFullSwipe: false) {
                                     Button("Unpin", systemImage: "pin.slash", role: .destructive) {
                                         Task { await mutate(.init(action: "pin", message: note.id.uuidString.lowercased(), enabled: false)) }
-                                    }
+                                    }.slipNativeIcon("pin.slash")
                                 }
                         }
                     }
@@ -244,7 +244,7 @@ struct MessageThreadView: View {
                 .navigationTitle("Pinned messages")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { showPins = false }.labelStyle(.iconOnly) }
+                    ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { showPins = false }.slipNativeIcon("xmark").labelStyle(.iconOnly) }
                 }
             }
             .presentationDetents([.medium, .large])
@@ -265,7 +265,7 @@ struct MessageThreadView: View {
             ScrollView {
                 LazyVStack(spacing: 10) {
                     if let older {
-                        Button(historyFailed ? "Retry older messages" : "Load older messages", systemImage: "clock.arrow.circlepath") {
+                        Button(historyFailed ? "Retry older messages" : "Load older messages", slipSymbol: "clock.arrow.circlepath") {
                             let anchor = visible.first?.id
                             Task {
                                 if await loadHistory(before: older), let anchor { proxy.scrollTo(anchor, anchor: .top) }
@@ -277,7 +277,7 @@ struct MessageThreadView: View {
                         if loadingHistory { ProgressView("Loading older messages").font(.caption) }
                     }
                     if visible.isEmpty {
-                        ContentUnavailableView(term.isEmpty ? "No messages yet" : "No matching messages", systemImage: term.isEmpty ? "bubble.left" : "magnifyingglass")
+                        SlipEmptyState(term.isEmpty ? "No messages yet" : "No matching messages", slipSymbol: term.isEmpty ? "bubble.left" : "magnifyingglass")
                             .padding(.vertical, 32)
                     }
                     ForEach(Array(visible.enumerated()), id: \.element.id) { index, message in
@@ -290,7 +290,7 @@ struct MessageThreadView: View {
                     if term.isEmpty, destination.kind == .direct, let latest = thread.messages.last,
                        latest.senderId == api.userID, latest.isDeleted != true,
                        let read = thread.partnerLastReadAt.flatMap(SidelineBoard.timestamp), let sent = SidelineBoard.timestamp(latest.createdAt), read >= sent {
-                        Label("Seen", systemImage: "checkmark")
+                        Label("Seen", slipSymbol: "checkmark")
                             .font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     Color.clear.frame(height: 2).id("latest-message")
@@ -369,7 +369,7 @@ struct MessageThreadView: View {
                         Text("Message deleted").font(.subheadline).italic().foregroundStyle(.secondary)
                     } else {
                         if message.forwardedFromId != nil {
-                            Label("Forwarded", systemImage: "arrowshape.turn.up.right").font(.caption2).foregroundStyle(.secondary)
+                            Label("Forwarded", systemImage: "arrowshape.turn.up.right").slipNativeIcon("arrowshape.turn.up.right").font(.caption2).foregroundStyle(.secondary)
                         }
                         if let reply = message.replyTo { replyPreview(reply.content, author: reply.sender?.displayName ?? reply.sender?.username) }
                         if !message.content.isEmpty { NativeSocialBody(content: message.content, maxGIFWidth: 230).font(.body) }
@@ -389,13 +389,13 @@ struct MessageThreadView: View {
                 .contextMenu {
                     if message.isDeleted != true {
                         if thread.canSend {
-                            Button("Reply", systemImage: "arrowshape.turn.up.left") { draftData.editing = nil; draftData.responding = message; focused = .message }
+                            Button("Reply", systemImage: "arrowshape.turn.up.left") { draftData.editing = nil; draftData.responding = message; focused = .message }.slipNativeIcon("arrowshape.turn.up.left")
                         }
                         if destination.kind == .direct {
                             Button(pinned ? "Unpin" : "Pin", systemImage: pinned ? "pin.slash" : "pin") {
                                 Task { await mutate(.init(action: "pin", message: messageID, enabled: !pinned)) }
-                            }
-                            Button("Forward", systemImage: "arrowshape.turn.up.right") { forwarding = message }
+                            }.slipNativeIcon(pinned ? "pin.slash" : "pin")
+                            Button("Forward", systemImage: "arrowshape.turn.up.right") { forwarding = message }.slipNativeIcon("arrowshape.turn.up.right")
                         }
                         Menu("React", systemImage: "face.smiling") {
                             ForEach(["❤️", "🔥", "⚡", "👏", "😂", "👀"], id: \.self) { symbol in
@@ -403,13 +403,13 @@ struct MessageThreadView: View {
                             }
                             Button("More reactions", systemImage: "face.smiling") {
                                 selectingReaction = .init(id: message.id, mine: Set(reactions.filter(\.mine).map(\.emoji)))
-                            }
-                        }
+                            }.slipNativeIcon("face.smiling")
+                        }.slipNativeIcon("face.smiling")
                         if mine && (destination.kind != .channel || thread.canSend) {
-                            Button("Edit", systemImage: "pencil") { draftData.responding = nil; draftData.editing = message; draftData.text = message.content; focused = .message }
+                            Button("Edit", systemImage: "pencil") { draftData.responding = nil; draftData.editing = message; draftData.text = message.content; focused = .message }.slipNativeIcon("pencil")
                         }
                         if mine || thread.canModerate == true {
-                            Button("Delete", systemImage: "trash", role: .destructive) { deleting = message }
+                            Button("Delete", systemImage: "trash", role: .destructive) { deleting = message }.slipNativeIcon("trash")
                         }
                     }
                 }
@@ -438,7 +438,7 @@ struct MessageThreadView: View {
                     .fixedSize(horizontal: counts.count < 4, vertical: false)
                 }
                 HStack(spacing: 4) {
-                    if pinned { Image(systemName: "pin.fill").accessibilityLabel("Pinned") }
+                    if pinned { SlipSymbol("pin.fill").accessibilityLabel("Pinned") }
                     if let date = SidelineBoard.timestamp(message.createdAt) { Text(date.formatted(.dateTime.hour().minute())) }
                     if message.editedAt != nil, message.isDeleted != true { Text("Edited") }
                 }
@@ -482,7 +482,7 @@ struct MessageThreadView: View {
         VStack(alignment: .leading, spacing: 5) {
             if typingPresence.count > 0 {
                 HStack(spacing: 5) {
-                    Image(systemName: "ellipsis.bubble.fill")
+                    SlipSymbol("ellipsis.bubble.fill")
                         .symbolEffect(.variableColor, options: .repeating, isActive: !reduceMotion)
                         .accessibilityHidden(true)
                     if let partner = thread.partner { Text("\(partner.name) is typing") }
@@ -494,7 +494,7 @@ struct MessageThreadView: View {
             if let context = draftData.editing ?? draftData.responding {
                 HStack {
                     replyPreview(context.content, author: draftData.editing == nil ? "Replying" : "Editing")
-                    Button("Cancel", systemImage: "xmark.circle.fill") {
+                    Button("Cancel", slipSymbol: "xmark.circle.fill") {
                         if draftData.editing != nil { draftData.text = "" }
                         draftData.editing = nil; draftData.responding = nil
                     }
@@ -519,7 +519,7 @@ struct MessageThreadView: View {
                     Button {
                         draftData.picture = nil
                     } label: {
-                        Image(systemName: "xmark.circle.fill").font(.title3).frame(width: 44, height: 44)
+                        SlipSymbol("xmark.circle.fill").font(.title3).frame(width: 44, height: 44)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
@@ -529,8 +529,8 @@ struct MessageThreadView: View {
                 .background(slipPalette.surface, in: .rect(cornerRadius: 13))
             }
             if !draftData.unsent.isEmpty, draftData.editing == nil {
-                Menu("Unsent drafts (\(draftData.unsent.count))", systemImage: "doc.badge.clock") {
-                    ForEach(draftData.unsent) { item in Button(String(item.text.prefix(70)), systemImage: "doc.text") { insertDraft(item) } }
+                Menu("Unsent drafts (\(draftData.unsent.count))", slipSymbol: "doc.badge.clock") {
+                    ForEach(draftData.unsent) { item in Button(String(item.text.prefix(70)), systemImage: "doc.text") { insertDraft(item) }.slipNativeIcon("doc.text") }
                 }
                 .font(.footnote)
                 .disabled(draftData.text.utf16.count >= 999)
@@ -538,7 +538,7 @@ struct MessageThreadView: View {
             if thread.canSend || draftData.editing != nil {
                 messageInput(thread)
             } else {
-                Label(destination.kind == .channel ? "Read-only channel" : "This member has direct messages turned off", systemImage: "lock")
+                Label(destination.kind == .channel ? "Read-only channel" : "This member has direct messages turned off", slipSymbol: "lock")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -572,7 +572,7 @@ struct MessageThreadView: View {
                     Button {
                         focused = nil
                     } label: {
-                        Image(systemName: "keyboard.chevron.compact.down")
+                        SlipSymbol("keyboard.chevron.compact.down")
                             .font(.body.weight(.medium))
                             .foregroundStyle(.secondary)
                             .frame(width: 44, height: 46)
@@ -599,18 +599,18 @@ struct MessageThreadView: View {
                 Button("Photo", systemImage: "photo.on.rectangle") {
                     focused = nil
                     showingPhotos = true
-                }
+                }.slipNativeIcon("photo.on.rectangle")
                 .disabled(draftData.uploading)
                 Button("GIF", systemImage: "play.rectangle") {
                     focused = nil
                     composerPicker = .gif
-                }
+                }.slipNativeIcon("play.rectangle")
                 .disabled(draftData.uploading)
             }
             Button("Emoji", systemImage: "face.smiling") {
                 focused = nil
                 composerPicker = .emoji
-            }
+            }.slipNativeIcon("face.smiling")
         } label: {
             Image(systemName: "plus")
                 .font(.body.weight(.semibold))
@@ -618,7 +618,7 @@ struct MessageThreadView: View {
                 .frame(width: 44, height: 46)
                 .background(slipPalette.surface, in: .circle)
                 .contentShape(.rect)
-        }
+        }.slipNativeIcon("plus")
         .menuOrder(.fixed)
         .buttonStyle(SlipSurgePressStyle())
         .accessibilityLabel("Add to message")

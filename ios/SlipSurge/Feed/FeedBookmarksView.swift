@@ -15,7 +15,7 @@ struct FeedBookmarksView: View {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if let bookmarks {
                     if bookmarks.posts.isEmpty {
-                        ContentUnavailableView("No bookmarks", systemImage: "bookmark", description: Text("Save a post from Feed to find it here."))
+                        SlipEmptyState("No bookmarks", slipSymbol: "bookmark", description: Text("Save a post from Feed to find it here."))
                     }
                     ForEach(bookmarks.posts) { post in
                         FeedPostCard(post: post, discussion: { selected = post.postID }, actionsAPI: api, postChanged: { _ in revision += 1 })
@@ -29,11 +29,11 @@ struct FeedBookmarksView: View {
                                     catch { self.error = error }
                                     await load()
                                 }
-                            }
+                            }.slipNativeIcon("bookmark.slash")
                         }
                     }
                 } else if let status = error as? SlipSurgeHTTP.Status, status.code == 403 {
-                    ContentUnavailableView("Membership required", systemImage: "lock", description: Text("Bookmarks are available with Basic access and above."))
+                    SlipEmptyState("Membership required", slipSymbol: "lock", description: Text("Bookmarks are available with Basic access and above."))
                 } else {
                     ResearchToolMessage(title: "Bookmarks couldn’t load", error: error) { revision += 1 }
                 }

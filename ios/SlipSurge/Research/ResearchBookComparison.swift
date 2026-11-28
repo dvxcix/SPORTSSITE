@@ -85,7 +85,7 @@ struct ResearchBookComparison: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
                 if denied {
-                    ContentUnavailableView("Odds Board access required", systemImage: "lock")
+                    SlipEmptyState("Odds Board access required", slipSymbol: "lock")
                 } else {
                     switch section {
                     case .sportsbooks: bookList(at: max(expiryCheck, .now))
@@ -176,7 +176,7 @@ struct ResearchBookComparison: View {
                 bookRow(vendor, best: best, now: now)
             }
             if canRetry && !pending {
-                Button("Refresh prices", systemImage: "arrow.clockwise") { retry += 1 }
+                Button("Refresh prices", slipSymbol: "arrow.clockwise") { retry += 1 }
             }
         }
         .listStyle(.insetGrouped)
@@ -190,7 +190,7 @@ struct ResearchBookComparison: View {
             if let asset = Sportsbook.artwork(Sportsbook.normalized(vendor)) {
                 Image(asset).resizable().scaledToFit().frame(width: 25, height: 25).accessibilityHidden(true)
             } else {
-                Image(systemName: "chart.bar.xaxis").frame(width: 25, height: 25).accessibilityHidden(true)
+                SlipSymbol("chart.bar.xaxis").frame(width: 25, height: 25).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(name).font(.subheadline.weight(.semibold))
@@ -241,7 +241,7 @@ struct ResearchBookComparison: View {
             ProgressView("Loading history").frame(maxWidth: .infinity, maxHeight: .infinity)
         default:
             ContentUnavailableView {
-                Label("Price history unavailable", systemImage: "clock.arrow.circlepath")
+                Label("Price history unavailable", slipSymbol: "clock.arrow.circlepath")
             } actions: {
                 Button("Refresh prices") { retry += 1 }
             }

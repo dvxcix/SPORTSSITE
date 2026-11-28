@@ -38,10 +38,10 @@ struct CommunityDiscordSetupView: View {
                 } else if !failed {
                     ProgressView("Loading Discord setup").frame(maxWidth: .infinity).padding(24)
                 } else {
-                    Button("Retry", systemImage: "arrow.clockwise") { run { try await load() } }.buttonStyle(.bordered)
+                    Button("Retry", systemImage: "arrow.clockwise") { run { try await load() } }.slipNativeIcon("arrow.clockwise").buttonStyle(.bordered)
                 }
                 if let notice {
-                    Label(notice, systemImage: failed ? "exclamationmark.circle" : "checkmark.circle")
+                    Label(notice, systemImage: failed ? "exclamationmark.circle" : "checkmark.circle").slipNativeIcon(failed ? "exclamationmark.circle" : "checkmark.circle")
                         .font(.subheadline)
                         .foregroundStyle(failed ? .secondary : slipPalette.accent)
                 }
@@ -88,10 +88,10 @@ struct CommunityDiscordSetupView: View {
         } content: {
             if setup.configured {
                 if let integration = setup.integrations.first {
-                    Label(integration.guildName, systemImage: "checkmark.seal.fill").font(.subheadline.weight(.medium))
+                    Label(integration.guildName, slipSymbol: "checkmark.seal.fill").font(.subheadline.weight(.medium))
                     Text(setup.integrations.map(\.roleName).joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary)
                 }
-                Button(setup.connected ? "Choose your servers" : "Connect Discord", systemImage: "server.rack") {
+                Button(setup.connected ? "Choose your servers" : "Connect Discord", slipSymbol: "server.rack") {
                     run {
                         let proof = try await api.authorize(.setup, authenticate: browser.authenticate)
                         servers = try await api.servers(providerToken: proof)
@@ -109,14 +109,14 @@ struct CommunityDiscordSetupView: View {
                     }.scrollIndicators(.hidden)
                 }
                 if !guildID.isEmpty {
-                    Button("Check server permissions", systemImage: "lock.shield") {
+                    Button("Check server permissions", slipSymbol: "lock.shield") {
                         run { try await inspect(guildID) }
                     }
                     .buttonStyle(.bordered)
                     .disabled(busy)
                 }
                 if let url = setup.installUrl, CommunityDiscordAPI.trusted(url, pathPrefix: "/oauth2/authorize") {
-                    Button("Add SlipSurge to Discord", systemImage: "arrow.up.right") { openURL(url) }
+                    Button("Add SlipSurge to Discord", slipSymbol: "arrow.up.right") { openURL(url) }
                         .buttonStyle(.bordered)
                 }
             } else {
@@ -139,7 +139,7 @@ struct CommunityDiscordSetupView: View {
                     if selected { selectedRoles.remove(role.id) } else { selectedRoles.insert(role.id) }
                 } label: {
                     HStack {
-                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        SlipSymbol(selected ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(selected ? slipPalette.accent : .secondary)
                         Text(role.name)
                         Spacer()
@@ -153,7 +153,7 @@ struct CommunityDiscordSetupView: View {
             }
             if inspection.canCreateRoles {
                 TextField("New Discord role", text: $roleName).textFieldStyle(.roundedBorder)
-                Button("Create role", systemImage: "plus") {
+                Button("Create role", slipSymbol: "plus") {
                     let name = roleName.trimmingCharacters(in: .whitespacesAndNewlines)
                     run {
                         let role = try await api.newRole(guildID: inspection.guildId, name: name)
@@ -172,7 +172,7 @@ struct CommunityDiscordSetupView: View {
             TextField("Discord invite link (optional)", text: $invite)
                 .textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never)
                 .autocorrectionDisabled().textFieldStyle(.roundedBorder)
-            Button("Save member roles", systemImage: "checkmark") {
+            Button("Save member roles", slipSymbol: "checkmark") {
                 run {
                     try await api.save(guildID: inspection.guildId, roles: selectedRoles, invite: invite.trimmingCharacters(in: .whitespacesAndNewlines))
                     channels = []
@@ -191,7 +191,7 @@ struct CommunityDiscordSetupView: View {
         ResearchToolCard(color: discordColor) {
             ResearchSectionTitle(title: "Discord access panel")
         } content: {
-            Button("Load text channels", systemImage: "number") {
+            Button("Load text channels", slipSymbol: "number") {
                 run {
                     channels = try await api.channels(guildID: integration.guildId)
                     if !channels.contains(where: { $0.id == channelID }) { channelID = channels.first?.id ?? "" }
@@ -204,12 +204,12 @@ struct CommunityDiscordSetupView: View {
                 ResearchArtworkPicker(title: "Text channel", options: channels.map {
                     .init(id: $0.id, title: $0.name, icon: "number")
                 }, selection: $channelID)
-                Button("Publish access panel", systemImage: "paperplane") { confirmation = .publish }
+                Button("Publish access panel", slipSymbol: "paperplane") { confirmation = .publish }
                     .buttonStyle(DiscordCommunityButtonStyle())
                     .disabled(busy || channelID.isEmpty)
             }
             if let receipt { Link("Open published panel", destination: receipt).font(.subheadline) }
-            Button("Disconnect member roles", systemImage: "link.badge.minus", role: .destructive) { confirmation = .disconnect }
+            Button("Disconnect member roles", slipSymbol: "link.badge.minus", role: .destructive) { confirmation = .disconnect }
                 .buttonStyle(.bordered)
                 .disabled(busy)
         }

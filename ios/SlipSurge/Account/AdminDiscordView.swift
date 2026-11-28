@@ -73,7 +73,7 @@ struct AdminDiscordView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ResearchToolRail(title: "Discord administration", choices: Page.allCases, selection: $page, label: \.rawValue, glyph: \.icon)
-                if let feedback { Label(feedback, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary) }
+                if let feedback { Label(feedback, systemImage: "info.circle").slipNativeIcon("info.circle").font(.caption).foregroundStyle(.secondary) }
                 if let running { ProgressView(running.rawValue).font(.caption) }
                 if config != nil {
                     switch page {
@@ -99,7 +99,7 @@ struct AdminDiscordView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { AdminDiscordComposer(api: api) } label: {
                     Label("Post to Discord", systemImage: "square.and.pencil").labelStyle(.iconOnly)
-                }.disabled(config == nil || running != nil)
+                }.slipNativeIcon("square.and.pencil").disabled(config == nil || running != nil)
             }
         }
         .task(id: revision) { await load() }
@@ -127,7 +127,7 @@ struct AdminDiscordView: View {
                     LabeledContent("Public key", value: environment.hasPublicKey ? "Configured" : "Missing")
                 }
                 if secondaryProblem {
-                    Button("Retry Discord status", systemImage: "arrow.clockwise") { Task { await loadProviderStatus() } }
+                    Button("Retry Discord status", slipSymbol: "arrow.clockwise") { Task { await loadProviderStatus() } }
                         .buttonStyle(.bordered)
                 }
                 saveButton
@@ -145,7 +145,7 @@ struct AdminDiscordView: View {
                         .keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                 }
                 saveButton
-                Button(Action.sync.rawValue, systemImage: "person.badge.key") { pending = .sync }
+                Button(Action.sync.rawValue, slipSymbol: "person.badge.key") { pending = .sync }
                     .buttonStyle(.bordered).disabled(config?.enabled != true)
             }
             if let health {
@@ -200,13 +200,13 @@ struct AdminDiscordView: View {
                             if let result = event.responseStatus { LabeledContent("Response", value: String(result)) }
                         }
                     }
-                    Button(Action.hr.rawValue, systemImage: "bell.badge") { pending = .hr }
+                    Button(Action.hr.rawValue, slipSymbol: "bell.badge") { pending = .hr }
                         .disabled(!delivery.ready)
-                    Button(Action.nearHR.rawValue, systemImage: "bell.badge") { pending = .nearHR }
+                    Button(Action.nearHR.rawValue, slipSymbol: "bell.badge") { pending = .nearHR }
                         .disabled(!delivery.ready)
                 }
             } else if missingDelivery {
-                Button("Retry delivery status", systemImage: "arrow.clockwise") { Task { await loadProviderStatus() } }
+                Button("Retry delivery status", slipSymbol: "arrow.clockwise") { Task { await loadProviderStatus() } }
                     .buttonStyle(.bordered)
             }
         }
@@ -219,10 +219,10 @@ struct AdminDiscordView: View {
             } content: {
                 if let health {
                     LabeledContent("Interactions endpoint", value: health.interactionsReady == true ? "Ready" : "Unverified")
-                    ForEach(health.commands ?? [], id: \.self) { Label("/" + $0, systemImage: "checkmark.circle") }
-                    ForEach(health.missingCommands ?? [], id: \.self) { Label("/" + $0, systemImage: "exclamationmark.circle") }
+                    ForEach(health.commands ?? [], id: \.self) { Label("/" + $0, slipSymbol: "checkmark.circle") }
+                    ForEach(health.missingCommands ?? [], id: \.self) { Label("/" + $0, slipSymbol: "exclamationmark.circle") }
                 }
-                Button(Action.register.rawValue, systemImage: "terminal") { pending = .register }
+                Button(Action.register.rawValue, slipSymbol: "terminal") { pending = .register }
                     .buttonStyle(.bordered).disabled(health?.configured != true)
             }
             ResearchToolCard(color: discord) {
@@ -232,12 +232,12 @@ struct AdminDiscordView: View {
                     LabeledContent("Legacy command", value: slate.slateId == nil ? "Absent" : "Installed")
                     LabeledContent("Other commands", value: String(slate.otherCount))
                     if slate.slateId != nil {
-                        Button(Action.retire.rawValue, systemImage: "trash", role: .destructive) { pending = .retire }
+                        Button(Action.retire.rawValue, slipSymbol: "trash", role: .destructive) { pending = .retire }
                     }
                 } else if missingCommands {
                     Text("Command status couldn’t be verified.").foregroundStyle(.secondary)
                 }
-                Button("Inspect commands", systemImage: "arrow.clockwise") { Task { await inspect() } }.buttonStyle(.bordered)
+                Button("Inspect commands", slipSymbol: "arrow.clockwise") { Task { await inspect() } }.buttonStyle(.bordered)
             }
         }
     }
@@ -245,8 +245,8 @@ struct AdminDiscordView: View {
     private var discord: Color { Color(rgb: 0x5865F2) }
 
     private var saveButton: some View {
-        Button("Save settings", systemImage: "checkmark") { pending = .save }
-            .buttonStyle(.borderedProminent).disabled(!changed || !valid)
+        Button("Save settings", slipSymbol: "checkmark") { pending = .save }
+            .buttonStyle(.borderedProminent).slipFilledControlIcon().disabled(!changed || !valid)
     }
 
     private func compact(_ values: [String: String]) -> [String: String] {

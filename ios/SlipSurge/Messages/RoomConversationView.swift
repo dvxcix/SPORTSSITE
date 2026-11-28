@@ -51,7 +51,7 @@ struct RoomConversationView: View {
                                 ForEach(catalog) { choice in
                                     Button(choice.name, systemImage: choice.id == room.id ? "checkmark" : choice.preferred == true ? "star" : "number") {
                                         switchRoom(to: choice)
-                                    }
+                                    }.slipNativeIcon(choice.id == room.id ? "checkmark" : choice.preferred == true ? "star" : "number")
                                 }
                             } label: {
                                 roomTitle(name, offersSwitch: true)
@@ -78,7 +78,7 @@ struct RoomConversationView: View {
             HStack(spacing: 4) {
                 Text(name).font(.headline).lineLimit(1)
                 if offersSwitch {
-                    Image(systemName: "chevron.down").font(.caption2.bold())
+                    SlipSymbol("chevron.down").font(.caption2.bold())
                         .foregroundStyle(.secondary).accessibilityHidden(true)
                 }
             }
@@ -99,7 +99,7 @@ struct RoomConversationView: View {
                         Button {
                             switchRoom(to: choice)
                         } label: {
-                            Label(choice.name, systemImage: choice.preferred == true ? "star.fill" : "number")
+                            Label(choice.name, slipSymbol: choice.preferred == true ? "star.fill" : "number")
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
                                 .padding(.horizontal, 12)

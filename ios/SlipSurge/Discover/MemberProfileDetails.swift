@@ -10,10 +10,10 @@ struct MemberProfileDetails: View {
             List {
                 Section {
                     if let date = profile.createdAt.flatMap(SidelineBoard.timestamp) {
-                        Label("Joined \(date.formatted(.dateTime.month(.wide).year()))", systemImage: "calendar")
+                        Label("Joined \(date.formatted(.dateTime.month(.wide).year()))", slipSymbol: "calendar")
                     }
                     if let url = MemberProfileLink.safeLink(profile.website), let host = url.host {
-                        Link(destination: url) { Label(host, systemImage: "link") }
+                        Link(destination: url) { Label(host, slipSymbol: "link") }
                     }
                     ForEach(MemberProfileLink.links(profile)) { link in
                         if let destination = link.href {
@@ -68,7 +68,7 @@ struct MemberProfileDetails: View {
                 Text(link.name).font(.subheadline.weight(.semibold))
                 Text(link.handle).font(.footnote).foregroundStyle(.secondary)
             }
-            if link.verified { Image(systemName: "checkmark.seal.fill").accessibilityLabel("Verified") }
+            if link.verified { SlipSymbol("checkmark.seal.fill").accessibilityLabel("Verified") }
         }
     }
 

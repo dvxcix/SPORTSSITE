@@ -59,7 +59,7 @@ struct ResearchSlateControls: View {
             calendarOpen = true
         } label: {
             ViewThatFits(in: .horizontal) {
-                Label(fullDate, systemImage: "calendar").fixedSize(horizontal: true, vertical: false)
+                Label(fullDate, slipSymbol: "calendar").fixedSize(horizontal: true, vertical: false)
                 Text(date.formatted(compactStyle)).fixedSize(horizontal: true, vertical: false)
                 Text(date.formatted(compactStyle))
             }
@@ -74,7 +74,7 @@ struct ResearchSlateControls: View {
         Button {
             if let day = calendar.date(byAdding: .day, value: direction, to: date) { date = day }
         } label: {
-            Image(systemName: direction < 0 ? "chevron.left" : "chevron.right")
+            SlipSymbol(direction < 0 ? "chevron.left" : "chevron.right")
                 .font(.subheadline.weight(.semibold))
                 .frame(minWidth: 30, minHeight: 32)
         }

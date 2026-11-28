@@ -24,7 +24,7 @@ struct NativeTopicView: View {
             VStack(alignment: .leading, spacing: 11) {
                 if let result {
                     if result.posts.isEmpty {
-                        ContentUnavailableView("No recent posts", systemImage: "number")
+                        SlipEmptyState("No recent posts", slipSymbol: "number")
                     } else {
                         LazyVStack(spacing: 10) {
                             ForEach(result.posts) { post in
@@ -39,13 +39,13 @@ struct NativeTopicView: View {
                     }
                 } else if let status = error as? SlipSurgeHTTP.Status, status.code == 403 {
                     ContentUnavailableView {
-                        Label("Basic membership required", systemImage: "lock")
+                        Label("Basic membership required", systemImage: "lock").slipNativeIcon("lock")
                     } actions: {
                         NavigationLink("Compare memberships") { NativeMembershipOverview(account: api.account) }
                             .buttonStyle(.borderedProminent)
                     }
                 } else if let status = error as? SlipSurgeHTTP.Status, status.code == 404 {
-                    ContentUnavailableView("Topic unavailable", systemImage: "number")
+                    SlipEmptyState("Topic unavailable", slipSymbol: "number")
                 } else {
                     ResearchToolMessage(title: "Topic couldn’t load", error: error) { revision += 1 }
                 }

@@ -91,7 +91,7 @@ struct AdminFeatureRollouts: View {
 
     private func card(_ item: Rollout, feature: Feature) -> some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label(feature.title, systemImage: feature.icon).font(.headline)
+            Label(feature.title, slipSymbol: feature.icon).font(.headline)
         } content: {
             Picker("Audience", selection: binding(item, field: \.audience)) {
                 ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -104,7 +104,7 @@ struct AdminFeatureRollouts: View {
                     Text(date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button(saving == item.id ? "Saving…" : "Save rollout", systemImage: "checkmark") { confirmation = item }
+                Button(saving == item.id ? "Saving…" : "Save rollout", slipSymbol: "checkmark") { confirmation = item }
                     .buttonStyle(.bordered)
                     .disabled(saving != nil || original[item.id]?.audience == item.audience && original[item.id]?.rolloutPercent == item.rolloutPercent)
             }

@@ -31,10 +31,10 @@ struct DugoutWorkspaceMarkets: View {
             ResearchSectionTitle(title: "Pregame Market Receipt")
         } content: {
             if let history {
-                Label("\(history.sourceCount.formatted()) pregame captures", systemImage: "clock")
+                Label("\(history.sourceCount.formatted()) pregame captures", slipSymbol: "clock")
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             } else if historyFailed {
-                Button("Retry price history", systemImage: "arrow.clockwise", action: retry).buttonStyle(.bordered)
+                Button("Retry price history", slipSymbol: "arrow.clockwise", action: retry).buttonStyle(.bordered)
             } else {
                 ProgressView("Loading captured prices")
             }

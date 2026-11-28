@@ -43,15 +43,15 @@ struct AccountDataView: View {
             Section {
                 if let history {
                     if let single = history.first(where: { !$0.expired && ["ready", "delivered"].contains($0.status) }) {
-                        Button("Save JSON export", systemImage: "square.and.arrow.down") { Task { await download(single.id) } }
+                        Button("Save JSON export", systemImage: "square.and.arrow.down") { Task { await download(single.id) } }.slipNativeIcon("square.and.arrow.down")
                         if let expiration = single.expires_at.flatMap(SidelineBoard.timestamp) {
                             LabeledContent("Available until", value: expiration.formatted(date: .abbreviated, time: .omitted))
                         }
                     } else if let single = history.first, ["queued", "processing"].contains(single.status) {
-                        Label("Preparing export", systemImage: "clock")
+                        Label("Preparing export", systemImage: "clock").slipNativeIcon("clock")
                         Button("Check status") { Task { await load() } }
                     } else {
-                        Button("Prepare data export", systemImage: "archivebox") { prepare = true }
+                        Button("Prepare data export", systemImage: "archivebox") { prepare = true }.slipNativeIcon("archivebox")
                     }
                 } else if failure == nil {
                     ProgressView("Checking export status")
@@ -65,10 +65,10 @@ struct AccountDataView: View {
             Section {
                 NavigationLink {
                     AccountDeletionView(account: account, userID: userID, hasPaidPlan: hasPaidPlan)
-                } label: { Label("Delete account", systemImage: "trash") }
+                } label: { Label("Delete account", systemImage: "trash") }.slipNativeIcon("trash")
             }.listRowBackground(slipPalette.surface)
 
-            if let failure { Label(failure, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+            if let failure { Label(failure, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").foregroundStyle(.red) }
         }
         .scrollContentBackground(.hidden)
         .background(slipPalette.background)

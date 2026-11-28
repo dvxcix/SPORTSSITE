@@ -119,7 +119,7 @@ struct ResearchGameChart: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close chart", systemImage: "xmark") { showInspector = false }.labelStyle(.iconOnly)
+                        Button("Close chart", systemImage: "xmark") { showInspector = false }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                     }
                 }
             }
@@ -130,12 +130,12 @@ struct ResearchGameChart: View {
     private var chartControls: some View {
         HStack(spacing: 9) {
             if games.count >= 3 {
-                Toggle("3-game average", systemImage: "chart.line.uptrend.xyaxis", isOn: $showAverage)
+                Toggle("3-game average", slipSymbol: "chart.line.uptrend.xyaxis", isOn: $showAverage)
                     .toggleStyle(.button).controlSize(.small).frame(minHeight: 44)
             }
             Spacer(minLength: 0)
             if !isExpanded {
-                Button("Expand chart", systemImage: "arrow.up.left.and.arrow.down.right") { showInspector = true }
+                Button("Expand chart", slipSymbol: "arrow.up.left.and.arrow.down.right") { showInspector = true }
                     .labelStyle(.iconOnly).buttonStyle(.bordered).buttonBorderShape(.circle)
                     .frame(minWidth: 44, minHeight: 44)
             }
@@ -149,12 +149,12 @@ struct ResearchGameChart: View {
             if let selected, games.indices.contains(selected) {
                 HStack(spacing: 5) {
                     gameRow(games[selected])
-                    Button("Clear selected game", systemImage: "xmark.circle.fill") { inspectedID = nil }
+                    Button("Clear selected game", slipSymbol: "xmark.circle.fill") { inspectedID = nil }
                         .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 44, height: 44)
                         .foregroundStyle(.secondary)
                 }
             } else if let line {
-                Label("\(metric) line \(line.formatted())", systemImage: "minus")
+                Label("\(metric) line \(line.formatted())", slipSymbol: "minus")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -175,7 +175,7 @@ struct ResearchGameChart: View {
     private func resultCounts(_ counts: [Result: Int]) -> some View {
         ForEach([Result.hit, .miss, .push], id: \.self) { result in
             if let count = counts[result] {
-                Label("\(count) \(count == 1 ? result.rawValue.lowercased() : result.plural)", systemImage: result.icon)
+                Label("\(count) \(count == 1 ? result.rawValue.lowercased() : result.plural)", slipSymbol: result.icon)
                     .foregroundStyle(result.color(in: slipPalette))
                     .monospacedDigit()
             }
@@ -230,7 +230,7 @@ struct ResearchGameChart: View {
             Text(game.label).font(.subheadline)
             Spacer(minLength: 6)
             Text(game.value.formatted()).font(.subheadline.weight(.bold)).monospacedDigit()
-            Label(game.result.rawValue, systemImage: game.result.icon)
+            Label(game.result.rawValue, slipSymbol: game.result.icon)
                 .font(.caption.weight(.semibold)).foregroundStyle(game.result.color(in: slipPalette))
         }
         .accessibilityElement(children: .combine)

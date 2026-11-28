@@ -52,7 +52,7 @@ struct EmailAccountForm: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) {
                 if sent {
-                    ContentUnavailableView("Check your email", systemImage: "envelope.badge.shield.half.filled",
+                    SlipEmptyState("Check your email", slipSymbol: "envelope.badge.shield.half.filled",
                         description: Text("Open the secure link on this device."))
                 } else if flow == .registration && registration?.open != true {
                     registrationStatus
@@ -60,7 +60,7 @@ struct EmailAccountForm: View {
                     if flow == .registration { registrationHeading }
                     fields
                     if let notice = account.notice {
-                        Label(notice, systemImage: "exclamationmark.circle").font(.footnote)
+                        Label(notice, slipSymbol: "exclamationmark.circle").font(.footnote)
                     }
                     Button(action: submit) {
                         Group {
@@ -96,7 +96,7 @@ struct EmailAccountForm: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Close", systemImage: "xmark") {
                     if flow == .password { account.cancelRecovery() } else { dismiss() }
-                }
+                }.slipNativeIcon("xmark")
                 .labelStyle(.iconOnly)
             }
         }
@@ -129,13 +129,13 @@ struct EmailAccountForm: View {
     @ViewBuilder private var registrationStatus: some View {
         if registrationIssue {
             ContentUnavailableView {
-                Label("Registration couldn’t load", systemImage: "wifi.exclamationmark")
+                Label("Registration couldn’t load", slipSymbol: "wifi.exclamationmark")
             } actions: {
                 Button("Try again") { registrationRevision += 1 }
             }
         } else if registration?.open == false {
             ContentUnavailableView {
-                Label("Registration is closed", systemImage: "person.crop.circle.badge.xmark")
+                Label("Registration is closed", slipSymbol: "person.crop.circle.badge.xmark")
             } description: {
                 Text("Check back soon or sign in to your existing account.")
             } actions: {
@@ -157,7 +157,7 @@ struct EmailAccountForm: View {
             if !settingUpProfile && account.providersAvailable {
                 BrandedSignInProviders(account: account, opening: $openingProvider, registering: true)
                     .padding(.top, 5)
-                Label("Or continue with email", systemImage: "envelope").font(.subheadline).foregroundStyle(.secondary)
+                Label("Or continue with email", slipSymbol: "envelope").font(.subheadline).foregroundStyle(.secondary)
                     .padding(.top, 6)
             }
         }
@@ -212,7 +212,7 @@ struct EmailAccountForm: View {
                             }
                             Text(sport.id).font(.subheadline.weight(.semibold))
                             Spacer(minLength: 0)
-                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            SlipSymbol(selected ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(selected ? slipPalette.accent : .secondary)
                                 .accessibilityHidden(true)
                         }

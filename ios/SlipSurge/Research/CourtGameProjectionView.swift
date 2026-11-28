@@ -56,7 +56,7 @@ struct CourtGameProjectionView: View {
     var body: some View {
         if board.oddsMode == .live {
             ContentUnavailableView {
-                Label("Pregame projection", systemImage: "chart.line.uptrend.xyaxis")
+                Label("Pregame projection", slipSymbol: "chart.line.uptrend.xyaxis")
             } description: {
                 Text("Open the pregame snapshot to compare the projection with the recorded lines.")
             } actions: {
@@ -102,7 +102,7 @@ struct CourtGameProjectionView: View {
                     score(for: home, value: number(model.homeScore))
                 }
                 HStack(spacing: 8) {
-                    Label("Pace and efficiency", systemImage: "gauge.with.dots.needle.50percent")
+                    Label("Pace and efficiency", slipSymbol: "gauge.with.dots.needle.50percent")
                     Spacer(minLength: 0)
                     Text("\(number(model.total)) total").monospacedDigit()
                 }.font(.caption).foregroundStyle(.secondary)

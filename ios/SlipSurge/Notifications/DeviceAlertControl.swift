@@ -11,7 +11,7 @@ struct DeviceAlertControl: View {
             case .unknown, .connecting:
                 ProgressView("Checking device alerts")
             case .available:
-                Button("Enable notifications", systemImage: "bell.badge") {
+                Button("Enable notifications", slipSymbol: "bell.badge") {
                     requesting = true
                     Task {
                         await push.requestPermission()
@@ -21,14 +21,14 @@ struct DeviceAlertControl: View {
                 .disabled(requesting)
             case .authorized, .connected:
                 Button(push.state == .connected ? "Notifications enabled on this device" : "Notifications allowed",
-                    systemImage: "bell.badge.fill", action: showSettings)
+                    slipSymbol: "bell.badge.fill", action: showSettings)
                     .accessibilityHint("Opens iOS notification settings")
             case .off:
-                Button("Open iOS notification settings", systemImage: "gear", action: showSettings)
+                Button("Open iOS notification settings", slipSymbol: "gear", action: showSettings)
             case .failed:
-                Button("Retry device alerts", systemImage: "arrow.clockwise") { Task { await push.sync() } }
+                Button("Retry device alerts", slipSymbol: "arrow.clockwise") { Task { await push.sync() } }
             case .unavailable:
-                Label("Push is unavailable in this build", systemImage: "bell.slash")
+                Label("Push is unavailable in this build", slipSymbol: "bell.slash")
                     .foregroundStyle(.secondary)
             }
         }

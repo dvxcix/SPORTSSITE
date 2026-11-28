@@ -81,7 +81,7 @@ struct AdminSocialContent: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Filters", systemImage: filters == PostFilter() ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill") {
                         showingFilters = true
-                    }
+                    }.slipNativeIcon(filters == PostFilter() ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
             }
         }
@@ -113,7 +113,7 @@ struct AdminSocialContent: View {
     private var content: some View {
         List {
             if let entries {
-                if entries.isEmpty { ContentUnavailableView("No \(kind.rawValue) match", systemImage: "text.magnifyingglass") }
+                if entries.isEmpty { SlipEmptyState("No \(kind.rawValue) match", slipSymbol: "text.magnifyingglass") }
                 if entries.count == 100 {
                     Section { Text("Showing the first 100 \(kind.rawValue).").font(.footnote).foregroundStyle(.secondary) }
                 }
@@ -143,7 +143,7 @@ struct AdminSocialContent: View {
                         }
                     }
                     if !item.text.isEmpty { NativeInlineEmojiText(source: item.text, linkify: { AttributedString($0) }).font(.subheadline).lineLimit(2) }
-                    else if let media = item.mediaType ?? item.postType { Label(media.capitalized, systemImage: "photo").font(.caption) }
+                    else if let media = item.mediaType ?? item.postType { Label(media.capitalized, slipSymbol: "photo").font(.caption) }
                     HStack(spacing: 7) {
                         Text((item.postType ?? item.storyType ?? item.mediaType ?? "Media").capitalized)
                         if kind == .posts, let visibility = item.visibility { Text(visibility.capitalized) }
@@ -151,13 +151,13 @@ struct AdminSocialContent: View {
                     }.font(.caption).foregroundStyle(.secondary)
                     if kind == .posts {
                         HStack(spacing: 9) {
-                            Label((item.reactionCount ?? 0).formatted(), systemImage: "heart")
-                            Label((item.commentCount ?? 0).formatted(), systemImage: "bubble.left")
-                            Label((item.repostCount ?? 0).formatted(), systemImage: "arrow.2.squarepath")
+                            Label((item.reactionCount ?? 0).formatted(), slipSymbol: "heart")
+                            Label((item.commentCount ?? 0).formatted(), slipSymbol: "bubble.left")
+                            Label((item.repostCount ?? 0).formatted(), slipSymbol: "arrow.2.squarepath")
                         }.font(.caption).foregroundStyle(.secondary)
                     } else {
                         HStack {
-                            Label((item.viewCount ?? 0).formatted(), systemImage: "eye")
+                            Label((item.viewCount ?? 0).formatted(), slipSymbol: "eye")
                             if let expiration = item.expiration {
                                 Text(expiration < .now ? "Expired" : expiration.formatted(date: .abbreviated, time: .shortened))
                             }
@@ -167,11 +167,11 @@ struct AdminSocialContent: View {
                 .contentShape(.rect)
             }
             .buttonStyle(SlipSurgePressStyle())
-            Menu("Content actions", systemImage: "ellipsis") {
+            Menu("Content actions", slipSymbol: "ellipsis") {
                 if let username = item.author?.username {
-                    Button("Open author profile", systemImage: "person.crop.circle") { author = username }
+                    Button("Open author profile", systemImage: "person.crop.circle") { author = username }.slipNativeIcon("person.crop.circle")
                 }
-                Button("Delete", systemImage: "trash", role: .destructive) { deleting = item }
+                Button("Delete", systemImage: "trash", role: .destructive) { deleting = item }.slipNativeIcon("trash")
             }.labelStyle(.iconOnly).disabled(busy)
         }
         .padding(.vertical, 4)
@@ -197,7 +197,7 @@ struct AdminSocialContent: View {
     private func dateFilter(_ label: String, date: Binding<Date?>) -> some View {
         Group {
             if date.wrappedValue == nil {
-                Button("Add \(label.lowercased()) date", systemImage: "calendar") { date.wrappedValue = .now }
+                Button("Add \(label.lowercased()) date", slipSymbol: "calendar") { date.wrappedValue = .now }
             } else {
                 DatePicker(label, selection: Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 }), displayedComponents: .date)
                 Button("Clear \(label.lowercased()) date") { date.wrappedValue = nil }

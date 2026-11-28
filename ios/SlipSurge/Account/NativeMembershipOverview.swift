@@ -104,7 +104,7 @@ struct NativeMembershipOverview: View {
             DisclosureGroup("What’s included") {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(catalog.features.filter { ultimate || $0.free }) { feature in
-                        Label(feature.label, systemImage: "checkmark").font(.subheadline)
+                        Label(feature.label, slipSymbol: "checkmark").font(.subheadline)
                     }
                 }
                 .padding(.vertical, 6)
@@ -129,7 +129,7 @@ struct NativeMembershipOverview: View {
     }
 
     private func planLabel(_ ultimate: Bool) -> some View {
-        Label(ultimate ? "Ultimate" : "Free", systemImage: ultimate ? "bolt.fill" : "person.crop.circle")
+        Label(ultimate ? "Ultimate" : "Free", slipSymbol: ultimate ? "bolt.fill" : "person.crop.circle")
             .font(.title2.weight(.bold))
             .accessibilityAddTraits(.isHeader)
     }

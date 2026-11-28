@@ -102,7 +102,7 @@ struct CreatorScheduleEditor: View {
                             .datePickerStyle(.compact)
                     }
                 }.listRowBackground(slipPalette.surface)
-                if let problem { Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+                if let problem { Label(problem, slipSymbol: "exclamationmark.circle").foregroundStyle(.red) }
             }
             .scrollContentBackground(.hidden)
             .background(slipPalette.background)

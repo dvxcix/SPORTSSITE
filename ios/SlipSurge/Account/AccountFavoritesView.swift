@@ -29,7 +29,7 @@ struct AccountFavoritesView: View {
             } else {
                 Button("Retry") { Task { await load() } }
             }
-            if let failure { Label(failure, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+            if let failure { Label(failure, slipSymbol: "exclamationmark.circle").foregroundStyle(.red) }
         }
         .scrollContentBackground(.hidden)
         .background(slipPalette.background)
@@ -37,7 +37,7 @@ struct AccountFavoritesView: View {
         .navigationTitle("Favorites")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if data != nil { Button("Sports", systemImage: "slider.horizontal.3") { sportEditor = true }.disabled(saving) }
+            if data != nil { Button("Sports", slipSymbol: "slider.horizontal.3") { sportEditor = true }.disabled(saving) }
         }
         .sheet(isPresented: $sportEditor) {
             if let data {
@@ -126,7 +126,7 @@ struct AccountFavoritesView: View {
                     if let subtitle, !subtitle.isEmpty { Text(verbatim: subtitle).font(.footnote).foregroundStyle(.secondary) }
                 }
                 Spacer()
-                Image(systemName: selected ? "star.fill" : "star")
+                SlipSymbol(selected ? "star.fill" : "star")
                     .foregroundStyle(selected ? slipPalette.accent : .secondary).accessibilityHidden(true)
             }
         }.accessibilityAddTraits(selected ? .isSelected : []).disabled(saving)

@@ -45,10 +45,10 @@ struct AdminEmojiStudio: View {
                             Spacer()
                             Button("Delete category", systemImage: "trash", role: .destructive) {
                                 removing = .init(id: category.id, title: "Delete \(category.name)?", action: "deleteCategory")
-                            }.labelStyle(.iconOnly).buttonStyle(.borderless).disabled(working)
+                            }.slipNativeIcon("trash").labelStyle(.iconOnly).buttonStyle(.borderless).disabled(working)
                         }
                     }
-                    Button("Add category", systemImage: "folder.badge.plus") { name = ""; categoryDraftID = UUID(); addCategory = true }
+                    Button("Add category", systemImage: "folder.badge.plus") { name = ""; categoryDraftID = UUID(); addCategory = true }.slipNativeIcon("folder.badge.plus")
                 }
                 Section("Custom emoji") {
                     if entries.isEmpty { Text("No custom emoji yet").foregroundStyle(.secondary) }
@@ -61,11 +61,11 @@ struct AdminEmojiStudio: View {
                             }
                             Spacer()
                             Menu("Emoji actions", systemImage: "ellipsis") {
-                                Button("Edit emoji", systemImage: "pencil") { editing = .init(emoji: emoji) }
+                                Button("Edit emoji", systemImage: "pencil") { editing = .init(emoji: emoji) }.slipNativeIcon("pencil")
                                 Button("Delete emoji", systemImage: "trash", role: .destructive) {
                                     removing = .init(id: emoji.id, title: "Delete :\(emoji.code):?", action: "deleteEmoji")
-                                }
-                            }.labelStyle(.iconOnly).disabled(working)
+                                }.slipNativeIcon("trash")
+                            }.slipNativeIcon("ellipsis").labelStyle(.iconOnly).disabled(working)
                         }
                     }
                     if let after { Button("More emoji") { Task { await load(after: after) } }.disabled(working) }
@@ -80,7 +80,7 @@ struct AdminEmojiStudio: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if entries != nil {
-                ToolbarItem(placement: .topBarTrailing) { Button("Add emoji", systemImage: "plus") { editing = .init() } }
+                ToolbarItem(placement: .topBarTrailing) { Button("Add emoji", systemImage: "plus") { editing = .init() }.slipNativeIcon("plus") }
             }
         }
         .task(id: revision) { await load() }

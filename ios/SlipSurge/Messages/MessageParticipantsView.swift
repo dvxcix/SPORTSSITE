@@ -27,7 +27,7 @@ struct MessageParticipantsView: View {
                                 Spacer()
                                 if member.role == "owner" { Text("Owner").font(.caption).foregroundStyle(.secondary) }
                                 else if thread.owner {
-                                    Button("Remove", systemImage: "person.crop.circle.badge.minus", role: .destructive) { removing = person }
+                                    Button("Remove", systemImage: "person.crop.circle.badge.minus", role: .destructive) { removing = person }.slipNativeIcon("person.crop.circle.badge.minus")
                                         .labelStyle(.iconOnly).buttonStyle(.borderless).disabled(busy)
                                 }
                             }
@@ -46,7 +46,7 @@ struct MessageParticipantsView: View {
                                     Spacer()
                                     Image(systemName: "plus.circle")
                                 }
-                            }
+                            }.slipNativeIcon("plus.circle")
                             .disabled(busy)
                         }
                     }
@@ -58,7 +58,7 @@ struct MessageParticipantsView: View {
             .scrollContentBackground(.hidden)
             .background(slipPalette.background)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly) }
+                ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() }.slipNativeIcon("xmark").labelStyle(.iconOnly) }
             }
             .task(id: query) { await search(query) }
             .confirmationDialog("Remove this participant?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { person in

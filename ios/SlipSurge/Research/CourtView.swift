@@ -289,12 +289,12 @@ struct CourtView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("Research tools", systemImage: "square.grid.2x2") {
-                    Button("The Court", systemImage: "basketball") { tool = nil }
+                    Button("The Court", systemImage: "basketball") { tool = nil }.slipNativeIcon("basketball")
                     ForEach(CourtMatchupTool.allCases, id: \.self) { destination in
                         Button { tool = destination } label: { Label(destination.rawValue, glyph: destination.glyph, filled: slipPalette == .color) }
                     }
-                    if !isPreview { Button("NBA Matrices", systemImage: "square.grid.3x3") { matrices = true } }
-                }
+                    if !isPreview { Button("NBA Matrices", systemImage: "square.grid.3x3") { matrices = true }.slipNativeIcon("square.grid.3x3") }
+                }.slipNativeIcon("square.grid.2x2")
             }
         }
         .background { SlipBackdrop() }
@@ -442,12 +442,12 @@ struct CourtView: View {
                 loading("Loading slate")
             } else if missingLinkedGame {
                 ContentUnavailableView {
-                    Label("Matchup unavailable on this slate", systemImage: "calendar")
+                    Label("Matchup unavailable on this slate", slipSymbol: "calendar")
                 } actions: {
                     if let first = list.first { Button("Show this slate") { selectedGameID = first.id } }
                 }
             } else if list.isEmpty {
-                ContentUnavailableView("No games on this date", systemImage: "calendar")
+                SlipEmptyState("No games on this date", slipSymbol: "calendar")
             } else {
                 if tool != .slateEdge {
                     ScrollView(.horizontal) {
@@ -539,14 +539,14 @@ struct CourtView: View {
     private func research(_ board: CourtBoard, observedAt: Date) -> some View {
         if board.oddsMode == .live, board.game.isInProgress || board.game.isFinal {
             HStack {
-                Label(board.game.isFinal ? "Final" : "Live", systemImage: "waveform")
+                Label(board.game.isFinal ? "Final" : "Live", slipSymbol: "waveform")
                 Spacer()
                 Text("\(board.game.visitorTeam.abbreviation) \(score(board.game.visitorTeamScore))  ·  \(board.game.homeTeam.abbreviation) \(score(board.game.homeTeamScore))")
                     .monospacedDigit()
             }
             .font(.subheadline.weight(.medium))
         } else if board.isFrozen {
-            Label("Saved pregame snapshot", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+            Label("Saved pregame snapshot", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
         }
 
         if tool == .firstBasket {
@@ -612,9 +612,9 @@ struct CourtView: View {
                 }
             }
         } else {
-            ContentUnavailableView(
+            SlipEmptyState(
                 board.oddsMode == .live ? "Live research unavailable" : "Pregame snapshot unavailable",
-                systemImage: board.oddsMode == .live ? "waveform" : "clock"
+                slipSymbol: board.oddsMode == .live ? "waveform" : "clock"
             )
         }
     }
@@ -628,7 +628,7 @@ struct CourtView: View {
                 initialMarket: link.market?.rawValue ?? market.rawValue, initialSide: link.side ?? .over, researchScope: scope,
                 linkedQuote: link.quote, matchupBoard: board, linkedPanel: link.panel, linkedMetric: link.metric)
         } else {
-            ContentUnavailableView("Player unavailable in this matchup", systemImage: "person.crop.circle.badge.questionmark",
+            SlipEmptyState("Player unavailable in this matchup", slipSymbol: "person.crop.circle.badge.questionmark",
                 description: Text("Open the game board to see the eligible players in its recorded snapshot."))
         }
     }
@@ -720,13 +720,13 @@ struct CourtView: View {
     private func compareControls(_ board: CourtBoard, observedAt: Date) -> some View {
         let players = comparing.compactMap { id in board.players.first { $0.id == id } }
         return HStack {
-            Label("\(players.count) of 3 selected", systemImage: "rectangle.split.2x1").font(.caption.weight(.medium))
+            Label("\(players.count) of 3 selected", slipSymbol: "rectangle.split.2x1").font(.caption.weight(.medium))
             Spacer(minLength: 4)
             Button("Compare players") {
                 comparison = .init(board: board, players: players, observedAt: observedAt)
             }
             .buttonStyle(.borderedProminent).disabled(players.count < 2)
-            Button("Clear comparison", systemImage: "xmark.circle") { comparing = [] }
+            Button("Clear comparison", slipSymbol: "xmark.circle") { comparing = [] }
                 .labelStyle(.iconOnly).buttonStyle(.borderless).frame(minWidth: 44, minHeight: 44)
         }
     }
@@ -782,7 +782,7 @@ struct CourtView: View {
                         ForEach(CourtPlayerMarket.Side.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                 }
-                Menu("Lines", systemImage: "target") {
+                Menu("Lines", slipSymbol: "target") {
                     Picker("Contract", selection: Binding(get: { contract }, set: { contract = $0; target = nil })) {
                         Text("All contracts").tag(nil as CourtLinkContext.Contract?)
                         ForEach(CourtLinkContext.Contract.allCases.filter { $0 != .milestone || side == .over }, id: \.self) {
@@ -799,7 +799,7 @@ struct CourtView: View {
                         options: [.init(id: "", title: "Both teams", icon: "shield")] + [board.game.visitorTeam, board.game.homeTeam].map {
                             .team(id: String($0.id), title: $0.abbreviation, logo: $0.logo)
                         }, selection: $teamFilter)
-                    Menu("Player filters", systemImage: "line.3.horizontal.decrease") {
+                    Menu("Player filters", slipSymbol: "line.3.horizontal.decrease") {
                         Picker("Position", selection: $position) {
                             Text("All positions").tag("")
                             ForEach(["G", "F", "C"], id: \.self) { Text($0).tag($0) }
@@ -817,14 +817,14 @@ struct CourtView: View {
                 }.padding(.vertical, 2)
             }.scrollIndicators(.hidden)
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                SlipSymbol("magnifyingglass").foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 TextField("Find a player", text: $playerSearch)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                 if !playerSearch.isEmpty {
                     Button { playerSearch = "" } label: {
-                        Image(systemName: "xmark.circle.fill")
+                        SlipSymbol("xmark.circle.fill")
                             .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityLabel("Clear player search")
@@ -841,9 +841,9 @@ struct CourtView: View {
     ) -> some View {
         Menu(content: options) {
             HStack(spacing: 5) {
-                if let icon { Image(systemName: icon) }
+                if let icon { SlipSymbol(icon) }
                 Text(title)
-                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                SlipSymbol("chevron.down").font(.caption2.weight(.semibold))
             }
             .font(.subheadline.weight(.semibold))
             .frame(minHeight: 44)
@@ -872,7 +872,7 @@ struct CourtView: View {
 
     private var accessRequired: some View {
         ContentUnavailableView {
-            Label("Ultimate research", systemImage: "lock")
+            Label("Ultimate research", slipSymbol: "lock")
         } description: {
             Text("Ultimate includes the full Court slate.")
         } actions: {
@@ -885,7 +885,7 @@ struct CourtView: View {
 
     private func unavailable(_ title: String) -> some View {
         ContentUnavailableView {
-            Label(title, systemImage: "wifi.exclamationmark")
+            Label(title, slipSymbol: "wifi.exclamationmark")
         } actions: {
             Button("Retry") { revision += 1 }
             if !isPreview {

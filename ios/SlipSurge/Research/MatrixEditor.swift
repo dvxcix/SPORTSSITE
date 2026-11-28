@@ -40,7 +40,7 @@ struct ResearchMatrixEditor: View {
                             } label: {
                                 Circle().fill(Color(hex: choice) ?? .secondary)
                                     .overlay {
-                                        if color == choice { Image(systemName: "checkmark").font(.footnote.bold()).foregroundStyle(.black) }
+                                        if color == choice { SlipSymbol("checkmark").font(.footnote.bold()).foregroundStyle(.black) }
                                     }
                                     .frame(width: 29, height: 29)
                                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -77,10 +77,10 @@ struct ResearchMatrixEditor: View {
                     matchCount = min(matchCount, max(1, factors.count))
                 }
                 .onMove { indices, offset in rules.wrappedValue.move(fromOffsets: indices, toOffset: offset) }
-                Button(pipeline ? "Add step" : "Add condition", systemImage: "plus.circle") {
+                Button(pipeline ? "Add step" : "Add condition", slipSymbol: "plus.circle") {
                     rules.wrappedValue.append(api.league.rule(pipeline: pipeline))
                 }.disabled(rules.wrappedValue.count >= 40)
-                if let error { Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+                if let error { Label(error, slipSymbol: "exclamationmark.circle").foregroundStyle(.red) }
             }
             .scrollContentBackground(.hidden)
             .background(slipPalette.background)

@@ -24,7 +24,7 @@ struct AccountSecurityView: View {
                         AccountCredentialsView(account: account, userID: userID, email: current.email)
                     } label: {
                         Label("Email and password", systemImage: "key.horizontal")
-                    }
+                    }.slipNativeIcon("key.horizontal")
                 } else if failure == nil {
                     ProgressView("Checking account security")
                 } else {
@@ -40,16 +40,16 @@ struct AccountSecurityView: View {
                         if let unfinished {
                             Button("Discard unfinished setup", systemImage: "xmark.circle") {
                                 Task { await remove(unfinished.id, pending: true) }
-                            }
+                            }.slipNativeIcon("xmark.circle")
                         } else {
                             Button("Set up authenticator", systemImage: "shield.lefthalf.filled") {
                                 Task { await beginEnrollment() }
-                            }
+                            }.slipNativeIcon("shield.lefthalf.filled")
                         }
                     }
                     ForEach(factors, id: \.id) { factor in
                         HStack {
-                            Label(factor.friendlyName ?? "Authenticator app", systemImage: "checkmark.shield.fill")
+                            Label(factor.friendlyName ?? "Authenticator app", systemImage: "checkmark.shield.fill").slipNativeIcon("checkmark.shield.fill")
                             Spacer()
                             Button("Remove", role: .destructive) { removing = factor }
                                 .buttonStyle(.borderless)
@@ -64,12 +64,12 @@ struct AccountSecurityView: View {
                 .listRowBackground(slipPalette.surface)
 
                 Section {
-                    Button("Sign out other devices", systemImage: "rectangle.portrait.and.arrow.right") { endSessions = true }
+                    Button("Sign out other devices", systemImage: "rectangle.portrait.and.arrow.right") { endSessions = true }.slipNativeIcon("rectangle.portrait.and.arrow.right")
                 } footer: { Text("Keep this iPhone signed in.") }
                 .listRowBackground(slipPalette.surface)
             }
-            if let failure { Label(failure, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
-            if let notice { Label(notice, systemImage: "checkmark.circle").foregroundStyle(slipPalette.accent) }
+            if let failure { Label(failure, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").foregroundStyle(.red) }
+            if let notice { Label(notice, systemImage: "checkmark.circle").slipNativeIcon("checkmark.circle").foregroundStyle(slipPalette.accent) }
         }
         .scrollContentBackground(.hidden)
         .background(slipPalette.background)
@@ -101,7 +101,7 @@ struct AccountSecurityView: View {
                 .accessibilityLabel("Authenticator setup QR code")
                 .privacySensitive()
         }
-        Button("Open authenticator", systemImage: "arrow.up.right.square") {
+        Button("Open authenticator", slipSymbol: "arrow.up.right.square") {
             openURL(enrollment.totp.uri) { accepted in
                 if !accepted { failure = "Open your authenticator app and enter the setup key." }
             }
@@ -112,7 +112,7 @@ struct AccountSecurityView: View {
         TextField("Six-digit code", text: $code)
             .textContentType(.oneTimeCode).keyboardType(.numberPad).monospacedDigit()
             .onChange(of: code) { _, value in code = String(value.filter { $0.isASCII && $0.isNumber }.prefix(6)) }
-        Button("Verify authenticator", systemImage: "checkmark.shield") {
+        Button("Verify authenticator", slipSymbol: "checkmark.shield") {
             Task { await verify(enrollment.id) }
         }.disabled(code.count != 6)
         Button("Cancel setup", role: .cancel) { Task { await remove(enrollment.id, pending: true) } }

@@ -108,14 +108,14 @@ struct CourtSlateEdgeView: View {
                 && row.game.date == date && row.game.id == row.offer.gameId && row.player.id == row.offer.playerId
         }.sorted { rank($0) > rank($1) }
         if !data.complete || data.stale {
-            Label("\(data.loaded) of \(data.games) games loaded. Some research may be unavailable.", systemImage: "info.circle")
+            Label("\(data.loaded) of \(data.games) games loaded. Some research may be unavailable.", slipSymbol: "info.circle")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if let missing = data.frozenMmUnavailable, !missing.isEmpty {
             Text("Slate-wide MM was unavailable in \(missing.count) saved matchups.").font(.caption).foregroundStyle(.secondary)
         }
         if rows.isEmpty {
-            ContentUnavailableView("No Slate Edge rows for these filters", systemImage: "chart.bar.xaxis")
+            SlipEmptyState("No Slate Edge rows for these filters", slipSymbol: "chart.bar.xaxis")
         } else {
             LazyVStack(spacing: 9) {
                 ForEach(rows) { row in playerCard(row) }
@@ -162,7 +162,7 @@ struct CourtSlateEdgeView: View {
                 .init(label: "Estimate", text: ResearchFormat.decimal(market.isBinary ? row.estimate.map { $0 * 100 } : row.estimate, suffix: rateSuffix))
             ])
             if mode == .pregame, let at = row.researchObservedAt.flatMap(SidelineBoard.timestamp) {
-                Label("Pregame snapshot \(at.formatted(date: .abbreviated, time: .shortened))", systemImage: "clock")
+                Label("Pregame snapshot \(at.formatted(date: .abbreviated, time: .shortened))", slipSymbol: "clock")
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }

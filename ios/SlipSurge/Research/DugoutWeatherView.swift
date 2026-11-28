@@ -27,12 +27,12 @@ struct DugoutWeatherView: View {
                 if let slate, slate.date == key {
                     if let selectedGame, !slate.games.contains(where: { $0.id == selectedGame }) {
                         games(slate, selected: selectedGame)
-                        ContentUnavailableView("Matchup unavailable on this slate", systemImage: "calendar")
+                        SlipEmptyState("Matchup unavailable on this slate", slipSymbol: "calendar")
                     } else if let game = slate.games.first(where: { $0.id == selectedGame }) ?? slate.games.first {
                         games(slate, selected: game.id)
                         weather(game)
                     } else {
-                        ContentUnavailableView("No park conditions for this date", systemImage: "cloud.sun")
+                        SlipEmptyState("No park conditions for this date", slipSymbol: "cloud.sun")
                     }
                 } else {
                     ResearchToolMessage(title: "Weather couldn’t load", error: error) { revision += 1 }
@@ -107,7 +107,7 @@ struct DugoutWeatherView: View {
                 .frame(height: 196)
                 .accessibilityHidden(true)
                 Label(hour.conditions ?? (hour.isCurrent == true ? "Current observation" : "Hourly conditions"),
-                    systemImage: hour.isCurrent == true ? "dot.radiowaves.left.and.right" : "cloud.sun")
+                    slipSymbol: hour.isCurrent == true ? "dot.radiowaves.left.and.right" : "cloud.sun")
                     .font(.subheadline.weight(.semibold))
                 ResearchToolValues(items: [
                     .init(label: "Temperature", text: ResearchFormat.decimal(hour.tempF, suffix: "°F")),
@@ -117,12 +117,12 @@ struct DugoutWeatherView: View {
                     .init(label: "Field direction", text: hour.windField ?? "—"),
                     .init(label: "Compass", text: hour.compass.map { "\($0.from) → \($0.to)" } ?? "—"),
                 ])
-                Label(hour.carry.label, systemImage: "baseball")
+                Label(hour.carry.label, slipSymbol: "baseball")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(hour.carry.score > 0.5 ? slipPalette.accent : .secondary)
                 Text(game.source).font(.caption2).foregroundStyle(.secondary)
             }
-            Button("Park home run history", systemImage: "clock.arrow.circlepath") { history = game }
+            Button("Park home run history", slipSymbol: "clock.arrow.circlepath") { history = game }
                 .buttonStyle(.bordered)
         }
     }
@@ -198,7 +198,7 @@ private struct DugoutParkHistoryView: View {
                     Toggle("Include batters with zero home runs", isOn: $allBatters)
                         .font(.subheadline)
                     let batters = allBatters ? data.batters : data.batters.filter { $0.career > 0 }
-                    if batters.isEmpty { ContentUnavailableView("No home runs for this lineup", systemImage: "baseball") }
+                    if batters.isEmpty { SlipEmptyState("No home runs for this lineup", slipSymbol: "baseball") }
                     ForEach(batters) { batter in
                         let team = data.teams.first { $0.code == batter.team } ?? game.home
                         ResearchToolCard(color: team.color) {

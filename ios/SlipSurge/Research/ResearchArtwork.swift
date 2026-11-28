@@ -30,7 +30,7 @@ struct ResearchArtwork: View {
             } else if let fallbackText {
                 Text(fallbackText)
             } else if let fallback {
-                Image(systemName: fallback)
+                SlipSymbol(fallback)
             } else {
                 Color.clear
             }
@@ -71,8 +71,8 @@ struct PostArtwork: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: min(maxHeight, 144))
                     .overlay {
-                        if failed == request { Label("Media unavailable", systemImage: "photo").font(.subheadline) }
-                        else { Image(systemName: "photo").foregroundStyle(.secondary).accessibilityLabel("Loading image") }
+                        if failed == request { Label("Media unavailable", slipSymbol: "photo").font(.subheadline) }
+                        else { SlipSymbol("photo").foregroundStyle(.secondary).accessibilityLabel("Loading image") }
                     }
             }
         }

@@ -84,7 +84,7 @@ struct CourtIntelligenceView: View {
             controls
             if let payload, payload.0 == filter {
                 if !payload.1.unavailable.isEmpty {
-                    Label(payload.1.unavailable.joined(separator: " · "), systemImage: "info.circle")
+                    Label(payload.1.unavailable.joined(separator: " · "), slipSymbol: "info.circle")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if defense { defenseCards(payload.1.profiles) } else { scoreCards(payload.1.scores) }
@@ -133,7 +133,7 @@ struct CourtIntelligenceView: View {
         let ids = Set(teams.map(\.id))
         let data = records.filter { $0.market == market.rawValue && (position.isEmpty || $0.position == position) &&
             ids.contains($0.teamId) }
-        if data.isEmpty { ContentUnavailableView("Defense sample unavailable", systemImage: "shield") }
+        if data.isEmpty { SlipEmptyState("Defense sample unavailable", slipSymbol: "shield") }
         LazyVStack(spacing: 9) {
             ForEach(data) { record in
                 if let team = teams.first(where: { $0.id == record.teamId }) {
@@ -164,7 +164,7 @@ struct CourtIntelligenceView: View {
             guard let player = roster[$0.id] else { return false }
             return search.isEmpty || "\(player.firstName) \(player.lastName)".localizedCaseInsensitiveContains(search)
         }.sorted { ($0.score ?? -.infinity) > ($1.score ?? -.infinity) }
-        if rows.isEmpty { ContentUnavailableView("No matching players", systemImage: "chart.bar.xaxis") }
+        if rows.isEmpty { SlipEmptyState("No matching players", slipSymbol: "chart.bar.xaxis") }
         LazyVStack(spacing: 9) {
             ForEach(rows) { record in
                 if let player = roster[record.id] {

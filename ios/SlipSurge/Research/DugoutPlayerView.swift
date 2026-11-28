@@ -34,21 +34,21 @@ struct DugoutPlayerView: View {
                                     .frame(width: 26, height: 26)
                                 Text("vs. \(pitcher.name) · \(pitcher.hand)HP").font(.subheadline.weight(.medium))
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                                SlipSymbol("chevron.right").font(.caption.weight(.semibold))
                             }
                             .foregroundStyle(.secondary)
                         }
                         .buttonStyle(SlipSurgePressStyle())
                     }
                     if player.projected {
-                        Label("Projected lineup", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+                        Label("Projected lineup", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
                     }
                     if let outcome = player.outcome, !game.isVoid {
                         outcomeValues(outcome)
                     }
                 }
                 if game.snapshot.unavailable == true {
-                    Label("Pregame research is unavailable for this game", systemImage: "clock.badge.exclamationmark")
+                    Label("Pregame research is unavailable for this game", slipSymbol: "clock.badge.exclamationmark")
                         .font(.caption).foregroundStyle(.secondary)
                 } else if player.mm != nil || player.statcast != nil || player.mechanics != nil {
                     Picker("Recent form", selection: $window) {
@@ -152,7 +152,7 @@ struct DugoutPitcherView: View {
                     }
                 }
                 if pitcher.markets.isEmpty {
-                    ContentUnavailableView("No pitcher prices posted", systemImage: "chart.line.uptrend.xyaxis")
+                    SlipEmptyState("No pitcher prices posted", slipSymbol: "chart.line.uptrend.xyaxis")
                 } else {
                     ForEach(pitcher.markets) { DugoutMarketCard(market: $0, color: team.color, watchTarget: watchTarget) }
                 }
@@ -175,9 +175,9 @@ private struct DugoutPlayerProfileLink: View {
             DugoutPlayerProfileView(api: api, playerID: id, preferredRole: role)
         } label: {
             HStack {
-                Label("Player profile", systemImage: "person.crop.rectangle")
+                Label("Player profile", slipSymbol: "person.crop.rectangle")
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                SlipSymbol("chevron.right").font(.caption.weight(.semibold))
             }
             .font(.subheadline.weight(.semibold))
             .frame(minHeight: 44)
@@ -321,7 +321,7 @@ private struct DugoutWatchQuoteButton: View {
                 else { Image(systemName: saved ? "star.fill" : "star") }
             }
             .frame(minWidth: 44, minHeight: 44)
-        }
+        }.slipNativeIcon(saved ? "star.fill" : "star")
         .buttonStyle(.plain)
         .foregroundStyle(saved ? .orange : .secondary)
         .disabled(saving || saved)

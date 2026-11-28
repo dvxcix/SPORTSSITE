@@ -201,7 +201,7 @@ struct NativeSettings: View {
                 }, url: Binding(get: { profile.avatarUrl }, set: { profile.avatarUrl = $0; profile.changedAvatar = true }), uploading: $uploadingAvatar)
                 Spacer()
                 if profile.avatarUrl != nil && !uploadingAvatar {
-                    Button("Remove profile photo", systemImage: "xmark.circle", role: .destructive) {
+                    Button("Remove profile photo", slipSymbol: "xmark.circle", role: .destructive) {
                         profile.avatarUrl = nil
                         profile.changedAvatar = true
                     }.labelStyle(.iconOnly).buttonStyle(.borderless)
@@ -213,7 +213,7 @@ struct NativeSettings: View {
                 }, url: Binding(get: { profile.bannerUrl }, set: { profile.bannerUrl = $0; profile.changedBanner = true }), uploading: $uploadingBanner)
                 Spacer()
                 if profile.bannerUrl != nil && !uploadingBanner {
-                    Button("Remove cover photo", systemImage: "xmark.circle", role: .destructive) {
+                    Button("Remove cover photo", slipSymbol: "xmark.circle", role: .destructive) {
                         profile.bannerUrl = nil
                         profile.changedBanner = true
                     }.labelStyle(.iconOnly).buttonStyle(.borderless)
@@ -252,7 +252,7 @@ struct NativeSettings: View {
         }
         NavigationLink {
             AccountConnectionsView(api: .init(account: account, userID: userID))
-        } label: { Label("Connected accounts", systemImage: "person.badge.shield.checkmark") }
+        } label: { Label("Connected accounts", slipSymbol: "person.badge.shield.checkmark") }
             .listRowBackground(slipPalette.surface)
     }
 
@@ -265,7 +265,7 @@ struct NativeSettings: View {
                     NativeMemberAvatar(url: profile.avatarUrl, name: profileName, size: 42, style: profile.ringStyle, color: profile.ringColor)
                     Text(AvatarArtwork.title(profile.ringStyle)).foregroundStyle(.primary)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.secondary)
+                    SlipSymbol("chevron.right").font(.footnote).foregroundStyle(.secondary)
                 }
                 .frame(minHeight: 49)
             }
@@ -287,7 +287,7 @@ struct NativeSettings: View {
                                 .frame(width: 29, height: 29)
                                 .overlay { Circle().strokeBorder(.secondary.opacity(0.45)) }
                                 .overlay {
-                                    if selected { Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.black) }
+                                    if selected { SlipSymbol("checkmark").font(.caption.bold()).foregroundStyle(.black) }
                                 }
                                 .frame(minWidth: 44, minHeight: 44)
                                 .contentShape(.rect)

@@ -151,7 +151,7 @@ struct GameCenterView: View {
             SocialSectionBar(title: "Game sections", sections: Section.allCases, selection: $section) {
                 let item = $0
                 VStack(spacing: 3) {
-                    Image(systemName: item.symbol).font(.caption.weight(.semibold))
+                    Image(systemName: item.symbol).slipNativeIcon(item.symbol).font(.caption.weight(.semibold))
                         .accessibilityHidden(true)
                     Text(item.rawValue).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
                 }
@@ -170,17 +170,17 @@ struct GameCenterView: View {
         .toolbar {
             if api.userID != nil, state != "post", ["nfl", "nba", "mlb"].contains(game.sport) {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Game alerts", systemImage: "bell") { showingGameAlerts = true }
+                    Button("Game alerts", systemImage: "bell") { showingGameAlerts = true }.slipNativeIcon("bell")
                 }
             }
             if let url = gameLink.url {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("Share game", systemImage: "square.and.arrow.up") {
                         if api.userID != nil {
-                            Button("Post to Feed", systemImage: "square.and.pencil") { sharing = true }
+                            Button("Post to Feed", systemImage: "square.and.pencil") { sharing = true }.slipNativeIcon("square.and.pencil")
                         }
                         ShareLink(item: url, subject: Text(matchTitle))
-                    }
+                    }.slipNativeIcon("square.and.arrow.up")
                 }
             }
         }
@@ -201,7 +201,7 @@ struct GameCenterView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { diagramPlay = nil }.labelStyle(.iconOnly)
+                        Button("Close", systemImage: "xmark") { diagramPlay = nil }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                     }
                 }
             }
@@ -279,7 +279,7 @@ struct GameCenterView: View {
                 MlbPitchDetailsView(pitches: play.pitches ?? [], title: play.title ?? "Pitch details")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark") { pitchPlay = nil }.labelStyle(.iconOnly)
+                            Button("Close", systemImage: "xmark") { pitchPlay = nil }.slipNativeIcon("xmark").labelStyle(.iconOnly)
                         }
                     }
             }
@@ -297,7 +297,7 @@ struct GameCenterView: View {
                         playList
                     } else if error != nil {
                         ContentUnavailableView {
-                            Label("Game details couldn’t load", systemImage: "exclamationmark.circle")
+                            Label("Game details couldn’t load", slipSymbol: "exclamationmark.circle")
                         } actions: {
                             Button("Retry") { revision += 1 }
                         }
@@ -328,23 +328,23 @@ struct GameCenterView: View {
             .overlay(alignment: .bottomTrailing) {
                 if section == .plays, live, newestPlay != nil {
                     Button(followingLive ? "Following live" : "Go live",
-                           systemImage: followingLive ? "pause.fill" : "arrow.up") {
+                           slipSymbol: followingLive ? "pause.fill" : "arrow.up") {
                         followingLive.toggle()
                         if followingLive {
                             selectedPeriod = ""
                             scrollToLive(proxy)
                         }
                     }
-                    .font(.caption.bold()).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                    .font(.caption.bold()).buttonStyle(.borderedProminent).slipFilledControlIcon().buttonBorderShape(.capsule)
                     .controlSize(.regular).frame(minHeight: 44)
                     .accessibilityLabel(followingLive ? "Pause live scrolling" : "Go to the latest play and follow live")
                     .padding(12)
                 }
                 if section == .room, let roomLatest, roomLastSeen != roomLatest, !nearRoomEnd {
-                    Button("New messages", systemImage: "arrow.down") {
+                    Button("New messages", slipSymbol: "arrow.down") {
                         scrollRoom(proxy, animated: true)
                     }
-                    .font(.caption.bold()).buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                    .font(.caption.bold()).buttonStyle(.borderedProminent).slipFilledControlIcon().buttonBorderShape(.capsule)
                     .padding(.trailing, 13).padding(.bottom, api.userID == nil ? 59 : 65)
                 }
             }
@@ -472,10 +472,10 @@ struct GameCenterView: View {
                 Text(verbatim: result).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
             }
             if let venue = data.venue ?? game.venue {
-                Label(venue, systemImage: "mappin").font(.footnote).foregroundStyle(.secondary)
+                Label(venue, slipSymbol: "mappin").font(.footnote).foregroundStyle(.secondary)
             }
             if let networks = data.broadcasts, !networks.isEmpty {
-                Label(Array(Set(networks)).sorted().joined(separator: " · "), systemImage: "tv").font(.subheadline)
+                Label(Array(Set(networks)).sorted().joined(separator: " · "), slipSymbol: "tv").font(.subheadline)
             }
             if data.state != "pre", let quarters = data.quarters, !quarters.isEmpty { periodScores(quarters) }
             ForEach(Array((data.leaders ?? []).enumerated()), id: \.offset) { _, leader in
@@ -507,7 +507,7 @@ struct GameCenterView: View {
             boxScore(data)
         case .picks:
             let picks = data.picks ?? []
-            if picks.isEmpty { ContentUnavailableView("No picks for this matchup", systemImage: "bolt") }
+            if picks.isEmpty { SlipEmptyState("No picks for this matchup", slipSymbol: "bolt") }
             ForEach(picks) { post in
                 FeedPostCard(post: post, discussion: { selectedPost = post.postID },
                     showAuthor: post.author.map { author in { selectedMember = author.username } },
@@ -552,16 +552,16 @@ struct GameCenterView: View {
                         ForEach(periods, id: \.self) { Text($0).tag($0) }
                     }
                 }
-                Toggle("Scoring plays", systemImage: "bolt.fill", isOn: $scoringOnly)
+                Toggle("Scoring plays", slipSymbol: "bolt.fill", isOn: $scoringOnly)
                     .toggleStyle(.button).font(.caption.weight(.semibold))
             }
         }
         if let requestedPlay, timeline.displayID(for: requestedPlay) == nil {
-            Label("This play is outside the available timeline.", systemImage: "clock")
+            Label("This play is outside the available timeline.", slipSymbol: "clock")
                 .font(.subheadline).foregroundStyle(.secondary)
         }
         if filtered.isEmpty {
-            ContentUnavailableView(entries.isEmpty ? "No play-by-play available" : "No plays match these filters", systemImage: "list.bullet")
+            SlipEmptyState(entries.isEmpty ? "No play-by-play available" : "No plays match these filters", slipSymbol: "list.bullet")
         }
         ForEach(GameTimeline.rows(filtered, keeping: targetPlay)) { row in
             Group {
@@ -591,7 +591,7 @@ struct GameCenterView: View {
             if let team, let logo = game.logo(for: team) {
                 ResearchArtwork(urls: [logo], fallback: "shield", pointSize: 17).frame(width: 17, height: 17)
             } else if let context = entry.context {
-                Image(systemName: context.glyph).font(.caption2).accessibilityHidden(true)
+                SlipSymbol(context.glyph).font(.caption2).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption.weight(.semibold))
@@ -603,7 +603,7 @@ struct GameCenterView: View {
             Spacer(minLength: 6)
             if let clock = entry.play.clock { Text(clock).font(.caption2.monospacedDigit()) }
             if entry.context == .penalty {
-                Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption2)
+                SlipSymbol(expanded ? "chevron.up" : "chevron.down").font(.caption2)
                     .accessibilityHidden(true)
             }
         }
@@ -631,9 +631,9 @@ struct GameCenterView: View {
             if let url = GameLink(sport: game.sport, id: game.id, play: entry.id).url {
                 ShareLink(item: url, subject: Text(title))
             }
-            Button("Discuss in Game Room", systemImage: "bubble.left") { discuss(entry.play) }
+            Button("Discuss in Game Room", systemImage: "bubble.left") { discuss(entry.play) }.slipNativeIcon("bubble.left")
             if api.userID != nil {
-                Button("React", systemImage: "face.smiling") { contextReaction = entry.play }
+                Button("React", systemImage: "face.smiling") { contextReaction = entry.play }.slipNativeIcon("face.smiling")
             }
         }
     }
@@ -699,13 +699,13 @@ struct GameCenterView: View {
                 }
             }
         }
-        if groups.isEmpty, data.teamStats?.isEmpty != false { ContentUnavailableView("Box score unavailable", systemImage: "tablecells") }
+        if groups.isEmpty, data.teamStats?.isEmpty != false { SlipEmptyState("Box score unavailable", slipSymbol: "tablecells") }
     }
 
     @ViewBuilder
     private func room(_ messages: [GameCenterData.Message]) -> some View {
         if messages.isEmpty {
-            ContentUnavailableView("Start the game conversation", systemImage: "bubble.left.and.bubble.right",
+            SlipEmptyState("Start the game conversation", slipSymbol: "bubble.left.and.bubble.right",
                 description: Text("Talk about the matchup or bring a play into the room."))
         }
         ForEach(messages) { note in
@@ -726,7 +726,7 @@ struct GameCenterView: View {
                     HStack(spacing: 5) {
                         Text(name).font(.subheadline.weight(.bold))
                         if note.sender?.isVerified == true {
-                            Image(systemName: "checkmark.seal.fill").font(.caption)
+                            SlipSymbol("checkmark.seal.fill").font(.caption)
                                 .foregroundStyle(slipPalette.accent).accessibilityLabel("Verified")
                         }
                         if let date = SidelineBoard.timestamp(note.createdAt) {

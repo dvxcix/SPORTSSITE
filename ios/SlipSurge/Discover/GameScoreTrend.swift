@@ -57,9 +57,9 @@ struct GameScoreTrend: View {
                 .chartXSelection(value: $highlighted)
                 .frame(height: 103)
                 HStack {
-                    Label(game.home.abbreviation + " lead", systemImage: "circle.fill").foregroundStyle(slipPalette.accent)
+                    Label(game.home.abbreviation + " lead", slipSymbol: "circle.fill").foregroundStyle(slipPalette.accent)
                     Spacer()
-                    Label(game.away.abbreviation + " lead", systemImage: "circle.fill").foregroundStyle(.blue)
+                    Label(game.away.abbreviation + " lead", slipSymbol: "circle.fill").foregroundStyle(.blue)
                 }
                 .font(.caption2.weight(.semibold))
             }

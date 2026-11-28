@@ -36,7 +36,7 @@ struct MemberAccountView: View {
                 accountSections(details)
             } else if unavailable {
                 ContentUnavailableView {
-                    Label("Account details unavailable", systemImage: "person.crop.circle.badge.exclamationmark")
+                    Label("Account details unavailable", slipSymbol: "person.crop.circle.badge.exclamationmark")
                 } actions: {
                     Button("Retry") { revision += 1 }
                 }
@@ -67,7 +67,7 @@ struct MemberAccountView: View {
                     HStack {
                         Text(details.displayName ?? details.username).font(.headline)
                         if details.verified == true {
-                            Image(systemName: "checkmark.seal.fill").accessibilityLabel("Verified")
+                            SlipSymbol("checkmark.seal.fill").accessibilityLabel("Verified")
                         }
                     }
                     Text("@\(details.username)").font(.subheadline).foregroundStyle(.secondary)
@@ -76,32 +76,32 @@ struct MemberAccountView: View {
             NavigationLink {
                 NativeSettings(account: account, userID: userID, section: .profile)
             } label: {
-                Label("Edit profile", systemImage: "person.crop.circle")
+                Label("Edit profile", slipSymbol: "person.crop.circle")
             }
             NavigationLink {
                 AccountFavoritesView(account: account, userID: userID)
             } label: {
-                Label("Favorites", systemImage: "star")
+                Label("Favorites", slipSymbol: "star")
             }
             NavigationLink {
                 NativeSettings(account: account, userID: userID, section: .privacy)
             } label: {
-                Label("Privacy", systemImage: "lock")
+                Label("Privacy", slipSymbol: "lock")
             }
             NavigationLink {
                 MutedAndBlockedView(api: .init(account: account, userID: userID))
             } label: {
-                Label("Muted and blocked", systemImage: "speaker.slash")
+                Label("Muted and blocked", slipSymbol: "speaker.slash")
             }
             NavigationLink {
                 ResearchPreferencesView(api: .init(account: account, userID: userID))
             } label: {
-                Label("Research preferences", systemImage: "slider.horizontal.3")
+                Label("Research preferences", slipSymbol: "slider.horizontal.3")
             }
             NavigationLink {
                 NativeSettings(account: account, userID: userID, section: .alerts)
             } label: {
-                Label("Alert preferences", systemImage: "bell.badge")
+                Label("Alert preferences", slipSymbol: "bell.badge")
             }
         }
         .listRowBackground(slipPalette.surface)
@@ -109,13 +109,13 @@ struct MemberAccountView: View {
         Section("Account") {
             NavigationLink {
                 AccountConnectionsView(api: .init(account: account, userID: userID))
-            } label: { Label("Connected accounts", systemImage: "link") }
+            } label: { Label("Connected accounts", slipSymbol: "link") }
             NavigationLink {
                 AccountSecurityView(account: account, userID: userID)
-            } label: { Label("Account security", systemImage: "lock.shield") }
+            } label: { Label("Account security", slipSymbol: "lock.shield") }
             NavigationLink {
                 AccountDataView(account: account, userID: userID, hasPaidPlan: ["basic", "advanced", "ultimate"].contains(details.membership.purchasedTier))
-            } label: { Label("Your data", systemImage: "archivebox") }
+            } label: { Label("Your data", slipSymbol: "archivebox") }
         }
         .listRowBackground(slipPalette.surface)
 
@@ -135,11 +135,11 @@ struct MemberAccountView: View {
             NavigationLink {
                 MembershipBillingView(account: account, userID: userID) { await load() }
             } label: {
-                Label("Manage membership", systemImage: "creditcard")
+                Label("Manage membership", slipSymbol: "creditcard")
             }
             NavigationLink {
                 CreatorMembershipsView(api: .init(client: .init(account: account, userID: userID)))
-            } label: { Label("Creator memberships", systemImage: "person.2") }
+            } label: { Label("Creator memberships", slipSymbol: "person.2") }
         }
         .listRowBackground(slipPalette.surface)
 
@@ -148,19 +148,19 @@ struct MemberAccountView: View {
                 NavigationLink {
                     AccountWorkspaceView(account: account, userID: userID, workspace: .studio)
                 } label: {
-                    Label("Creator Studio", systemImage: "person.crop.square")
+                    Label("Creator Studio", slipSymbol: "person.crop.square")
                 }
                 if details.role == "admin" {
                     NavigationLink {
                         AccountWorkspaceView(account: account, userID: userID, workspace: .admin)
                     } label: {
-                        Label("Admin", systemImage: "checkmark.shield")
+                        Label("Admin", slipSymbol: "checkmark.shield")
                     }
                 }
             } else {
                 NavigationLink {
                     CreatorStoreView(api: .init(account: account, userID: userID))
-                } label: { Label("Set up your storefront", systemImage: "storefront") }
+                } label: { Label("Set up your storefront", slipSymbol: "storefront") }
             }
         }
         .listRowBackground(slipPalette.surface)

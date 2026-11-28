@@ -129,7 +129,7 @@ struct AdminBrowserAutomationView: View {
         Section {
             let exceeded = alerts.proxyExceeded || alerts.browserExceeded
             Label(exceeded ? "Alert threshold exceeded" : "Usage is below the alert thresholds",
-                systemImage: exceeded ? "exclamationmark.triangle.fill" : "checkmark.shield")
+                slipSymbol: exceeded ? "exclamationmark.triangle.fill" : "checkmark.shield")
                 .foregroundStyle(exceeded ? Brand.signal(-1, for: scheme) : Brand.signal(1, for: scheme))
             LabeledContent("Proxy threshold", value: gigabytes(alerts.proxyBytes))
             LabeledContent("Browser threshold", value: hours(alerts.browserMinutes / 60))
@@ -189,7 +189,7 @@ struct AdminBrowserAutomationView: View {
 
     private func extractors(_ rows: [Snapshot.Usage.Extractor]) -> some View {
         Section {
-            if rows.isEmpty { ContentUnavailableView("No workflow metadata", systemImage: "gearshape.2") }
+            if rows.isEmpty { SlipEmptyState("No workflow metadata", slipSymbol: "gearshape.2") }
             ForEach(rows) { row in
                 DisclosureGroup {
                     LabeledContent("Per run", value: megabytes(row.proxyBytes / Double(max(1, row.sessions))))
@@ -222,7 +222,7 @@ struct AdminBrowserAutomationView: View {
                 (status.isEmpty || row.status == status) && (query.isEmpty ||
                     [row.workflow, row.region, row.idSuffix].contains { $0.localizedStandardContains(query) })
             }
-            if matches.isEmpty { ContentUnavailableView("No matching sessions", systemImage: "list.bullet.rectangle") }
+            if matches.isEmpty { SlipEmptyState("No matching sessions", slipSymbol: "list.bullet.rectangle") }
             ForEach(matches) { row in
                 DisclosureGroup {
                     LabeledContent("Session", value: "…" + row.idSuffix)
@@ -254,7 +254,7 @@ struct AdminBrowserAutomationView: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
         } icon: {
-            Image(systemName: glyph).foregroundStyle(slipPalette.accent)
+            SlipSymbol(glyph).foregroundStyle(slipPalette.accent)
         }
     }
 

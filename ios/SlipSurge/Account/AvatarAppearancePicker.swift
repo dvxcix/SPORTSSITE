@@ -80,7 +80,7 @@ struct AvatarAppearancePicker: View {
                                 }
                                 .overlay(alignment: .topTrailing) {
                                     if draft == option.id {
-                                        Image(systemName: "checkmark.circle.fill").font(.caption)
+                                        SlipSymbol("checkmark.circle.fill").font(.caption)
                                             .padding(5).foregroundStyle(slipPalette.accent).accessibilityHidden(true)
                                     }
                                 }
@@ -120,7 +120,7 @@ struct ProfileSportsbookLogo: View {
             if let art = Sportsbook.artwork(vendor) {
                 Image(art).resizable().scaledToFit()
             } else {
-                Image(systemName: "chart.bar.xaxis").resizable().scaledToFit().padding(4)
+                SlipSymbol("chart.bar.xaxis").resizable().scaledToFit().padding(4)
             }
         }
         .frame(width: size, height: size)

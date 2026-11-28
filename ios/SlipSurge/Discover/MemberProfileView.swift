@@ -181,10 +181,10 @@ struct MemberProfileView: View {
                             ResearchToolMessage(title: "\(tab.rawValue) couldn’t load", error: failedKey == fetchKey ? error : nil) { retry += 1 }
                         }
                     } else {
-                        ContentUnavailableView("Private account", systemImage: "lock", description: Text("Follow to see this member’s posts and picks."))
+                        SlipEmptyState("Private account", slipSymbol: "lock", description: Text("Follow to see this member’s posts and picks."))
                     }
                 } else if let response = error as? SlipSurgeHTTP.Status, response.code == 404 {
-                    ContentUnavailableView("Profile unavailable", systemImage: "person.crop.circle.badge.xmark")
+                    SlipEmptyState("Profile unavailable", slipSymbol: "person.crop.circle.badge.xmark")
                 } else {
                     ResearchToolMessage(title: "Profile couldn’t load", error: error, loadingLabel: "Loading profile") { retry += 1 }
                 }
@@ -207,10 +207,10 @@ struct MemberProfileView: View {
                             ShareLink(item: link) { Label("Share profile", systemImage: "square.and.arrow.up") }
                         }
                         if !profile.own, api.userID != nil {
-                            Button("Block @\(profile.username)", systemImage: "hand.raised", role: .destructive) { confirmBlock = true }
-                            Button("Report account", systemImage: "flag", role: .destructive) { reportProfile = true }
+                            Button("Block @\(profile.username)", systemImage: "hand.raised", role: .destructive) { confirmBlock = true }.slipNativeIcon("hand.raised")
+                            Button("Report account", systemImage: "flag", role: .destructive) { reportProfile = true }.slipNativeIcon("flag")
                         }
-                    }
+                    }.slipNativeIcon("ellipsis.circle")
                 }
             }
         }
@@ -242,19 +242,19 @@ struct MemberProfileView: View {
 
     private func creatorPanel(_ profile: Page.Profile, _ creator: Page.Profile.Creator) -> some View {
         ResearchToolCard(color: slipPalette.accent) {
-            Label("Join \(profile.name)", systemImage: "storefront").font(.headline)
+            Label("Join \(profile.name)", slipSymbol: "storefront").font(.headline)
         } content: {
             VStack(alignment: .leading, spacing: 10) {
                 NavigationLink {
                     CreatorDetailView(api: api, username: profile.username)
                 } label: {
-                    Label("View storefront", systemImage: "arrow.right")
+                    Label("View storefront", slipSymbol: "arrow.right")
                 }.buttonStyle(SlipSurgePrimaryButtonStyle())
                 if profile.own, let userID = api.userID {
                     NavigationLink {
                         AccountWorkspaceView(account: api.account, userID: userID, workspace: .studio)
                     } label: {
-                        Label("Creator Studio", systemImage: "sparkles").frame(minHeight: 36)
+                        Label("Creator Studio", slipSymbol: "sparkles").frame(minHeight: 36)
                     }.buttonStyle(.bordered)
                 }
                 ForEach(creator.offers) { offer in
@@ -262,7 +262,7 @@ struct MemberProfileView: View {
                         LinkedCreatorOfferView(api: .init(client: api), id: offer.id)
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "ticket").foregroundStyle(slipPalette.accent).accessibilityHidden(true)
+                            SlipSymbol("ticket").foregroundStyle(slipPalette.accent).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(offer.title).font(.subheadline.weight(.semibold))
                                 Text(offer.description ?? "Premium creator access on SlipSurge.")
@@ -295,7 +295,7 @@ struct MemberProfileView: View {
             ForEach(page.replies) { reply in
                 Button { selectedPost = reply.postId } label: {
                     ResearchToolCard(color: slipPalette.accent) {
-                        Label("Replied to \(reply.parentAuthor ?? "a post")", systemImage: "bubble.left.and.bubble.right")
+                        Label("Replied to \(reply.parentAuthor ?? "a post")", slipSymbol: "bubble.left.and.bubble.right")
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     } content: {
                         VStack(alignment: .leading, spacing: 8) {
@@ -313,13 +313,13 @@ struct MemberProfileView: View {
                     }
                 }.buttonStyle(SlipSurgePressStyle())
             }
-            if page.replies.isEmpty { ContentUnavailableView("No replies", systemImage: "bubble") }
+            if page.replies.isEmpty { SlipEmptyState("No replies", slipSymbol: "bubble") }
         } else if tab == .communities {
             ForEach(page.communities) { group in
                 communityLink(group, subtitle: group.memberRole?.capitalized ?? group.sport.map(LeagueArtwork.label) ?? "Community",
                     initialMember: page.profile.own)
             }
-            if page.communities.isEmpty { ContentUnavailableView("No visible communities", systemImage: "person.2") }
+            if page.communities.isEmpty { SlipEmptyState("No visible communities", slipSymbol: "person.2") }
         } else {
             ForEach(posts) { post in
                 FeedPostCard(post: post, discussion: { selectedPost = post.postID }, actionsAPI: feed, postChanged: { removed in
@@ -328,7 +328,7 @@ struct MemberProfileView: View {
                 })
                     .padding(12).background(slipPalette.surface, in: .rect(cornerRadius: 15))
             }
-            if posts.isEmpty { ContentUnavailableView("No \(tab == .all ? "posts" : tab.rawValue.lowercased())", systemImage: tab.glyph) }
+            if posts.isEmpty { SlipEmptyState("No \(tab == .all ? "posts" : tab.rawValue.lowercased())", slipSymbol: tab.glyph) }
             if let cursor {
                 if pagingError != nil {
                     ResearchToolMessage(title: "More activity couldn’t load", error: pagingError) { Task { await load(cursor: cursor) } }

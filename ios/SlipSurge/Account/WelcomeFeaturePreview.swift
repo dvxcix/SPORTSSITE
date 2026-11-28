@@ -99,7 +99,7 @@ struct WelcomeFeaturePreview: View {
                 Image("book-draftkings").resizable().scaledToFit().frame(width: 19, height: 19)
                 Text("Compare books").font(.caption.weight(.semibold))
                 Spacer()
-                Image(systemName: "arrow.up.right").font(.caption.weight(.bold)).foregroundStyle(accent)
+                SlipSymbol("arrow.up.right").font(.caption.weight(.bold)).foregroundStyle(accent)
             }
             .padding(.top, 4)
         }
@@ -120,7 +120,7 @@ struct WelcomeFeaturePreview: View {
                     .contentTransition(reduceMotion ? .identity : .numericText(countsDown: false))
                 team("DET", asset: "intro-nfl-det")
             }
-            Label("Field goal", systemImage: "arrow.up.right")
+            Label("Field goal", slipSymbol: "arrow.up.right")
                 .foregroundStyle(accent)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -162,8 +162,8 @@ struct WelcomeFeaturePreview: View {
     private var creators: some View {
         VStack(alignment: .leading, spacing: 12) {
             cardHeader("Creator Studio", glyph: "storefront.fill")
-            Label("Free groups and paid memberships", systemImage: "person.2.fill")
-            Label("Members-only picks", systemImage: "lock.doc")
+            Label("Free groups and paid memberships", slipSymbol: "person.2.fill")
+            Label("Members-only picks", slipSymbol: "lock.doc")
             Label {
                 Text("Discord roles")
             } icon: {
@@ -176,7 +176,7 @@ struct WelcomeFeaturePreview: View {
     }
 
     private func cardHeader(_ title: String, glyph: String) -> some View {
-        Label(title, systemImage: glyph)
+        Label(title, slipSymbol: glyph)
             .font(.caption.weight(.bold))
             .foregroundStyle(accent)
     }

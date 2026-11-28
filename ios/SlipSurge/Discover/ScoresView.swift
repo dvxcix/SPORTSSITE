@@ -111,7 +111,7 @@ struct ScoresView: View {
                             ResearchArtwork(urls: [logo], fallback: "sportscourt", pointSize: 18)
                                 .frame(width: 18, height: 18)
                         } else {
-                            Image(systemName: "sportscourt")
+                            SlipSymbol("sportscourt")
                         }
                         Text(sport.isEmpty ? "All sports" : LeagueArtwork.label(sport))
                     }
@@ -122,7 +122,7 @@ struct ScoresView: View {
                     if let scoreboard {
                         let visible = scoreboard.leagues.filter { (league.isEmpty || $0.id == league) && (!$0.games.isEmpty || !$0.available) }
                         if visible.isEmpty {
-                            ContentUnavailableView("No games scheduled", systemImage: "calendar", description: Text(SlateDate.label(date, year: true)))
+                            SlipEmptyState("No games scheduled", slipSymbol: "calendar", description: Text(SlateDate.label(date, year: true)))
                         }
                         ForEach(visible.sorted { $0.games.contains(where: \.live) && !$1.games.contains(where: \.live) }) { group in
                             leagueSection(group)
@@ -246,7 +246,7 @@ struct LiveGamesStrip: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     if !slate.isEmpty {
-                        Label(hasFreshLive ? "Live now" : "Games today", systemImage: hasFreshLive ? "dot.radiowaves.left.and.right" : "list.number")
+                        Label(hasFreshLive ? "Live now" : "Games today", slipSymbol: hasFreshLive ? "dot.radiowaves.left.and.right" : "list.number")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(slipPalette.text)
                             .accessibilityAddTraits(.isHeader)
@@ -257,13 +257,13 @@ struct LiveGamesStrip: View {
                     } label: {
                         HStack(spacing: 5) {
                             if slate.isEmpty {
-                                Image(systemName: "list.number").accessibilityHidden(true)
+                                SlipSymbol("list.number").accessibilityHidden(true)
                                 Text("Scores").font(.subheadline.weight(.semibold))
                                 Spacer()
                             } else {
                                 Text("All scores").font(.footnote.weight(.semibold))
                             }
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                            SlipSymbol("chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
                         }
                         .frame(minHeight: 44)
                         .contentShape(.rect)
@@ -321,7 +321,7 @@ private struct MatchScoreTile: View {
                 }
                 MatchStatusLabel(label: match.delayed ? "Score delayed" : match.label, live: match.live && !match.delayed)
                 Spacer(minLength: 2)
-                Image(systemName: "chevron.right").font(.caption2.bold()).foregroundStyle(.secondary).accessibilityHidden(true)
+                SlipSymbol("chevron.right").font(.caption2.bold()).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             team(match.away)
             team(match.home)
@@ -392,7 +392,7 @@ struct GameLinkLabel: View {
                 .frame(width: 22, height: 22)
             Text(link.play == nil ? "Open game" : "View play").font(.subheadline.weight(.semibold))
             Spacer(minLength: 6)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
+            SlipSymbol("chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
         }
         .padding(.horizontal, 10).frame(minHeight: 44)
         .foregroundStyle(slipPalette.accent)

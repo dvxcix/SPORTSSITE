@@ -85,13 +85,13 @@ struct FeedThreadView: View {
                     .padding(14).background(slipPalette.surface, in: .rect(cornerRadius: 16))
             }
             if let notice {
-                Label(notice, systemImage: "exclamationmark.circle").font(.footnote)
+                Label(notice, slipSymbol: "exclamationmark.circle").font(.footnote)
             }
             if let thread {
                 commentList(thread.comments)
             } else if unavailable {
                 ContentUnavailableView {
-                    Label("Post couldn’t load", systemImage: "bubble")
+                    Label("Post couldn’t load", slipSymbol: "bubble")
                 } actions: {
                     Button("Retry") { Task { await load() } }
                 }
@@ -109,7 +109,7 @@ struct FeedThreadView: View {
                     Text(editing == nil ? "Replying to \(target.author?.displayName ?? target.author?.username ?? "a member")" : "Editing your comment")
                         .font(.caption.weight(.medium))
                     Spacer()
-                    Button("Cancel", systemImage: "xmark") {
+                    Button("Cancel", slipSymbol: "xmark") {
                         replyTo = nil
                         editing = nil
                         comment = ""
@@ -123,17 +123,17 @@ struct FeedThreadView: View {
                     Button("GIF", systemImage: "play.rectangle") {
                         composerFocused = false
                         attachment = .gif
-                    }
+                    }.slipNativeIcon("play.rectangle")
                     Button("Emoji", systemImage: "face.smiling") {
                         composerFocused = false
                         attachment = .emoji
-                    }
+                    }.slipNativeIcon("face.smiling")
                 } label: {
                     Image(systemName: "plus").font(.body.weight(.semibold))
                         .frame(width: 44, height: 46)
                         .background(slipPalette.surface, in: .circle)
                         .contentShape(.rect)
-                }
+                }.slipNativeIcon("plus")
                 .accessibilityLabel("Add to reply")
                 .disabled(pending)
                 HStack(alignment: .bottom, spacing: 0) {
@@ -149,7 +149,7 @@ struct FeedThreadView: View {
                         Button {
                             composerFocused = false
                         } label: {
-                            Image(systemName: "keyboard.chevron.compact.down")
+                            SlipSymbol("keyboard.chevron.compact.down")
                                 .foregroundStyle(.secondary).frame(width: 44, height: 46).contentShape(.rect)
                         }
                         .buttonStyle(SlipSurgePressStyle())
@@ -236,7 +236,7 @@ struct FeedThreadView: View {
                     Button {
                         action(.init(kind: "comment-reaction", enabled: !item.liked, id: item.id.uuidString.lowercased()))
                     } label: {
-                        Label((item.reactionCount ?? 0).formatted(), systemImage: item.liked ? "heart.fill" : "heart")
+                        Label((item.reactionCount ?? 0).formatted(), slipSymbol: item.liked ? "heart.fill" : "heart")
                     }
                     .accessibilityLabel(item.liked ? "Remove like" : "Like comment")
                     Button("Reply") {
@@ -246,14 +246,14 @@ struct FeedThreadView: View {
                     }
                     Spacer()
                     if api.userID == item.authorId {
-                        Menu("Comment options", systemImage: "ellipsis") {
+                        Menu("Comment options", slipSymbol: "ellipsis") {
                             Button("Edit", systemImage: "pencil") {
                                 replyTo = nil
                                 editing = item
                                 comment = item.text
                                 composerFocused = true
-                            }
-                            Button("Delete", systemImage: "trash", role: .destructive) { deleted = item }
+                            }.slipNativeIcon("pencil")
+                            Button("Delete", systemImage: "trash", role: .destructive) { deleted = item }.slipNativeIcon("trash")
                         }
                         .labelStyle(.iconOnly)
                     }

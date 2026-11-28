@@ -68,7 +68,7 @@ struct CourtCrossMarketView: View {
                     options: [.init(id: "", title: "All books")] + books.map(ResearchArtworkPicker.Option.sportsbook), selection: $book)
                 TextField("Find a player", text: $search).textFieldStyle(.roundedBorder).autocorrectionDisabled()
                 if payload.stale {
-                    Label("Last saved observation", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+                    Label("Last saved observation", slipSymbol: "clock").font(.caption).foregroundStyle(.secondary)
                 }
                 if let observed = payload.latestAt.flatMap(SidelineBoard.timestamp) {
                     Text(observed.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
@@ -85,7 +85,7 @@ struct CourtCrossMarketView: View {
     private func cross(_ entries: [Snapshot.Cross]) -> some View {
         let roster = Dictionary(board.players.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let rows = entries.filter { matches($0.book, player: roster[$0.playerId]) }
-        if rows.isEmpty { ContentUnavailableView("No opposing moves for these filters", systemImage: "arrow.left.arrow.right") }
+        if rows.isEmpty { SlipEmptyState("No opposing moves for these filters", slipSymbol: "arrow.left.arrow.right") }
         LazyVStack(spacing: 9) {
             ForEach(rows) { row in
                 if let player = roster[row.playerId] {
@@ -105,7 +105,7 @@ struct CourtCrossMarketView: View {
     private func ladders(_ entries: [Snapshot.Ladder]) -> some View {
         let roster = Dictionary(board.players.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let rows = entries.filter { $0.gameId == board.game.id && matches($0.book, player: roster[$0.playerId]) }
-        if rows.isEmpty { ContentUnavailableView("No saved milestone movement", systemImage: "chart.line.uptrend.xyaxis") }
+        if rows.isEmpty { SlipEmptyState("No saved milestone movement", slipSymbol: "chart.line.uptrend.xyaxis") }
         LazyVStack(spacing: 9) {
             ForEach(rows) { row in
                 if let player = roster[row.playerId] {

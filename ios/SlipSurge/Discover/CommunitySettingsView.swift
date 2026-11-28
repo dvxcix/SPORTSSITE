@@ -14,7 +14,7 @@ struct CommunitySettingsView: View {
                 if settings.owner {
                     NavigationLink {
                         CommunityOverviewEditor(api: api, initial: settings) { await load() }
-                    } label: { Label("Overview and rules", systemImage: "square.and.pencil") }
+                    } label: { Label("Overview and rules", slipSymbol: "square.and.pencil") }
                     .listRowBackground(slipPalette.surface)
                     NavigationLink {
                         CommunityDiscordSetupView(api: .init(account: api.account, userID: api.userID, groupID: api.groupID))
@@ -26,19 +26,19 @@ struct CommunitySettingsView: View {
                 if settings.channelManagement {
                     NavigationLink {
                         CommunityChannelManager(api: api, initial: settings)
-                    } label: { Label("Manage channels", systemImage: "number") }
+                    } label: { Label("Manage channels", slipSymbol: "number") }
                     .listRowBackground(slipPalette.surface)
                 }
                 if settings.roleManagement {
                     NavigationLink {
                         CommunityRoleList(api: api, initial: settings)
-                    } label: { Label("Roles and permissions", systemImage: "checkmark.shield") }
+                    } label: { Label("Roles and permissions", slipSymbol: "checkmark.shield") }
                     .listRowBackground(slipPalette.surface)
                 }
                 if settings.memberManagement || settings.invite {
                     NavigationLink {
                         CommunityMembersManager(api: api, initial: settings)
-                    } label: { Label("Members and invitations", systemImage: "person.2") }
+                    } label: { Label("Members and invitations", slipSymbol: "person.2") }
                     .listRowBackground(slipPalette.surface)
                 }
             } else {

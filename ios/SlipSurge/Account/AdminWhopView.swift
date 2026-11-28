@@ -184,8 +184,8 @@ struct AdminWhopView: View {
                 check("Account verified", connection.platform.verified && connection.platform.accountMatches)
                 check("Capabilities available", connection.platform.canReadCapabilities)
                 check("Creator event delivery", connection.platform.deliveryReady)
-                Button("Check connection", systemImage: "arrow.clockwise") { revision += 1 }
-                Button(connection.platform.deliveryReady ? "Test creator events" : "Connect creator events", systemImage: "waveform.path") {
+                Button("Check connection", slipSymbol: "arrow.clockwise") { revision += 1 }
+                Button(connection.platform.deliveryReady ? "Test creator events" : "Connect creator events", slipSymbol: "waveform.path") {
                     confirmDelivery = true
                 }.disabled(sending || !connection.platform.accountMatches)
             }
@@ -207,7 +207,7 @@ struct AdminWhopView: View {
         Section("Billing verification") {
             TextField("Account ID", text: $target).textInputAutocapitalization(.never).autocorrectionDisabled()
             TextField("Expected plan ID", text: $plan).textInputAutocapitalization(.never).autocorrectionDisabled()
-            Button("Check membership", systemImage: "checkmark.shield") { Task { await inspect() } }
+            Button("Check membership", slipSymbol: "checkmark.shield") { Task { await inspect() } }
                 .disabled(sending || UUID(uuidString: target.trimmingCharacters(in: .whitespacesAndNewlines)) == nil || !plan.hasPrefix("plan_"))
             if sending { ProgressView("Checking membership") }
             if let feedback { Text(feedback).font(.subheadline) }
@@ -223,7 +223,7 @@ struct AdminWhopView: View {
 
     private func check(_ text: String, _ available: Bool) -> some View {
         LabeledContent(text) {
-            Label(available ? "Ready" : "Needs attention", systemImage: available ? "checkmark.circle.fill" : "exclamationmark.circle")
+            Label(available ? "Ready" : "Needs attention", slipSymbol: available ? "checkmark.circle.fill" : "exclamationmark.circle")
                 .foregroundStyle(available ? Brand.signal(1, for: scheme) : .orange)
         }
     }

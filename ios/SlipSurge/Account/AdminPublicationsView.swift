@@ -65,7 +65,7 @@ struct AdminPublicationsView: View {
     var body: some View {
         List {
             if let entries {
-                if entries.isEmpty { ContentUnavailableView("No \(kind.rawValue) to review", systemImage: kind.image) }
+                if entries.isEmpty { SlipEmptyState("No \(kind.rawValue) to review", slipSymbol: kind.image) }
                 ForEach(entries) { entry in row(entry) }
             } else {
                 ResearchToolMessage(title: "Publications couldn’t load", error: issue) { revision += 1 }
@@ -93,7 +93,7 @@ struct AdminPublicationsView: View {
             Group {
                 if let artwork = entry.artwork { ResearchArtwork(urls: [artwork], fallback: kind.image) }
                 else if let emoji = entry.emoji { Text(emoji).font(.title2) }
-                else { Image(systemName: kind.image).foregroundStyle(slipPalette.accent) }
+                else { SlipSymbol(kind.image).foregroundStyle(slipPalette.accent) }
             }
             .frame(width: 40, height: 40)
             .background(slipPalette.accent.opacity(0.12), in: .rect(cornerRadius: 9))
@@ -102,7 +102,7 @@ struct AdminPublicationsView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 4) {
                     Text(entry.label).font(.subheadline.bold())
-                    if entry.isVerified == true { Image(systemName: "checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
+                    if entry.isVerified == true { SlipSymbol("checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
                 }
                 if let person = entry.person, let name = person.displayName ?? person.username { Text(name).font(.caption).foregroundStyle(.secondary) }
                 let published = entry.isPublished ?? (entry.status == "published")
@@ -121,13 +121,13 @@ struct AdminPublicationsView: View {
                 }
             }
             Spacer(minLength: 0)
-            Menu("Publication actions", systemImage: "ellipsis") {
+            Menu("Publication actions", slipSymbol: "ellipsis") {
                 if kind == .pages {
                     Button(entry.isVerified == true ? "Remove verification" : "Verify page", systemImage: "checkmark.seal") {
                         Task { await mutate(entry, delete: false) }
-                    }
+                    }.slipNativeIcon("checkmark.seal")
                 }
-                Button("Delete", systemImage: "trash", role: .destructive) { removing = entry }
+                Button("Delete", systemImage: "trash", role: .destructive) { removing = entry }.slipNativeIcon("trash")
             }
             .labelStyle(.iconOnly).disabled(pending.contains(entry.id))
         }

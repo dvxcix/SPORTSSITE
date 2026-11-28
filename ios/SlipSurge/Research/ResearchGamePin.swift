@@ -24,20 +24,20 @@ struct ResearchGamePin: View {
         if current != nil || pin != nil {
             Menu {
                 if let pin {
-                    Button("Open \(pin.label)", systemImage: "arrow.up.forward") { open(pin) }
-                    Button("Remove pinned matchup", systemImage: "pin.slash") { storage = Data() }
+                    Button("Open \(pin.label)", systemImage: "arrow.up.forward") { open(pin) }.slipNativeIcon("arrow.up.forward")
+                    Button("Remove pinned matchup", systemImage: "pin.slash") { storage = Data() }.slipNativeIcon("pin.slash")
                 }
                 if let current, !isPinned {
                     Button(pin == nil ? "Pin \(current.label)" : "Replace pin with \(current.label)", systemImage: "pin") {
                         if let encoded = try? JSONEncoder().encode(current) { storage = encoded }
-                    }
+                    }.slipNativeIcon("pin")
                 }
             } label: {
                 Label(pin.map { "Pinned matchup, \($0.label)" } ?? "Pin matchup", systemImage: pin == nil ? "pin" : "pin.fill")
                     .labelStyle(.iconOnly)
                     .font(.subheadline.weight(.semibold))
                     .frame(minWidth: 32, minHeight: 32)
-            }
+            }.slipNativeIcon(pin == nil ? "pin" : "pin.fill")
             .buttonStyle(.bordered)
         }
     }

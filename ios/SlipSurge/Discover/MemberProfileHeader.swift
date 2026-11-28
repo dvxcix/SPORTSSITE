@@ -20,7 +20,7 @@ struct MemberProfileHeader: View {
                 HStack(spacing: 7) {
                     Text(profile.name).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
                     if profile.verified == true {
-                        Image(systemName: "checkmark.seal.fill").font(.subheadline)
+                        SlipSymbol("checkmark.seal.fill").font(.subheadline)
                             .foregroundStyle(slipPalette == .color ? Color(rgb: 0x86B9FF) : accent)
                             .accessibilityLabel("Verified member")
                     }
@@ -160,7 +160,7 @@ struct MemberProfileHeader: View {
                         Button(action: details) { linkIcon(link) }.buttonStyle(SlipSurgePressStyle())
                     }
                 }
-                Button("Profile details", systemImage: "info.circle", action: details).labelStyle(.iconOnly)
+                Button("Profile details", slipSymbol: "info.circle", action: details).labelStyle(.iconOnly)
                     .font(.system(size: 17, weight: .medium)).frame(minWidth: 44, minHeight: 44)
                     .buttonStyle(SlipSurgePressStyle())
             }

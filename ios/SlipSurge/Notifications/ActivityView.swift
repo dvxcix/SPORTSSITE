@@ -58,16 +58,16 @@ struct ActivityView: View {
                     .listRowBackground(slipPalette.surface)
             case .ready:
                 if refreshFailed {
-                    Button("Couldn’t refresh activity. Retry", systemImage: "arrow.clockwise") { revision += 1 }
+                    Button("Couldn’t refresh activity. Retry", systemImage: "arrow.clockwise") { revision += 1 }.slipNativeIcon("arrow.clockwise")
                         .listRowBackground(slipPalette.surface)
                 }
                 activityRows
             case .denied:
-                ContentUnavailableView("Notification access required", systemImage: "lock")
+                SlipEmptyState("Notification access required", slipSymbol: "lock")
                     .listRowBackground(slipPalette.surface)
             case .unavailable:
                 ContentUnavailableView {
-                    Label("Notifications unavailable", systemImage: "bell.slash")
+                    Label("Notifications unavailable", systemImage: "bell.slash").slipNativeIcon("bell.slash")
                 } actions: {
                     Button("Retry") { revision += 1 }
                 }
@@ -106,12 +106,12 @@ struct ActivityView: View {
                         Button("Mark all visible read", systemImage: "checkmark.circle") {
                             let ids = visibleUnreadIDs
                             Task { await mutate { try await api.markRead(ids) } }
-                        }
+                        }.slipNativeIcon("checkmark.circle")
                         .disabled(visibleUnreadIDs.isEmpty)
-                        Button("Clear all notifications", systemImage: "trash", role: .destructive) { showClear = true }
+                        Button("Clear all notifications", systemImage: "trash", role: .destructive) { showClear = true }.slipNativeIcon("trash")
                     } label: {
                         Label("Actions", systemImage: "ellipsis.circle")
-                    }
+                    }.slipNativeIcon("ellipsis.circle")
                     .disabled(busy)
                 }
             }
@@ -137,7 +137,7 @@ struct ActivityView: View {
         .listRowBackground(Color.clear)
 
         if filtered.isEmpty {
-            ContentUnavailableView("No notifications", systemImage: "bell")
+            SlipEmptyState("No notifications", slipSymbol: "bell")
                 .listRowBackground(slipPalette.surface)
         }
         let grouped = Dictionary(grouping: filtered, by: period)
@@ -156,7 +156,7 @@ struct ActivityView: View {
                             if !row.read {
                                 Button("Mark as read", systemImage: "checkmark") {
                                     Task { await mutate { try await api.markRead([row.id]) } }
-                                }
+                                }.slipNativeIcon("checkmark")
                                 .tint(slipPalette.accent)
                                 .disabled(busy)
                             }

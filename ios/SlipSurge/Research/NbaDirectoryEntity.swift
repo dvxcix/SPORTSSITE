@@ -123,7 +123,7 @@ struct NbaDirectoryEntityView: View {
                         } else if let entity, let team = entity.team {
                             teamProfile(team, entity: entity)
                         } else if let status = error as? SlipSurgeHTTP.Status, status.code == 404 {
-                            ContentUnavailableView(game == nil ? "NBA profile unavailable" : "Matchup research unavailable", systemImage: "basketball")
+                            SlipEmptyState(game == nil ? "NBA profile unavailable" : "Matchup research unavailable", slipSymbol: "basketball")
                         } else {
                             ResearchToolMessage(title: "NBA profile couldn’t load", error: error) { revision += 1 }
                         }
@@ -155,7 +155,7 @@ struct NbaDirectoryEntityView: View {
                 }.buttonStyle(SlipSurgePressStyle())
             }
         } else {
-            ContentUnavailableView("Player unavailable in this matchup", systemImage: "person.crop.circle.badge.questionmark")
+            SlipEmptyState("Player unavailable in this matchup", slipSymbol: "person.crop.circle.badge.questionmark")
         }
     }
 
@@ -263,7 +263,7 @@ struct NbaDirectoryEntityView: View {
                                 if let position = player.position { Text(position).font(.caption).foregroundStyle(.secondary) }
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                            SlipSymbol("chevron.right").font(.caption).foregroundStyle(.secondary)
                         }.padding(11).background(slipPalette.surface, in: .rect(cornerRadius: 13))
                     }
                 }
@@ -314,7 +314,7 @@ struct NbaDirectoryEntityView: View {
     }
 
     private func entityButton(_ label: String, path: String, icon: String) -> some View {
-        entityLink(path) { Label(label, systemImage: icon) }.buttonStyle(.bordered)
+        entityLink(path) { Label(label, slipSymbol: icon) }.buttonStyle(.bordered)
     }
 
     @ViewBuilder private func entityLink<Label: View>(_ path: String, @ViewBuilder label: () -> Label) -> some View {

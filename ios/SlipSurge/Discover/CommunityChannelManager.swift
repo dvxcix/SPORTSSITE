@@ -25,14 +25,14 @@ struct CommunityChannelManager: View {
                         Text(channel.id == state.group.channelId ? "Primary channel" : (channel.channelKind ?? "text").capitalized)
                             .font(.footnote).foregroundStyle(.secondary)
                     }
-                }.buttonStyle(.plain)
+                }.slipNativeIcon("number").buttonStyle(.plain)
                 .swipeActions(allowsFullSwipe: false) {
                     if channel.id != state.group.channelId {
-                        Button("Delete", systemImage: "trash", role: .destructive) { removing = channel }
+                        Button("Delete", systemImage: "trash", role: .destructive) { removing = channel }.slipNativeIcon("trash")
                     }
                 }
             }.listRowBackground(slipPalette.surface)
-            if state.channels.isEmpty { ContentUnavailableView("No channels", systemImage: "number") }
+            if state.channels.isEmpty { SlipEmptyState("No channels", slipSymbol: "number") }
             if let problem { Text(problem).foregroundStyle(.red) }
         }
         .scrollContentBackground(.hidden)
@@ -40,7 +40,7 @@ struct CommunityChannelManager: View {
         .foregroundStyle(slipPalette.text)
         .navigationTitle("Manage channels")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("New channel", systemImage: "plus") { editor = Item(channel: nil) } }
+        .toolbar { Button("New channel", systemImage: "plus") { editor = Item(channel: nil) }.slipNativeIcon("plus") }
         .refreshable { await reload() }
         .sheet(item: $editor) { item in
             ChannelEditor(api: api, channel: item.channel) { await reload() }

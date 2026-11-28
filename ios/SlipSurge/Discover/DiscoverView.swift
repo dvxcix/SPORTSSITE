@@ -83,7 +83,7 @@ struct DiscoverView: View {
                 ToolbarItem(placement: .primaryAction) {
                     NavigationLink {
                         NativeSearchView(api: .init(viewer: api))
-                    } label: { Label("Search", systemImage: "magnifyingglass") }
+                    } label: { Label("Search", systemImage: "magnifyingglass") }.slipNativeIcon("magnifyingglass")
                     .tint(slipPalette == .color ? Color(rgb: 0xBBD2E9) : slipPalette.accent)
                 }
             }
@@ -241,7 +241,7 @@ struct DiscoverView: View {
                 .background(slipPalette.accent.opacity(0.15), in: .rect(cornerRadius: 12))
             Text("Live Scores").font(.title3.weight(.bold))
             Spacer()
-            Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            SlipSymbol("chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         }
         .foregroundStyle(slipPalette.text)
         .padding(13)
@@ -318,7 +318,7 @@ struct DiscoverView: View {
         }
         if joinedOnly, joined.isEmpty {
             ContentUnavailableView {
-                Label("No joined communities", systemImage: "person.2")
+                Label("No joined communities", slipSymbol: "person.2")
             } actions: {
                 Button { yours = false } label: {
                     Text("Browse communities").foregroundStyle(scheme == .dark ? .black : .white)
@@ -326,7 +326,7 @@ struct DiscoverView: View {
                 .buttonStyle(.borderedProminent)
             }
         } else if groups.isEmpty {
-            ContentUnavailableView("No communities found", systemImage: "person.2")
+            SlipEmptyState("No communities found", slipSymbol: "person.2")
         }
         if joinedOnly, !groups.isEmpty {
             Text("Your communities").font(.headline).accessibilityAddTraits(.isHeader)
@@ -385,7 +385,7 @@ struct DiscoverView: View {
                 }
             }
             Spacer(minLength: 4)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+            SlipSymbol("chevron.right").font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary).accessibilityHidden(true)
         }
         .padding(11)
@@ -400,7 +400,7 @@ struct DiscoverView: View {
                 && matchesText([creator.title, creator.username, creator.bio, creator.storefront?.bio] + creator.tags.map(Optional.some))
         }
         if people.isEmpty {
-            ContentUnavailableView("No creators found", systemImage: "person.crop.square")
+            SlipEmptyState("No creators found", slipSymbol: "person.crop.square")
         }
         LazyVStack(spacing: 9) {
             ForEach(people) { creator in

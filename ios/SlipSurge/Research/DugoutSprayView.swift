@@ -45,12 +45,12 @@ struct DugoutSprayView: View {
                 if let slate, slate.date == key {
                     if let selectedGame, !slate.games.contains(where: { $0.id == selectedGame }) {
                         gameRail(slate, selected: selectedGame)
-                        ContentUnavailableView("Matchup unavailable on this slate", systemImage: "calendar")
+                        SlipEmptyState("Matchup unavailable on this slate", slipSymbol: "calendar")
                     } else if let game = slate.games.first(where: { $0.id == selectedGame }) ?? slate.games.first {
                         gameRail(slate, selected: game.id)
                         chart(slate, game: game)
                     } else {
-                        ContentUnavailableView("No games on this date", systemImage: "calendar")
+                        SlipEmptyState("No games on this date", slipSymbol: "calendar")
                     }
                 } else {
                     ResearchToolMessage(title: "Spray Charts couldn’t load", error: failure) { revision += 1 }
@@ -140,7 +140,7 @@ struct DugoutSprayView: View {
                             Button {
                                 selectedContact = event.id
                             } label: {
-                                Label("\(event.batterName) · \(event.resultTitle)", systemImage: "baseball")
+                                Label("\(event.batterName) · \(event.resultTitle)", slipSymbol: "baseball")
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             }
                             .buttonStyle(SlipSurgePressStyle())
@@ -157,7 +157,7 @@ struct DugoutSprayView: View {
     private func filters(_ game: DugoutSpraySlate.Game, events: [DugoutSpraySlate.Event]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Button(selectedPlayers.map { "\($0.count) batters" } ?? "All batters", systemImage: "person.2") {
+                Button(selectedPlayers.map { "\($0.count) batters" } ?? "All batters", slipSymbol: "person.2") {
                     choosingPlayers = true
                 }
                 .buttonStyle(.bordered)
@@ -207,7 +207,7 @@ struct DugoutSprayView: View {
                                 subtitle: "\(team.code) · \(grouped[batter.batterId]?.count ?? 0) batted balls",
                                 portraits: [batter.headshot], teamLogo: team.logo, primary: team.color, secondary: team.secondaryColor)
                             Spacer()
-                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            SlipSymbol(selected ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(selected ? slipPalette.accent : .secondary)
                                 .accessibilityHidden(true)
                         }
@@ -258,10 +258,10 @@ struct DugoutSprayView: View {
     private func shareTools(_ slate: DugoutSpraySlate, game: DugoutSpraySlate.Game, events: [DugoutSpraySlate.Event],
         active: DugoutSpraySlate.Event?) -> some View {
         if let link = shareURL(date: slate.date, game: game.id) {
-            ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered)
-            Button("Copy link", systemImage: "link") { UIPasteboard.general.url = link }.buttonStyle(.bordered)
+            ShareLink(item: link) { Label("Share", slipSymbol: "square.and.arrow.up") }.buttonStyle(.bordered)
+            Button("Copy link", slipSymbol: "link") { UIPasteboard.general.url = link }.buttonStyle(.bordered)
         }
-        Button("Export PNG", systemImage: "photo") { exportChart(game, events: events, active: active) }
+        Button("Export PNG", slipSymbol: "photo") { exportChart(game, events: events, active: active) }
             .buttonStyle(.bordered)
             .disabled(events.isEmpty)
     }

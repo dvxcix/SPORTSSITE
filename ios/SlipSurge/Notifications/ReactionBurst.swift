@@ -16,11 +16,11 @@ private struct ReactionBurstEffect: ViewModifier {
             if !reduceMotion {
                 ZStack {
                     NativeReactionArtwork(symbol: burst?.symbol ?? "", size: 30)
-                    Image(systemName: "sparkle")
+                    SlipSymbol("sparkle")
                         .font(.caption.weight(.heavy))
                         .foregroundStyle(slipPalette.accent)
                         .offset(x: -17, y: 11)
-                    Image(systemName: "sparkle")
+                    SlipSymbol("sparkle")
                         .font(.caption2)
                         .foregroundStyle(slipPalette.accent)
                         .offset(x: 16, y: -9)

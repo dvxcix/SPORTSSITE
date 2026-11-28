@@ -286,7 +286,7 @@ struct CourtAvailability: View {
             HStack(spacing: 7) {
                 CourtPlayerIdentity(player: player)
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                SlipSymbol("chevron.right").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             if let injury = player.injury {
                 Text(injury.status).font(.subheadline.bold())
@@ -300,7 +300,7 @@ struct CourtAvailability: View {
                 Text("No injury listed").font(.caption).foregroundStyle(.secondary)
             }
             if board.starters?.contains(player.id) == true {
-                Label("Confirmed starter", systemImage: "checkmark.circle.fill")
+                Label("Confirmed starter", slipSymbol: "checkmark.circle.fill")
                     .font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
             }
             if player.draftYear != nil, player.draftYear == board.game.season {

@@ -31,7 +31,7 @@ struct FeedPostCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let reposter = post.repostedBy {
-                Label("\(reposter) reposted", systemImage: "arrow.2.squarepath")
+                Label("\(reposter) reposted", systemImage: "arrow.2.squarepath").slipNativeIcon("arrow.2.squarepath")
                     .font(.caption).foregroundStyle(.secondary)
             }
             HStack(alignment: .top) {
@@ -50,7 +50,7 @@ struct FeedPostCard: View {
             if post.spoiler && !revealed {
                 Button("Reveal spoiler", systemImage: "eye.slash") {
                     withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) { revealed = true }
-                }
+                }.slipNativeIcon("eye.slash")
             } else {
                 postBody
                     .transition(.opacity)
@@ -76,7 +76,7 @@ struct FeedPostCard: View {
                     HStack(spacing: 5) {
                         Text(author.displayName ?? author.username).font(.subheadline.weight(.semibold))
                         if author.verified == true {
-                            Image(systemName: "checkmark.seal.fill")
+                            SlipSymbol("checkmark.seal.fill")
                                 .accessibilityLabel("Verified")
                         }
                     }
@@ -199,7 +199,7 @@ struct FeedPostCard: View {
                 Button {
                     showingQuickReactions = true
                 } label: {
-                    Image(systemName: "face.smiling")
+                    SlipSymbol("face.smiling")
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
@@ -216,7 +216,7 @@ struct FeedPostCard: View {
             }
             if post.shareable, let url = URL(string: "https://\(SlipSurgeHTTP.site)/posts/\(post.postID.uuidString.lowercased())") {
                 ShareLink(item: url) {
-                    Image(systemName: "square.and.arrow.up").frame(minWidth: 44, minHeight: 44)
+                    SlipSymbol("square.and.arrow.up").frame(minWidth: 44, minHeight: 44)
                         .contentShape(.rect)
                 }.accessibilityLabel("Share post")
             }
@@ -241,7 +241,7 @@ struct FeedPostCard: View {
                 .foregroundStyle(liked ? Color(rgb: scheme == .dark ? 0xFF6C8C : 0xC22B5A) : .secondary)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
-            }
+            }.slipNativeIcon(liked ? "heart.fill" : "heart")
             .buttonStyle(SlipSurgePressStyle())
             .accessibilityLabel(liked ? "Unlike post" : "Like post")
             .accessibilityValue("\(count) likes")
@@ -251,7 +251,7 @@ struct FeedPostCard: View {
                 ForEach(Self.quickReactions, id: \.self) { symbol in
                     Button("\(reactions.selected.contains(symbol) ? "Remove" : "React") \(symbol)") { react(symbol) }
                 }
-                Button("All reactions", systemImage: "face.smiling") { showingEmoji = true }
+                Button("All reactions", systemImage: "face.smiling") { showingEmoji = true }.slipNativeIcon("face.smiling")
             }
             .sensoryFeedback(.impact(weight: .light), trigger: heartPulse)
         } else {
@@ -284,7 +284,7 @@ struct FeedPostCard: View {
             .buttonStyle(SlipSurgePressStyle())
             .accessibilityLabel("\(reactions.selected.contains(symbol) ? "Remove reaction" : "React") \(symbol)")
         }
-        Button("All reactions", systemImage: "plus.circle") {
+        Button("All reactions", slipSymbol: "plus.circle") {
             expandReactions = true
             showingQuickReactions = false
         }
@@ -294,7 +294,7 @@ struct FeedPostCard: View {
     private func actionButton(_ label: String, icon: String, value: Int? = nil, active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
-                Image(systemName: icon)
+                SlipSymbol(icon)
                 if let value, value > 0 { Text(value.formatted(.number.notation(.compactName))).monospacedDigit() }
             }
             .foregroundStyle(active ? slipPalette.accent : .secondary)
@@ -325,7 +325,7 @@ struct FeedPostCard: View {
                             Text(percent.formatted(.percent.precision(.fractionLength(0)))).font(.caption.weight(.bold))
                         }
                         if post.pollVote == index {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(slipPalette.accent)
+                            SlipSymbol("checkmark.circle.fill").foregroundStyle(slipPalette.accent)
                         }
                     }
                     .padding(10)
@@ -357,7 +357,7 @@ struct FeedPostCard: View {
 
     private func count(_ label: String, icon: String, value: Int) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: icon)
+            SlipSymbol(icon)
             if value > 0 { Text(value.formatted(.number.notation(.compactName))).monospacedDigit() }
         }
         .frame(minWidth: 44, minHeight: 44)
@@ -385,7 +385,7 @@ struct FeedMedia: View {
                 VideoPlayer(player: player).aspectRatio(16 / 9, contentMode: .fit)
                     .onDisappear { player.pause() }
             } else {
-                Button("Load video", systemImage: "play.rectangle") { player = AVPlayer(url: url) }
+                Button("Load video", slipSymbol: "play.rectangle") { player = AVPlayer(url: url) }
             }
         } else {
             PostArtwork(url: url, label: "Post image", maxHeight: 360)

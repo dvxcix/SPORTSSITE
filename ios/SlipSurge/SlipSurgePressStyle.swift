@@ -13,6 +13,7 @@ struct SlipSurgePrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .slipFilledControlIcon()
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(enabled ? Color(rgb: 0x14220C) : slipPalette.text)
             .padding(.horizontal, 13)

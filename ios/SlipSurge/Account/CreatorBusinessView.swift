@@ -47,16 +47,16 @@ struct CreatorBusinessView: View {
                 if !coverage.isEmpty { Text(coverage.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary) }
                 NavigationLink {
                     CreatorStoreView(api: api).onDisappear { revision += 1 }
-                } label: { Label("Edit store & tags", systemImage: "pencil") }.buttonStyle(.borderedProminent)
+                } label: { Label("Edit store & tags", slipSymbol: "pencil") }.buttonStyle(.borderedProminent).slipFilledControlIcon()
                 if published, let username = page.username, let link = URL(string: "https://\(SlipSurgeHTTP.site)/creators/\(username)") {
-                    ShareLink(item: link) { Label("Share storefront", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered)
+                    ShareLink(item: link) { Label("Share storefront", slipSymbol: "square.and.arrow.up") }.buttonStyle(.bordered)
                     NavigationLink {
                         CreatorDetailView(api: viewer, username: username)
-                    } label: { Label("View storefront", systemImage: "storefront") }.buttonStyle(.bordered)
+                    } label: { Label("View storefront", slipSymbol: "storefront") }.buttonStyle(.bordered)
                 }
                 NavigationLink {
                     DiscoverView(api: viewer, opensDestination: .constant(.creators))
-                } label: { Label("Browse creators", systemImage: "safari") }.buttonStyle(.bordered)
+                } label: { Label("Browse creators", slipSymbol: "safari") }.buttonStyle(.bordered)
             }
         }
     }
@@ -67,16 +67,16 @@ struct CreatorBusinessView: View {
         } content: {
             NavigationLink {
                 CreatorStoreView(api: api)
-            } label: { Label("Edit public storefront", systemImage: "storefront") }.buttonStyle(.bordered)
+            } label: { Label("Edit public storefront", slipSymbol: "storefront") }.buttonStyle(.bordered)
             NavigationLink {
                 NativeSettings(account: api.account, userID: api.userID, section: .profile)
-            } label: { Label("Edit public profile", systemImage: "person.crop.circle") }.buttonStyle(.bordered)
+            } label: { Label("Edit public profile", slipSymbol: "person.crop.circle") }.buttonStyle(.bordered)
             NavigationLink {
                 AccountConnectionsView(api: .init(account: api.account, userID: api.userID))
-            } label: { Label("Whop & Discord connections", systemImage: "link") }.buttonStyle(.bordered)
+            } label: { Label("Whop & Discord connections", slipSymbol: "link") }.buttonStyle(.bordered)
             NavigationLink {
                 CreatorWalletView(api: .init(account: api.account, userID: api.userID))
-            } label: { Label("Balance & payouts", systemImage: "wallet.bifold") }.buttonStyle(.bordered)
+            } label: { Label("Balance & payouts", slipSymbol: "wallet.bifold") }.buttonStyle(.bordered)
         }
     }
 

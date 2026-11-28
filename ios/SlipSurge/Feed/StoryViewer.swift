@@ -123,8 +123,8 @@ struct StoryViewer: View {
             }.buttonStyle(.plain)
             Spacer(minLength: 1)
             if story.mine {
-                Menu("Story options", systemImage: "ellipsis") {
-                    Button("Remove story", systemImage: "trash", role: .destructive) { confirmingRemove = true }
+                Menu("Story options", slipSymbol: "ellipsis") {
+                    Button("Remove story", systemImage: "trash", role: .destructive) { confirmingRemove = true }.slipNativeIcon("trash")
                 }.labelStyle(.iconOnly).disabled(removing)
             }
             viewerButton(paused ? "Play story" : "Pause story", icon: paused ? "play.fill" : "pause.fill") { paused.toggle() }
@@ -144,7 +144,7 @@ struct StoryViewer: View {
     }
 
     private func viewerButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(title, systemImage: icon, action: action).labelStyle(.iconOnly)
+        Button(title, slipSymbol: icon, action: action).labelStyle(.iconOnly)
             .font(.subheadline.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
             .background(.black.opacity(0.38), in: Circle()).buttonStyle(SlipSurgePressStyle())
     }
@@ -153,7 +153,7 @@ struct StoryViewer: View {
     private func media(_ story: FeedStory, size: CGSize) -> some View {
         if mediaFailed {
             ContentUnavailableView {
-                Label(story.video ? "Video unavailable" : "Photo unavailable", systemImage: "photo")
+                Label(story.video ? "Video unavailable" : "Photo unavailable", slipSymbol: "photo")
             } actions: { Button("Retry") { retry += 1 }.buttonStyle(.bordered) }
             .foregroundStyle(.white)
         } else if let url = story.artwork {

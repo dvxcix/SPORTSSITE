@@ -43,7 +43,7 @@ struct CourtPlayerComparison: View {
         NavigationStack {
             ScrollView {
                 if expired || (expiry.map { $0 <= .now } ?? false) {
-                    ContentUnavailableView("Refresh the game board", systemImage: "clock.arrow.circlepath",
+                    SlipEmptyState("Refresh the game board", slipSymbol: "clock.arrow.circlepath",
                         description: Text("The previous observation has expired."))
                 } else if size.isAccessibilitySize {
                     VStack(spacing: 12) {

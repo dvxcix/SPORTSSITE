@@ -145,8 +145,8 @@ struct AccountWorkspaceView: View {
                     if workspace == .studio {
                         NavigationLink {
                             CreatorStoreView(api: .init(account: account, userID: userID))
-                        } label: { Label("Set up your storefront", systemImage: "storefront") }.buttonStyle(.borderedProminent)
-                    } else { ContentUnavailableView("Workspace access required", systemImage: "lock") }
+                        } label: { Label("Set up your storefront", systemImage: "storefront") }.slipNativeIcon("storefront").buttonStyle(.borderedProminent)
+                    } else { SlipEmptyState("Workspace access required", slipSymbol: "lock") }
                 } else {
                     ResearchToolMessage(title: "Workspace couldn’t load", error: error) { retry += 1 }
                 }
@@ -202,33 +202,33 @@ struct AccountWorkspaceView: View {
                 .init(label: "Communities", text: count(studio.groups.count)),
             ])
             if let state = studio.paymentStatus {
-                Label(pretty(state), systemImage: "creditcard").font(.subheadline)
+                Label(pretty(state), slipSymbol: "creditcard").font(.subheadline)
             }
             NavigationLink {
                 CreatorStoreView(api: .init(account: account, userID: userID))
-            } label: { Label("Storefront", systemImage: "storefront") }
+            } label: { Label("Storefront", slipSymbol: "storefront") }
             .buttonStyle(.bordered)
             NavigationLink {
                 CreatorAnalyticsView(api: .init(account: account, userID: userID))
-            } label: { Label("Analytics", systemImage: "chart.bar.xaxis") }
+            } label: { Label("Analytics", slipSymbol: "chart.bar.xaxis") }
                 .buttonStyle(.bordered)
             NavigationLink {
                 CreatorBusinessView(api: .init(account: account, userID: userID), section: .promotion)
-            } label: { Label("Promotion", systemImage: "megaphone") }
+            } label: { Label("Promotion", slipSymbol: "megaphone") }
                 .buttonStyle(.bordered)
             NavigationLink {
                 CreatorWalletView(api: .init(account: account, userID: userID))
-            } label: { Label("Balance & payouts", systemImage: "wallet.bifold") }
+            } label: { Label("Balance & payouts", slipSymbol: "wallet.bifold") }
             .buttonStyle(.bordered)
             ResearchToolRail(title: "Creator Studio", choices: StudioTab.allCases, selection: $studioTab, label: \.rawValue, glyph: \.glyph, compact: true)
             switch studioTab {
             case .offers:
-                Button("New product", systemImage: "plus") { newOffer = true }.buttonStyle(.borderedProminent)
+                Button("New product", slipSymbol: "plus") { newOffer = true }.buttonStyle(.borderedProminent).slipFilledControlIcon()
                 NavigationLink {
                     CreatorMembersView(account: account, userID: userID)
-                } label: { Label("View members", systemImage: "person.2") }
+                } label: { Label("View members", slipSymbol: "person.2") }
                 .buttonStyle(.bordered)
-                if studio.offers.isEmpty { ContentUnavailableView("No membership offers", systemImage: "creditcard") }
+                if studio.offers.isEmpty { SlipEmptyState("No membership offers", slipSymbol: "creditcard") }
                 if let offerProblem { Text(offerProblem).font(.subheadline).foregroundStyle(.red) }
                 ForEach(studio.offers) { offer in
                     ResearchToolCard(color: slipPalette.accent) {
@@ -241,21 +241,21 @@ struct AccountWorkspaceView: View {
                         if let group = studio.groups.first(where: { $0.creatorProductId == offer.id }) {
                             NavigationLink {
                                 CommunitySettingsView(api: .init(account: account, userID: userID, groupID: group.id))
-                            } label: { Label(group.name, systemImage: "person.2") }.buttonStyle(.bordered)
+                            } label: { Label(group.name, slipSymbol: "person.2") }.buttonStyle(.bordered)
                         } else if offer.providerReady == true, ["draft", "active"].contains(offer.status) {
-                            Button("Connect community", systemImage: "plus.circle") { newCommunity = .init(offer: offer.id) }
+                            Button("Connect community", slipSymbol: "plus.circle") { newCommunity = .init(offer: offer.id) }
                                 .buttonStyle(.bordered)
                         }
                         if ["active", "paused", "draft"].contains(offer.status) {
-                            Button(offer.status == "active" ? "Pause offer" : "Publish offer", systemImage: offer.status == "active" ? "pause.circle" : "arrow.up.circle") {
+                            Button(offer.status == "active" ? "Pause offer" : "Publish offer", slipSymbol: offer.status == "active" ? "pause.circle" : "arrow.up.circle") {
                                 changingOffer = offer
                             }.buttonStyle(.bordered).disabled(offerBusy)
                         }
                     }
                 }
             case .groups:
-                Button("New community", systemImage: "plus.circle") { newCommunity = .init(offer: nil) }.buttonStyle(.borderedProminent)
-                if studio.groups.isEmpty { ContentUnavailableView("No communities", systemImage: "person.2") }
+                Button("New community", slipSymbol: "plus.circle") { newCommunity = .init(offer: nil) }.buttonStyle(.borderedProminent).slipFilledControlIcon()
+                if studio.groups.isEmpty { SlipEmptyState("No communities", slipSymbol: "person.2") }
                 ForEach(studio.groups) { group in
                     NavigationLink {
                         CommunitySettingsView(api: .init(account: account, userID: userID, groupID: group.id))
@@ -266,25 +266,25 @@ struct AccountWorkspaceView: View {
                     }.buttonStyle(SlipSurgePressStyle())
                 }
             case .drafts:
-                Button("New scheduled post", systemImage: "square.and.pencil") { editing = Editor(post: nil) }
-                    .buttonStyle(.borderedProminent).disabled(changingSchedule)
+                Button("New scheduled post", slipSymbol: "square.and.pencil") { editing = Editor(post: nil) }
+                    .buttonStyle(.borderedProminent).slipFilledControlIcon().disabled(changingSchedule)
                 if let scheduleProblem { Text(scheduleProblem).font(.subheadline).foregroundStyle(.red) }
-                if studio.drafts.isEmpty { ContentUnavailableView("No drafts or scheduled posts", systemImage: "calendar") }
+                if studio.drafts.isEmpty { SlipEmptyState("No drafts or scheduled posts", slipSymbol: "calendar") }
                 ForEach(studio.drafts) { draft in
                     ResearchToolCard(color: slipPalette.accent) {
                         HStack {
                             Text(pretty(draft.status)).font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
                             Spacer()
-                            Menu("Scheduled post actions", systemImage: "ellipsis") {
-                                Button("Edit", systemImage: "pencil") { editing = Editor(post: draft) }
+                            Menu("Scheduled post actions", slipSymbol: "ellipsis") {
+                                Button("Edit", systemImage: "pencil") { editing = Editor(post: draft) }.slipNativeIcon("pencil")
                                 if draft.status == "scheduled" {
                                     Button("Cancel scheduled post", systemImage: "calendar.badge.minus", role: .destructive) {
                                         removing = Removal(post: draft, isDelete: false)
-                                    }
+                                    }.slipNativeIcon("calendar.badge.minus")
                                 } else {
                                     Button("Delete draft", systemImage: "trash", role: .destructive) {
                                         removing = Removal(post: draft, isDelete: true)
-                                    }
+                                    }.slipNativeIcon("trash")
                                 }
                             }.labelStyle(.iconOnly).disabled(changingSchedule || draft.updatedAt == nil)
                         }
@@ -331,76 +331,76 @@ struct AccountWorkspaceView: View {
                         } label: {
                             LabeledContent {
                                 Text(count(admin.queues[queue.rawValue] ?? nil)).monospacedDigit()
-                            } label: { Label(queue.title, systemImage: queue.icon) }
+                            } label: { Label(queue.title, slipSymbol: queue.icon) }
                         }.buttonStyle(.plain)
                     }
                     ForEach([("webhooks", "Webhook failures"), ("delivery", "Delivery failures")], id: \.0) { key, label in
                         LabeledContent(label, value: count(admin.queues[key] ?? nil))
                     }
                     NavigationLink { AdminEmojiStudio(viewer: .init(account: account, userID: userID)) } label: {
-                        Label("Custom emoji", systemImage: "face.smiling")
+                        Label("Custom emoji", slipSymbol: "face.smiling")
                     }
                     NavigationLink { AdminSocialContent(viewer: .init(account: account, userID: userID), kind: .posts) } label: {
-                        Label("Manage posts", systemImage: "text.bubble")
+                        Label("Manage posts", slipSymbol: "text.bubble")
                     }
                     NavigationLink { AdminSocialContent(viewer: .init(account: account, userID: userID), kind: .stories) } label: {
-                        Label("Manage stories", systemImage: "circle.dashed.inset.filled")
+                        Label("Manage stories", slipSymbol: "circle.dashed.inset.filled")
                     }
                     NavigationLink { AdminOperationsView(viewer: .init(account: account, userID: userID), mode: .groups) } label: {
-                        Label("Manage communities", systemImage: "person.3")
+                        Label("Manage communities", slipSymbol: "person.3")
                     }
                     NavigationLink { AdminMatrixMarketplaceView(api: .init(account: account, userID: userID)) } label: {
-                        Label("Matrix Marketplace", systemImage: "square.grid.3x3")
+                        Label("Matrix Marketplace", slipSymbol: "square.grid.3x3")
                     }
                     NavigationLink { AdminCreatorBusinessView(api: .init(viewer: .init(account: account, userID: userID))) } label: {
-                        Label("Creator operations", systemImage: "storefront")
+                        Label("Creator operations", slipSymbol: "storefront")
                     }
                 }
             } else if adminTab == .members {
                 NavigationLink {
                     AdminMembersView(api: .init(account: account, userID: userID))
                 } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Manage members", systemImage: "person.2") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Manage members", slipSymbol: "person.2") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminBadgeStudio(viewer: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Badge studio", systemImage: "rosette") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Badge studio", slipSymbol: "rosette") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminNflAccessView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("NFL early access", systemImage: "football") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("NFL early access", slipSymbol: "football") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminRecentSignInsView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Recent sign-ins", systemImage: "clock.badge.checkmark") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Recent sign-ins", slipSymbol: "clock.badge.checkmark") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
             } else if adminTab == .settings {
                 NavigationLink { AdminDesignSystemView() } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Design system", systemImage: "swatchpalette") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Design system", slipSymbol: "swatchpalette") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 ForEach(AdminPlatformSettingsView.Page.allCases) { page in
                     NavigationLink { AdminPlatformSettingsView(api: .init(account: account, userID: userID), page: page) } label: {
-                        ResearchToolCard(color: slipPalette.accent) { Label(page.title, systemImage: page.icon) } content: {}
+                        ResearchToolCard(color: slipPalette.accent) { Label(page.title, slipSymbol: page.icon) } content: {}
                     }.buttonStyle(SlipSurgePressStyle())
                 }
                 NavigationLink {
                     AdminFeatureRollouts(account: account, userID: userID)
                 } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Feature rollouts", systemImage: "switch.2") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Feature rollouts", slipSymbol: "switch.2") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink {
                     AdminAnnouncementsView(account: account, userID: userID)
                 } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Announcements", systemImage: "megaphone") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Announcements", slipSymbol: "megaphone") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminOperationsView(viewer: .init(account: account, userID: userID), mode: .audit) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Audit log", systemImage: "list.bullet.rectangle") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Audit log", slipSymbol: "list.bullet.rectangle") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminOperationsView(viewer: .init(account: account, userID: userID), mode: .notifications) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Notification history", systemImage: "bell") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Notification history", slipSymbol: "bell") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminSocialPlatformsView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Social platforms", systemImage: "at") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Social platforms", slipSymbol: "at") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminEmailOperationsView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Email operations", systemImage: "envelope.badge.shield.half.filled") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Email operations", slipSymbol: "envelope.badge.shield.half.filled") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminWhopView(api: .init(account: account, userID: userID)) } label: {
                     ResearchToolCard(color: Color(rgb: 0xFA4616)) {
@@ -413,25 +413,25 @@ struct AccountWorkspaceView: View {
                 }.buttonStyle(SlipSurgePressStyle())
             } else {
                 NavigationLink { AdminPipelineHealthView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Pipeline health", systemImage: "waveform.path") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Pipeline health", slipSymbol: "waveform.path") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminExperienceAuditView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Experience audit", systemImage: "checklist") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Experience audit", slipSymbol: "checklist") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminMlbArchiveView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("MLB archive", systemImage: "archivebox") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("MLB archive", slipSymbol: "archivebox") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminMatrixBacktestView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Matrix backtest", systemImage: "chart.line.uptrend.xyaxis") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Matrix backtest", slipSymbol: "chart.line.uptrend.xyaxis") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminHrIntelligenceView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("HR Intelligence", systemImage: "scope") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("HR Intelligence", slipSymbol: "scope") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminContactRecapView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Daily Contact Recap", systemImage: "film.stack") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Daily Contact Recap", slipSymbol: "film.stack") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminBrowserAutomationView(api: .init(account: account, userID: userID)) } label: {
-                    ResearchToolCard(color: slipPalette.accent) { Label("Browser automation", systemImage: "cloud") } content: {}
+                    ResearchToolCard(color: slipPalette.accent) { Label("Browser automation", slipSymbol: "cloud") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminDiscordView(api: .init(viewer: .init(account: account, userID: userID))) } label: {
                     ResearchToolCard(color: Color(rgb: 0x5865F2)) {
@@ -445,7 +445,7 @@ struct AccountWorkspaceView: View {
                     ResearchToolCard(color: slipPalette.accent) {
                         Text(pipeline.label).font(.headline)
                     } content: {
-                        Label(pretty(pipeline.status), systemImage: pipeline.status == "succeeded" ? "checkmark.circle" : "waveform")
+                        Label(pretty(pipeline.status), slipSymbol: pipeline.status == "succeeded" ? "checkmark.circle" : "waveform")
                             .font(.subheadline.weight(.medium))
                         if let date = pipeline.at.flatMap(SidelineBoard.timestamp) {
                             Text(date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)

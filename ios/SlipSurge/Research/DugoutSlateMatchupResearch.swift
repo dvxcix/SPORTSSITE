@@ -53,7 +53,7 @@ struct DugoutSlateMatchupResearch: View {
         Group {
             if let starterFailure {
                 if let status = starterFailure as? SlipSurgeHTTP.Status, status.code == 403 {
-                    ContentUnavailableView("Basic access required for pitch research", systemImage: "lock")
+                    SlipEmptyState("Basic access required for pitch research", slipSymbol: "lock")
                 } else {
                     ResearchToolMessage(title: "Starter sample couldn’t load", error: starterFailure) { revision += 1 }
                 }
@@ -110,7 +110,7 @@ struct DugoutSlateMatchupResearch: View {
             } else {
                 Text("No recorded pitches in this window").foregroundStyle(.secondary)
             }
-            Label(sample.archive.label, systemImage: sample.archive.live ? "dot.radiowaves.left.and.right" : "clock")
+            Label(sample.archive.label, slipSymbol: sample.archive.live ? "dot.radiowaves.left.and.right" : "clock")
                 .font(.caption).foregroundStyle(.secondary)
         }
         if !byPitch.isEmpty {
@@ -189,7 +189,7 @@ struct DugoutSlateMatchupResearch: View {
                         Button {
                             if !pinned.insert(code).inserted { pinned.remove(code) }
                         } label: {
-                            Image(systemName: pinned.contains(code) ? "pin.fill" : "pin").frame(width: 39, height: 44)
+                            SlipSymbol(pinned.contains(code) ? "pin.fill" : "pin").frame(width: 39, height: 44)
                         }
                         .buttonStyle(SlipSurgePressStyle())
                         .accessibilityLabel(pinned.contains(code) ? "Unpin \(matchup.pitch(code).label)" : "Pin \(matchup.pitch(code).label)")
@@ -252,7 +252,7 @@ struct DugoutSlateMatchupResearch: View {
                             DugoutWorkspaceSpray(name: batter.name, matchup: matchup, rows: rows).id(batter.id)
                         }
                     } else if failedBatters.contains(batter.id) {
-                        Button("Retry pitch sample", systemImage: "arrow.clockwise") {
+                        Button("Retry pitch sample", slipSymbol: "arrow.clockwise") {
                             failedBatters.remove(batter.id)
                             Task {
                                 let result = await Self.loadBatter(api, date: date, mode: mode, game: game, side: side, id: batter.id)
@@ -314,7 +314,7 @@ struct DugoutSlateMatchupResearch: View {
             Toggle("Ascending", isOn: ascending)
         } label: {
             Label("Sort", systemImage: "arrow.up.arrow.down").font(.subheadline.weight(.semibold))
-        }
+        }.slipNativeIcon("arrow.up.arrow.down")
     }
 
     private func compare(_ a: DugoutPitchLine?, _ b: DugoutPitchLine?, field: String, ascending: Bool, name: (String, String)) -> Bool {

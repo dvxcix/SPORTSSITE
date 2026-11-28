@@ -130,7 +130,7 @@ struct NflDirectoryEntityView: View {
                 } else if let entity, let team = entity.team {
                     teamContent(team, roster: entity.roster ?? [])
                 } else if let status = error as? SlipSurgeHTTP.Status, status.code == 404 {
-                    ContentUnavailableView("NFL profile unavailable", systemImage: "football")
+                    SlipEmptyState("NFL profile unavailable", slipSymbol: "football")
                 } else {
                     ResearchToolMessage(title: "NFL profile couldn’t load", error: error) { revision += 1 }
                 }
@@ -150,7 +150,7 @@ struct NflDirectoryEntityView: View {
         banner(title: player.displayName, detail: facts.joined(separator: " · "), portrait: player.headshot, logo: entity.team?.teamLogoEspn, colors: palette)
         HStack {
             if let team = entity.team, let url = siteURL("/nfl/teams/\(team.teamAbbr)") {
-                Button("View team", systemImage: "shield") { openURL(url) }.buttonStyle(.bordered)
+                Button("View team", slipSymbol: "shield") { openURL(url) }.buttonStyle(.bordered)
             }
             if let member = api.userID {
                 NativeEntityFavorite(account: api.account, userID: member, target: .player(.init(mlb_id: nil,
@@ -222,7 +222,7 @@ struct NflDirectoryEntityView: View {
                 }
             }
         } else {
-            ContentUnavailableView("No game logs available", systemImage: "chart.bar")
+            SlipEmptyState("No game logs available", slipSymbol: "chart.bar")
         }
     }
 
@@ -243,7 +243,7 @@ struct NflDirectoryEntityView: View {
         let receiving = (entity.ngsReceiving ?? []).filter { $0.week > 0 }
         let rushing = (entity.ngsRushing ?? []).filter { $0.week > 0 }
         if passing.isEmpty && receiving.isEmpty && rushing.isEmpty {
-            ContentUnavailableView("No tracking observations", systemImage: "waveform")
+            SlipEmptyState("No tracking observations", slipSymbol: "waveform")
         }
         trackingRows("Passing", rows: passing) { [
             .init(label: "Time to throw", text: ResearchFormat.decimal($0.avgTimeToThrow, suffix: " s")),
@@ -303,7 +303,7 @@ struct NflDirectoryEntityView: View {
             .background(slipPalette.surface, in: .rect(cornerRadius: 12))
         let players = roster.filter { rosterQuery.isEmpty || $0.displayName.localizedStandardContains(rosterQuery) || $0.position?.localizedStandardContains(rosterQuery) == true }
         let groups = Dictionary(grouping: players) { $0.positionGroup ?? $0.position ?? "Players" }
-        if players.isEmpty { ContentUnavailableView("No matching players", systemImage: "person.2") }
+        if players.isEmpty { SlipEmptyState("No matching players", slipSymbol: "person.2") }
         ForEach(groups.keys.sorted(), id: \.self) { group in
             Text(group).font(.headline).foregroundStyle(.secondary)
             LazyVStack(spacing: 8) {
@@ -319,7 +319,7 @@ struct NflDirectoryEntityView: View {
                                         .font(.subheadline).foregroundStyle(.secondary)
                                 }
                                 Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                SlipSymbol("chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                             }.padding(11).background(slipPalette.surface, in: .rect(cornerRadius: 13))
                         }.buttonStyle(SlipSurgePressStyle())
                     }

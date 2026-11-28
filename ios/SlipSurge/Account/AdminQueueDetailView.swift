@@ -46,12 +46,12 @@ struct AdminQueueDetailView: View {
                 if let id = entry.linkedPostId {
                     NavigationLink {
                         FeedThreadView(api: .init(account: account, userID: userID), id: id)
-                    } label: { Label("Open post", systemImage: "bubble.left") }
+                    } label: { Label("Open post", slipSymbol: "bubble.left") }
                 }
                 if let username = entry.linkedUsername {
                     NavigationLink {
                         MemberProfileView(api: .init(account: account, userID: userID), target: username)
-                    } label: { Label("Open reported profile", systemImage: "person.crop.circle") }
+                    } label: { Label("Open reported profile", slipSymbol: "person.crop.circle") }
                 }
             }.listRowBackground(slipPalette.surface)
             Section(queue == .reports ? "Reporter" : "Member") {
@@ -137,7 +137,7 @@ private struct DecisionForm: View {
                     TextField("Resolution note", text: $note, axis: .vertical).lineLimit(5...10)
                     if schedulesDeletion { DatePicker("Schedule for", selection: $date, in: Date.now...) }
                 }.listRowBackground(slipPalette.surface)
-                if let issue { Label(issue, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
+                if let issue { Label(issue, systemImage: "exclamationmark.circle").slipNativeIcon("exclamationmark.circle").foregroundStyle(.red) }
             }
             .scrollContentBackground(.hidden)
             .background(slipPalette.background)

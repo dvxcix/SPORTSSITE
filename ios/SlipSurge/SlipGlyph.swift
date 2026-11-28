@@ -35,21 +35,27 @@ struct SlipGlyphView: View {
     var size: CGFloat? = nil
     var filled = false
     @Environment(\.slipPalette) private var palette
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.slipFilledControlIcon) private var usesControlForeground
     @ScaledMetric(relativeTo: .body) private var labelSize = 17.0
 
     var body: some View {
         let extent = size ?? labelSize
         let image = SlipGlyph.image(name, filled: filled)
         Group {
-            if palette == .color, let artwork = Self.artwork[name] {
+            if palette == .color, !usesControlForeground, let artwork = Self.artwork[name] {
                 Text(artwork).font(.system(size: extent * 0.93)).fixedSize()
+            } else if palette == .color, !usesControlForeground, SlipGlyph(rawValue: name) == nil {
+                if size != nil { SlipSymbol(name).resizable().scaledToFit() }
+                else { SlipSymbol(name) }
             } else if size != nil {
-                image.resizable().scaledToFit().symbolRenderingMode(palette == .color ? .multicolor : .monochrome)
+                image.resizable().scaledToFit().symbolRenderingMode(.monochrome)
             } else {
-                image.symbolRenderingMode(palette == .color ? .multicolor : .monochrome)
+                image.symbolRenderingMode(.monochrome)
             }
         }
         .frame(width: size, height: size)
+        .opacity(palette == .color && !isEnabled ? 0.62 : 1)
         .accessibilityHidden(true)
     }
 
@@ -80,6 +86,10 @@ struct SlipGlyphView: View {
         "person.badge.plus": "👋", "heart": "❤️", "cross.case.fill": "🩹", "chart.line.uptrend.xyaxis": "📈",
         "arrow.left.arrow.right": "🔁", "arrow.2.squarepath": "🔁", "at": "📣", "checkmark.seal": "✅",
         "hand.raised.fill": "✋", "person.crop.square": "🪪", "chart.bar.xaxis": "📊",
-        "magnifyingglass": "🔍", "whistle": "📣", "camera": "📷", "paperplane.fill": "✈️"
+        "magnifyingglass": "🔍", "whistle": "📣", "camera": "📷", "paperplane.fill": "✉️",
+        "trash": "🗑️", "briefcase": "💼", "banknote": "💵", "creditcard": "💳", "wallet.bifold": "👛",
+        "gift": "🎁", "crown": "👑", "medal": "🏅", "flame.fill": "🔥", "bolt.fill": "⚡️",
+        "book.closed": "📕", "folder": "📁", "archivebox": "🗃️", "shippingbox": "📦", "pencil": "✏️",
+        "doc.text": "📄", "newspaper": "📰", "party.popper": "🎉", "bell.badge": "🔔", "calendar.badge.clock": "🗓️"
     ]
 }

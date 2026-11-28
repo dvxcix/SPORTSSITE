@@ -102,7 +102,7 @@ struct GamePlayReactions: View {
 
     private func reactionTotal(_ count: Int) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: "face.smiling")
+            SlipSymbol("face.smiling")
             if count > 0 {
                 Text(count, format: .number).font(.caption.weight(.semibold)).monospacedDigit()
                     .contentTransition(reduceMotion ? .identity : .numericText())

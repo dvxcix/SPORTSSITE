@@ -80,7 +80,7 @@ struct NativeMarketplaceView: View {
                 DugoutMatrixMarketplace(api: matrices, author: target.author, opensListing: target.listing) {}
             }
         } else if allowedMLB == false {
-            ContentUnavailableView("MLB Matrices unavailable", systemImage: "lock")
+            SlipEmptyState("MLB Matrices unavailable", slipSymbol: "lock")
         } else {
             ProgressView("Checking marketplace access").frame(maxHeight: .infinity)
         }
