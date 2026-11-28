@@ -19,3 +19,13 @@ Two changes follow build 22 for Internal QA. Each review row has a visible Remov
 Build 22 passed all four image-to-review cases on Devin’s iPad. The user’s FanDuel image produced eight legs and the official DraftKings image produced three. Both cases passed at 756 × 1158 and 375 × 724 points, including sportsbook selection, opening a source leg for editing and keeping Add to draft disabled until review. The historical DraftKings image required a deliberate current-market replacement during further QA. Its original markets did not enter the composer as current picks.
 
 The follow-up also preserves the numeric line on milestone cards and shows it in the confirmation step. Build 23 was archived from `23ab074c04589731c0365d3d65b868879188bf86`, verified with production APNs signing and uploaded Internal Only. Apple processing and physical rechecks were pending at this checkpoint.
+
+## Build 23 follow-up and current device state
+
+Apple marked [TestFlight 1.0 (23)](https://appstoreconnect.apple.com/teams/40a0b662-001a-43d7-991f-cd0b5ac05f4a/apps/6839724521/testflight/ios/cf5e43d9-f87d-43c7-8263-90ee30cdb211) Testing for SlipSurge Internal QA. Devin’s iPad installed it through TestFlight. Device inventory confirmed `com.slipsurge.ios` 1.0 (23).
+
+On the iPad, the actual captured FanDuel +450 screenshot matched Andrei Iosivas anytime touchdown against production at +430. At 756 × 1158 and 375 × 728 points, QA opened the comparison, confirmed the current quote, added it to a draft, reopened it, and changed the exact market to the 2+ touchdown line priced at +5500. Both tests verified the edited composer card, an enabled Post button and no image attachment. They closed the QA drafts without posting. The screenshots stayed outside Git.
+
+The signed production call independently rejected the +450 as stale with HTTP 409. Rendering the rejection during an iPad Post attempt after a quote moves inside an already-open draft remains a separate device check. The watched prices held steady, so there was no such on-device submission in this pass. No production deploy or database change was required.
+
+A final full-screen device check verified the visible Remove control, the disabled Add to draft action once the last leg was removed, and rescanning the same saved slip. SlipSurge was left open on that real quote’s review screen for the owner.
