@@ -44,7 +44,10 @@ struct ResearchArtworkPicker: View {
             HStack(spacing: 7) {
                 if let selected { artwork(selected, size: 22) }
                 Text(selected?.title ?? title).font(.subheadline.weight(.semibold))
-                SlipSymbol("chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                SlipSymbol("chevron.down").font(.caption2.weight(.bold))
+                    .rotationEffect(.degrees(shown && !reduceMotion ? 180 : 0))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: shown)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -70,7 +73,7 @@ struct ResearchArtworkPicker: View {
                     }
                     ForEach(matches) { option in
                         Button {
-                            withAnimation(reduceMotion ? nil : .snappy(duration: 0.22)) { selection = option.id }
+                            selection = option.id
                             shown = false
                         } label: {
                             HStack(spacing: 13) {

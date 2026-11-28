@@ -21,6 +21,7 @@ struct ResearchToolRail<Choice: Hashable>: View {
                     ForEach(choices, id: \.self) { tool($0, stacked: true) }
                 }
                 .padding(4)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: selection)
             } else {
                 slidingRail
             }
@@ -38,6 +39,7 @@ struct ResearchToolRail<Choice: Hashable>: View {
                     ForEach(choices, id: \.self) { tool($0, stacked: false) }
                 }
                 .padding(4)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: selection)
             }
             .scrollIndicators(.hidden)
             .onAppear { proxy.scrollTo(selection, anchor: scrollAnchor) }
@@ -48,9 +50,7 @@ struct ResearchToolRail<Choice: Hashable>: View {
     }
 
     private func tool(_ choice: Choice, stacked: Bool) -> some View {
-        Button {
-            withAnimation(reduceMotion ? nil : .snappy(duration: 0.24)) { selection = choice }
-        } label: {
+        Button { selection = choice } label: {
             Group {
                 if stacked {
                     VStack(spacing: 4) {

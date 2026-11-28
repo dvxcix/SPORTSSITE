@@ -236,6 +236,8 @@ struct FeedPostCard: View {
                     }
                     if count > 0 {
                         Text(count.formatted(.number.notation(.compactName))).monospacedDigit()
+                            .contentTransition(reduceMotion ? .identity : .numericText(value: Double(count)))
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: count)
                     }
                 }
                 .foregroundStyle(liked ? Color(rgb: scheme == .dark ? 0xFF6C8C : 0xC22B5A) : .secondary)
