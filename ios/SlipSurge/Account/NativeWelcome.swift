@@ -38,6 +38,26 @@ struct NativeWelcome: View {
             }
         }
 
+        var practiceTitle: String {
+            switch self {
+            case .games: "Replay the next play"
+            case .research: "Add a practice pick"
+            case .community: "Try a reaction"
+            case .creators: "Preview a free group"
+            case .inbox: "Open an example message"
+            }
+        }
+
+        var practiceResult: String {
+            switch self {
+            case .games: "Detroit adds a field goal. The score is 20–14."
+            case .research: "Receiving yards added to the practice slip."
+            case .community: "Your fire reaction is on the example message."
+            case .creators: "The practice group is free and invite-only."
+            case .inbox: "The example message is marked as read."
+            }
+        }
+
         var link: (title: String, action: Action) {
             switch self {
             case .games: ("Open Feed", .feed)
@@ -54,6 +74,7 @@ struct NativeWelcome: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
     @State private var scene = Scene.games
+    @State private var practiced: Set<Scene> = []
 
     var body: some View {
         GeometryReader { geometry in
@@ -125,7 +146,7 @@ struct NativeWelcome: View {
         VStack(spacing: 8) {
             TabView(selection: $scene) {
                 ForEach(Scene.allCases) { item in
-                    WelcomeFeaturePreview(scene: item, active: item == scene)
+                    WelcomeFeaturePreview(scene: item, active: item == scene, practiced: practiced.contains(item))
                         .tag(item)
                         .dynamicTypeSize(...DynamicTypeSize.large)
                 }
@@ -141,7 +162,7 @@ struct NativeWelcome: View {
     private var progress: some View {
         HStack {
             if !textSize.isAccessibilitySize {
-                Text("Example").font(.caption)
+                Text("Practice").font(.caption)
             }
             Spacer()
             Text("\(scene.rawValue + 1) of \(Scene.allCases.count)")
@@ -170,6 +191,29 @@ struct NativeWelcome: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .contentTransition(reduceMotion ? .identity : .opacity)
+
+            let complete = practiced.contains(scene)
+            Button {
+                let current = scene
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
+                    if complete { practiced.remove(current) }
+                    else { practiced.insert(current) }
+                }
+            } label: {
+                Label(complete ? "Reset practice" : scene.practiceTitle,
+                      slipSymbol: complete ? "arrow.counterclockwise" : "hand.tap")
+                    .font(.subheadline.weight(.bold))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(.white.opacity(0.08), in: .capsule)
+            }
+            .buttonStyle(SlipSurgePressStyle())
+            .accessibilityValue(complete ? scene.practiceResult : "")
+            .sensoryFeedback(.selection, trigger: complete)
+
+            if complete && textSize.isAccessibilitySize {
+                Text(scene.practiceResult).font(.subheadline).foregroundStyle(.secondary)
+            }
 
             Button { choose(scene.link.action) } label: {
                 Label(scene.link.title, slipSymbol: "arrow.up.right")

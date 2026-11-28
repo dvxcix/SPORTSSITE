@@ -3,6 +3,7 @@ import SwiftUI
 struct WelcomeFeaturePreview: View {
     let scene: NativeWelcome.Scene
     let active: Bool
+    let practiced: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
@@ -100,9 +101,12 @@ struct WelcomeFeaturePreview: View {
             HStack(spacing: 5) {
                 Image("book-fanduel").resizable().scaledToFit().frame(width: 19, height: 19)
                 Image("book-draftkings").resizable().scaledToFit().frame(width: 19, height: 19)
-                Text("Compare books").font(.caption.weight(.semibold))
+                Text(practiced ? "Practice slip · 1 pick" : "Compare books")
+                    .font(.caption.weight(.semibold))
+                    .contentTransition(reduceMotion ? .identity : .opacity)
                 Spacer()
-                SlipSymbol("arrow.up.right").font(.caption.weight(.bold)).foregroundStyle(accent)
+                SlipSymbol(practiced ? "checkmark.circle.fill" : "arrow.up.right")
+                    .font(.caption.weight(.bold)).foregroundStyle(accent)
             }
             .padding(.top, 4)
         }
@@ -119,11 +123,11 @@ struct WelcomeFeaturePreview: View {
                 Spacer(minLength: 5)
                 Text("Q4").font(.caption2.bold()).foregroundStyle(accent)
                 Spacer(minLength: 5)
-                Text(revealed || reduceMotion ? "20" : "17").font(.title.weight(.black)).monospacedDigit()
+                Text(practiced ? "20" : "17").font(.title.weight(.black)).monospacedDigit()
                     .contentTransition(reduceMotion ? .identity : .numericText(countsDown: false))
                 team("DET", asset: "intro-nfl-det")
             }
-            Label("Field goal", slipSymbol: "arrow.up.right")
+            Label(practiced ? "Field goal" : "Drive in progress", slipSymbol: practiced ? "arrow.up.right" : "football")
                 .foregroundStyle(accent)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -144,7 +148,8 @@ struct WelcomeFeaturePreview: View {
                     Text("That fourth-quarter stop.")
                         .font(.subheadline.weight(.semibold))
                     HStack(spacing: 6) {
-                        reaction("🔥", count: revealed || reduceMotion ? 8 : 7)
+                        reaction("🔥", count: practiced ? 8 : 7)
+                            .overlay { Capsule().strokeBorder(practiced ? accent : .clear) }
                         reaction("🏈", count: 4)
                     }
                 }
@@ -165,7 +170,8 @@ struct WelcomeFeaturePreview: View {
     private var creators: some View {
         VStack(alignment: .leading, spacing: 12) {
             cardHeader("Creator Studio", glyph: "storefront.fill")
-            Label("Free groups and paid memberships", slipSymbol: "person.2.fill")
+            Label(practiced ? "Free group · Invite only" : "Free groups and paid memberships", slipSymbol: "person.2.fill")
+                .contentTransition(reduceMotion ? .identity : .opacity)
             Label("Members-only picks", slipSymbol: "lock.doc")
             Label {
                 Text("Discord roles")
@@ -182,7 +188,9 @@ struct WelcomeFeaturePreview: View {
         VStack(alignment: .leading, spacing: 12) {
             cardHeader("Inbox", glyph: "tray")
             Label("Activity", slipSymbol: "bell.badge")
-            Label("Messages", slipSymbol: "bubble.left.and.bubble.right")
+            Label(practiced ? "Message read" : "Messages · 1 unread",
+                  slipSymbol: practiced ? "checkmark.circle.fill" : "bubble.left.and.bubble.right")
+                .contentTransition(reduceMotion ? .identity : .opacity)
             Label("Profile and settings", slipSymbol: "person.crop.circle")
         }
         .frame(maxWidth: .infinity, alignment: .leading)

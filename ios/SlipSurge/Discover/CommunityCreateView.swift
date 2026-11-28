@@ -197,6 +197,7 @@ struct CommunityCreateView: View {
             let data = Draft(name: name, description: description, sport: sport.isEmpty ? nil : sport, emoji: emoji,
                 isPublic: visible, offerId: offer, avatarUrl: avatar, bannerUrl: banner)
             let receipt = try await viewer.write(Receipt.self, path: "/api/mobile/communities", body: data)
+            FirstMemberStep.completeCommunity(for: api.userID)
             withAnimation(reduceMotion ? nil : .smooth(duration: 0.26)) { status = receipt }
             await completed?()
         } catch let failure as SlipSurgeHTTP.Status {

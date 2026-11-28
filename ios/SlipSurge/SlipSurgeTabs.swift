@@ -164,7 +164,10 @@ struct SlipSurgeTabs: View {
                     }
                 }
                 .navigationDestination(isPresented: $opensAccountSetup) {
-                    NativeOnboarding(account: account)
+                    NativeOnboarding(account: account) {
+                        opensAccountSetup = false
+                        selectTab(.feed)
+                    }
                 }
             }
             .environment(\.socialTab, .you)

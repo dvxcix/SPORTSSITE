@@ -8,6 +8,8 @@ struct EmailAccountForm: View {
         var id: String { rawValue }
     }
 
+    private enum Field: Hashable { case email, password, username, displayName }
+
     let account: AccountStore
     let flow: Flow
     var prefill = ""
@@ -15,6 +17,8 @@ struct EmailAccountForm: View {
     @Environment(\.slipPalette) private var slipPalette
     private var scheme: ColorScheme { slipPalette.colorScheme }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @FocusState private var focus: Field?
+    @State private var revealsPassword = false
     @State private var email = ""
     @State private var password = ""
     @State private var confirm = ""
@@ -89,7 +93,7 @@ struct EmailAccountForm: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .keyboardDone()
+        .keyboardDone { focus = nil }
         .navigationTitle(flow.rawValue)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -168,19 +172,48 @@ struct EmailAccountForm: View {
         if flow != .password && !settingUpProfile {
             TextField("Email address", text: $email).keyboardType(.emailAddress).textContentType(.emailAddress)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                .focused($focus, equals: .email)
+                .submitLabel(flow == .registration ? .next : .go)
+                .onSubmit { if flow == .registration { focus = .password } else { submit() } }
         }
         if flow != .recovery && !settingUpProfile {
-            SecureField("Password (at least 8 characters)", text: $password)
-                .textContentType(.newPassword).textFieldStyle(.roundedBorder)
+            HStack(spacing: 5) {
+                Group {
+                    if revealsPassword {
+                        TextField("Password (at least 8 characters)", text: $password)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    } else {
+                        SecureField("Password (at least 8 characters)", text: $password)
+                            .textContentType(.newPassword)
+                    }
+                }
+                .textFieldStyle(.roundedBorder)
+                .focused($focus, equals: .password)
+                .submitLabel(.continue)
+                .onSubmit(submit)
+                Button(revealsPassword ? "Hide password" : "Show password",
+                       systemImage: revealsPassword ? "eye.slash" : "eye") {
+                    revealsPassword.toggle()
+                }
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+                .buttonStyle(SlipSurgePressStyle())
+            }
         }
         if flow == .registration && settingUpProfile {
             TextField("Username", text: $username).textContentType(.username).textInputAutocapitalization(.never)
                 .autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                .focused($focus, equals: .username).submitLabel(.next)
+                .onSubmit { focus = .displayName }
                 .onChange(of: username) { _, value in
                     let normalized = String(value.lowercased().filter { !$0.isWhitespace }.prefix(30))
                     if normalized != value { username = normalized }
                 }
             TextField("Display name", text: $displayName).textContentType(.name).textFieldStyle(.roundedBorder)
+                .focused($focus, equals: .displayName).submitLabel(.done)
+                .onSubmit { focus = nil }
             if let registration { sportPreferences(registration.sports) }
             HStack(spacing: 14) {
                 InformationLink(page: .terms, account: account, label: "Terms")
@@ -229,6 +262,8 @@ struct EmailAccountForm: View {
     }
 
     private func showProfile(_ value: Bool) {
+        focus = nil
+        revealsPassword = false
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.23)) { settingUpProfile = value }
     }
 

@@ -10,6 +10,28 @@ struct NativeFeedSelection: Hashable {
     var refreshStories = false
 }
 
+enum FirstMemberStep: String {
+    case inactive, pick, community
+
+    static func key(for userID: UUID?) -> String {
+        "nativeFirstMemberStep.v1.\(userID?.uuidString ?? "guest")"
+    }
+
+    static func begin(for userID: UUID) {
+        let key = key(for: userID)
+        if UserDefaults.standard.object(forKey: key) == nil {
+            UserDefaults.standard.set(Self.pick.rawValue, forKey: key)
+        }
+    }
+
+    static func completeCommunity(for userID: UUID) {
+        let key = key(for: userID)
+        if UserDefaults.standard.string(forKey: key) == Self.community.rawValue {
+            UserDefaults.standard.set(Self.inactive.rawValue, forKey: key)
+        }
+    }
+}
+
 struct FeedView: View {
     let api: FeedAPI
     @Binding var opensSelection: NativeFeedSelection?
@@ -26,6 +48,7 @@ struct FeedView: View {
     @Environment(\.nativeResumeActive) private var resumeActive
     @Environment(\.presentNativeSpotlight) private var presentSpotlight
     @AppStorage private var dismissedUltimateOffer: Bool
+    @AppStorage private var firstMemberStep: FirstMemberStep
     @State private var filter = FeedFilter.latest
     @State private var sport = ""
     @State private var posts: [FeedPost] = []
@@ -40,13 +63,18 @@ struct FeedView: View {
     @State private var revision = 0
     @State private var generation = 0
     @State private var availableSports = ["NBA", "NFL"]
-    @State private var composing = false
+    @State private var composition: Composition?
     @State private var discussion: UUID?
     @State private var member: String?
     @State private var pending = Set<UUID>()
     @State private var postUpdates: [UUID: FeedPost] = [:]
     @State private var actionError = false
     @State private var visible = false
+
+    private enum Composition: String, Identifiable {
+        case post, pick
+        var id: Self { self }
+    }
 
     private enum State {
         case loading, ready, unavailable
@@ -82,6 +110,7 @@ struct FeedView: View {
         self.resumeOffer = resumeOffer
         let viewer = api.userID?.uuidString ?? "guest"
         _dismissedUltimateOffer = AppStorage(wrappedValue: false, "nativeUltimateOfferDismissed.v1.\(viewer)")
+        _firstMemberStep = AppStorage(wrappedValue: .inactive, FirstMemberStep.key(for: api.userID))
     }
 
     var body: some View {
@@ -89,7 +118,7 @@ struct FeedView: View {
         .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
             if canCompose {
                 Button {
-                    composing = true
+                    composition = .post
                 } label: {
                     Image(systemName: "square.and.pencil")
                         .font(.title3.weight(.semibold))
@@ -118,9 +147,12 @@ struct FeedView: View {
         .alert("Change couldn’t be confirmed", isPresented: $actionError) {
             Button("OK", role: .cancel) {}
         } message: { Text("The feed will show the last confirmed post state.") }
-        .sheet(isPresented: $composing) {
+        .sheet(item: $composition) { choice in
             if let userID = api.userID {
-                FeedComposerView(account: api.account, userID: userID, allowMLB: availableSports.contains("MLB")) {
+                FeedComposerView(account: api.account, userID: userID, allowMLB: availableSports.contains("MLB"),
+                    startWithPick: choice == .pick, onPickPosted: {
+                        if firstMemberStep == .pick { firstMemberStep = .community }
+                    }) {
                     firstPages.removeAll()
                     filter = .latest
                     sport = ""
@@ -223,11 +255,13 @@ struct FeedView: View {
                 Color.clear.frame(height: 0).id("feed-start").accessibilityHidden(true)
                 if !availableSports.isEmpty { sports }
                 if let resumeOffer { resumeOffer }
+                gettingStarted
                 StoriesRail(api: .init(account: api.account, userID: api.userID), sports: availableSports, revision: revision) { member = $0 }
                     .padding(.horizontal, 14)
                     .padding(.bottom, 4)
                 LiveGamesStrip(api: scoresAPI, active: resumeActive && visible)
-                if filter == .latest, load == .ready, !dismissedUltimateOffer, api.account.showsUltimateOffer,
+                if filter == .latest, load == .ready, firstMemberStep == .inactive,
+                   !dismissedUltimateOffer, api.account.showsUltimateOffer,
                    let presentSpotlight {
                     ultimateOffer { presentSpotlight(.ultimate) }
                         .padding(.horizontal, 14)
@@ -255,6 +289,55 @@ struct FeedView: View {
             .frame(maxWidth: readingWidth)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private var gettingStarted: some View {
+        VStack(spacing: 0) {
+            if api.userID != nil, firstMemberStep != .inactive {
+                let isPick = firstMemberStep == .pick
+                HStack(spacing: 0) {
+                    Button {
+                        if isPick { composition = .pick }
+                        else { presentSpotlight?(.creators) }
+                    } label: {
+                        HStack(spacing: 10) {
+                            SlipSymbol(isPick ? "ticket" : "person.2")
+                                .foregroundStyle(slipPalette.accent)
+                                .frame(width: 30)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(isPick ? "Share your first pick" : "Start a community")
+                                    .font(.subheadline.weight(.semibold))
+                                Text(isPick ? "Build a slip from the available lines." : "Create a free group for your picks and chat.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(slipPalette.accent)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.leading, 10)
+                        .frame(minHeight: 56)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(SlipSurgePressStyle())
+
+                    Button("Dismiss getting started", systemImage: "xmark") { firstMemberStep = .inactive }
+                        .labelStyle(.iconOnly)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                        .buttonStyle(SlipSurgePressStyle())
+                }
+                .background(slipPalette.surface, in: .rect(cornerRadius: 13))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .id(firstMemberStep)
+                .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 6)))
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.24), value: firstMemberStep)
     }
 
     private func ultimateOffer(open: @escaping () -> Void) -> some View {

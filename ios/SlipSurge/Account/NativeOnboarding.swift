@@ -321,6 +321,7 @@ struct NativeOnboarding: View {
         failed = false
         do {
             try await account.finishOnboarding(draft)
+            if let userID = account.memberID { FirstMemberStep.begin(for: userID) }
             finish()
         } catch {
             failed = true
