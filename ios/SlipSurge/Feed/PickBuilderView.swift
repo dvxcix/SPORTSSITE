@@ -1,10 +1,18 @@
 import SwiftUI
 
 struct PickBuilderView: View {
+    struct Review {
+        let source: SlipScanText.Leg?
+        let suggestion: TrackedPickAPI.Leg?
+        let date: Date?
+        let book: String
+    }
+
     let api: TrackedPickAPI
     let existing: [TrackedPickAPI.Leg]
     let preferredSport: String
     var allowMLB = false
+    var review: Review? = nil
     let onAdd: (TrackedPickAPI.Leg) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -24,21 +32,22 @@ struct PickBuilderView: View {
     @State private var lastSaved: String?
     @State private var saving = false
     @State private var notice: String?
+    @State private var appliedSuggestion = false
 
     private struct Request: Hashable { let sport: String; let date: Date?; let revision: Int }
     private var leagues: [String] { allowMLB ? ["NFL", "NBA", "MLB"] : ["NFL", "NBA"] }
     private var sport: String { existing.first?.sport ?? selectedSport ?? (leagues.contains(preferredSport) ? preferredSport : "NFL") }
-    private var request: Request { .init(sport: sport, date: date, revision: revision) }
+    private var request: Request { .init(sport: sport, date: date ?? review?.date, revision: revision) }
     private var game: TrackedPickAPI.Game? { slate?.games.first { $0.id == gameID } }
     private var player: TrackedPickAPI.Player? { game?.players.first { $0.id == playerID } }
     private var market: TrackedPickAPI.Market? { player?.markets.first { $0.id == marketID } }
     private var sides: [TrackedPickAPI.Offer.Side] {
         TrackedPickAPI.Offer.Side.allCases.filter { side in
-            market?.offers.contains { offer in offer.side == side && (existing.first == nil || existing.first?.book == offer.vendor) } == true
+            market?.offers.contains { offer in offer.side == side && accepts(offer) } == true
         }
     }
     private var offers: [TrackedPickAPI.Offer] {
-        (market?.offers ?? []).filter { $0.side == side && (existing.first == nil || existing.first?.book == $0.vendor) }
+        (market?.offers ?? []).filter { $0.side == side && accepts($0) }
     }
     private var activeLeg: TrackedPickAPI.Leg? {
         guard let game, let player, let market, let offer = offers.first(where: { $0.vendor == book }) else { return nil }
@@ -50,13 +59,29 @@ struct PickBuilderView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    if let source = review?.source {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("From screenshot").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Text(verbatim: source.text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                            if let matchup = source.matchup {
+                                Text(verbatim: matchup).font(.caption).foregroundStyle(.secondary)
+                            }
+                            if let price = source.price {
+                                Text("Screenshot price \(ResearchFormat.price(price))").font(.caption.monospacedDigit())
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(slipPalette.surface, in: .rect(cornerRadius: 12))
+                    }
                     HStack(spacing: 8) {
                         ResearchArtworkPicker(title: "League", options: leagues.map {
                             .init(id: $0, title: $0, url: LeagueArtwork.logo($0), icon: "sportscourt")
                         }, selection: Binding(get: { sport }, set: { selectedSport = $0 }))
-                            .disabled(!existing.isEmpty)
+                            .disabled(!existing.isEmpty || review != nil)
                         Button(dateLabel, slipSymbol: "calendar") { showDate = true }
                             .buttonStyle(.bordered).controlSize(.large)
+                            .disabled(review != nil)
                     }
                     if slate?.paused == true {
                         SlipEmptyState("MLB picks are paused", slipSymbol: "baseball",
@@ -73,7 +98,7 @@ struct PickBuilderView: View {
                 }
                 .padding(16)
             }
-            .navigationTitle("Add a pick")
+            .navigationTitle(review == nil ? "Add a pick" : "Review leg")
             .navigationBarTitleDisplayMode(.inline)
             .background(slipPalette.background)
             .foregroundStyle(slipPalette.text)
@@ -88,19 +113,12 @@ struct PickBuilderView: View {
             }
             .task(id: request) { await load(request) }
             .refreshable { await load(request) }
-            .onChange(of: gameID) { _, _ in playerID = ""; marketID = "" }
-            .onChange(of: playerID) { _, _ in marketID = "" }
-            .onChange(of: marketID) { _, _ in
-                side = sides.contains(.over) ? .over : (sides.first ?? .milestone)
-                book = offers.first?.vendor ?? ""
-            }
-            .onChange(of: side) { _, _ in book = offers.first?.vendor ?? "" }
             .onChange(of: activeLeg?.id) { _, _ in watchlistID = UUID(); notice = nil }
         }
     }
 
     private var dateLabel: String {
-        (date ?? slate.flatMap { SlateDate.fromKey($0.date) }).map { SlateDate.label($0) } ?? "Slate date"
+        (request.date ?? slate.flatMap { SlateDate.fromKey($0.date) }).map { SlateDate.label($0) } ?? "Slate date"
     }
 
     @ViewBuilder
@@ -111,22 +129,33 @@ struct PickBuilderView: View {
                 description: Text("Choose a date with a pregame matchup and sportsbook prices."))
         } else {
             ResearchArtworkPicker(title: "Matchup", options: games.map { .init(id: $0.id, title: "\($0.awayAbbr) at \($0.homeAbbr)",
-                url: $0.awayLogo, secondaryLogo: $0.homeLogo, icon: "shield") }, selection: $gameID)
+                url: $0.awayLogo, secondaryLogo: $0.homeLogo, icon: "shield") },
+                selection: Binding(get: { gameID }, set: { value in
+                    guard value != gameID else { return }
+                    gameID = value
+                    playerID = ""
+                    marketID = ""
+                }))
             if let game {
                 let players = game.players.filter { player in
-                    existing.first.map { leg in player.markets.contains { market in market.offers.contains { $0.vendor == leg.book } } } ?? true
+                    player.markets.contains { $0.offers.contains(where: accepts) }
                 }
-                ResearchArtworkPicker(title: "Player", options: players.map(playerOption), selection: $playerID)
+                ResearchArtworkPicker(title: "Player", options: players.map(playerOption),
+                    selection: Binding(get: { playerID }, set: { value in
+                        guard value != playerID else { return }
+                        playerID = value
+                        marketID = ""
+                    }))
             }
             if let player {
-                let options = player.markets.filter { market in existing.first.map { leg in market.offers.contains { $0.vendor == leg.book } } ?? true }
+                let options = player.markets.filter { $0.offers.contains(where: accepts) }
                 ResearchArtworkPicker(title: "Market", options: options.map { option in
                     .init(id: option.id, title: option.line.map { "\(option.label) · \($0.formatted())" } ?? option.label, icon: "chart.bar")
-                }, selection: $marketID)
+                }, selection: Binding(get: { marketID }, set: selectMarket))
             }
             if market != nil {
                 if sides.count > 1 {
-                    Picker("Line side", selection: $side) {
+                    Picker("Line side", selection: Binding(get: { side }, set: selectSide)) {
                         ForEach(sides, id: \.self) { Text($0.label).tag($0) }
                     }.pickerStyle(.segmented)
                 }
@@ -139,18 +168,41 @@ struct PickBuilderView: View {
             }
             if let activeLeg {
                 VStack(alignment: .leading, spacing: 9) {
-                    Button("Add \(activeLeg.player_name) pick", slipSymbol: "plus.circle.fill") {
+                    if let sourcePrice = review?.source?.price, sourcePrice != activeLeg.odds {
+                        Label("Current price \(ResearchFormat.price(activeLeg.odds))", slipSymbol: "arrow.trianglehead.clockwise")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    Button(review == nil ? "Add \(activeLeg.player_name) pick" : "Confirm leg", slipSymbol: "plus.circle.fill") {
                         onAdd(activeLeg)
                         dismiss()
                     }
                     .buttonStyle(.borderedProminent).slipFilledControlIcon().controlSize(.large)
-                    Button(lastSaved == activeLeg.id ? "Saved to Watchlist" : "Save to Watchlist", slipSymbol: lastSaved == activeLeg.id ? "star.fill" : "star") {
-                        Task { await watch(activeLeg) }
+                    if review == nil {
+                        Button(lastSaved == activeLeg.id ? "Saved to Watchlist" : "Save to Watchlist", slipSymbol: lastSaved == activeLeg.id ? "star.fill" : "star") {
+                            Task { await watch(activeLeg) }
+                        }
+                        .buttonStyle(.bordered).disabled(saving || lastSaved == activeLeg.id)
                     }
-                    .buttonStyle(.bordered).disabled(saving || lastSaved == activeLeg.id)
                 }
             }
         }
+    }
+
+    private func accepts(_ offer: TrackedPickAPI.Offer) -> Bool {
+        if let first = existing.first { return first.book == offer.vendor }
+        if let book = review?.book, !book.isEmpty { return book == Sportsbook.normalized(offer.vendor) }
+        return true
+    }
+
+    private func selectMarket(_ value: String) {
+        guard value != marketID else { return }
+        marketID = value
+        selectSide(sides.contains(.over) ? .over : (sides.first ?? .milestone))
+    }
+
+    private func selectSide(_ value: TrackedPickAPI.Offer.Side) {
+        side = value
+        book = offers.first?.vendor ?? ""
     }
 
     private func playerOption(_ player: TrackedPickAPI.Player) -> ResearchArtworkPicker.Option {
@@ -168,7 +220,23 @@ struct PickBuilderView: View {
         marketID = ""
         do {
             let value = try await api.games(sport: selection.sport, date: selection.date)
-            if !Task.isCancelled, request == selection { slate = value }
+            guard !Task.isCancelled, request == selection else { return }
+            slate = value
+            if !appliedSuggestion, let suggestion = review?.suggestion,
+               let game = value.games.first(where: { $0.id == suggestion.game_pk }),
+               let player = game.players.first(where: { $0.id == suggestion.player_id }),
+               let side = TrackedPickAPI.Offer.Side(rawValue: suggestion.market_side),
+               let market = player.markets.first(where: {
+                   $0.propType == suggestion.prop_key && $0.line == suggestion.numeric_line &&
+                       $0.offers.contains { $0.side == side && $0.vendor == suggestion.book && accepts($0) }
+               }) {
+                appliedSuggestion = true
+                gameID = game.id
+                playerID = player.id
+                marketID = market.id
+                self.side = side
+                book = suggestion.book
+            }
         } catch {
             if !Task.isCancelled, request == selection { self.error = error }
         }

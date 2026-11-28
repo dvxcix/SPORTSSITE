@@ -40,6 +40,8 @@ struct FeedComposerView: View {
     @State private var image: URL?
     @State private var uploading = false
     @State private var pickBuilder = false
+    @State private var scanningSlip = false
+    @State private var editingPick: TrackedPickAPI.Leg?
     @State private var legs: [TrackedPickAPI.Leg] = []
     @State private var wager = ""
     @State private var choices = ["", ""]
@@ -126,6 +128,12 @@ struct FeedComposerView: View {
                         ForEach(Kind.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
                     if kind == .pick { audienceControl }
+                    Button("Scan Slip", slipSymbol: "text.viewfinder") {
+                        focused = nil
+                        scanningSlip = true
+                    }
+                    .disabled(legs.count >= 30 || uploading)
+                    .accessibilityIdentifier("composer-scan-slip")
                     TextEditor(text: $content)
                         .focused($focused, equals: .content)
                         .scrollContentBackground(.hidden)
@@ -162,16 +170,26 @@ struct FeedComposerView: View {
                 if kind == .pick {
                     Section(legs.count > 1 ? "\(legs.count)-leg parlay" : "Tracked pick") {
                         ForEach(legs) { leg in
-                            HStack {
-                                ResearchArtwork(urls: LeagueArtwork.logo(leg.sport).map { [$0] } ?? [], fallback: "sportscourt")
-                                    .frame(width: 25, height: 25)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(leg.player_name).font(.subheadline.bold())
-                                    Text(leg.line).font(.caption).foregroundStyle(.secondary)
+                            Button {
+                                focused = nil
+                                editingPick = leg
+                            } label: {
+                                HStack {
+                                    ResearchArtwork(urls: LeagueArtwork.logo(leg.sport).map { [$0] } ?? [], fallback: "sportscourt")
+                                        .frame(width: 25, height: 25)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(leg.player_name).font(.subheadline.bold())
+                                        Text(leg.line).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    ResearchToolBook(book: Sportsbook.normalized(leg.book), price: leg.odds)
+                                    SlipSymbol("pencil").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
                                 }
-                                Spacer()
-                                ResearchToolBook(book: Sportsbook.normalized(leg.book), price: leg.odds)
+                                .frame(minHeight: 44)
+                                .contentShape(.rect)
                             }
+                            .buttonStyle(SlipSurgePressStyle())
+                            .accessibilityHint("Edits this tracked leg")
                         }
                         .onDelete { legs.remove(atOffsets: $0) }
                         Button(legs.isEmpty ? "Add a pick" : "Add a leg", slipSymbol: "plus.circle") {
@@ -241,6 +259,28 @@ struct FeedComposerView: View {
             .onChange(of: kind) { _, _ in notice = nil }
             .sheet(isPresented: $pickBuilder) {
                 PickBuilderView(api: TrackedPickAPI(account: account, userID: userID), existing: legs, preferredSport: sport, allowMLB: allowMLB) { legs.append($0) }
+            }
+            .sheet(item: $editingPick) { leg in
+                PickBuilderView(api: TrackedPickAPI(account: account, userID: userID),
+                    existing: legs.filter { $0.id != leg.id }, preferredSport: leg.sport, allowMLB: allowMLB,
+                    review: .init(source: nil, suggestion: leg, date: SlateDate.fromKey(leg.game_date),
+                        book: Sportsbook.normalized(leg.book))) { updated in
+                    if let index = legs.firstIndex(where: { $0.id == leg.id }) {
+                        legs[index] = updated
+                        notice = nil
+                    }
+                }
+            }
+            .sheet(isPresented: $scanningSlip) {
+                ScanSlipReviewView(api: TrackedPickAPI(account: account, userID: userID), existing: legs,
+                    preferredSport: sport, allowMLB: allowMLB) { imported in
+                    guard let first = legs.first ?? imported.first, legs.count + imported.count <= 30,
+                          imported.allSatisfy({ $0.sport == first.sport && $0.book == first.book }),
+                          Set((legs + imported).map(\.id)).count == legs.count + imported.count else { return }
+                    sport = first.sport
+                    kind = .pick
+                    legs.append(contentsOf: imported)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

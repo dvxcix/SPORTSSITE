@@ -1,0 +1,7 @@
+# iOS TestFlight 22 · Scan Slip
+
+Task branch: `codex/ios-parity-20261125`. Starts from the build 21 checkpoint `9c6a503c3b929b3b621ed758f8b3c56be7e8213f`. The iOS source diff is limited to the Feed composer and native pick builder. Refreshed main `7ce73a5d05ddd5d09728f32f7135cfd3145d2ce5` retains the required recovered NFL ancestry; the web, brand and CI trees match main. Production was read only.
+
+Scan Slip opens the system photo picker and reads a selected screenshot on-device via Vision. The review keeps the original OCR text, groups legs by the visible matchup, and requires confirmation or removal of each leg. Unreadable book names require a selection. Combined parlay odds are never substituted for individual prices. Confirmed legs use the current matching catalog quote and enter the normal composer for further editing and server price validation. The photo is excluded from the post unless the user separately adds a photo attachment.
+
+Source checks passed for OCR on the user's actual eight-leg FanDuel screenshot and an actual three-leg DraftKings image from a published legislative filing. Both crops lacked leg prices and readable sportsbook branding. A controlled catalog check covered an OCR typo, source matchup, a price difference, wrong-book rejection and ambiguous-match rejection. Fixture images and local transcripts remain outside Git. Physical iPad verification and TestFlight distribution are pending at this checkpoint.
