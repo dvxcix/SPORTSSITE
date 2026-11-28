@@ -15,3 +15,7 @@ Production returned HTTP 409 when the controlled QA request reused the genuine p
 ## Follow-up from physical QA
 
 Two changes follow build 22 for Internal QA. Each review row has a visible Remove control. The scanner handles the sportsbook price on a separate OCR row between a player's name and market, while keeping combined parlay odds out of individual legs. A saved real +450 screenshot exposed that layout. Device review and distribution of the follow-up are recorded separately after verification.
+
+Build 22 passed all four image-to-review cases on Devin’s iPad. The user’s FanDuel image produced eight legs and the official DraftKings image produced three. Both cases passed at 756 × 1158 and 375 × 724 points, including sportsbook selection, opening a source leg for editing and keeping Add to draft disabled until review. The historical DraftKings image required a deliberate current-market replacement during further QA. Its original markets did not enter the composer as current picks.
+
+The follow-up also preserves the numeric line on milestone cards and shows it in the confirmation step. Build 23 was archived from `23ab074c04589731c0365d3d65b868879188bf86`, verified with production APNs signing and uploaded Internal Only. Apple processing and physical rechecks were pending at this checkpoint.
