@@ -213,10 +213,12 @@ struct FeedComposerView: View {
                     Toggle("Contains a spoiler", isOn: $spoiler)
                 }
                 .listRowBackground(slipPalette.surface)
-                if let notice { Text(notice).foregroundStyle(.secondary) }
             }
             .scrollContentBackground(slipPalette == .color ? .hidden : .automatic)
             .background(slipPalette == .color ? slipPalette.background : Color.clear)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if let notice { composerNotice(notice) }
+            }
             .disabled(posting)
             .scrollDismissesKeyboard(.interactively)
             .keyboardDone { focused = nil }
@@ -251,6 +253,28 @@ struct FeedComposerView: View {
             }
             .interactiveDismissDisabled(posting || uploading)
         }
+    }
+
+    private func composerNotice(_ message: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Label {
+                Text(verbatim: message).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                SlipSymbol("exclamationmark.circle").accessibilityHidden(true)
+            }
+            .font(.subheadline)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Dismiss message", slipSymbol: "xmark") { notice = nil }
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .buttonStyle(SlipSurgePressStyle())
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 8)
+        .foregroundStyle(slipPalette.text)
+        .background(slipPalette.surface)
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     @ViewBuilder private var audienceControl: some View {
