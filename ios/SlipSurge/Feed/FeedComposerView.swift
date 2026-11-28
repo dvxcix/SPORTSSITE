@@ -269,6 +269,8 @@ struct FeedComposerView: View {
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
                 .buttonStyle(SlipSurgePressStyle())
+                .accessibilityLabel("Dismiss message")
+                .accessibilityIdentifier("composer-message-dismiss")
         }
         .padding(.leading, 16)
         .padding(.trailing, 8)

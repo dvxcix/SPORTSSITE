@@ -11,10 +11,13 @@
 
 ## Device QA
 
-- Build 21 signed-in checks are in progress on Devin’s iPad using the controlled Free account from build 20. The build 20 runner rehearsal located the own-pick reactions and the NBA/NFL previews, including a real matchup selection and loaded tables.
+- The controlled signed-in Free account liked and unliked its QA pick and toggled and restored its fire reaction at 756 × 1158 and 375 × 724. Both checks ran on build 21.
+- At both window sizes, Research opened The Court and The Sideline through the signed-in Free previews. Their production tables loaded, accepted an available matchup selection, restored All games and scrolled horizontally.
+- The full-screen composer accepted the fresh FanDuel +430 on the same NFL market that had shown +450 during build 20 QA. A retained-quote test is pending to verify the rejection itself on build 21.
+- The composer’s actual character-limit feedback stayed immediately below its own toolbar and could be dismissed at 756 × 1158 and 375 × 724. The close glyph lacked a reliable accessibility name in build 21. The follow-up source explicitly names and identifies that control, and compiled for the iPhone 18 Pro simulator.
 
 ## Sportsbook screenshot import
 
 - Current iOS Compose supports attaching a photo and manually adding a tracked pick. The import path would pick an image through PhotosPicker, recognize lines on-device with Apple Vision and match each leg against the same authenticated catalog as the manual pick builder.
-- The QA OCR probe recognized the market, book and price in a real SlipSurge QA draft image. It read Iosivas with a lowercase “l” in place of the capital “I”. The review should show original text beside the catalog match and require a choice for ambiguous names or incomplete legs.
+- The QA OCR probe recognized the market, book and price in a real SlipSurge QA draft image. It read Iosivas with a lowercase “l” in place of the capital “I”. Using the known matchup, the catalog check resolved Andrei Iosivas, Anytime touchdown, line 0.5 and FanDuel. The image showed +450 and the catalog showed +430. The review should show original text beside the catalog match and require a choice for ambiguous names or incomplete legs.
 - Use the confirmed game, player, market, side, line and book to construct the existing tracked-pick draft. Keep the screenshot quote distinct from the current offer, show price differences and keep current server revalidation. An already-placed slip whose game has started would require a separate historical tracking path. Screenshot recognition and sharing should be separate actions, with the image kept on-device while matching.
