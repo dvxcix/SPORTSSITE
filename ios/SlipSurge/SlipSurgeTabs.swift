@@ -432,7 +432,8 @@ struct SlipSurgeTabs: View {
     }
 
     private func presentNextRelease() {
-        guard release == nil, !closingRelease, account.memberID != nil, account.memberID == releaseOwner,
+        guard release == nil, !closingRelease, let userID = account.memberID, userID == releaseOwner,
+              !opensAccountSetup, !FirstMemberStep.isActive(for: userID),
               sitePresentation == nil, profilePresentation == nil, spotlight == nil,
               oddsFilterSheet == nil, !opensIntroductionRegistration, !showsNativeWelcome, !showsLaunchReveal else { return }
         release = remainingReleases.first

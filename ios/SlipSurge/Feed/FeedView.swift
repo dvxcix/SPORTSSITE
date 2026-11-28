@@ -19,6 +19,12 @@ enum FirstMemberStep: String {
         "nativeFirstMemberStep.v1.\(userID?.uuidString ?? "guest")"
     }
 
+    static func isActive(for userID: UUID) -> Bool {
+        guard let stored = UserDefaults.standard.string(forKey: key(for: userID)),
+              let step = Self(rawValue: stored) else { return false }
+        return step != .inactive
+    }
+
     static func begin(for userID: UUID) {
         let key = key(for: userID)
         if UserDefaults.standard.object(forKey: key) == nil {

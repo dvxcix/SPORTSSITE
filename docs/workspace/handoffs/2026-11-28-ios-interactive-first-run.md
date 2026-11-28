@@ -1,16 +1,17 @@
 # SlipSurge iOS interactive first run
 
-28 November 2026 CET. This continues `codex/ios-parity-20261125` from the TestFlight 19 handoff at `581b02f7`. The signed iPad QA build is a separate installation from TestFlight 19.
+28 November 2026 CET. This continues `codex/ios-parity-20261125` from the TestFlight 19 handoff `581b02f7`. Devin’s iPad ran a separate signed development installation for the live QA.
 
 ## Product changes
 
-- Each walkthrough page now has a reversible practice action. The examples demonstrate a score update, adding a practice pick, a reaction, an invite-only free group, and marking a message read. The tour keeps the real destination links, skip and replay. Example interactions are held in local view state.
-- After the server completes account setup, Feed offers the real Pick composer. After the server confirms a tracked pick, the same card offers community setup. Progress, completion and dismissal are stored per member on the device.
-- Any successful tracked pick composer advances the guidance, including outside Feed. Creating a community first keeps only the pick step. A short confirmation haptic marks a saved pick or community.
-- Signup keeps a native Show Password control, a focus path and keyboard dismissal. The practice and Feed transitions respect Reduce Motion.
+- Each walkthrough page has a reversible practice action. The examples demonstrate a score update, adding a practice pick, reacting to a message, previewing a free invite-only group, and marking a message read. The walkthrough retains real destination links, Skip and replay. Practice interactions stay in view state. At accessibility text sizes, the practice action sits next to the heading and each new page starts at the top.
+- Once the server confirms account setup, Feed offers the real Pick composer. A confirmed tracked pick advances the card to community setup, regardless of where the pick was composed. Creating a community first keeps only the pick step. Progress and dismissal are stored per member on the device.
+- Signup offers Show Password and keyboard navigation. The pick audience selector sits before the caption. The community editor puts Done in the navigation bar while editing. The resized test found that the keyboard control could cover the Browse switch and that old What’s New sheets could interrupt the first pick. Release sheets wait until the first-run steps end or the member dismisses the card. Recent system accessibility settings govern motion in the walkthrough and confirmation transitions.
 
-## Verification checkpoint
+## Verified on Devin’s iPad
 
-- The iPad signed development build reached the full-screen signup email confirmation. The verification email opened Account setup on the same iPad. The iPhone simulator passed all five practice actions, reset and completion. The full-screen account completed setup, posted a followers-only NFL pick with no stake, and showed the saved pick in My Picks. After the card hit-area fix, the creator button opened the editor and the unlisted free community returned its creation receipt. The resized new-account pass is next.
-- Use the controlled scratch QA accounts on the separate development bundle. Verify with a followers-only pick and an unlisted free community. Keep signup emails, sign-in credentials, device logs and captures outside Git.
-- Main and production Vercel match at `7ce73a5d`. This work changes only iOS.
+- Two fresh QA signups used the normal email flow. The account holder opened each verification email on the same iPad, and Account setup opened. Both accounts completed setup and reached Feed.
+- The full-screen run used 756 × 1,158 pt. It saved a tracked NFL pick at Followers visibility with no stake and verified it in My Picks. Its unlisted free community returned the creation receipt.
+- The resized run used 375 × 720 pt. It saved a second followers-only tracked NFL pick with no stake and verified it in My Picks. The Browse switch stayed off for its community, which returned its creation receipt. A subsequent launch found and opened that community from Joined, then restored the iPad to full-screen Feed.
+- The iPhone simulator passed all five practice actions, Reset and completion at standard and accessibility text sizes. The current source also built for the physical iPad. The QA bundle, evidence and test credentials remain on the Mac outside Git.
+- The branch reconciles with main `7ce73a5d`. The live Vercel production deployment and the web, brand and workflow trees match that checkpoint.

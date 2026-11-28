@@ -68,10 +68,17 @@ struct CommunityCreateView: View {
                 } else { ProgressView("Loading community setup").frame(maxWidth: .infinity) }
             }.frame(maxWidth: 560).padding(16).frame(maxWidth: .infinity)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .keyboardDone { focus = nil }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("New Community")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if focus != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { focus = nil }
+                        .accessibilityLabel("Hide editor keyboard")
+                }
+            }
+        }
         .background(slipPalette.background)
         .foregroundStyle(slipPalette.text)
         .interactiveDismissDisabled(saving)

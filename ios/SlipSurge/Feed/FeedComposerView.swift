@@ -125,6 +125,7 @@ struct FeedComposerView: View {
                     Picker("Post type", selection: $kind) {
                         ForEach(Kind.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
+                    if kind == .pick { audienceControl }
                     TextEditor(text: $content)
                         .focused($focused, equals: .content)
                         .scrollContentBackground(.hidden)
@@ -208,12 +209,7 @@ struct FeedComposerView: View {
                             .init(id: $0, title: LeagueArtwork.label($0), url: LeagueArtwork.logo($0), icon: "sportscourt")
                         }, selection: $sport)
                     }
-                    if community?.memberOnly == true { Label("Community members", slipSymbol: "person.2") }
-                    else {
-                        Picker("Audience", selection: $audience) {
-                            ForEach(Audience.allCases.filter { $0 != .personal || personalAllowed }, id: \.self) { Text($0.label).tag($0) }
-                        }
-                    }
+                    if kind != .pick { audienceControl }
                     Toggle("Contains a spoiler", isOn: $spoiler)
                 }
                 .listRowBackground(slipPalette.surface)
@@ -257,8 +253,21 @@ struct FeedComposerView: View {
         }
     }
 
+    @ViewBuilder private var audienceControl: some View {
+        if community?.memberOnly == true {
+            Label("Community members", slipSymbol: "person.2")
+        } else {
+            Picker("Audience", selection: $audience) {
+                ForEach(Audience.allCases.filter { $0 != .personal || personalAllowed }, id: \.self) {
+                    Text($0.label).tag($0)
+                }
+            }
+        }
+    }
+
     private func submit() async {
         guard canPost else { return }
+        focused = nil
         posting = true
         notice = nil
         defer { posting = false }

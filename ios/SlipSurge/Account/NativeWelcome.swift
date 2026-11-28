@@ -109,6 +109,7 @@ struct NativeWelcome: View {
                     .frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .id(textSize.isAccessibilitySize ? scene : nil)
                 if textSize.isAccessibilitySize {
                     progress
                         .frame(maxWidth: 510)
@@ -177,41 +178,24 @@ struct NativeWelcome: View {
 
     private var guide: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Group {
-                Text(scene.label)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(SlipPalette.color.accent)
-                Text(scene.headline)
-                    .font(.system(.largeTitle, weight: .black))
-                    .accessibilityAddTraits(.isHeader)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(scene.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(SlipPalette.color.text.opacity(0.80))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .contentTransition(reduceMotion ? .identity : .opacity)
+            Text(scene.label)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(SlipPalette.color.accent)
+                .contentTransition(reduceMotion ? .identity : .opacity)
+            Text(scene.headline)
+                .font(.system(.largeTitle, weight: .black))
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(reduceMotion ? .identity : .opacity)
 
-            let complete = practiced.contains(scene)
-            Button {
-                let current = scene
-                withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
-                    if complete { practiced.remove(current) }
-                    else { practiced.insert(current) }
-                }
-            } label: {
-                Label(complete ? "Reset practice" : scene.practiceTitle,
-                      slipSymbol: complete ? "arrow.counterclockwise" : "hand.tap")
-                    .font(.subheadline.weight(.bold))
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-                    .background(.white.opacity(0.08), in: .capsule)
-            }
-            .buttonStyle(SlipSurgePressStyle())
-            .accessibilityValue(complete ? scene.practiceResult : "")
-            .sensoryFeedback(.selection, trigger: complete)
-
-            if complete && textSize.isAccessibilitySize {
+            if textSize.isAccessibilitySize { practiceControl }
+            Text(scene.detail)
+                .font(.subheadline)
+                .foregroundStyle(SlipPalette.color.text.opacity(0.80))
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(reduceMotion ? .identity : .opacity)
+            if !textSize.isAccessibilitySize { practiceControl }
+            else if practiced.contains(scene) {
                 Text(scene.practiceResult).font(.subheadline).foregroundStyle(.secondary)
             }
 
@@ -224,6 +208,27 @@ struct NativeWelcome: View {
             .foregroundStyle(SlipPalette.color.accent)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var practiceControl: some View {
+        let complete = practiced.contains(scene)
+        return Button {
+            let current = scene
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.24)) {
+                if complete { practiced.remove(current) }
+                else { practiced.insert(current) }
+            }
+        } label: {
+            Label(complete ? "Reset practice" : scene.practiceTitle,
+                  slipSymbol: complete ? "arrow.counterclockwise" : "hand.tap")
+                .font(.subheadline.weight(.bold))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(.white.opacity(0.08), in: .capsule)
+        }
+        .buttonStyle(SlipSurgePressStyle())
+        .accessibilityValue(complete ? scene.practiceResult : "")
+        .sensoryFeedback(.selection, trigger: complete)
     }
 
     private var controls: some View {
