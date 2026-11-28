@@ -308,14 +308,8 @@ struct SlipSurgeTabs: View {
             bypassIntroduction()
             presentInbox(section: .activity)
         }
-        .onChange(of: incomingURL, initial: true) {
-            guard let url = incomingURL else { return }
-            incomingNavigation.receivedLink()
-            spotlight = nil
-            bypassIntroduction()
-            incomingURL = nil
-            _ = openLink(url)
-        }
+        .onChange(of: incomingURL, initial: true) { routeIncomingURL() }
+        .onChange(of: account.didRestoreAccount) { routeIncomingURL() }
         .onChange(of: phase) { _, phase in
             if phase == .active {
                 Task {
@@ -476,6 +470,18 @@ struct SlipSurgeTabs: View {
         if !choseDestination, selected == .feed, sitePresentation == nil, let url = options.launch {
             _ = routeLink(url, track: false)
         }
+    }
+
+    private func routeIncomingURL() {
+        guard let url = incomingURL else { return }
+        // Community's navigation stack is recreated when the saved account appears.
+        if !account.didRestoreAccount, case .community = NativeSiteLink(url) { return }
+
+        incomingNavigation.receivedLink()
+        spotlight = nil
+        bypassIntroduction()
+        incomingURL = nil
+        _ = openLink(url)
     }
 
     private func openLink(_ url: URL) -> OpenURLAction.Result {
