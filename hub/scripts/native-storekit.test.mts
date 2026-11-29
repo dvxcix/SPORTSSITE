@@ -57,6 +57,30 @@ test('a sandbox receipt can be submitted only by the designated QA account', asy
   await assert.rejects(redeemStoreKitTransaction(forged, designatedTester), error => storeKitError(error).status === 400)
 })
 
+test('App Review sandbox access preserves existing QA access and stays off for other members', (t) => {
+  const variables = ['SLIPSURGE_STOREKIT_PRODUCTION', 'SLIPSURGE_STOREKIT_SANDBOX_USERS', 'SLIPSURGE_STOREKIT_APP_REVIEW_USER']
+  const previous = variables.map(name => [name, process.env[name]] as const)
+  t.after(() => {
+    for (const [name, value] of previous) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  })
+
+  const reviewer = 'c3333333-3333-4333-8333-333333333333'
+  delete process.env.SLIPSURGE_STOREKIT_PRODUCTION
+  process.env.SLIPSURGE_STOREKIT_SANDBOX_USERS = designatedTester
+  process.env.SLIPSURGE_STOREKIT_APP_REVIEW_USER = ` ${reviewer.toUpperCase()} `
+
+  assert.equal(storeKitEnvironmentAllowed('Sandbox', designatedTester), true)
+  assert.equal(storeKitEnvironmentAllowed('Sandbox', reviewer), true)
+  assert.equal(storeKitEnvironmentAllowed('Sandbox', otherAccount), false)
+  assert.equal(storeKitEnvironmentAllowed('Production', reviewer), false)
+
+  delete process.env.SLIPSURGE_STOREKIT_APP_REVIEW_USER
+  assert.equal(storeKitEnvironmentAllowed('Sandbox', reviewer), false)
+})
+
 test('invalid and oversized bodies fail before Apple verification', async () => {
   const request = (body: string) => new Request('https://example.test/storekit', { method: 'POST', body })
   await assert.rejects(readSignedStoreKitBody(request('{"signedTransaction": "bad"}'), 'signedTransaction'),
