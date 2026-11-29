@@ -12,7 +12,7 @@ export type WhopMembershipRecord = {
   valid_status?: string
   valid?: boolean
   cancel_at_period_end?: boolean
-  metadata?: { internal_user_id?: string }
+  metadata?: { internal_user_id?: string; slipsurge_checkout_origin?: string }
   renewal_period_end?: string | number
   current_period_end?: string | number
   period_end?: string | number

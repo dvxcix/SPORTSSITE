@@ -1,4 +1,5 @@
 import { createHash } from 'crypto'
+import { NATIVE_WHOP_CHECKOUT_ORIGIN } from './whopApi'
 
 // Server-side X (Twitter) Conversions API — fires two events: a brand-new
 // account signing up (auth/callback/route.ts, auth/whop/callback/route.ts)
@@ -38,7 +39,7 @@ const X_EVENT_IDS: Record<'signup' | 'purchase', string | undefined> = {
 // never block or fail the real user-facing action (signup redirect, webhook
 // ack, cron reconcile) it's attached to. Every failure path just logs.
 export async function sendXConversion({
-  eventType, conversionId, email, eventSourceUrl, ip, userAgent,
+  eventType, conversionId, email, eventSourceUrl, ip, userAgent, checkoutOrigin,
 }: {
   // Which registered X conversion event this call reports — determines
   // which X_*_EVENT_ID env var supplies the required event_id.
@@ -51,7 +52,10 @@ export async function sendXConversion({
   eventSourceUrl?: string
   ip?: string | null
   userAgent?: string | null
+  checkoutOrigin?: unknown
 }): Promise<void> {
+  if (checkoutOrigin === NATIVE_WHOP_CHECKOUT_ORIGIN) return
+
   const token = process.env.X_PIXEL_ACCESSTOKEN
   if (!token) {
     return

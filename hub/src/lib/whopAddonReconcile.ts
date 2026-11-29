@@ -25,6 +25,7 @@ type ActiveMembership = {
   periodEnd: string | null
   status?: string
   cancelAtPeriodEnd: boolean
+  checkoutOrigin?: string
 }
 
 function sameInstant(left: string | null | undefined, right: string | null | undefined) {
@@ -83,7 +84,10 @@ export async function reconcileWhopAddon(options: { dryRun?: boolean } = {}): Pr
     if (!isActive) continue
     const periodEnd = whopMembershipPeriodEnd(m)
     const cancelAtPeriodEnd = whopCancellationKeepsAccess(m)
-    const candidate = { membershipId: m.id as string | undefined, internalUserId, periodEnd, status, cancelAtPeriodEnd }
+    const candidate = {
+      membershipId: m.id as string | undefined, internalUserId, periodEnd, status, cancelAtPeriodEnd,
+      checkoutOrigin: m.metadata?.slipsurge_checkout_origin,
+    }
     const current = bestByUser.get(internalUserId)
     const candidateEnd = periodEnd ? Date.parse(periodEnd) : 0
     const currentEnd = current?.periodEnd ? Date.parse(current.periodEnd) : 0
@@ -171,7 +175,9 @@ export async function reconcileWhopAddon(options: { dryRun?: boolean } = {}): Pr
     // reasoning as whopWebhook.ts, must never delay this reconcile job.
     if (isFirstPurchase && updated.email) {
       const email = updated.email
-      after(() => sendXConversion({ eventType: 'purchase', conversionId: `purchase-${internalUserId}`, email }))
+      after(() => sendXConversion({
+        eventType: 'purchase', conversionId: `purchase-${internalUserId}`, email, checkoutOrigin: m.checkoutOrigin,
+      }))
     }
     results.push({ membershipId, internalUserId, username: updated.username, status, granted: planInfo.tier })
   }
