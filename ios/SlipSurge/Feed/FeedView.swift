@@ -56,6 +56,7 @@ struct FeedView: View {
     @Binding var opensSelection: NativeFeedSelection?
     let scrollToTopRequest: Int
     let resumeOffer: NativeResumeOffer?
+    let ultimateCampaign: UltimateCampaign?
 
     private let readingWidth: CGFloat = 680
 
@@ -122,11 +123,12 @@ struct FeedView: View {
     private var canCompose: Bool { api.userID != nil && (load == .ready || !firstPages.isEmpty) }
 
     init(api: FeedAPI, opensSelection: Binding<NativeFeedSelection?> = .constant(nil), scrollToTopRequest: Int = 0,
-         resumeOffer: NativeResumeOffer? = nil) {
+         resumeOffer: NativeResumeOffer? = nil, ultimateCampaign: UltimateCampaign? = nil) {
         self.api = api
         _opensSelection = opensSelection
         self.scrollToTopRequest = scrollToTopRequest
         self.resumeOffer = resumeOffer
+        self.ultimateCampaign = ultimateCampaign
         let viewer = api.userID?.uuidString ?? "guest"
         _dismissedUltimateOffer = AppStorage(wrappedValue: false, "nativeUltimateOfferDismissed.v1.\(viewer)")
         _firstMemberStep = AppStorage(wrappedValue: .inactive, FirstMemberStep.key(for: api.userID))
@@ -149,7 +151,7 @@ struct FeedView: View {
                 .buttonStyle(SlipSurgePressStyle())
                 .accessibilityLabel("Compose")
                 .padding(.trailing, 16)
-                .padding(.bottom, 12 + (sizeClass == .compact ? SlipSurgeTabBar.minimumHeight : 0))
+                .padding(.bottom, 12)
                 .frame(maxWidth: readingWidth, alignment: .trailing)
                 .frame(maxWidth: .infinity)
             }
@@ -277,12 +279,15 @@ struct FeedView: View {
                     .padding(.horizontal, 14)
                     .padding(.bottom, 4)
                 LiveGamesStrip(api: scoresAPI, active: resumeActive && visible)
-                if filter == .latest, load == .ready, firstMemberStep == .inactive,
-                   !dismissedUltimateOffer, api.account.showsUltimateOffer,
-                   let presentSpotlight {
-                    ultimateOffer { presentSpotlight(.ultimate) }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
+                if filter == .latest, load == .ready, firstMemberStep == .inactive {
+                    if let ultimateCampaign, let userID = api.userID, api.account.canPurchaseAppleUltimate {
+                        UltimateCampaignPlacement(campaign: ultimateCampaign, account: api.account, userID: userID) {
+                            regularUltimateOffer
+                        }
+                        .id(ultimateCampaign.id)
+                    } else {
+                        regularUltimateOffer
+                    }
                 }
 
                 switch load {
@@ -359,6 +364,14 @@ struct FeedView: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.24), value: firstMemberStep)
         .sensoryFeedback(.success, trigger: firstMemberStep) { old, new in old.needsPick && new == .community }
+    }
+
+    @ViewBuilder private var regularUltimateOffer: some View {
+        if !dismissedUltimateOffer, api.account.showsUltimateOffer, let presentSpotlight {
+            ultimateOffer { presentSpotlight(.ultimate) }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+        }
     }
 
     private func ultimateOffer(open: @escaping () -> Void) -> some View {

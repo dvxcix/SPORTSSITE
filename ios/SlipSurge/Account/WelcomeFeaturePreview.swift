@@ -9,7 +9,7 @@ struct WelcomeFeaturePreview: View {
 
     private var accent: Color {
         switch scene {
-        case .research: Color(rgb: 0xB9F490)
+        case .research, .scan: Color(rgb: 0xB9F490)
         case .games: Color(rgb: 0x8AC9FC)
         case .community: Color(rgb: 0xD3B6FF)
         case .creators: Color(rgb: 0xB9F490)
@@ -25,6 +25,7 @@ struct WelcomeFeaturePreview: View {
             VStack(spacing: 10) {
                 switch scene {
                 case .research: research
+                case .scan: scan
                 case .games: game
                 case .community: community
                 case .creators: creators
@@ -111,6 +112,30 @@ struct WelcomeFeaturePreview: View {
             .padding(.top, 4)
         }
         .padding(15)
+        .background(panel)
+    }
+
+    private var scan: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            cardHeader("Scan Slip", glyph: "text.viewfinder")
+            HStack(spacing: 9) {
+                Image("book-fanduel").resizable().scaledToFit().frame(width: 27, height: 27)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Amon-Ra St. Brown").font(.subheadline.weight(.heavy)).lineLimit(1)
+                    Text("6+ Receptions").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                SlipSymbol(practiced ? "checkmark.circle.fill" : "viewfinder")
+                    .font(.title3.weight(.medium)).foregroundStyle(accent)
+                    .scaleEffect(practiced || reduceMotion ? 1 : 0.86)
+            }
+            .padding(9)
+            .background(.black.opacity(0.19), in: .rect(cornerRadius: 10))
+            Text(practiced ? "Practice draft · 1 leg ready" : "Sportsbook screenshot")
+                .font(.caption.weight(.semibold)).foregroundStyle(accent)
+                .contentTransition(reduceMotion ? .identity : .opacity)
+        }
+        .padding(13)
         .background(panel)
     }
 

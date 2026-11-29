@@ -4,7 +4,7 @@ struct NativeWelcome: View {
     enum Action { case feed, research, community, creators, inbox, signIn, createAccount }
 
     enum Scene: Int, CaseIterable, Identifiable {
-        case games, research, community, creators, inbox
+        case games, research, scan, community, creators, inbox
 
         var id: Int { rawValue }
 
@@ -12,6 +12,7 @@ struct NativeWelcome: View {
             switch self {
             case .games: "Feed"
             case .research: "Research"
+            case .scan: "Scan Slip"
             case .community: "Community"
             case .creators: "Create"
             case .inbox: "Inbox & You"
@@ -22,6 +23,7 @@ struct NativeWelcome: View {
             switch self {
             case .games: "Find picks and follow the game"
             case .research: "Compare before you pick"
+            case .scan: "Turn a screenshot into picks"
             case .community: "Find your game-day room"
             case .creators: "Start your own community"
             case .inbox: "Make SlipSurge yours"
@@ -32,6 +34,7 @@ struct NativeWelcome: View {
             switch self {
             case .games: "Tap Picks in Feed to see what members are playing. Open a score to follow the game play by play."
             case .research: "Choose NBA or NFL, then a date and matchup. Open the Odds Board to see lines by sportsbook or tap a player for trends."
+            case .scan: "Open Compose and choose Scan Slip. Check the sportsbook and each line, then add the selections together."
             case .community: "Find a group in Browse. In your joined groups, open Rooms to chat or Picks to see what members are sharing."
             case .creators: "Start a free group or set up a paid membership for private picks. Connect Discord to manage member roles."
             case .inbox: "Inbox separates Activity and Messages. Open You to edit your profile, find your picks, or change alerts and appearance."
@@ -42,6 +45,7 @@ struct NativeWelcome: View {
             switch self {
             case .games: "Replay the next play"
             case .research: "Add a practice pick"
+            case .scan: "Scan an example slip"
             case .community: "Try a reaction"
             case .creators: "Preview a free group"
             case .inbox: "Open an example message"
@@ -52,6 +56,7 @@ struct NativeWelcome: View {
             switch self {
             case .games: "Detroit adds a field goal. The score is 20–14."
             case .research: "Receiving yards added to the practice slip."
+            case .scan: "A 6+ receptions pick is ready to add to the practice draft."
             case .community: "Your fire reaction is on the example message."
             case .creators: "The practice group is free and invite-only."
             case .inbox: "The example message is marked as read."
@@ -62,6 +67,7 @@ struct NativeWelcome: View {
             switch self {
             case .games: ("Open Feed", .feed)
             case .research: ("Open Research", .research)
+            case .scan: ("Open Feed", .feed)
             case .community: ("Browse communities", .community)
             case .creators: ("See creator options", .creators)
             case .inbox: ("Open Inbox", .inbox)
@@ -70,6 +76,7 @@ struct NativeWelcome: View {
     }
 
     let isSignedIn: Bool
+    var followsAccountSetup = false
     let choose: (Action) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
@@ -139,7 +146,7 @@ struct NativeWelcome: View {
                 .frame(minHeight: 44)
                 .background(.white.opacity(0.08), in: .capsule)
                 .buttonStyle(SlipSurgePressStyle())
-                .accessibilityLabel("Skip introduction")
+                .accessibilityLabel(followsAccountSetup ? "Skip walkthrough" : "Skip introduction")
         }
     }
 

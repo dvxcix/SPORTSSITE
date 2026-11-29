@@ -74,6 +74,11 @@ struct AdminAnnouncementsView: View {
                         ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    NavigationLink {
+                        UltimateCampaignEditor(account: account, userID: userID)
+                    } label: {
+                        Label("Ultimate offer", slipSymbol: "gift.fill")
+                    }
                     switch page {
                     case .banner:
                         if let banner = data.banner {

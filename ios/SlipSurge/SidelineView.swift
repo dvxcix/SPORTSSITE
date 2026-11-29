@@ -205,7 +205,7 @@ struct SidelineView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .padding(.bottom, 20 + (sizeClass == .compact && resumeActive ? SlipSurgeTabBar.minimumHeight : 0))
+            .padding(.bottom, 20)
         }
         .background { SlipBackdrop() }
         .foregroundStyle(slipPalette.text)

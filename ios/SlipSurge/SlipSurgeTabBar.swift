@@ -4,7 +4,6 @@ struct SlipSurgeTabBar: View {
     private static let buttonHeight: CGFloat = 50
     private static let contentPadding: CGFloat = 5
     private static let bottomPadding: CGFloat = 4
-    static var minimumHeight: CGFloat { buttonHeight + 2 * contentPadding + bottomPadding }
 
     let selection: SlipSurgeTabs.Destination
     let profile: AccountStore.ProfileIdentity?

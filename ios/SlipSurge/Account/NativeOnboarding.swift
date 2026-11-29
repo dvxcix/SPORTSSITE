@@ -179,19 +179,9 @@ struct NativeOnboarding: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ProgressView(value: Double(stepIndex + 1), total: Double(Step.allCases.count))
-                .accessibilityLabel("Setup progress")
-                .accessibilityValue("Step \(stepIndex + 1) of \(Step.allCases.count)")
-            SlipSymbol(step.icon)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(slipPalette.accent)
-                .frame(width: 50, height: 50)
-                .background(slipPalette.accent.opacity(0.12), in: .circle)
-                .accessibilityHidden(true)
-            Text(step.rawValue).font(.largeTitle.weight(.bold)).accessibilityAddTraits(.isHeader)
-            Text(step.detail).font(.subheadline).foregroundStyle(.secondary)
-        }
+        OnboardingStepHero(title: step.rawValue, detail: step.detail, icon: step.icon,
+            index: stepIndex, count: Step.allCases.count)
+            .id(step)
     }
 
     private func navigate(to index: Int) {

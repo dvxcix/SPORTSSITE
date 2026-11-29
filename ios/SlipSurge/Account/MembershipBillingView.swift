@@ -39,6 +39,8 @@ struct MembershipBillingView: View {
     @Environment(\.openURL) private var openURL
     @State private var snapshot: Snapshot?
     @State private var appleProduct: Product?
+    @State private var appleIntroTerms: UltimateIntroTerms?
+    @State private var showingAppleManagement = false
     @State private var loadingAppleProduct = false
     @State private var storefront: String?
     @State private var offer = Offer.monthly
@@ -109,6 +111,7 @@ struct MembershipBillingView: View {
             for await current in Storefront.updates { storefront = current.countryCode }
         }
         .refreshable { await load(); await refreshAccount() }
+        .manageSubscriptionsSheet(isPresented: $showingAppleManagement)
         .onChange(of: phase) { _, current in
             if current == .active, expectedState != nil {
                 Task { await load(); await refreshAccount() }
@@ -136,7 +139,7 @@ struct MembershipBillingView: View {
             if snapshot.membership.provider == "whop" { LabeledContent("Billed through", value: "Whop") }
             if snapshot.membership.provider == "apple" {
                 LabeledContent("Billed through", value: "Apple")
-                Link("Manage Apple subscription", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                Button("Manage Apple subscription") { showingAppleManagement = true }
             }
             if snapshot.role == "admin" {
                 Label("Full access as an administrator", slipSymbol: "checkmark.shield").font(.caption).foregroundStyle(.secondary)
@@ -202,11 +205,18 @@ struct MembershipBillingView: View {
         } content: {
             if canPurchase {
                 if let appleProduct {
-                    Text("\(appleProduct.displayPrice) per month").font(.headline)
+                    if let appleIntroTerms {
+                        Text(appleIntroTerms.headline).font(.headline)
+                        Text(appleIntroTerms.renewal).font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Text("\(appleProduct.displayPrice) per month").font(.headline)
+                    }
                     Text("Full NBA and NFL slates, sportsbook comparisons, and player research.")
                         .font(.subheadline)
-                    Text("Renews monthly until canceled in your Apple Account settings.")
-                        .font(.caption).foregroundStyle(.secondary)
+                    if appleIntroTerms == nil {
+                        Text("Renews monthly until canceled in your Apple Account settings.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     Button("Subscribe with Apple", slipSymbol: "apple.logo") {
                         Task { await purchaseWithApple(appleProduct) }
                     }
@@ -239,9 +249,18 @@ struct MembershipBillingView: View {
         defer { loadingAppleProduct = false }
         do {
             let product = try await UltimateAppleSubscription.product()
-            if !Task.isCancelled { appleProduct = product }
+            let terms: UltimateIntroTerms?
+            if let product { terms = await UltimateIntroTerms.eligible(for: product) }
+            else { terms = nil }
+            if !Task.isCancelled, account.memberID == userID {
+                appleProduct = product
+                appleIntroTerms = terms
+            }
         } catch {
-            if !Task.isCancelled { appleProduct = nil }
+            if !Task.isCancelled {
+                appleProduct = nil
+                appleIntroTerms = nil
+            }
         }
     }
 

@@ -32,18 +32,23 @@ struct InformationLink: View {
     let page: InformationPage
     let account: AccountStore
     var label: String?
+    var minimumHeight: CGFloat? = nil
 
     @State private var presented = false
 
     var body: some View {
         Button { presented = true } label: {
-            if let label {
-                Text(label)
-            } else {
-                Label(page.title, slipSymbol: page.symbol)
+            Group {
+                if let label {
+                    Text(label)
+                } else {
+                    Label(page.title, slipSymbol: page.symbol)
+                }
             }
+            .frame(minHeight: minimumHeight)
+            .contentShape(.rect)
         }
-            .sheet(isPresented: $presented) { InformationNavigation(page: page, account: account) }
+        .sheet(isPresented: $presented) { InformationNavigation(page: page, account: account) }
     }
 }
 

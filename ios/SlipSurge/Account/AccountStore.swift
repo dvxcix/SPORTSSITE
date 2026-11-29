@@ -16,6 +16,12 @@ final class AccountStore {
     }
 
     private struct MembershipAccess: Decodable {
+        struct Billing: Decodable {
+            struct Apple: Decodable { let productId: String; let canPurchase: Bool }
+            let storeKit: Apple?
+        }
+
+        let membership: Billing?
         let id: UUID
         let accessTier: String
         let role: String?
@@ -33,6 +39,7 @@ final class AccountStore {
     private(set) var notice: String?
     private(set) var providersAvailable = false
     private(set) var onboardingComplete = false
+    private(set) var pendingSetupWalkthrough: UUID?
     private(set) var profileIdentity: ProfileIdentity?
     private var membershipAccess: MembershipAccess?
     private var restored = false
@@ -44,6 +51,11 @@ final class AccountStore {
     var confirmedAccessTier: String? {
         guard let memberID, membershipAccess?.id == memberID else { return nil }
         return membershipAccess?.accessTier
+    }
+    var canPurchaseAppleUltimate: Bool {
+        guard let memberID, membershipAccess?.id == memberID,
+              let apple = membershipAccess?.membership?.storeKit else { return false }
+        return apple.canPurchase && apple.productId == UltimateAppleSubscription.productID
     }
     var showsUltimateOffer: Bool {
         guard !needsVerification, !needsNewPassword else { return false }
@@ -201,7 +213,12 @@ final class AccountStore {
             throw URLError(.cannotParseResponse)
         }
         try await accept(session)
-        guard onboardingComplete else { throw URLError(.cannotParseResponse) }
+        guard let memberID else { throw URLError(.cannotParseResponse) }
+        pendingSetupWalkthrough = memberID
+    }
+
+    func dismissSetupWalkthrough() {
+        pendingSetupWalkthrough = nil
     }
 
     func uploadSetupPhoto(_ photo: NativeMediaUpload.Photo, kind: NativeMediaUpload.Kind) async throws -> URL {

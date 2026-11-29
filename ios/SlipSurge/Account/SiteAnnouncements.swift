@@ -29,6 +29,7 @@ struct SiteAnnouncements: Decodable {
 
     let banner: Banner?
     let entries: [Release]
+    let ultimateCampaign: UltimateCampaign?
 
     static func link(_ source: String) -> URL? {
         let text = source.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -73,8 +73,15 @@ struct SlipSurgeTabs: View {
             !account.needsNewPassword && !account.needsVerification
     }
 
+    private var showsPostSetupWalkthrough: Bool {
+        guard let memberID = account.memberID, account.pendingSetupWalkthrough == memberID else { return false }
+        return selected == .feed && !opensAccountSetup && !opensIntroductionRegistration &&
+            profilePresentation == nil && sitePresentation == nil && spotlight == nil && release == nil
+    }
+
     private var showsNativeWelcome: Bool {
-        canShowLaunch && !suppressIntroduction && (replaysIntroduction || !hasSeenNativeIntroduction)
+        canShowLaunch && (showsPostSetupWalkthrough ||
+            (!suppressIntroduction && (replaysIntroduction || !hasSeenNativeIntroduction)))
     }
 
     private var showsLaunchReveal: Bool {
@@ -94,11 +101,11 @@ struct SlipSurgeTabs: View {
         }, dismiss: resume.dismiss)
     }
 
-    var body: some View {
+    private var tabContents: some View {
         TabView(selection: Binding(get: { selected }, set: selectTab)) {
             NavigationStack {
                 FeedView(api: FeedAPI(account: account, userID: account.memberID), opensSelection: $feedSelection,
-                    scrollToTopRequest: feedTopRequest, resumeOffer: resumeBanner)
+                    scrollToTopRequest: feedTopRequest, resumeOffer: resumeBanner, ultimateCampaign: announcements?.ultimateCampaign)
                     .environment(\.nativeResumeActive, selected == .feed && sitePresentation == nil)
             }
             .environment(\.socialTab, .feed)
@@ -176,14 +183,21 @@ struct SlipSurgeTabs: View {
             .tabItem { Label(Destination.you.rawValue, glyph: Destination.you.glyph.rawValue) }
             .tag(Destination.you)
         }
-        .tint(slipPalette.accent)
-        .environment(socialDetails)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // Each NavigationStack gets the remaining height in both iPad layouts.
+            tabContents.frame(maxWidth: .infinity, maxHeight: .infinity)
             if !keyboardVisible && !socialDetails.showsDetail(in: selected) {
                 SlipSurgeTabBar(selection: selected, profile: account.memberID == nil ? nil : account.profileIdentity,
                     unread: inboxUnread.total(for: account.memberID), select: selectTab)
+                    .frame(maxWidth: .infinity)
             }
         }
+        .background { SlipBackdrop() }
+        .tint(slipPalette.accent)
+        .environment(socialDetails)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardVisible = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardVisible = false }
         .environment(\.nativeEmojiLibrary, emojiLibrary)
@@ -208,7 +222,8 @@ struct SlipSurgeTabs: View {
         .allowsHitTesting(!showsLaunchReveal && !showsNativeWelcome)
         .overlay {
             if showsNativeWelcome {
-                NativeWelcome(isSignedIn: account.user != nil, choose: finishIntroduction)
+                NativeWelcome(isSignedIn: account.user != nil, followsAccountSetup: showsPostSetupWalkthrough,
+                    choose: finishIntroduction)
                     .accessibilityHidden(showsLaunchReveal)
                     .allowsHitTesting(!showsLaunchReveal)
                     .transition(.opacity)
@@ -358,6 +373,7 @@ struct SlipSurgeTabs: View {
     }
 
     private func finishIntroduction(_ action: NativeWelcome.Action) {
+        if showsPostSetupWalkthrough { account.dismissSetupWalkthrough() }
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) {
             hasSeenNativeIntroduction = true
             replaysIntroduction = false
