@@ -33,6 +33,7 @@ struct AdminAppContent: View {
     @State private var conflicted = false
     @State private var showingTour = false
     @State private var retry = 0
+    @State private var loadedRequest: Int?
 
     private static let path = "/api/mobile/admin/app-content"
     private let tour: [NativeAppContent.CopySlot] = [.tourGames, .tourResearch, .tourScan, .tourCommunity, .tourCreators, .tourInbox]
@@ -72,7 +73,10 @@ struct AdminAppContent: View {
         }
         .navigationTitle("App content")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: retry) { await load() }
+        .task(id: retry) {
+            guard loadedRequest != retry else { return }
+            await load(requestID: retry)
+        }
         .sheet(isPresented: $showingTour) {
             NativeWelcome(isSignedIn: true, followsAccountSetup: true, choose: { _ in showingTour = false })
                 .environment(\.nativeAppContent, draft)
@@ -159,7 +163,7 @@ struct AdminAppContent: View {
         }
     }
 
-    private func load() async {
+    private func load(requestID: Int) async {
         guard !busy else { return }
         busy = true
         defer { busy = false }
@@ -169,6 +173,7 @@ struct AdminAppContent: View {
             guard !Task.isCancelled, account.memberID == userID else { return }
             snapshot = latest
             draft = latest.draft
+            loadedRequest = requestID
             conflicted = false
             status = nil
             error = nil
