@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite'
 import {
   emptyNativeAppContent, nativeAppContentAt, nativeAppContentWrite, parseNativeAppContentChange, validateNativeAppContent,
 } from '../src/lib/nativeAppContent'
+import { isNativePublicRead } from '../src/lib/publicBrowsePolicy'
 
 const revision = '00000000-0000-4000-8000-000000000001'
 const now = '2026-11-29T02:00:00.000Z'
@@ -20,6 +21,14 @@ const notice = {
   endsAt: '2026-12-27T00:00:00Z',
 }
 const content = { version: 1, copy: { tourResearch: { title: 'Compare the slate' } }, notices: { research: notice } }
+
+test('the proxy admits only the exact public content GET and keeps draft routes private', () => {
+  assert.equal(isNativePublicRead('/api/mobile/app-content', 'GET'), true)
+  assert.equal(isNativePublicRead('/api/mobile/app-content', 'PATCH'), false)
+  assert.equal(isNativePublicRead('/api/mobile/app-content/draft', 'GET'), false)
+  assert.equal(isNativePublicRead('/api/mobile/admin/app-content', 'GET'), false)
+  assert.equal(isNativePublicRead('/api/mobile/admin/ultimate-campaign', 'GET'), false)
+})
 
 test('only the compiled placements, designs, text, and destinations can be published', () => {
   const parsed = validateNativeAppContent(content)
