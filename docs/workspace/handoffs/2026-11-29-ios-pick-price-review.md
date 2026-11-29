@@ -19,3 +19,11 @@ The production composer and price-review views ran in an isolated iPad mini simu
 The physical build 23 draft was expanded without reopening it to hold six offers, adding Joe Burrow over 290.5 passing yards −120, Tyler Shough over 245.5 −110 and Jayden Daniels over 225.5 −120. The audience is Followers on a controlled QA account with no stake. The production watch makes read-only requests to the existing mobile pick catalog.
 
 The physical resize check passed at 756 × 1158 and 375 × 731 on build 23. The same six-leg draft, caption and enabled Post control survived both layouts. The test left that draft open in full screen. The watched prices were unchanged through 01:03 CET, so Post had not been tapped at this checkpoint.
+
+## Physical production price change completed
+
+At 01:14 CET, the actual held Fanatics Bam Knight anytime touchdown price moved from +230 to +240, and Hunter Long moved from +1700 to +1500. The other four original prices stayed unchanged. Devin’s iPad remained on TestFlight 1.0 (23).
+
+The installed build sent the original draft at 756 × 1158 and 375 × 727. Production rejected the old price at both sizes and the composer retained its caption and all six legs. QA opened the affected leg in the native editor and saw +240 at both sizes. After the resized rejection, QA explicitly confirmed +240 for Knight and +1500 for Long, then tapped Post again on the existing draft. The first XCTest check examined the still-posting sheet too soon. A fresh physical observation confirmed the composer closed, and authorized production readback from the signed-in controlled account found exactly one matching Followers parlay with the same caption, Fanatics and all six selections. The two updated prices were +240 and +1500 and the other four matched their original values. No stake was entered.
+
+Build 23 verified the existing manual leg review and retry path on-device. Build 24 adds explicit price comparison and acceptance. The latter passed the isolated full-screen and resized simulator flow and is Ready to Test in App Store Connect. The iPad remains on build 23. Public launch stays on hold for the App Review and subscription work above.
