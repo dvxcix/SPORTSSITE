@@ -155,6 +155,7 @@ struct MemberProfileView: View {
                     MemberProfileHeader(profile: profile, api: api, changing: changing, details: { showDetails = true }) {
                         Task { await change(profile, action: "follow", enabled: !profile.following) }
                     }
+                    if isYouTab { NativeAppNoticeSlot(.you) }
                     if let notice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
                     if let creator = profile.creator {
                         DisclosureGroup {

@@ -390,6 +390,11 @@ struct AccountWorkspaceView: View {
                 } label: {
                     ResearchToolCard(color: slipPalette.accent) { Label("Announcements", slipSymbol: "megaphone") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())
+                NavigationLink {
+                    AdminAppContent(account: account, userID: userID)
+                } label: {
+                    ResearchToolCard(color: slipPalette.accent) { Label("App content", slipSymbol: "rectangle.on.rectangle") } content: {}
+                }.buttonStyle(SlipSurgePressStyle())
                 NavigationLink { AdminOperationsView(viewer: .init(account: account, userID: userID), mode: .audit) } label: {
                     ResearchToolCard(color: slipPalette.accent) { Label("Audit log", slipSymbol: "list.bullet.rectangle") } content: {}
                 }.buttonStyle(SlipSurgePressStyle())

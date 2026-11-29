@@ -17,7 +17,7 @@ struct AccountView: View {
             } else if account.needsVerification || account.user != nil {
                 signedInForm
             } else {
-                AccountSignInView(account: account, appearance: $appearance, purpose: signInPurpose)
+                AccountSignInView(account: account, appearance: $appearance, purpose: signInPurpose, showsYouNotice: isYou)
             }
         }
         .navigationTitle(isYou ? "You" : "Account")

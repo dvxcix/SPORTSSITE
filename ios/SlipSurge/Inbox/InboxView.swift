@@ -20,6 +20,7 @@ struct InboxView: View {
     let unread: InboxUnread
     let signIn: () -> Void
     @Environment(\.slipPalette) private var slipPalette
+    @Environment(\.nativeAppContent) private var appContent
     private var scheme: ColorScheme { slipPalette.colorScheme }
     @State private var openedDestination: ActivityNotification.Destination?
     @State private var problem: NotificationProblem?
@@ -104,17 +105,28 @@ struct InboxView: View {
                     update(.messages, count: $0, memberID: memberID)
                 }
             }
-        } else {
-            ContentUnavailableView {
-                Label(section == .activity ? "See your activity" : "Start a conversation", glyph: section.symbol)
-            } description: {
-                Text(section == .activity ? "Sign in to see replies, mentions and updates." : "Sign in to send and receive messages.")
-            } actions: {
-                Button(action: signIn) {
-                    Text("Sign in").foregroundStyle(scheme == .dark ? .black : .white)
+        } else if appContent.notices[NativeAppContent.Surface.inbox.rawValue] != nil {
+            ScrollView {
+                VStack(spacing: 12) {
+                    NativeAppNoticeSlot(.inbox).padding(.horizontal, 16)
+                    signedOut
                 }
-                .buttonStyle(.borderedProminent)
             }
+        } else {
+            signedOut
+        }
+    }
+
+    private var signedOut: some View {
+        ContentUnavailableView {
+            Label(section == .activity ? "See your activity" : "Start a conversation", glyph: section.symbol)
+        } description: {
+            Text(section == .activity ? "Sign in to see replies, mentions and updates." : "Sign in to send and receive messages.")
+        } actions: {
+            Button(action: signIn) {
+                Text("Sign in").foregroundStyle(scheme == .dark ? .black : .white)
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 

@@ -5,9 +5,11 @@ struct AccountSignInView: View {
     let account: AccountStore
     @Binding var appearance: Appearance
     var purpose: String? = nil
+    var showsYouNotice = false
 
     @Environment(\.slipPalette) private var slipPalette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.nativeAppContent) private var content
     @State private var email = ""
     @State private var password = ""
     @State private var opening: SignInProvider?
@@ -25,6 +27,7 @@ struct AccountSignInView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 21) {
                 welcome
+                if showsYouNotice { NativeAppNoticeSlot(.you) }
                 if account.providersAvailable {
                     BrandedSignInProviders(account: account, opening: $opening) { focus = nil }
                         .transition(.opacity)
@@ -69,10 +72,10 @@ struct AccountSignInView: View {
                 HStack(spacing: 12) { logo; Spacer(minLength: 0); registration }
                 VStack(alignment: .leading, spacing: 6) { logo; registration }
             }
-            Text("Welcome back")
+            Text(verbatim: content.text(.signIn).title)
                 .font(.largeTitle.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
-            Text(purpose ?? "Sign in to join the conversation and get back to your research.")
+            Text(verbatim: purpose ?? content.text(.signIn).message)
                 .font(.subheadline).foregroundStyle(.secondary)
         }
         .opacity(appeared || reduceMotion ? 1 : 0)

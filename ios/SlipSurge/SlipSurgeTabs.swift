@@ -23,6 +23,7 @@ struct SlipSurgeTabs: View {
     }
     @State private var selected = Destination.feed
     @State private var announcements: SiteAnnouncements?
+    @State private var appContent = NativeAppContentStore()
     @State private var dismissedBannerVersion: String?
     @State private var release: SiteAnnouncements.Release?
     @State private var dismissedReleases: Set<UUID> = []
@@ -352,6 +353,16 @@ struct SlipSurgeTabs: View {
                 Task { await resume.flush(account: account) }
             }
         }
+        .task(id: phase == .active) {
+            guard phase == .active else { return }
+            while !Task.isCancelled {
+                await appContent.refresh()
+                do { try await Task.sleep(for: .seconds(60)) } catch { return }
+            }
+        }
+        .environment(\.nativeAppContent, appContent.content)
+        .environment(\.openAppContentDestination, openAppContent)
+        .environment(\.refreshAppContent, { await appContent.refresh() })
     }
 
     private func endLaunchReveal() {
@@ -411,6 +422,25 @@ struct SlipSurgeTabs: View {
         case .community: resume.record(.init(path: "/community", title: "Community"), account: account, interaction: true)
         case .you: resume.record(.init(path: "/account", title: "You"), account: account, interaction: true)
         case .feed, .research, .inbox: break
+        }
+    }
+
+    private func openAppContent(_ destination: NativeAppContent.Destination) {
+        switch destination {
+        case .feed: selectTab(.feed)
+        case .research:
+            researchPath = []
+            selectTab(.research)
+        case .nbaOdds, .nflOdds:
+            let path = destination == .nbaOdds ? "the-paint" : "the-sideline"
+            if let link = URL(string: "slipsurge-app://site/\(path)?view=odds-board") {
+                _ = routeLink(link, track: true)
+            }
+        case .community: selectTab(.community)
+        case .inbox: presentInbox(section: .activity)
+        case .you: selectTab(.you)
+        case .memberships: sitePresentation = .init(target: .pricing)
+        case .walkthrough: replayIntroduction()
         }
     }
 
@@ -676,6 +706,7 @@ private struct ResearchHome: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 19) {
+                NativeAppNoticeSlot(.research)
                 LazyVGrid(columns: columns, spacing: 12) {
                     leagueCards
                 }

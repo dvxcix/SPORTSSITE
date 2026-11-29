@@ -52,6 +52,11 @@ struct ActivityView: View {
 
     var body: some View {
         List {
+            if inInbox {
+                NativeAppNoticeSlot(.inbox)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             switch state {
             case .loading:
                 ProgressView("Loading notifications")

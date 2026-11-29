@@ -69,18 +69,15 @@ struct NativeOnboarding: View {
         }
     }
 
-    private enum Step: String, CaseIterable {
-        case profile = "Make it yours"
-        case teams = "Follow your sports"
-        case privacy = "Choose your privacy"
-        case alerts = "Stay in the loop"
+    private enum Step: CaseIterable {
+        case profile, teams, privacy, alerts
 
-        var detail: String {
+        var copySlot: NativeAppContent.CopySlot {
             switch self {
-            case .profile: "Add the name and photo people will see on your picks and posts."
-            case .teams: "Choose the sports, teams, and players you want to see first."
-            case .privacy: "Decide who can see your profile and pick record."
-            case .alerts: "Pick the updates you want. You can change them later in You."
+            case .profile: .setupProfile
+            case .teams: .setupTeams
+            case .privacy: .setupPrivacy
+            case .alerts: .setupAlerts
             }
         }
 
@@ -98,6 +95,7 @@ struct NativeOnboarding: View {
     var completed: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.slipPalette) private var slipPalette
+    @Environment(\.nativeAppContent) private var content
     private var scheme: ColorScheme { slipPalette.colorScheme }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var initial: Initial?
@@ -179,7 +177,8 @@ struct NativeOnboarding: View {
     }
 
     private var introduction: some View {
-        OnboardingStepHero(title: step.rawValue, detail: step.detail, icon: step.icon,
+        let copy = content.text(step.copySlot)
+        return OnboardingStepHero(title: copy.title, detail: copy.message, icon: step.icon,
             index: stepIndex, count: Step.allCases.count)
             .id(step)
     }

@@ -93,7 +93,12 @@ struct MessagesView: View {
 
     private var messageList: some View {
         List {
-            if inInbox { inboxSearch }
+            if inInbox {
+                NativeAppNoticeSlot(.inbox)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                inboxSearch
+            }
             if let inbox {
                 if error != nil {
                     Button("Couldn’t refresh messages. Retry", slipSymbol: "arrow.clockwise") { revision += 1 }

@@ -275,6 +275,7 @@ struct FeedView: View {
                 if !availableSports.isEmpty { sports }
                 if let resumeOffer { resumeOffer }
                 gettingStarted
+                NativeAppNoticeSlot(.feed).padding(.horizontal, 14)
                 StoriesRail(api: .init(account: api.account, userID: api.userID), sports: availableSports, revision: revision) { member = $0 }
                     .padding(.horizontal, 14)
                     .padding(.bottom, 4)

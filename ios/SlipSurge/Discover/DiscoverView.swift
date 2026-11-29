@@ -46,6 +46,7 @@ struct DiscoverView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 13) {
+                if opensJoined { NativeAppNoticeSlot(.community) }
                 if joinedOnly { communityShortcuts }
                 if !joinedOnly { browseDirectory }
                 if !joinedOnly || communities?.joinedIds.isEmpty == false { filters }

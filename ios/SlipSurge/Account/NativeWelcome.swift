@@ -19,25 +19,14 @@ struct NativeWelcome: View {
             }
         }
 
-        var headline: String {
+        var copySlot: NativeAppContent.CopySlot {
             switch self {
-            case .games: "Find picks and follow the game"
-            case .research: "Compare before you pick"
-            case .scan: "Turn a screenshot into picks"
-            case .community: "Find your game-day room"
-            case .creators: "Start your own community"
-            case .inbox: "Make SlipSurge yours"
-            }
-        }
-
-        var detail: String {
-            switch self {
-            case .games: "Tap Picks in Feed to see what members are playing. Open a score to follow the game play by play."
-            case .research: "Choose NBA or NFL, then a date and matchup. Open the Odds Board to see lines by sportsbook or tap a player for trends."
-            case .scan: "Open Compose and choose Scan Slip. Check the sportsbook and each line, then add the selections together."
-            case .community: "Find a group in Browse. In your joined groups, open Rooms to chat or Picks to see what members are sharing."
-            case .creators: "Start a free group or set up a paid membership for private picks. Connect Discord to manage member roles."
-            case .inbox: "Inbox separates Activity and Messages. Open You to edit your profile, find your picks, or change alerts and appearance."
+            case .games: .tourGames
+            case .research: .tourResearch
+            case .scan: .tourScan
+            case .community: .tourCommunity
+            case .creators: .tourCreators
+            case .inbox: .tourInbox
             }
         }
 
@@ -80,6 +69,7 @@ struct NativeWelcome: View {
     let choose: (Action) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.nativeAppContent) private var content
     @State private var scene = Scene.games
     @State private var practiced: Set<Scene> = []
 
@@ -189,14 +179,14 @@ struct NativeWelcome: View {
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(SlipPalette.color.accent)
                 .contentTransition(reduceMotion ? .identity : .opacity)
-            Text(scene.headline)
+            Text(verbatim: content.text(scene.copySlot).title)
                 .font(.system(.largeTitle, weight: .black))
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(reduceMotion ? .identity : .opacity)
 
             if textSize.isAccessibilitySize { practiceControl }
-            Text(scene.detail)
+            Text(verbatim: content.text(scene.copySlot).message)
                 .font(.subheadline)
                 .foregroundStyle(SlipPalette.color.text.opacity(0.80))
                 .fixedSize(horizontal: false, vertical: true)
