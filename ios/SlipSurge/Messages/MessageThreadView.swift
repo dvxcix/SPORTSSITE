@@ -56,6 +56,8 @@ struct MessageThreadView: View {
     @State private var composerPicker: ComposerPicker?
     @State private var memberPreview: MessagePerson?
     @State private var deleting: MessageThread.Note?
+    @State private var reporting: MessageThread.Note?
+    @State private var reportSent = false
     @State private var leave = false
     @State private var actionFailed = false
     @State private var showPins = false
@@ -210,6 +212,16 @@ struct MessageThreadView: View {
                 if recipient == destination { Task { await refresh() } }
                 else { forwardedThread = recipient }
             }
+        }
+        .sheet(item: $reporting) { message in
+            NativeReportView(title: "Report message") { reason, details in
+                try await api.change(.init(action: "report", message: message.id.uuidString.lowercased(),
+                    text: details, reason: reason), in: destination)
+                reportSent = true
+            }
+        }
+        .alert("Message reported", isPresented: $reportSent) { Button("OK", role: .cancel) {} } message: {
+            Text("SlipSurge’s moderation team will review your report.")
         }
         .alert("Message change couldn’t be confirmed", isPresented: $actionFailed) { Button("OK", role: .cancel) {} }
         .confirmationDialog("Delete this message?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { note in
@@ -407,6 +419,11 @@ struct MessageThreadView: View {
                         }.slipNativeIcon("face.smiling")
                         if mine && (destination.kind != .channel || thread.canSend) {
                             Button("Edit", systemImage: "pencil") { draftData.responding = nil; draftData.editing = message; draftData.text = message.content; focused = .message }.slipNativeIcon("pencil")
+                        }
+                        if !mine {
+                            Button("Report message", systemImage: "flag", role: .destructive) {
+                                reporting = message
+                            }.slipNativeIcon("flag")
                         }
                         if mine || thread.canModerate == true {
                             Button("Delete", systemImage: "trash", role: .destructive) { deleting = message }.slipNativeIcon("trash")

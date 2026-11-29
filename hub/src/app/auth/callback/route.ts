@@ -108,7 +108,8 @@ export async function GET(request: Request) {
         if (nativeRequest) return nativeOAuthFailure(nativeRequest.state, 'profile-setup-failed')
         return NextResponse.redirect(`${origin}/auth/login?error=profile_setup_failed`)
       }
-      if (isNewAccount) {
+      if (isNewAccount && !nativeRequest) {
+        // Native signup does not send ad conversion identifiers.
         // after() (not a bare dangling promise) — runs once this redirect has
         // already gone out, but Vercel still keeps the function alive via
         // waitUntil() until it settles, so a slow/down X API can never delay

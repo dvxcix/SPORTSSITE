@@ -139,6 +139,7 @@ struct MessagesAPI {
         var user: String?
         var users: [String]?
         var forwardId: String?
+        var reason: String?
     }
 
     private struct Confirmation: Decodable { let ok: Bool; let id: UUID? }

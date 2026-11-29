@@ -51,6 +51,8 @@ struct GameCenterView: View {
     @State private var selectedPost: UUID?
     @State private var selectedMember: String?
     @State private var memberPreview: MessagePerson?
+    @State private var reporting: GameCenterData.Message?
+    @State private var reportSent = false
     @State private var draft = GameRoomDraft()
     @State private var requestedPlay: String?
     @State private var revealedPlay: String?
@@ -270,6 +272,15 @@ struct GameCenterView: View {
                     NotificationCenter.default.post(name: .didShareGameToFeed, object: userID)
                 }
             }
+        }
+        .sheet(item: $reporting) { message in
+            NativeReportView(title: "Report message") { reason, details in
+                try await report(message, reason: reason, details: details)
+                reportSent = true
+            }
+        }
+        .alert("Message reported", isPresented: $reportSent) { Button("OK", role: .cancel) {} } message: {
+            Text("SlipSurge’s moderation team will review your report.")
         }
         .sheet(item: $memberPreview) { member in
             ChatMemberPreview(viewer: api, member: member)
@@ -755,7 +766,27 @@ struct GameCenterView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 6)
+            .contextMenu {
+                if let userID = api.userID, note.userId != userID {
+                    Button("Report message", systemImage: "flag", role: .destructive) {
+                        reporting = note
+                    }.slipNativeIcon("flag")
+                }
+            }
         }
+    }
+
+    private func report(_ message: GameCenterData.Message, reason: String, details: String) async throws {
+        struct Action: Encodable {
+            let kind = "report"
+            let id: UUID
+            let reason: String
+            let text: String
+        }
+        struct Response: Decodable { let ok: Bool }
+        let action = Action(id: message.id, reason: reason, text: details)
+        let response = try await api.write(Response.self, path: path, query: baseQuery, body: action)
+        guard response.ok else { throw URLError(.cannotParseResponse) }
     }
 
     private func treatment(_ hex: String?) -> Color {

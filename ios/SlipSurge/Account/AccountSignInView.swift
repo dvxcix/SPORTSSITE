@@ -28,6 +28,9 @@ struct AccountSignInView: View {
             VStack(alignment: .leading, spacing: 21) {
                 welcome
                 if showsYouNotice { NativeAppNoticeSlot(.you) }
+                if account.appleSignInAvailable {
+                    NativeAppleSignInButton(account: account, onOpen: { focus = nil })
+                }
                 if account.providersAvailable {
                     BrandedSignInProviders(account: account, opening: $opening) { focus = nil }
                         .transition(.opacity)
@@ -41,6 +44,7 @@ struct AccountSignInView: View {
             .padding(.bottom, 22)
             .frame(maxWidth: .infinity)
         }
+        .task { await account.checkAppleSignIn() }
         .scrollDismissesKeyboard(.interactively)
         .keyboardDone { focus = nil }
         .sheet(item: $emailFlow) { flow in

@@ -53,7 +53,7 @@ struct AccountDeletionView: View {
                     Button("Request account deletion", role: .destructive) { submitting = true }
                         .disabled(confirmation != "DELETE")
                 } header: { Text("Permanent deletion") }
-                footer: { Text("SlipSurge will confirm by email before removing your account and data.") }
+                footer: { Text("Track your request and scheduled deletion date here. If you use Apple to sign in, you may need to authorize SlipSurge again after requesting deletion.") }
                 .listRowBackground(slipPalette.surface)
             } else if failure == nil {
                 ProgressView("Checking deletion status")

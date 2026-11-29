@@ -62,6 +62,9 @@ struct EmailAccountForm: View {
                     registrationStatus
                 } else {
                     if flow == .registration { registrationHeading }
+                    if flow == .registration, !settingUpProfile, account.appleSignInAvailable {
+                        NativeAppleSignInButton(account: account, onOpen: { focus = nil })
+                    }
                     fields
                     if let notice = account.notice {
                         Label(notice, slipSymbol: "exclamationmark.circle").font(.footnote)
@@ -92,6 +95,7 @@ struct EmailAccountForm: View {
             .frame(maxWidth: 460)
             .frame(maxWidth: .infinity)
         }
+        .task { if flow == .registration { await account.checkAppleSignIn() } }
         .scrollDismissesKeyboard(.interactively)
         .keyboardDone { focus = nil }
         .navigationTitle(flow.rawValue)

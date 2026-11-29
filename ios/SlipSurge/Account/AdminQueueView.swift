@@ -92,6 +92,9 @@ struct AdminQueueView: View {
                     Picker("Content", selection: $kind) {
                         Text("All content").tag("")
                         ForEach(["post", "user", "comment", "blog", "event", "page"], id: \.self) { Text($0.capitalized).tag($0) }
+                        Text("Direct and room messages").tag("message")
+                        Text("Group messages").tag("group_message")
+                        Text("Game Room messages").tag("game_room_message")
                     }
                 }
             }.listRowBackground(slipPalette.surface)

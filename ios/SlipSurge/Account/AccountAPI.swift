@@ -45,6 +45,37 @@ struct AccountAPI {
         return response?.available == true
     }
 
+    struct AppleProof: Encodable {
+        let identityToken: String
+        let authorizationCode: String
+        let nonce: String
+    }
+
+    func appleSignInAvailable() async -> Bool {
+        struct Availability: Decodable { let available: Bool }
+        let response: Availability? = try? await SlipSurgeHTTP.get("/auth/native/apple")
+        return response?.available == true
+    }
+
+    func appleSignIn(_ proof: AppleProof) async throws -> AccountSession {
+        try JSONDecoder().decode(AccountSession.self, from: await sendAppleProof(proof, accessToken: nil))
+    }
+
+    func linkApple(_ proof: AppleProof, accessToken: String) async throws {
+        struct LinkResult: Decodable { let linked: Bool }
+        let result = try JSONDecoder().decode(LinkResult.self, from: await sendAppleProof(proof, accessToken: accessToken))
+        guard result.linked else { throw URLError(.cannotParseResponse) }
+    }
+
+    private func sendAppleProof(_ proof: AppleProof, accessToken: String?) async throws -> Data {
+        var request = try SlipSurgeHTTP.request(host: SlipSurgeHTTP.site, path: "/auth/native/apple")
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let accessToken { request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization") }
+        request.httpBody = try JSONEncoder().encode(proof)
+        return try await SlipSurgeHTTP.send(request)
+    }
+
     func exchange(handoff: String, attempt: ProviderSignIn) async throws -> AccountSession {
         var request = try SlipSurgeHTTP.request(host: SlipSurgeHTTP.site, path: "/auth/native/exchange")
         request.httpMethod = "POST"
@@ -60,8 +91,9 @@ struct AccountAPI {
     }
 
     func refresh(_ current: AccountSession) async throws -> AccountSession {
-        let updated = try await token(grant: "refresh_token", payload: ["refresh_token": current.refreshToken])
+        var updated = try await token(grant: "refresh_token", payload: ["refresh_token": current.refreshToken])
         guard updated.user.id == current.user.id else { throw URLError(.cannotParseResponse) }
+        updated.appleCredentialID = current.appleCredentialID
         return updated
     }
 
@@ -84,7 +116,7 @@ struct AccountAPI {
         let updated = AccountSession(
             accessToken: verified.access_token, refreshToken: verified.refresh_token,
             expiresAt: Date.now.timeIntervalSince1970 + verified.expires_in,
-            user: verified.user ?? session.user
+            user: verified.user ?? session.user, appleCredentialID: session.appleCredentialID
         )
         guard updated.user.id == session.user.id, updated.isMFAAuthenticated else {
             throw Failure.additionalVerificationRequired

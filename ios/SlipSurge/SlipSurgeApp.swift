@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 @main
@@ -33,8 +34,15 @@ struct SlipSurgeApp: App {
                     guard let userID = account.memberID else { return }
                     await UltimateAppleSubscription.observe(account: account, userID: userID)
                 }
+                .onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
+                    Task { await account.checkAppleCredential() }
+                }
                 .onChange(of: phase) { _, state in
-                    if state == .active { Task { await push.sync() } }
+                    guard state == .active else { return }
+                    Task {
+                        await account.checkAppleCredential()
+                        await push.sync()
+                    }
                 }
         }
     }

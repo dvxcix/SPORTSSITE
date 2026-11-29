@@ -33,12 +33,13 @@ struct AccountSession: Codable {
     let refreshToken: String
     let expiresAt: TimeInterval
     let user: User
+    var appleCredentialID: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case accessToken = "access_token"
         case refreshToken = "refresh_token"
         case expiresAt = "expires_at"
-        case user
+        case user, appleCredentialID
     }
 
     var isMFAAuthenticated: Bool {

@@ -38,6 +38,7 @@ final class AccountStore {
     private var isSigningOut = false
     private(set) var notice: String?
     private(set) var providersAvailable = false
+    private(set) var appleSignInAvailable = false
     private(set) var onboardingComplete = false
     private(set) var pendingSetupWalkthrough: UUID?
     private(set) var profileIdentity: ProfileIdentity?
@@ -259,6 +260,11 @@ final class AccountStore {
                 restored = true
                 return
             }
+            if let credentialID = saved.appleCredentialID, await appleCredentialWasRevoked(credentialID) {
+                clearExpiredSession()
+                try? await api.signOut(saved)
+                return
+            }
             let current = saved.needsRefresh ? try await refreshSavedSession(saved) : saved
             try await accept(current)
         } catch let error as SlipSurgeHTTP.Status where Self.isInvalidSession(error) {
@@ -280,6 +286,73 @@ final class AccountStore {
             notice = "Check your email and password, then try again."
         } catch {
             notice = message(for: error, fallback: "Sign-in could not finish. Check your connection and try again.")
+        }
+    }
+
+    var appleLinked: Bool { session?.user.identities?.contains { $0.provider == "apple" } == true }
+
+    func checkAppleSignIn() async {
+        guard isConfigured, Bundle.main.bundleIdentifier == "com.slipsurge.ios" else { return }
+        appleSignInAvailable = await api.appleSignInAvailable()
+    }
+
+    func signInWithApple(_ proof: AccountAPI.AppleProof, credentialID: String) async {
+        guard !isBusy, appleSignInAvailable, session == nil, pendingVerification == nil else { return }
+        isBusy = true
+        notice = nil
+        defer { isBusy = false }
+        do {
+            var signedIn = try await api.appleSignIn(proof)
+            signedIn.appleCredentialID = credentialID
+            try await accept(signedIn)
+        } catch {
+            showAppleError(error)
+        }
+    }
+
+    func linkApple(_ proof: AccountAPI.AppleProof, userID: UUID) async -> Bool {
+        notice = nil
+        do {
+            try await withSecuritySession(for: userID) { current in
+                try await api.linkApple(proof, accessToken: current.accessToken)
+                try await accept(current)
+            }
+            return true
+        } catch {
+            showAppleError(error)
+            return false
+        }
+    }
+
+    func checkAppleCredential() async {
+        guard !isBusy, let current = session, let credentialID = current.appleCredentialID,
+              await appleCredentialWasRevoked(credentialID),
+              session?.accessToken == current.accessToken else { return }
+        await signOut()
+    }
+
+    private func appleCredentialWasRevoked(_ credentialID: String) async -> Bool {
+        let state = try? await ASAuthorizationAppleIDProvider().credentialState(forUserID: credentialID)
+        return state == .revoked || state == .notFound
+    }
+
+    func appleSignInFailed() {
+        notice = "Sign in with Apple couldn’t finish. Please try again."
+    }
+
+    private func showAppleError(_ error: any Error) {
+        struct Details: Decodable { let code: String }
+        guard let status = error as? SlipSurgeHTTP.Status,
+              let details = try? JSONDecoder().decode(Details.self, from: status.data) else {
+            appleSignInFailed()
+            return
+        }
+        switch details.code {
+        case "registration-closed": notice = "Registration is closed. Existing members can still sign in."
+        case "apple-already-linked": notice = "This Apple Account is already linked to a SlipSurge account."
+        case "try-again-later": notice = "Too many attempts. Try again in a few minutes."
+        case "apple-unavailable": notice = "Apple sign-in is temporarily unavailable. You can use another sign-in option."
+        default: appleSignInFailed()
         }
     }
 
@@ -450,14 +523,14 @@ final class AccountStore {
             guard verified.verifiedTOTP != nil else { throw AccountAPI.Failure.additionalVerificationRequired }
             pendingVerification = AccountSession(
                 accessToken: updated.accessToken, refreshToken: updated.refreshToken,
-                expiresAt: updated.expiresAt, user: verified
+                expiresAt: updated.expiresAt, user: verified, appleCredentialID: updated.appleCredentialID
             )
             notice = nil
             return
         }
         let completed = try await api.onboardingComplete(updated)
         let validated = AccountSession(accessToken: updated.accessToken, refreshToken: updated.refreshToken,
-            expiresAt: updated.expiresAt, user: verified)
+            expiresAt: updated.expiresAt, user: verified, appleCredentialID: updated.appleCredentialID)
         try AccountKeychain.write(validated)
         onboardingComplete = completed
         session = validated

@@ -1,6 +1,7 @@
 import 'server-only'
+import { reportNativeMessage } from '@/lib/nativeMessageReports'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isAccountId, isBlockedEitherWay } from '@/lib/blocks'
+import { getBlockedEitherWayIds, isAccountId, isBlockedEitherWay } from '@/lib/blocks'
 import { loadDmHistory, loadGroupHistory } from '@/lib/conversationHistory'
 import type { ChannelHistoryCursor } from '@/lib/channelHistory'
 import { notify } from '@/lib/notify'
@@ -40,13 +41,18 @@ export async function loadNativeThread(client: SupabaseClient, userId: string, r
   const scope = room.context.id, signal = AbortSignal.timeout(12_000)
   const size = direct ? 100 : 200
   const page = { limit: size + 1, before }
-  const [history, receipt] = await Promise.all([
+  const [history, receipt, blockedIds] = await Promise.all([
     direct ? loadDmHistory(client, userId, scope, signal, page) : loadGroupHistory(client, scope, signal, page),
     direct && !before ? client.from('message_read_positions').select('last_read_at').eq('context_type', 'dm')
       .eq('user_id', scope).eq('partner_id', userId).maybeSingle() : null,
+    direct ? [] : getBlockedEitherWayIds(client, userId),
   ])
-  const messages = history.slice(-size)
-  const oldest = messages[0]
+  const pageMessages = history.slice(-size)
+  const blocked = new Set(blockedIds)
+  const messages = pageMessages.filter(message => !blocked.has(message.sender_id)).map(message => ({
+    ...message, reply_to: message.reply_to && blocked.has(message.reply_to.sender_id) ? null : message.reply_to,
+  }))
+  const oldest = pageMessages[0]
   const nextCursor = history.length > size && oldest ? `${oldest.created_at}|${oldest.id}` : null
   const ids = messages.filter(message => !message.is_deleted).map(message => message.id)
   const [pins, reactions] = ids.length === 0 ? [{ data: [], error: null }, { data: [], error: null }] : await Promise.all([
@@ -200,6 +206,10 @@ export async function updateNativeThread(client: SupabaseClient, userId: string,
   if (!message) return 404
   if (verb === 'read') return await markRoomRead(client, userId, context, message.id, message.created_at) ? 200 : 503
   if (message.is_deleted) return verb === 'delete' && message.sender_id === userId ? 200 : 404
+  if (verb === 'report') {
+    if (await isBlockedEitherWay(client, userId, message.sender_id)) return 404
+    return reportNativeMessage(userId, direct ? 'message' : 'group_message', message, action)
+  }
   if (verb === 'pin' && direct && typeof action.enabled === 'boolean') {
     const identity = { user_id: userId, message_id: messageId }
     const pins = client.from('message_pins')

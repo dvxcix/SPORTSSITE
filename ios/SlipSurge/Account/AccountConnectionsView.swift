@@ -18,6 +18,25 @@ struct AccountConnectionsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 13) {
+                if focusedProvider == nil, api.account.appleSignInAvailable {
+                    ResearchToolCard(color: slipPalette.accent) {
+                        Label("Apple", systemImage: "apple.logo")
+                    } content: {
+                        if api.account.appleLinked {
+                            Label("Connected", systemImage: "checkmark.seal.fill").foregroundStyle(slipPalette.accent)
+                        } else {
+                            Text("Add Apple to this SlipSurge account to keep your profile, picks, and memberships.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            NativeAppleSignInButton(account: api.account, linkToUser: api.userID, onLinked: {
+                                feedback = "Apple is connected."
+                            })
+                            .disabled(working != nil)
+                            if let notice = api.account.notice {
+                                Text(notice).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
                 if let connections {
                     ForEach(connections.filter { focusedProvider == nil || $0.provider == focusedProvider }) { card($0) }
                 } else if failure == nil {
@@ -38,6 +57,7 @@ struct AccountConnectionsView: View {
         .foregroundStyle(slipPalette.text)
         .navigationTitle(focusedProvider?.title ?? "Connected accounts")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await api.account.checkAppleSignIn() }
         .task { try? await load() }
         .refreshable { try? await load() }
         .sensoryFeedback(.success, trigger: feedback) { _, next in next != nil }

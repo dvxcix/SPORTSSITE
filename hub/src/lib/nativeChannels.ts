@@ -1,4 +1,6 @@
 import 'server-only'
+import { reportNativeMessage } from '@/lib/nativeMessageReports'
+import { getBlockedEitherWayIds, isBlockedEitherWay } from '@/lib/blocks'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isAccountId } from './blocks'
 import { loadChannelHistory, type ChannelHistoryCursor } from './channelHistory'
@@ -71,15 +73,22 @@ export async function resolveNativeChannel(client: SupabaseClient, userId: strin
 }
 
 export async function loadNativeChannel(client: SupabaseClient, userId: string, room: Room, before?: ChannelHistoryCursor) {
-  const history = await loadChannelHistory(client, room.channel.id, 81, AbortSignal.timeout(12_000), before)
+  const [history, blockedIds] = await Promise.all([
+    loadChannelHistory(client, room.channel.id, 81, AbortSignal.timeout(12_000), before),
+    getBlockedEitherWayIds(client, userId),
+  ])
   const hasMore = history.length === 81
-  const messages = hasMore ? history.slice(1) : history
+  const pageMessages = hasMore ? history.slice(1) : history
+  const blocked = new Set(blockedIds)
+  const messages = pageMessages.filter(message => !blocked.has(message.sender_id)).map(message => ({
+    ...message, reply_to: message.reply_to && blocked.has(message.reply_to.sender_id) ? null : message.reply_to,
+  }))
   const ids = messages.map(message => message.id)
   const { data: reactions, error } = ids.length
     ? await client.from('reactions').select('target_id,user_id,emoji').eq('target_type', 'message').in('target_id', ids)
     : { data: [], error: null }
   if (error) throw Error('Channel reactions unavailable')
-  const first = messages[0]
+  const first = pageMessages[0]
   return { title: room.channel.name, channelId: room.channel.id, partner: null, members: [], pins: [], owner: false, muted: false,
     canSend: room.permission.send === true, canModerate: room.permission.moderate === true, messages,
     nextCursor: hasMore && first ? `${first.created_at}|${first.id}` : null,
@@ -131,6 +140,10 @@ export async function changeNativeChannel(client: SupabaseClient, userId: string
   }
 
   if (!message || message.is_deleted) return input.action === 'delete' && message?.sender_id === userId ? 200 : 404
+  if (input.action === 'report') {
+    if (await isBlockedEitherWay(client, userId, message.sender_id)) return 404
+    return reportNativeMessage(userId, 'message', message, input)
+  }
   if (input.action === 'read') return recordRead(client, userId, channel.id, id, message.created_at)
   if (input.action === 'react' && typeof input.enabled === 'boolean' && typeof input.emoji === 'string') {
     const selection = await nativeChatReaction(client, input.emoji, input.enabled)
