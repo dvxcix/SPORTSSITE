@@ -9,7 +9,7 @@ import { consumeServerRateLimit } from '@/lib/serverRateLimit'
 import { safeApiError } from '@/lib/safeApiError'
 import { previewPricingPath, readPreviewContext } from '@/lib/publicResearchPreview'
 import { isTrustedWhopUrl } from '@/lib/whopUrl'
-import { WHOP_SDK_API_VERSION, whopApiHeaders } from '@/lib/whopApi'
+import { NATIVE_WHOP_CHECKOUT_ORIGIN, WHOP_SDK_API_VERSION, whopApiHeaders } from '@/lib/whopApi'
 
 export const revalidate = 0
 
@@ -85,7 +85,10 @@ export async function POST(req: Request) {
     headers: { ...whopApiHeaders(apiKey, WHOP_SDK_API_VERSION), 'Content-Type': 'application/json' },
       body: JSON.stringify({
       plan_id: planId,
-      metadata: { internal_user_id: user.id },
+      metadata: {
+        internal_user_id: user.id,
+        ...(native ? { slipsurge_checkout_origin: NATIVE_WHOP_CHECKOUT_ORIGIN } : {}),
+      },
       // No ?status= of our own — Whop appends the real outcome itself.
       redirect_url: nativeReturn ?? (PLATFORM_URL + previewPricingPath(preview)),
       }),

@@ -87,8 +87,9 @@ export default function PrivacyPage() {
 
       <Section id="cookies" title="6. Cookies & Similar Technologies">
         We use strictly necessary cookies to keep you signed in and to remember basic preferences (like your
-        light/dark theme choice). The native app does not send sign-up conversion events for advertising.
-        On the website, we may send conversion events to X to measure website campaigns.
+        light/dark theme choice). SlipSurge excludes native app sign-ups and purchases started in the app
+        from its advertising conversion reports. On the website, we may send conversion events to X to
+        measure website campaigns.
       </Section>
 
       <Section id="third-parties" title="7. Third-Party Services We Use">
