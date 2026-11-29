@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { isAccountId } from '@/lib/blocks'
 import { nativeAnonymousClient } from '@/lib/nativeSocial'
+import { activeUltimateCampaign, decodeUltimateCampaign, nativeUltimateCampaignTable } from '@/lib/nativeUltimateCampaign'
+import { offersStoreKit } from '@/lib/storeKitEntitlements'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { requireNativeAccount } from '@/lib/supabase/nativeAccount'
 
 const headers = { 'Cache-Control': 'private, no-store' }
@@ -18,15 +21,17 @@ export async function GET(request: Request) {
       return error ? reply({ error: 'Site announcements are unavailable' }, 503) : reply({ banner: data, entries: [] })
     }
     // Select through the same RLS audience and membership gates as the web popup.
-    const [banner, entries, dismissals] = await Promise.all([
+    const [banner, entries, dismissals, campaign] = await Promise.all([
       bannerRead,
       account.supabase.from('changelog_entries').select(releaseFields).eq('is_active', true)
         .order('created_at', { ascending: true }).order('id', { ascending: true }),
       account.supabase.from('changelog_dismissals').select('entry_id').eq('user_id', account.userId),
+      offersStoreKit(account.userId) ? readCampaign() : null,
     ])
     if (banner.error || entries.error || dismissals.error) return reply({ error: 'Site announcements are unavailable' }, 503)
     const dismissed = new Set((dismissals.data ?? []).map(item => item.entry_id))
-    return reply({ banner: banner.data, entries: (entries.data ?? []).filter(entry => !dismissed.has(entry.id)) })
+    return reply({ banner: banner.data, entries: (entries.data ?? []).filter(entry => !dismissed.has(entry.id)),
+      ...(campaign ? { ultimateCampaign: campaign } : {}) })
   } catch {
     return reply({ error: 'Site announcements are unavailable' }, 503)
   }
@@ -45,4 +50,14 @@ export async function POST(request: Request) {
     { onConflict: 'entry_id,user_id', ignoreDuplicates: true })
   if (error) return reply({ error: 'Release dismissal could not be saved' }, 503)
   return reply({ dismissed: id })
+}
+
+async function readCampaign() {
+  try {
+    const { data, error } = await createAdminClient().from(nativeUltimateCampaignTable).select('value')
+      .eq('id', true).maybeSingle()
+    return error ? null : activeUltimateCampaign(decodeUltimateCampaign(data?.value))
+  } catch {
+    return null
+  }
 }
