@@ -7,7 +7,9 @@ export type StoreKitEnvironment = 'Production' | 'Sandbox'
 export function storeKitEnvironmentAllowed(environment: StoreKitEnvironment, userId: string) {
   if (environment === 'Production') return process.env.SLIPSURGE_STOREKIT_PRODUCTION === '1'
   const testers = (process.env.SLIPSURGE_STOREKIT_SANDBOX_USERS ?? '').toLowerCase().split(',').map(value => value.trim())
-  return testers.includes(userId.toLowerCase())
+  const reviewUser = process.env.SLIPSURGE_STOREKIT_APP_REVIEW_USER?.trim().toLowerCase()
+  const account = userId.toLowerCase()
+  return testers.includes(account) || account === reviewUser
 }
 
 export function offersStoreKit(userId: string) {
