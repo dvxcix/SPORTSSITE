@@ -60,10 +60,14 @@ struct SlipScanText {
                 first = index - 1
                 context = rows[first] + " " + context
             }
-            if index + 1 < rows.count, Self.isSelectionContext(rows[index + 1]),
-               Self.price(in: rows[index + 1]) != nil || !Self.containsNameLikeWords(context) {
-                last = index + 1
-                context += " " + rows[last]
+            if index + 1 < rows.count, Self.isSelectionContext(rows[index + 1]) {
+                let following = rows[index + 1]
+                let needsLine = Self.sideAndLine(in: context).1 == nil
+                let hasSelectionDetail = Self.price(in: following) != nil || (needsLine && Self.sideAndLine(in: following).1 != nil)
+                if !Self.containsNameLikeWords(context) || (!Self.containsNameLikeWords(following) && hasSelectionDetail) {
+                    last = index + 1
+                    context += " " + following
+                }
             }
             let (side, line) = Self.sideAndLine(in: context)
             let touchdown = ["anytime touchdown", "first touchdown", "first basket", "home runs"]

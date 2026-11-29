@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server'
 import { GET as loadPickGames } from '@/app/api/mobile/picks/games/route'
 import { generateSportsbookSlip, parseSlipSelections, verifySlipSelection } from '@/lib/nativeSportsbookSlip'
+import { nbaComposerGame } from '@/lib/nbaComposer'
+import { getNbaOddsGame } from '@/lib/nbaOddsClockData'
+import { nbaPickGameOpen } from '@/lib/nbaOddsMode'
+import { getPaintPrices, getPaintRoster, getPaintSchedule } from '@/lib/nbaPaintData'
 import { consumeServerRateLimit } from '@/lib/serverRateLimit'
 import { requireNativeAccount } from '@/lib/supabase/nativeAccount'
 
@@ -18,6 +22,17 @@ export function GET() {
 
 function unavailable(status = 200) {
   return NextResponse.json({ url: null }, { status, headers })
+}
+
+async function publicNbaPickGames(date: string, ids: Set<string>) {
+  const schedule = await getPaintSchedule(date)
+  if (schedule.date !== date) return []
+  return (await Promise.all(schedule.games.filter(game => ids.has(String(game.id))).map(async scheduled => {
+    const game = await getNbaOddsGame(scheduled)
+    if (!nbaPickGameOpen(game)) return null
+    const [roster, prices] = await Promise.all([getPaintRoster(game), getPaintPrices(game, 'pregame')])
+    return nbaComposerGame(game, roster, prices.props)
+  }))).filter(game => game !== null)
 }
 
 export async function POST(request: Request) {
@@ -64,6 +79,12 @@ export async function POST(request: Request) {
     if (!rate.allowed) return unavailable(429)
 
     const slates = await Promise.all([...days].map(async ([key, { sport, game_date }]) => {
+      // A shared public pick can be copied without access to the full NBA board.
+      // Only verify games contained in this viewer-visible post and return the link.
+      if (postId !== undefined && sport === 'NBA') {
+        const gameIds = new Set(selections.filter(leg => dayFor(leg) === key).map(leg => leg.game_pk))
+        return [key, await publicNbaPickGames(game_date, gameIds)] as const
+      }
       const url = new URL('/api/mobile/picks/games', request.url)
       url.searchParams.set('sport', sport)
       url.searchParams.set('date', game_date)

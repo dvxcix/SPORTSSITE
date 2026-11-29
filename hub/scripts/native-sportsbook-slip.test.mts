@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { completeSlipLink, parseSlipSelections, verifySlipSelection } from '../src/lib/nativeSportsbookSlip'
+import { completeSlipLink, generateSportsbookSlip, parseSlipSelections, verifySlipSelection } from '../src/lib/nativeSportsbookSlip'
 
 const pick = {
   book: 'FanDuel', sport: 'NBA', game_pk: '123', game_date: '2026-11-29',
@@ -72,4 +72,27 @@ test('provider suggestions with the wrong player, game, market, period, side, or
     { odds: { ...bet.odds, points: '4+' } }, { odds: { ...bet.odds, type: 'under' } },
     { odds: { ...bet.odds, points: '5.5' } }, { odds: { ...bet.odds, points: '6' } },
   ]) assert.equal(completeSlipLink(result([{ ...bet, ...wrong }]), legs), null)
+})
+
+test('the provider receives only canonical selections and returns a verified mobile link', async (context) => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  const requests: { path: string; options: RequestInit }[] = []
+  context.mock.method(globalThis, 'fetch', async (path: string, options: RequestInit) => {
+    requests.push({ path, options })
+    if (requests.length === 1) return Response.json({ status: 'pending', requestId: id })
+    return Response.json(result([bet]))
+  })
+  const found = await generateSportsbookSlip('test-key', [selection()], new AbortController().signal)
+  assert.equal(found, url)
+  assert.equal(requests.length, 2)
+  assert.equal(requests[0].path, 'https://data.unabated.com/api/v1/bet/generate')
+  assert.equal(requests[0].options.redirect, 'error')
+  assert.deepEqual(JSON.parse(String(requests[0].options.body)), {
+    type: 'text',
+    generateMobileLinks: true,
+    content: {
+      text: 'FanDuel only. Exact selections:\nNBA, Milwaukee Bucks at Boston Celtics, 2026-11-29: Giannis Antetokounmpo 6+ Rebounds',
+    },
+  })
+  assert.equal(requests[1].path, 'https://data.unabated.com/api/v1/bet/status/' + id)
 })
