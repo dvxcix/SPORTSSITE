@@ -350,7 +350,10 @@ export async function handleWhopWebhookRequest(
         // webhook's ack to Whop or fail the tier grant itself.
         if (isFirstPurchase && updated?.email) {
           const email = updated.email
-          after(() => sendXConversion({ eventType: 'purchase', conversionId: `purchase-${resolvedInternalUserId}`, email }))
+          after(() => sendXConversion({
+            eventType: 'purchase', conversionId: `purchase-${resolvedInternalUserId}`, email,
+            checkoutOrigin: metadata.slipsurge_checkout_origin,
+          }))
         }
         break
       }

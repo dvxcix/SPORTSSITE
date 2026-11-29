@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { WHOP_PLANS, TIER_RANK, effectiveTier, type Tier } from '@slipsurge/core/tiers'
 import { syncTierBadge } from '@/lib/tierBadges'
 import { syncDiscordRoleForUser } from '@/lib/discord'
-import { fetchAllWhopMemberships, fetchWhopMembershipById, readWhopMembershipOwners, whopMembershipPlanId, whopMembershipUserId, type WhopMembershipRecord } from '@/lib/whopMembershipsFetch'
+import { fetchAllWhopMemberships, fetchWhopMembershipById, readWhopMembershipOwners, whopMembershipPlanId, whopMembershipUserId } from '@/lib/whopMembershipsFetch'
 import { sendXConversion } from '@/lib/xConversion'
 import { shouldRevokeStoredWhopAccess, whopCancellationKeepsAccess, whopMembershipGrantsAccess, whopMembershipPeriodEnd } from '@/lib/whopMembershipAccess'
 import { resolveRepricedUltimatePlan } from '@/lib/whopRepricedUltimate'
@@ -65,7 +65,7 @@ export async function reconcileWhopMain(options: { userId?: string; dryRun?: boo
   // best (highest-tier) active membership per user before writing anything
   // avoids letting whichever plan happens to be iterated last silently win
   // regardless of its actual rank.
-  const bestByUser = new Map<string, { planId: string; tier: Tier; membershipId?: string; periodEnd: string | null; cancelAtPeriodEnd: boolean }>()
+  const bestByUser = new Map<string, { planId: string; tier: Tier; membershipId?: string; periodEnd: string | null; cancelAtPeriodEnd: boolean; checkoutOrigin?: string }>()
 
   const now = Date.now()
   const overdueOwners = ownersWithMembership
@@ -182,7 +182,10 @@ export async function reconcileWhopMain(options: { userId?: string; dryRun?: boo
       && TIER_RANK[planInfo.tier] === TIER_RANK[current.tier]
       && candidateEnd > currentEnd
     if (hasHigherTier || hasLaterSameTier) {
-      bestByUser.set(internalUserId, { planId, tier: planInfo.tier, membershipId, periodEnd, cancelAtPeriodEnd })
+      bestByUser.set(internalUserId, {
+        planId, tier: planInfo.tier, membershipId, periodEnd, cancelAtPeriodEnd,
+        checkoutOrigin: m.metadata?.slipsurge_checkout_origin,
+      })
     }
   }
 
@@ -274,7 +277,9 @@ export async function reconcileWhopMain(options: { userId?: string; dryRun?: boo
     // reasoning as whopWebhook.ts, must never delay this reconcile job.
     if (isFirstPurchase && updated.email) {
       const email = updated.email
-      after(() => sendXConversion({ eventType: 'purchase', conversionId: `purchase-${internalUserId}`, email }))
+      after(() => sendXConversion({
+        eventType: 'purchase', conversionId: `purchase-${internalUserId}`, email, checkoutOrigin: best.checkoutOrigin,
+      }))
     }
     results.push({ planId: best.planId, membershipId: best.membershipId, internalUserId, username: updated.username, granted: best.tier })
   }

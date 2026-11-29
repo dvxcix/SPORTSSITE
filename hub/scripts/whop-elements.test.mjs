@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import * as crypto from 'node:crypto'
 import test from 'node:test'
 import ts from 'typescript'
 import { contentSecurityPolicy } from '@whop/elements'
@@ -23,17 +24,20 @@ const historicalPlans = [
 ]
 const freeProfile = { discord_advanced_claimed: false }
 
-function route({ user = { id: 'member-123' }, allowed = true, available = true, response, failure, profile = freeProfile, profileError = null } = {}) {
+function route({ user = { id: 'member-123' }, allowed = true, available = true, response, failure, profile = freeProfile, profileError = null, native = false } = {}) {
   const calls = []
   const profileQueries = []
   const imports = {
-    '@/lib/supabase/nativeAccount': { requireNativeAccount: async () => { throw new Error('Not a native request') } },
+    '@/lib/supabase/nativeAccount': { requireNativeAccount: async () => ({ userId: 'native-member-123' }) },
     'next/server': { NextResponse: { json: (body, init) => Response.json(body, init) } },
     '@/lib/supabase/server': { createClient: async () => ({ auth: { getUser: async () => ({ data: { user } }) } }) },
-    '@/lib/supabase/admin': { createAdminClient: () => ({ from: table => ({ select: fields => ({ eq: (key, value) => ({ single: async () => {
-      profileQueries.push({ table, fields, key, value })
-      return { data: profile, error: profileError }
-    } }) }) }) }) },
+    '@/lib/supabase/admin': { createAdminClient: () => ({ from: table => ({ select: fields => ({ eq: (key, value) => {
+      const readProfile = async () => {
+        profileQueries.push({ table, fields, key, value })
+        return { data: profile, error: profileError }
+      }
+      return { single: readProfile, maybeSingle: readProfile }
+    } }) }) }) },
     '@slipsurge/core/tiers': tiers,
     '@/lib/publicResearchPreview': previewModule,
     '@/lib/platform': { PLATFORM_URL: 'https://www.slipsurge.com' },
@@ -52,7 +56,15 @@ function route({ user = { id: 'member-123' }, allowed = true, available = true, 
       return response ?? Response.json({ id: 'ch_test', purchase_url: 'https://whop.com/checkout/test' })
     },
   )
-  return { calls, profileQueries, post: (planId, preview) => compiled.exports.POST(new Request('https://www.slipsurge.com/api/whop/checkout-session', { method: 'POST', body: JSON.stringify({ planId, preview, metadata: { internal_user_id: 'attacker' }, discord_advanced_claimed: true }) })) }
+  return { calls, profileQueries, post: (planId, preview) => compiled.exports.POST(new Request('https://www.slipsurge.com/api/whop/checkout-session', {
+    method: 'POST',
+    headers: native ? { Authorization: 'Bearer native-session' } : {},
+    body: JSON.stringify({
+      planId, preview, state: native ? 'n'.repeat(43) : undefined,
+      metadata: { internal_user_id: 'attacker', slipsurge_checkout_origin: 'attacker' },
+      discord_advanced_claimed: true,
+    }),
+  })) }
 }
 
 test('Elements configuration preserves server-authored membership attribution', async () => {
@@ -70,6 +82,34 @@ test('Elements configuration preserves server-authored membership attribution', 
     assert.equal(calls[0].headers['Api-Version-Date'], whopApi.WHOP_SDK_API_VERSION)
     assert.ok(calls[0].signal instanceof AbortSignal)
   }
+})
+
+test('only the authenticated native branch stamps the Whop checkout origin', async () => {
+  const { post, calls } = route({ native: true, profile: { tier: 'free', account_type: 'user' } })
+  assert.equal((await post(ultimate)).status, 200)
+  assert.deepEqual(calls[0].body.metadata, {
+    internal_user_id: 'native-member-123',
+    slipsurge_checkout_origin: whopApi.NATIVE_WHOP_CHECKOUT_ORIGIN,
+  })
+  assert.equal(calls[0].body.redirect_url, `https://www.slipsurge.com/auth/native/checkout?state=${'n'.repeat(43)}`)
+})
+
+test('X receives website purchase attribution and skips native purchase attribution', async () => {
+  const source = await readFile(new URL('../src/lib/xConversion.ts', import.meta.url), 'utf8')
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } })
+  const exports = {}
+  const calls = []
+  const modules = { crypto, './whopApi': whopApi }
+  new Function('require', 'exports', 'process', 'fetch', outputText)(
+    name => { assert.ok(modules[name], name); return modules[name] }, exports,
+    { env: { X_PIXEL_ACCESSTOKEN: 'fake', X_PURCHASE_EVENT_ID: 'test-purchase' } },
+    async (...args) => { calls.push(args); return new Response(null, { status: 204 }) },
+  )
+  const event = { eventType: 'purchase', conversionId: 'test-purchase', email: 'qa@example.com' }
+  await exports.sendXConversion({ ...event, checkoutOrigin: whopApi.NATIVE_WHOP_CHECKOUT_ORIGIN })
+  assert.equal(calls.length, 0)
+  await exports.sendXConversion(event)
+  assert.equal(calls.length, 1)
 })
 
 test('checkout preserves the validated preview and cannot redirect off-site', async () => {
