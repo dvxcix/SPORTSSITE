@@ -14,6 +14,8 @@ const stubs: Record<string, string> = {
       : { error: Response.json({}, { status: 401 }) }
   }`,
   '@/lib/nativeSocial': 'export const nativeAnonymousClient = () => globalThis.announcementFixture.anon',
+  '@/lib/supabase/admin': 'export const createAdminClient = () => globalThis.announcementFixture.admin',
+  '@/lib/storeKitEntitlements': 'export const offersStoreKit = userId => userId === "' + accountID + '" && globalThis.announcementFixture.apple === true',
   '@/lib/supabase/adminDecisionActor': `export async function adminDecisionActor(request) {
     return request.headers.get('authorization') === 'Bearer admin'
       ? { user: { id: '${accountID}' }, admin: globalThis.announcementFixture.admin }
@@ -22,7 +24,7 @@ const stubs: Record<string, string> = {
   '@/lib/blocks': 'export const isAccountId = value => typeof value === "string" && /^[0-9a-f-]{36}$/.test(value)',
 }
 const bundle = await build({
-  stdin: { contents: "export { GET, POST } from './src/app/api/mobile/announcements/route'; export { PATCH } from './src/app/api/mobile/admin/announcements/route';",
+  stdin: { contents: "export { GET, POST } from './src/app/api/mobile/announcements/route'; export { PATCH } from './src/app/api/mobile/admin/announcements/route'; export { GET as GETCampaign, PATCH as PATCHCampaign } from './src/app/api/mobile/admin/ultimate-campaign/route';",
     resolveDir: process.cwd(), loader: 'ts' }, platform: 'node', format: 'cjs', bundle: true, write: false,
   tsconfig: 'tsconfig.json', external: ['next/server'],
   plugins: [{name: 'announcements-fixture', setup(plugin) {
@@ -31,9 +33,12 @@ const bundle = await build({
   }}],
 })
 const fixture = { exports: {} as typeof import('../src/app/api/mobile/announcements/route') &
-  Pick<typeof import('../src/app/api/mobile/admin/announcements/route'), 'PATCH'> }
+  Pick<typeof import('../src/app/api/mobile/admin/announcements/route'), 'PATCH'> & {
+    GETCampaign: typeof import('../src/app/api/mobile/admin/ultimate-campaign/route').GET
+    PATCHCampaign: typeof import('../src/app/api/mobile/admin/ultimate-campaign/route').PATCH
+  } }
 new Function('require', 'exports', 'module', bundle.outputFiles[0].text)(require, fixture.exports, fixture)
-const { GET, POST, PATCH } = fixture.exports
+const { GET, POST, PATCH, GETCampaign, PATCHCampaign } = fixture.exports
 const host = 'https://slipsurge.invalid'
 const publicPath = '/api/mobile/announcements'
 const adminPath = '/api/mobile/admin/announcements'
@@ -118,4 +123,56 @@ test('announcement writes require an admin and protect against stale configurati
   assert.equal(operations, 0)
   assert.equal((await PATCH(request(adminPath, 'Bearer admin', 'PATCH', {...payload, expectedUpdatedAt: '2026-11-24T06:00:00Z'}))).status, 409)
   assert.equal((await PATCH(request(adminPath, 'Bearer admin', 'PATCH', payload))).status, 200)
+})
+
+
+test('members receive an active campaign only through an eligible account, and campaign edits require an admin', async () => {
+  const path = '/api/mobile/admin/ultimate-campaign'
+  const draft = { title: 'Holiday Ultimate', message: '', enabled: true,
+    startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: new Date(Date.now() + 60000).toISOString() }
+  let current: string | null = null
+  let campaignReads = 0
+  const state = {
+    apple: false,
+    anon: { from() { return {select() { return this }, eq() { return this }, async maybeSingle() { return {data: null} }} }},
+    member: { from() { return {select() { return this }, eq() { return this }, order() { return this },
+      then(resolve: (value: unknown) => unknown) { return resolve({data: []}) }} }},
+    admin: { from(table: string) {
+      assert.equal(table, 'native_ultimate_campaign')
+      let next: string | null = null
+      return {select() { return this }, eq() { return this },
+        insert({ value }: { value: string }) { next = value; return this },
+        update({ value }: { value: string }) { next = value; return this },
+        async maybeSingle() {
+          if (next) current = next
+          else campaignReads++
+          return { data: current ? { value: current } : null }
+        },
+      }
+    } },
+  }
+  Object.assign(globalThis, {announcementFixture: state})
+  assert.equal((await GETCampaign(request(path, 'Bearer current'))).status, 403)
+  assert.equal((await PATCHCampaign(request(path, 'Bearer current', 'PATCH', draft))).status, 403)
+  assert.equal(campaignReads, 0)
+
+  const first = await PATCHCampaign(request(path, 'Bearer admin', 'PATCH', draft))
+  assert.equal(first.status, 200)
+  const { campaign } = await first.json()
+  assert.equal(campaign.enabled, true)
+  assert.equal((await PATCHCampaign(request(path, 'Bearer admin', 'PATCH', { ...draft, expectedRevision: 'old' }))).status, 409)
+  const edited = await PATCHCampaign(request(path, 'Bearer admin', 'PATCH', { ...draft, expectedRevision: campaign.revision.toUpperCase() }))
+  assert.equal(edited.status, 200)
+  const { campaign: updated } = await edited.json()
+  assert.equal(updated.id, campaign.id)
+  assert.notEqual(updated.revision, campaign.revision)
+
+  const disabledForAccount = await GET(request(publicPath, 'Bearer current'))
+  assert.equal((await disabledForAccount.json()).ultimateCampaign, undefined)
+  state.apple = true
+  const enabledForAccount = await GET(request(publicPath, 'Bearer current'))
+  assert.deepEqual((await enabledForAccount.json()).ultimateCampaign, { id: campaign.id,
+    title: draft.title, message: '', startsAt: draft.startsAt, endsAt: draft.endsAt })
+  const signedOut = await GET(request(publicPath))
+  assert.equal((await signedOut.json()).ultimateCampaign, undefined)
 })
