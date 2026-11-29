@@ -20,8 +20,12 @@ struct UltimateIntroTerms: Equatable {
         case .payUpFront:
             headline = "\(offer.displayPrice) for \(total)"
         case .payAsYouGo:
-            guard let interval = duration(offer.period, count: 1) else { return nil }
-            headline = "\(offer.displayPrice) every \(interval) for \(total)"
+            if offer.periodCount == 1 {
+                headline = "\(offer.displayPrice) for \(total)"
+            } else {
+                guard let interval = duration(offer.period, count: 1) else { return nil }
+                headline = "\(offer.displayPrice) every \(interval) for \(total)"
+            }
         default:
             return nil
         }
