@@ -117,6 +117,15 @@ struct FeedPostCard: View {
         }
         if let pick = post.pick {
             FeedPickCard(pick: pick, sport: post.sport)
+            let lines = pick.legs.isEmpty ? [pick.single] : pick.legs
+            let selections = lines.compactMap { item -> String? in
+                guard let name = item.label, let line = item.copyLine, !name.isEmpty, !line.isEmpty else { return nil }
+                return "\(name) · \(line)"
+            }
+            if post.shareable, let book = pick.book, !book.isEmpty, selections.count == lines.count {
+                SportsbookSlipActions(book: Sportsbook.normalized(book), selections: selections,
+                    source: .post(post.postID), account: actionsAPI?.account, userID: actionsAPI?.userID)
+            }
         }
         if let poll = post.poll {
             pollView(poll)

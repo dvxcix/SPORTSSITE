@@ -11,6 +11,8 @@ struct SlipScanText {
         let price: Int?
     }
 
+    private static let bookNames = ["fanduel", "draftkings", "bet365", "betmgm", "betrivers", "caesars", "fanatics"]
+
     let text: String
     let book: String?
     let league: String?
@@ -22,7 +24,9 @@ struct SlipScanText {
         let all = Self.words(text)
         let tokens = all.split(separator: " ")
         let joined = tokens.joined()
-        let books = ["fanduel", "draftkings"].filter { joined.contains($0) }
+        let books = Self.bookNames.filter {
+            joined.contains($0)
+        }
         book = books.count == 1 ? books.first : nil
         if tokens.contains("nfl") || all.contains("touchdown") || all.contains("rushing yards")
             || all.contains("receiving yards") || all.contains("passing yards") {
@@ -46,7 +50,7 @@ struct SlipScanText {
             var last = index
             var context = market
             if index >= 2, !occupied.contains(index - 2), !occupied.contains(index - 1),
-               !Self.containsNameLikeWords(market), Self.isBookPriceRow(rows[index - 1]),
+               !Self.containsNameLikeWords(market), Self.isBookRow(rows[index - 1]),
                Self.isSelectionContext(rows[index - 2]), Self.containsNameLikeWords(rows[index - 2]) {
                 first = index - 2
                 context = rows[first...index].joined(separator: " ")
@@ -108,13 +112,14 @@ struct SlipScanText {
         let value = words(text)
         return market(in: text) == nil && matchupTeams(in: text) == nil && !["parlay", "payout", "total odds", "stake", "to win", "wager", "singles",
             "clear all", "bet slip", "betslip", "cash out", "place bet", "same game", "balance", "fanduel",
-            "draftkings", "add a leg", "add a pick", "add photo", " at "].contains { value.contains($0) }
+            "draftkings", "betmgm", "bet365", "betrivers", "caesars", "fanatics",
+            "add a leg", "add a pick", "add photo", " at "].contains { value.contains($0) }
     }
 
-    private static func isBookPriceRow(_ text: String) -> Bool {
-        guard let price = price(in: text) else { return false }
+    private static func isBookRow(_ text: String) -> Bool {
         let normalized = words(text).replacingOccurrences(of: " ", with: "")
-        return normalized == "fanduel\(abs(price))" || normalized == "draftkings\(abs(price))"
+        let amount = price(in: text).map { String(abs($0)) } ?? ""
+        return bookNames.contains { normalized == $0 + amount }
     }
 
     private static func containsNameLikeWords(_ text: String) -> Bool {

@@ -2,6 +2,10 @@ import SwiftUI
 
 struct FeedComposerView: View {
     private enum Field: Hashable { case content, pollOption(Int), stake }
+    private struct RungSlate: Hashable {
+        let sport: String
+        let day: String
+    }
     struct Community {
         let id: UUID
         let name: String
@@ -43,6 +47,7 @@ struct FeedComposerView: View {
     @State private var scanningSlip = false
     @State private var editingPick: TrackedPickAPI.Leg?
     @State private var legs: [TrackedPickAPI.Leg] = []
+    @State private var rungSlates: [RungSlate: TrackedPickAPI.Slate] = [:]
     @State private var wager = ""
     @State private var choices = ["", ""]
     @State private var duration = 24
@@ -111,6 +116,12 @@ struct FeedComposerView: View {
     private var destination: String? { community?.id.uuidString.lowercased() }
     private var pageID: String? { page?.id.uuidString.lowercased() }
     private var finalAudience: Audience { community?.memberOnly == true ? .everyone : audience }
+    private var rungRequests: Set<RungSlate> {
+        Set(legs.compactMap {
+            $0.market_side == TrackedPickAPI.Offer.Side.milestone.rawValue
+                ? RungSlate(sport: $0.sport, day: $0.game_date) : nil
+        })
+    }
 
     var body: some View {
         NavigationStack {
@@ -172,26 +183,37 @@ struct FeedComposerView: View {
                 if kind == .pick {
                     Section(legs.count > 1 ? "\(legs.count)-leg parlay" : "Tracked pick") {
                         ForEach(legs) { leg in
-                            Button {
-                                focused = nil
-                                editingPick = leg
-                            } label: {
-                                HStack {
-                                    ResearchArtwork(urls: LeagueArtwork.logo(leg.sport).map { [$0] } ?? [], fallback: "sportscourt")
-                                        .frame(width: 25, height: 25)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(leg.player_name).font(.subheadline.bold())
-                                        Text(leg.displayLine).font(.caption).foregroundStyle(.secondary)
+                            VStack(alignment: .trailing, spacing: 3) {
+                                Button {
+                                    focused = nil
+                                    editingPick = leg
+                                } label: {
+                                    HStack {
+                                        ResearchArtwork(urls: LeagueArtwork.logo(leg.sport).map { [$0] } ?? [], fallback: "sportscourt")
+                                            .frame(width: 25, height: 25)
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(leg.player_name).font(.subheadline.bold())
+                                            Text(leg.displayLine).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        ResearchToolBook(book: Sportsbook.normalized(leg.book), price: leg.odds)
+                                        SlipSymbol("pencil").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
                                     }
-                                    Spacer()
-                                    ResearchToolBook(book: Sportsbook.normalized(leg.book), price: leg.odds)
-                                    SlipSymbol("pencil").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                                    .frame(minHeight: 44)
+                                    .contentShape(.rect)
                                 }
-                                .frame(minHeight: 44)
-                                .contentShape(.rect)
+                                .buttonStyle(SlipSurgePressStyle())
+                                .accessibilityHint("Edits this tracked leg")
+                                let slate = rungSlates[.init(sport: leg.sport, day: leg.game_date)]
+                                let rungs = TrackedPickRungs(for: leg, in: slate, excluding: legs)
+                                if rungs.lower != nil || rungs.higher != nil {
+                                    TrackedPickRungControls(leg: leg, rungs: rungs) { next in
+                                        guard let index = legs.firstIndex(where: { $0.id == leg.id }) else { return }
+                                        legs[index] = next
+                                        notice = nil
+                                    }
+                                }
                             }
-                            .buttonStyle(SlipSurgePressStyle())
-                            .accessibilityHint("Edits this tracked leg")
                         }
                         .onDelete { legs.remove(atOffsets: $0) }
                         Button(legs.isEmpty ? "Add a pick" : "Add a leg", slipSymbol: "plus.circle") {
@@ -199,6 +221,11 @@ struct FeedComposerView: View {
                             pickBuilder = true
                         }
                             .disabled(legs.count >= 30)
+                        if let first = legs.first, legs.allSatisfy({ Sportsbook.normalized($0.book) == Sportsbook.normalized(first.book) }) {
+                            SportsbookSlipActions(book: Sportsbook.normalized(first.book),
+                                selections: legs.map { "\($0.player_name) · \($0.displayLine)" },
+                                source: .draft(legs), account: account, userID: userID)
+                        }
                         TextField("Stake (optional)", text: $wager).keyboardType(.decimalPad)
                             .focused($focused, equals: .stake)
                     }
@@ -273,6 +300,7 @@ struct FeedComposerView: View {
                 priceReview = nil
             }
             .onChange(of: legs) { _, _ in priceReview = nil }
+            .task(id: rungRequests) { await loadRungSlates() }
             .sheet(isPresented: $showsPriceReview) {
                 if let priceReview {
                     TrackedPickPriceReviewView(review: priceReview) {
@@ -300,12 +328,13 @@ struct FeedComposerView: View {
             }
             .sheet(isPresented: $scanningSlip) {
                 ScanSlipReviewView(api: TrackedPickAPI(account: account, userID: userID), existing: legs,
-                    preferredSport: sport, allowMLB: allowMLB) { imported in
+                    preferredSport: sport, allowMLB: allowMLB) { imported, slate in
                     guard let first = legs.first ?? imported.first, legs.count + imported.count <= 30,
                           imported.allSatisfy({ $0.sport == first.sport && $0.book == first.book }),
                           Set((legs + imported).map(\.id)).count == legs.count + imported.count else { return }
                     sport = first.sport
                     kind = .pick
+                    if let slate { rungSlates[.init(sport: slate.sport, day: slate.date)] = slate }
                     legs.append(contentsOf: imported)
                 }
             }
@@ -319,6 +348,20 @@ struct FeedComposerView: View {
                 }
             }
             .interactiveDismissDisabled(posting || uploading)
+        }
+    }
+
+    private func loadRungSlates() async {
+        let requested = rungRequests
+        rungSlates = rungSlates.filter { requested.contains($0.key) }
+        let api = TrackedPickAPI(account: account, userID: userID)
+        for request in requested where rungSlates[request] == nil {
+            guard let date = SlateDate.fromKey(request.day) else { continue }
+            let slate = try? await api.games(sport: request.sport, date: date)
+            guard !Task.isCancelled else { return }
+            if rungRequests.contains(request), let slate, slate.date == request.day {
+                rungSlates[request] = slate
+            }
         }
     }
 

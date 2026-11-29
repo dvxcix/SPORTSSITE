@@ -66,9 +66,6 @@ struct PickBuilderView: View {
                             if let matchup = source.matchup {
                                 Text(verbatim: matchup).font(.caption).foregroundStyle(.secondary)
                             }
-                            if let price = source.price {
-                                Text("Screenshot price \(ResearchFormat.price(price))").font(.caption.monospacedDigit())
-                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
@@ -172,10 +169,6 @@ struct PickBuilderView: View {
                         Text(activeLeg.displayLine)
                             .font(.subheadline.weight(.semibold))
                             .accessibilityIdentifier("pick-review-line")
-                    }
-                    if let sourcePrice = review?.source?.price, sourcePrice != activeLeg.odds {
-                        Label("Current price \(ResearchFormat.price(activeLeg.odds))", slipSymbol: "arrow.trianglehead.clockwise")
-                            .font(.subheadline.weight(.semibold))
                     }
                     Button(review == nil ? "Add \(activeLeg.player_name) pick" : "Confirm leg", slipSymbol: "plus.circle.fill") {
                         onAdd(activeLeg)

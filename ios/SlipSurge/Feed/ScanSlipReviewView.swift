@@ -6,7 +6,7 @@ struct ScanSlipReviewView: View {
     let existing: [TrackedPickAPI.Leg]
     let preferredSport: String
     let allowMLB: Bool
-    let onAdd: ([TrackedPickAPI.Leg]) -> Void
+    let onAdd: ([TrackedPickAPI.Leg], TrackedPickAPI.Slate?) -> Void
 
     private struct Request: Equatable {
         let league: String
@@ -19,6 +19,10 @@ struct ScanSlipReviewView: View {
         let source: SlipScanText.Leg?
         var suggestion: TrackedPickAPI.Leg?
         var confirmed: TrackedPickAPI.Leg?
+        var exact: TrackedPickAPI.Leg?
+        var duplicate = false
+
+        var selection: TrackedPickAPI.Leg? { confirmed ?? exact }
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -42,11 +46,21 @@ struct ScanSlipReviewView: View {
     private var league: String {
         existing.first?.sport ?? selectedLeague ?? (leagues.contains(preferredSport) ? preferredSport : "NFL")
     }
-    private var book: String { existing.first.map { Sportsbook.normalized($0.book) } ?? selectedBook }
+    private var book: String { scanned?.book ?? selectedBook }
+    private var draftBook: String? { existing.first.map { Sportsbook.normalized($0.book) } }
+    private var differentBook: Bool { draftBook.map { !book.isEmpty && $0 != book } ?? false }
+    private var differentLeague: Bool {
+        guard let draftLeague = existing.first?.sport, let scannedLeague = scanned?.league else { return false }
+        return draftLeague != scannedLeague
+    }
     private var request: Request? { scanned.map { _ in .init(league: league, date: date, retry: retry) } }
-    private var approved: [TrackedPickAPI.Leg] { entries.compactMap(\.confirmed) }
+    private var approved: [TrackedPickAPI.Leg] { entries.compactMap(\.selection) }
     private var maxLegs: Int { max(0, 30 - existing.count) }
-    private var canAdd: Bool { !approved.isEmpty && entries.count == approved.count && approved.count <= maxLegs && !scanning }
+    private var canAdd: Bool {
+        !differentBook && !differentLeague && !book.isEmpty && !approved.isEmpty &&
+            entries.count == approved.count && approved.count <= maxLegs &&
+            Set((existing + approved).map(\.book)).count == 1 && !scanning
+    }
 
     var body: some View {
         NavigationStack {
@@ -59,7 +73,7 @@ struct ScanSlipReviewView: View {
                     ContentUnavailableView {
                         Label("Scan a sportsbook slip", slipSymbol: "text.viewfinder")
                     } description: {
-                        Text(scanMessage ?? "Review each selection before adding it to your draft. Your screenshot stays on this device.")
+                        Text(scanMessage ?? "Match player selections from a screenshot and add them together. The image stays on this device.")
                     } actions: {
                         photoButton("Choose screenshot").buttonStyle(SlipSurgePrimaryButtonStyle())
                     }
@@ -74,7 +88,7 @@ struct ScanSlipReviewView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add to draft") {
                         guard canAdd else { return }
-                        onAdd(approved)
+                        onAdd(approved, slate)
                         dismiss()
                     }.disabled(!canAdd)
                 }
@@ -94,13 +108,12 @@ struct ScanSlipReviewView: View {
                     .presentationDetents([.medium, .large])
             }
             .sheet(item: $editing) { entry in
-                PickBuilderView(api: api, existing: existing + entries.filter { $0.id != entry.id }.compactMap(\.confirmed),
+                PickBuilderView(api: api, existing: existing + entries.filter { $0.id != entry.id }.compactMap(\.selection),
                     preferredSport: league, allowMLB: allowMLB,
-                    review: .init(source: entry.source, suggestion: entry.confirmed ?? entry.suggestion,
+                    review: .init(source: entry.source, suggestion: entry.selection ?? entry.suggestion,
                         date: date ?? (completedRequest == request ? slate.flatMap { SlateDate.fromKey($0.date) } : nil),
                         book: book)) { leg in
                     guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
-                    if book.isEmpty { selectedBook = Sportsbook.normalized(leg.book) }
                     entries[index].confirmed = leg
                     suggest()
                 }
@@ -135,11 +148,18 @@ struct ScanSlipReviewView: View {
                         selectedBook = value
                         resetReviews()
                         suggest()
-                    })).disabled(!existing.isEmpty)
+                    })).disabled(scan.book != nil)
                 Button(dateLabel, slipSymbol: "calendar") { showDate = true }
                     .accessibilityLabel("Slate date")
                     .accessibilityValue(dateLabel)
-                if completedRequest != request {
+                if differentBook {
+                    Text("This screenshot is from \(Sportsbook.name(book)). Start a separate draft for that sportsbook.")
+                        .foregroundStyle(.secondary)
+                } else if differentLeague {
+                    Text("Start a separate draft for this screenshot’s league.").foregroundStyle(.secondary)
+                } else if book.isEmpty {
+                    Text("Choose the sportsbook shown on the screenshot.").foregroundStyle(.secondary)
+                } else if completedRequest != request {
                     ProgressView("Loading available picks…")
                 } else if let marketMessage {
                     Text(marketMessage).foregroundStyle(.secondary)
@@ -148,14 +168,26 @@ struct ScanSlipReviewView: View {
                     Text("No open picks on this slate.").foregroundStyle(.secondary)
                 }
             }
-            Section("Review each leg") {
+            Section(approved.isEmpty ? "Selections" : "\(approved.count) of \(entries.count) ready") {
                 if entries.isEmpty {
                     Text("No player selections were recognized. Add a leg manually or choose another screenshot.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(entries) { entry in
                     HStack(spacing: 8) {
-                        legRow(entry)
+                        VStack(alignment: .leading, spacing: 2) {
+                            legRow(entry).disabled(book.isEmpty || differentBook || differentLeague)
+                            if let leg = entry.selection, leg.market_side == TrackedPickAPI.Offer.Side.milestone.rawValue {
+                                let rungs = TrackedPickRungs(for: leg, in: slate, excluding: existing + approved)
+                                if rungs.lower != nil || rungs.higher != nil {
+                                    TrackedPickRungControls(leg: leg, rungs: rungs) { next in
+                                        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+                                        entries[index].confirmed = next
+                                        suggest()
+                                    }
+                                }
+                            }
+                        }
                         Button(role: .destructive) {
                             remove(entry)
                         } label: {
@@ -167,7 +199,7 @@ struct ScanSlipReviewView: View {
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Remove leg")
-                        .accessibilityHint(entry.confirmed?.player_name ?? entry.suggestion?.player_name ?? entry.source?.text ?? "Manual leg")
+                        .accessibilityHint(entry.selection?.player_name ?? entry.suggestion?.player_name ?? entry.source?.text ?? "Manual leg")
                     }
                     .swipeActions {
                         Button("Remove", systemImage: "trash", role: .destructive) {
@@ -179,7 +211,11 @@ struct ScanSlipReviewView: View {
                     let entry = Entry(source: nil, suggestion: nil)
                     entries.append(entry)
                     editing = entry
-                }.disabled(entries.count >= maxLegs)
+                }.disabled(entries.count >= maxLegs || book.isEmpty || differentBook || differentLeague)
+                if Set((existing + approved).map(\.book)).count > 1 {
+                    Text("Some selections use a different sportsbook listing. Review those legs before adding the slip.")
+                        .foregroundStyle(.secondary)
+                }
                 if entries.count > maxLegs {
                     Text("Remove selections to fit the \(maxLegs) legs available in this draft.").foregroundStyle(.secondary)
                 }
@@ -192,6 +228,7 @@ struct ScanSlipReviewView: View {
 
     private func remove(_ entry: Entry) {
         entries.removeAll { $0.id == entry.id }
+        suggest()
     }
 
     private func legRow(_ entry: Entry) -> some View {
@@ -199,7 +236,7 @@ struct ScanSlipReviewView: View {
             editing = entry
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                if let leg = entry.confirmed ?? entry.suggestion {
+                if let leg = entry.selection ?? entry.suggestion {
                     Text(leg.player_name).font(.subheadline.weight(.semibold))
                     Text(leg.displayLine).font(.subheadline)
                     if let game = slate?.games.first(where: { $0.id == leg.game_pk }) {
@@ -215,23 +252,26 @@ struct ScanSlipReviewView: View {
                 } else {
                     Text("Manual leg").font(.subheadline.weight(.semibold))
                 }
-                if let price = entry.source?.price {
-                    Text("Screenshot \(ResearchFormat.price(price))").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                if entry.selection == nil {
+                    Label(entry.duplicate ? "Already in this draft" : (entry.suggestion == nil ? "Find a matching pick" : "Check player name"),
+                          slipSymbol: entry.duplicate ? "exclamationmark.circle" : "pencil")
+                        .font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
                 }
-                Label(entry.confirmed == nil ? (entry.suggestion == nil ? "Find a matching pick" : "Review leg") : "Edit confirmed leg",
-                      slipSymbol: entry.confirmed == nil ? "pencil" : "checkmark.circle.fill")
-                    .font(.caption.weight(.semibold)).foregroundStyle(slipPalette.accent)
             }
             .padding(.vertical, 5)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(SlipSurgePressStyle())
+        .accessibilityHint(entry.selection == nil ? "Opens the market picker" : "Edits this leg")
     }
 
     private var bookOptions: [String] {
-        let candidates = ["fanduel", "draftkings"] + (book.isEmpty ? [] : [book])
-        return Array(Set(candidates)).sorted { Sportsbook.name($0) < Sportsbook.name($1) }
+        if let identified = scanned?.book { return [identified] }
+        if let draftBook { return [draftBook] }
+        let available = slate?.games.flatMap(\.players).flatMap(\.markets).flatMap(\.offers)
+            .map { Sportsbook.normalized($0.vendor) } ?? []
+        return Sportsbook.common + Set(available).subtracting(Sportsbook.common).filter { !$0.isEmpty }.sorted()
     }
 
     private var dateLabel: String {
@@ -300,13 +340,28 @@ struct ScanSlipReviewView: View {
         for index in entries.indices {
             entries[index].suggestion = nil
             entries[index].confirmed = nil
+            entries[index].exact = nil
+            entries[index].duplicate = false
         }
     }
 
     private func suggest() {
-        guard let slate, completedRequest == request else { return }
+        guard let slate, completedRequest == request, !differentBook, !differentLeague else { return }
+        var used = Set((existing + entries.compactMap(\.confirmed)).map(\.id))
         for index in entries.indices where entries[index].confirmed == nil {
-            entries[index].suggestion = entries[index].source.flatMap { SlipScanCatalog.match($0, slate: slate, book: book) }
+            let match = entries[index].source.flatMap { SlipScanCatalog.resolve($0, slate: slate, book: book, requiredVendor: existing.first?.book) }
+            entries[index].exact = nil
+            entries[index].suggestion = nil
+            entries[index].duplicate = false
+            guard let match else { continue }
+            if used.contains(match.leg.id) {
+                entries[index].duplicate = true
+            } else if match.exactPlayer {
+                entries[index].exact = match.leg
+                used.insert(match.leg.id)
+            } else {
+                entries[index].suggestion = match.leg
+            }
         }
     }
 }

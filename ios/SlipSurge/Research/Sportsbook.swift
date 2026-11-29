@@ -1,6 +1,8 @@
 import SwiftUI
 
 enum Sportsbook {
+    static let common = ["fanduel", "draftkings", "bet365", "betmgm", "betrivers", "caesars", "fanatics"]
+
     private static let slipPalettes: [String: [String]] = {
         guard let url = Bundle.main.url(forResource: "SportsbookSlipPalettes", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return [:] }
@@ -14,7 +16,7 @@ enum Sportsbook {
     }
 
     static func normalized(_ vendor: String) -> String {
-        let name = vendor.lowercased().filter { $0.isASCII && $0.isLetter }
+        let name = vendor.lowercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
         switch name {
         case "fd": return "fanduel"
         case "dk": return "draftkings"
@@ -34,6 +36,7 @@ enum Sportsbook {
         switch key {
         case "fanduel": "FanDuel"
         case "draftkings": "DraftKings"
+        case "bet365": "bet365"
         case "betmgm": "BetMGM"
         case "betrivers": "BetRivers"
         case "betparx": "betPARX"

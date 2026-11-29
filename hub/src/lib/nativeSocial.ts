@@ -30,9 +30,16 @@ function displayPick(value: Pick | PickLeg, fallbackSport?: string) {
   const portrait = league === 'nba' ? nbaPortraitFallback(value.player_id)
     : league === 'mlb' && typeof value.mlb_id === 'number' && Number.isSafeInteger(value.mlb_id) && value.mlb_id > 0
       ? mlbHeadshot(value.mlb_id) : null
+  const trackedLine = typeof value.numeric_line === 'number' && Number.isFinite(value.numeric_line) && value.prop_label
+    ? value.market_side === 'milestone'
+      ? value.numeric_line >= 1 ? `${value.numeric_line}+ ${value.prop_label}` : value.line ?? value.prop_label
+      : value.market_side === 'over' || value.market_side === 'under'
+        ? `${value.market_side === 'over' ? 'Over' : 'Under'} ${value.numeric_line} ${value.prop_label}` : null
+    : null
   return {
     label: value.player_name ?? value.team,
-    line: value.prop_label ?? value.line ?? null,
+    line: trackedLine ?? value.prop_label ?? value.line ?? null,
+    copyLine: trackedLine,
     odds: value.odds == null ? null : String(value.odds),
     result: value.result ?? null,
     sport: sport ?? null,

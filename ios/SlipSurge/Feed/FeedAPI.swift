@@ -28,6 +28,7 @@ struct FeedPost: Decodable, Identifiable {
         struct Line: Decodable {
             let label: String?
             let line: String?
+            let copyLine: String?
             let odds: String?
             let result: String?
             let sport: String?
