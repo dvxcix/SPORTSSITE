@@ -1,6 +1,7 @@
+import { reportNativeMessage } from '@/lib/nativeMessageReports'
 import { NextResponse } from 'next/server'
 import { getGameStatus, getGameSummary, getScoreboard, type SportKey } from '@slipsurge/core/espn-api'
-import { getBlockedEitherWayIds, isAccountId } from '@/lib/blocks'
+import { getBlockedEitherWayIds, isAccountId, isBlockedEitherWay } from '@/lib/blocks'
 import { POST_WITH_AUTHOR, type FeedPost } from '@/lib/feedQuery'
 import { getNflGameCenter } from '@/lib/nflGameCenterServer'
 import { espnNflPlayField } from '@/lib/nflPlayField'
@@ -137,6 +138,14 @@ export async function POST(request: Request) {
         return check.data ? respond({ ok: true }) : respond({ error: 'Message could not be confirmed' }, 409)
       }
       return result.error ? respond({ error: 'Message could not be sent' }, 403) : respond({ ok: true })
+    }
+    if (action.kind === 'report' && typeof action.id === 'string' && isAccountId(action.id)) {
+      const { data: message, error } = await supabase.from('game_room_messages').select('id,sender_id:user_id')
+        .eq('id', action.id).eq('game_id', id).eq('sport', sport).maybeSingle()
+      if (error) return respond({ error: 'Message report unavailable' }, 503)
+      if (!message || await isBlockedEitherWay(supabase, userId, message.sender_id)) return respond({ error: 'Message unavailable' }, 404)
+      const status = await reportNativeMessage(userId, 'game_room_message', message, action)
+      return status === 200 ? respond({ ok: true }) : respond({ error: 'Message report couldn’t be confirmed' }, status)
     }
     if (action.kind === 'react' && typeof action.play === 'string' && emojis.has(action.emoji) && typeof action.enabled === 'boolean') {
       if (!game.summary?.plays?.some(play => String(play.id) === action.play)) return respond({ error: 'Play unavailable' }, 404)

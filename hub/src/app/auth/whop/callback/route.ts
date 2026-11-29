@@ -236,20 +236,23 @@ export async function GET(request: Request) {
       // with nothing to back it, so don't bridge them into a broken session.
       if (profileErr) return loginFailed('whop_auth_failed')
 
-      // after() so a slow/down X API can never delay or fail this login —
-      // runs once the eventual redirect has gone out, but Vercel keeps the
-      // function alive via waitUntil() until it settles.
-      const email = whopUser.email
-      const ip = clientIpFromRequest(request)
-      const userAgent = request.headers.get('user-agent')
-      after(() => sendXConversion({
-        eventType: 'signup',
-        conversionId: `signup-${authUserId}`,
-        email,
-        eventSourceUrl: `${origin}/auth/whop/callback`,
-        ip,
-        userAgent,
-      }))
+      // Native signup does not send ad conversion identifiers.
+      if (!nativeRequest) {
+        // after() so a slow/down X API can never delay or fail this login —
+        // runs once the eventual redirect has gone out, but Vercel keeps the
+        // function alive via waitUntil() until it settles.
+        const email = whopUser.email
+        const ip = clientIpFromRequest(request)
+        const userAgent = request.headers.get('user-agent')
+        after(() => sendXConversion({
+          eventType: 'signup',
+          conversionId: `signup-${authUserId}`,
+          email,
+          eventSourceUrl: `${origin}/auth/whop/callback`,
+          ip,
+          userAgent,
+        }))
+      }
     }
   }
 

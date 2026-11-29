@@ -21,7 +21,7 @@ const TOC = [
 
 export default function PrivacyPage() {
   return (
-    <InfoPageShell title="Privacy Policy" subtitle="Last updated: July 29, 2026 · SlipSurge LLC">
+    <InfoPageShell title="Privacy Policy" subtitle="Last updated: November 29, 2026 · SlipSurge LLC">
       <Toc items={TOC} />
 
       <Section id="overview" title="1. Overview">
@@ -39,12 +39,15 @@ export default function PrivacyPage() {
         sign in through a supported third-party identity provider, we receive your account ID, username, and
         public profile photo from that provider so we can create and authenticate your SlipSurge account. We
         don&apos;t receive your password for that provider and can&apos;t post to it on your behalf beyond what
-        you explicitly connect.</p>
+        you explicitly connect. If you use Sign in with Apple, we receive an Apple account identifier and the
+        email you choose to share, which can be an Apple relay address. We store an encrypted Apple
+        credential on our server so we can revoke access when you request account deletion.</p>
         <p style={{ marginBottom: 12 }}><strong>Content you create.</strong> Posts, comments, picks, parlays,
         Custom Matrices, watchlist entries, and any other content you submit.</p>
         <p style={{ marginBottom: 12 }}><strong>Billing information.</strong> Subscriptions and creator payments
-        are processed by Whop. We receive your tier, subscription status, and renewal dates from Whop. We never
-        see or store your full card number.</p>
+        are processed by Apple or Whop, depending on where you purchase. We receive product and transaction
+        identifiers, subscription status, and renewal or expiration dates to provide access and handle restores.
+        We never see or store your full card number.</p>
         <p style={{ marginBottom: 12 }}><strong>Device & usage data.</strong> IP address, browser/device type,
         pages viewed, and general usage patterns, collected automatically to keep the Service working and secure.
         If you enable push notifications, we store the device token needed to deliver them.</p>
@@ -70,7 +73,8 @@ export default function PrivacyPage() {
         their own confidentiality obligations (see Section 7); when you make content public per your own visibility
         settings; to comply with a legal obligation, subpoena, or valid government request; to protect the rights,
         property, or safety of SlipSurge, our users, or the public; or with your consent. We do not share your
-        information with advertisers or data brokers for their own marketing purposes.
+        information with data brokers for their own marketing purposes. Website campaign measurement is
+        described in Section 6.
       </Section>
 
       <Section id="public-content" title="5. Public & Shared Content">
@@ -83,8 +87,8 @@ export default function PrivacyPage() {
 
       <Section id="cookies" title="6. Cookies & Similar Technologies">
         We use strictly necessary cookies to keep you signed in and to remember basic preferences (like your
-        light/dark theme choice). We do not currently use third-party advertising or cross-site tracking cookies.
-        If that changes, we&apos;ll update this section and, where required, ask for your consent first.
+        light/dark theme choice). The native app does not send sign-up conversion events for advertising.
+        On the website, we may send conversion events to X to measure website campaigns.
       </Section>
 
       <Section id="third-parties" title="7. Third-Party Services We Use">
@@ -95,8 +99,11 @@ export default function PrivacyPage() {
         <ul style={{ margin: '0 0 12px', paddingLeft: 20, lineHeight: 1.8 }}>
           <li><strong>Authentication, database, and file storage</strong> — a third-party provider handles account
           authentication and stores your account and content data on our behalf.</li>
-          <li><strong>Subscription billing, creator payments, and membership management</strong> are provided by
-          Whop.</li>
+          <li><strong>Subscription billing and membership management</strong> use Apple for App Store purchases
+          and Whop for purchases made through Whop. Whop also processes creator payments.</li>
+          <li><strong>GIF search and delivery</strong> use GIPHY. Opening GIF search sends your search to GIPHY,
+          and opening GIFs requests their files from GIPHY. GIPHY describes its handling in its{' '}
+          <a href="https://giphy.com/privacy">privacy policy</a>.</li>
           <li><strong>Application hosting and delivery</strong> — a third-party cloud hosting provider.</li>
           <li><strong>Official league data</strong> — game schedules, box scores, player bios, and official player
           headshots/team logos are pulled from a public sports-league data source to power research tools like the
@@ -116,8 +123,9 @@ export default function PrivacyPage() {
         information, and to object to or restrict certain processing. You can update most account details yourself
         in <a href="/settings" style={{ color: 'var(--accent)' }}>Settings</a>, or email{' '}
         <a href="mailto:support@slipsurge.com" style={{ color: 'var(--accent)' }}>support@slipsurge.com</a> for
-        anything else, including a full data export or deletion request. We&apos;ll respond within a reasonable
-        time and verify your identity before acting on the request.
+        anything else, including a full data export or deletion request. On iPhone and iPad, open You,
+        then Account and settings, Profile &amp; membership, and the account data settings to request deletion.
+        We&apos;ll respond within a reasonable time and verify your identity before acting on the request.
       </Section>
 
       <Section id="retention" title="9. Data Retention & Deletion">

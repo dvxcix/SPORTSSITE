@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
+import { revokeNativeAppleCredentials } from '@/lib/nativeAppleRevocation'
 import { safeApiError } from '@/lib/safeApiError'
 import { requireNativeAccount } from '@/lib/supabase/nativeAccount'
 
@@ -37,7 +38,10 @@ export async function POST(request: Request) {
     .eq('user_id', userId).in('status', OPEN_STATUSES).maybeSingle()
   const { data: existing, error: lookupError } = await find()
   if (lookupError) return safeApiError('account-deletion-list', lookupError)
-  if (existing) return NextResponse.json({ request: existing, existing: true })
+  if (existing) {
+    after(() => revokeNativeAppleCredentials(userId))
+    return NextResponse.json({ request: existing, existing: true })
+  }
 
   const { data, error } = await admin.from('account_deletion_requests').insert({
     user_id: userId,
@@ -45,9 +49,13 @@ export async function POST(request: Request) {
   }).select('id,status,requested_at,scheduled_for,resolution_note').single()
   if (error?.code === '23505') {
     const retry = await find()
-    if (retry.data) return NextResponse.json({ request: retry.data, existing: true })
+    if (retry.data) {
+      after(() => revokeNativeAppleCredentials(userId))
+      return NextResponse.json({ request: retry.data, existing: true })
+    }
   }
   if (error) return safeApiError('account-deletion-create', error, 'Could not schedule account deletion.')
+  after(() => revokeNativeAppleCredentials(userId))
   return NextResponse.json({ request: data }, { status: 201 })
 }
 

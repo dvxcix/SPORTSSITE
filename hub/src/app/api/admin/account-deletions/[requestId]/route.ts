@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { adminDecisionActor } from '@/lib/supabase/adminDecisionActor'
+import { revokeNativeAppleCredentials } from '@/lib/nativeAppleRevocation'
 import { writeAdminAudit } from '@/lib/adminAudit'
 import { safeApiError } from '@/lib/safeApiError'
 
@@ -39,5 +40,6 @@ export async function POST(request: Request, context: { params: Promise<{ reques
     details: { request_id: row.id, note: body.note || null, scheduled_for: scheduledFor?.toISOString() ?? null },
     request,
   })
+  if (status === 'scheduled') after(() => revokeNativeAppleCredentials(row.user_id))
   return NextResponse.json({ ok: true })
 }
