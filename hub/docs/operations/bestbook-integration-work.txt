@@ -265,3 +265,20 @@ Database recovery / read-cache isolation (2 December, 18:41 UTC)
   parts, expiry and offline-cache fail-closed behavior. Historical records and
   quote freshness/cutoff guards remain authoritative in SQL/server validation.
 - Collector stays paused until this read-path change is live and verified.
+
+Snapshot outcome key repair (2 December, 18:58 UTC)
+- Regional cache release c4518a92 is resumed in production as
+  dpl_8t7S1tFkkn7fGMpnb8rpWJeacbPB, BESTBOOK_STREAM_PAUSED=false.
+  Small refresh receipts measured 190 bytes; full quote views stay out of SQL cache.
+- The first resumed capture timed out during a full snapshot; the next is active
+  and caught up to all 130 currently offered events by 18:57 UTC. Only retired
+  ARMY/UMBC remains stale and blocked. No database restart since 18:30:29 UTC.
+- Applied individually reviewed migration 20261202185620_bestbook_snapshot_outcome_keys.
+  It replaces per-old-quote JSON rescans with materialized incoming outcome keys
+  and records/unlists absent sides together. Atomic snapshots, historical times,
+  private service-only privileges, lease/order validation and original openings remain.
+- All 36 integration tests pass. Expanded storage regression checks unchanged
+  reconnect snapshots, 4000 withdrawals, 4000 relistings, and unchanged original
+  opening observations, followed by 8192 economic revisions. Scoped lint passes.
+- Scheduled receiver completion/handoff and populated regional-cache browser
+  verification remain pending at this source checkpoint.

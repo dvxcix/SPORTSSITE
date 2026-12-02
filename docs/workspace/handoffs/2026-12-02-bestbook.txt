@@ -6,3 +6,18 @@ See hub/docs/operations/bestbook-integration-work.txt for implementation,
 new applied migration names, tests, limits and live verification.
 Existing original checkout work remains untouched. Never commit .env files,
 source samples, local build/test logs, Supabase temp files or browser sessions.
+
+2026-12-02 continuation
+Canonical main includes BestBook provider/catalog/history integration and repairs
+through c4518a923f466eb2ad8b1d9ddf90603413a1958a (PR124).
+Current evidence branch: codex/bestbook-proof-1844.
+Production source is Git-backed; never deploy an uncommitted CLI-only copy.
+All provider source tables/RPCs remain service-only; credentials stay server-only.
+Read hub/docs/operations/bestbook-integration-work.txt before operations: it
+records all individually applied migrations, incident evidence and current flags.
+A regional disposable view cache now holds large compressed quote payloads;
+Postgres stores only small refresh receipts plus original durable price history.
+No historical snapshots or imports were replayed and no missing moves invented.
+Current focus: verify resumed live receiver, all offered events/books, bounded
+queue age and a successful scheduled lease release/handoff with stable database.
+Do not declare complete until live recovery verification is recorded.
