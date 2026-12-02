@@ -21,3 +21,19 @@ No historical snapshots or imports were replayed and no missing moves invented.
 Current focus: verify resumed live receiver, all offered events/books, bounded
 queue age and a successful scheduled lease release/handoff with stable database.
 Do not declare complete until live recovery verification is recorded.
+
+19:37 UTC containment
+Canonical main: 2f37f8975bfbd25088b2da2d19e576d7f60fbb01 (PR128).
+Current evidence branch: codex/bestbook-capacity-containment-1934.
+BESTBOOK_STREAM_PAUSED=true on dpl_HbXU3sRjKxV1pBVb1ynoV3SZgpb2.
+A third database restart occurred at 19:26:21 UTC. Dashboard shows Large
+8GB/2vCPU, severe memory commitment and high CPU; disk 90GB provisioned
+63.64GB used. XL16GB/4vCPU costs +$0.136/hour (~$99.28/730h).
+Owner approval is pending; automated review rejected selecting XL without it.
+Do not resume the source or change paid capacity before the owner answers.
+A continuous daemon is built/ready and shares the SQL lease with cron;
+container CA bundle fix and two-writer cap are being saved on this branch.
+Containment scaling override is iad1=0. Preserve it through subsequent builds.
+Clear only that override after approval, a healthy database and live preflight.
+61 combined tests, 135 production source checks and four freeze checks passed.
+Native NBA opening display and sustained daemon proof remain unfinished.

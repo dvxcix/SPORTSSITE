@@ -341,3 +341,29 @@ Continuous worker correction (2 December, 19:24 UTC)
   is not installed locally; the real container build will be verified in Vercel.
 - Container rollout, daemon lease admission, steady queue/freshness and final
   native opening display remain pending at this source checkpoint.
+
+Third database interruption / capacity review (2 December, 19:34 UTC)
+- The 19:15:50 run failed during four thin writes at 19:24:17, each hitting its
+  20s client deadline on a 62-73KB batch. Management SQL also lost connectivity.
+  Postgres restarted at 19:26:21.882739 UTC; a fresh SQL probe succeeded at
+  19:28:45 with 41 connections and database size 64920865939 bytes. Root-cause
+  kernel evidence was not available; do not claim a proven OOM or disk failure.
+- BESTBOOK_STREAM_PAUSED=true is deployed on canonical 2f37f897 as
+  dpl_HbXU3sRjKxV1pBVb1ynoV3SZgpb2. Earlier auto deployment dpl_2Wpb24UuecVEmng1LvMorYjwaL86
+  was already READY when cancellation was attempted; no later unpaused build is
+  pending. Only the additional source is paused. History and existing collectors
+  were not reset or replayed. Stale quotes remain blocked.
+- The real daemon image built and started successfully. Its runtime reported a
+  missing system CA bundle; install ca-certificates in the runtime image. Limit
+  continuous writes to two workers to leave capacity for member reads.
+- Authenticated ChatGPT browser dashboard confirms Large: 8GB / 2 dedicated
+  vCPUs, $0.1517/hour. Report showed severe memory commitment and high CPU.
+  Provisioned disk is 90GB, with 63.64GB used, so it is not currently full.
+  XL is 16GB / 4 vCPUs at $0.2877/hour: +$0.136/hour, about $99.28/730h.
+- Automatic approval review rejected selecting XL because the recurring charge
+  and production interruption lack explicit authorization. No capacity change
+  was made. A specific approval request is pending; do not resume BestBook or
+  apply paid capacity changes until the owner answers.
+- Remaining: verify the approved capacity change if authorized, resume the
+  continuous worker, verify sustained capture, no database restart, native NBA
+  opening display and final browser flow. This task is not complete.
