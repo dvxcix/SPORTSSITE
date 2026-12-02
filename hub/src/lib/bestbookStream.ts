@@ -37,6 +37,15 @@ type Job = {
   ticks?: Job[];
 };
 
+// Database error messages may include request details. Log only known classes.
+function bestbookWriteFailure(message?: string) {
+  if (message?.includes('Invalid BestBook batch receipt order')) return 'batch-receipts';
+  if (message?.includes('BestBook frame out of order')) return 'receipt-order';
+  if (message?.includes('BestBook lease unavailable')) return 'lease';
+  if (message?.includes('Invalid BestBook price batch')) return 'batch-size';
+  return 'storage';
+}
+
 /** A single server-side subscription is shared by every member. Function
  * rotations retain the original source times and resume through fresh snapshots. */
 export async function collectBestBookStream(
@@ -202,6 +211,7 @@ export async function collectBestBookStream(
               console.error('[bestbook-stream]', {
                 stage: 'frame-write',
                 code: result.error.code,
+                reason: bestbookWriteFailure(result.error.message),
                 events: batch.length,
               });
               throw new Error('BestBook frame persistence failed');
@@ -235,6 +245,7 @@ export async function collectBestBookStream(
       if (
         job.prices &&
         tail?.prices &&
+        tail.event === job.event &&
         tail.bytes + job.bytes <= 1000000 &&
         (tail.ticks?.length ?? 1) < 256
       ) {

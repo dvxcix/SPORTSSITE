@@ -75,6 +75,7 @@ test('BestBook storage is private, leased, ordered, withdrawal-aware and preserv
         'utf8',
       ),
     );
+await db.exec(await readFile('supabase/migrations/20261202180012_bestbook_snapshot_key_sets.sql','utf8'));
     const owner = '11111111-1111-4111-8111-111111111111',
       other = '22222222-2222-4222-8222-222222222222';
     await db.exec('set role service_role');
