@@ -14,6 +14,7 @@ import {
 import { sportTeamLogoUrl } from '@/lib/sportTeamArtwork';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { ResearchLineChart } from '@/components/research/ResearchLineChart';
+import { watchBookUpdates } from '@/lib/watchBookUpdates';
 import styles from './markets.module.css';
 
 type Row = {
@@ -218,14 +219,16 @@ export function MarketsClient({primaryBook=null}:{primaryBook?:string|null}={}) 
     };
     void load();
     const timer = setInterval(() => void load(), 15000);
+    const stopUpdates = watchBookUpdates(league as typeof BESTBOOK_LEAGUES[number], load);
     const resume = () => void load();
     document.addEventListener('visibilitychange', resume);
     return () => {
       controller.abort();
       clearInterval(timer);
+      stopUpdates();
       document.removeEventListener('visibilitychange', resume);
     };
-  }, [eventId, events, query, revision]);
+  }, [eventId, events, query, revision, league]);
   async function showHistory(row: Row) {
     setHistory({ row, values: [], loading: true, error: '' });
     try {

@@ -1,5 +1,6 @@
 'use client'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
+import { watchBookUpdates } from '@/lib/watchBookUpdates'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SidelineOddsBoard } from '@/lib/nflOddsTypes'
@@ -73,9 +74,12 @@ export function useSidelineMarket(
 
   useEffect(() => {
     const controller = new AbortController()
+    let updating = false
     const update = async (pollSignal: AbortSignal) => {
+      if(updating)return
+      updating=true
       try {
-        const signal = AbortSignal.any([controller.signal, pollSignal])
+        const signal = AbortSignal.any([controller.signal, pollSignal, AbortSignal.timeout(20000)])
         const base = '/the-sideline/market?packed=1&game=' + encodeURIComponent(gameId) + (oddsBoardOpen?'&oddsBoardToken=only':'&'+new URLSearchParams({extra_players:extraPlayers,extra_market:extraMarket,extra_book:extraBook}))
         const currentResponse = await fetch(base, { signal })
         if(oddsBoardOpen&&(currentResponse.status===401||currentResponse.status===403)){
@@ -103,10 +107,11 @@ export function useSidelineMarket(
           else setError('Refresh unavailable. Showing the last loaded capture.')
         }
         throw new Error('Market refresh failed')
-      }
+      } finally { updating=false }
     }
     const stop = startNflPolling(update, { immediate: refreshKey > 0 || !!extraPlayers || !!extraMarket, ...(oddsBoardOpen?{resumeDelay:()=>16000+Math.random()*4000}:{}) })
-    return () => { controller.abort(); stop() }
+    const stopBooks=watchBookUpdates('nfl',()=>update(controller.signal))
+    return () => { stopBooks();controller.abort(); stop() }
   }, [gameId, refreshKey, oddsBoardOpen, extraPlayers, extraMarket, extraBook])
 
   useEffect(() => {

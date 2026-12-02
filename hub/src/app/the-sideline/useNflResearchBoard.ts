@@ -1,5 +1,6 @@
 'use client'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
+import { watchBookUpdates } from '@/lib/watchBookUpdates'
 
 import { useEffect, useMemo, useState } from 'react'
 import { withoutNflCurrentMarkets } from '@/lib/nflAvailability'
@@ -28,16 +29,23 @@ export function useNflResearchBoard(initialBoard: SidelineOddsBoard, gameId?: st
   useEffect(() => {
     if (!gameId) return
     const controller = new AbortController()
-    const stop = startNflPolling(async signal => {
+    let updating=false
+    const update = async (signal:AbortSignal) => {
+      if(updating)return
+      updating=true
+      try {
       const response = await fetch(`/the-sideline/market?game=${encodeURIComponent(gameId)}&summary=1`, {
-        cache: 'no-store', signal: AbortSignal.any([controller.signal, signal]),
+        cache: 'no-store', signal: AbortSignal.any([controller.signal, signal, AbortSignal.timeout(20000)]),
       })
       if (!response.ok) throw new Error('Research refresh unavailable')
       const next = await response.json() as { odds?: SidelineOddsBoard }
       if (!Array.isArray(next.odds?.players)) throw new Error('Research refresh unavailable')
       if (!controller.signal.aborted) setObserved(next.odds!)
-    })
-    return () => { controller.abort(); stop() }
+      } finally { updating=false }
+    }
+    const stop=startNflPolling(update)
+    const stopBooks=watchBookUpdates('nfl',()=>update(controller.signal))
+    return () => { stopBooks();controller.abort(); stop() }
   }, [gameId])
   return useNflAvailabilityBoard(observed)
 }
