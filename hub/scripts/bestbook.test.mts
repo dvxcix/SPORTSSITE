@@ -16,6 +16,7 @@ import {
 } from '../src/lib/bestbook';
 import {
   bestbookGameLines,
+  bestbookNbaGameLines,
   mergeBestBookNfl,
   bestbookNbaProps,
   bestbookNflPlayers,
@@ -24,6 +25,7 @@ import {
 import { canonicalSportsbook, SPORTSBOOKS } from '../src/lib/sportsbooks';
 import type { PaintGame, PaintRoster } from '../src/lib/nbaPaint';
 import type { NflOddsPlayer } from '../src/lib/nflOddsTypes';
+import { nbaAttachOpenings } from '../src/lib/nbaOddsHistory';
 
 const now = Date.parse('2026-12-02T18:00:00Z'),
   at = new Date(now).toISOString(),
@@ -398,4 +400,18 @@ test('a healthy additional source recovers market readiness without inventing pu
   assert.equal(merged.source, 'live');
   assert.equal(merged.gameLines.length, 1);
   assert.equal(merged.picksCapturedAt, null);
+});
+
+
+test('NBA game markets retain verified source openings without crossing thresholds or future clocks', () => {
+  const payload = line({type:'total',player:null,line:214.5});
+  const quotes = bestbookNbaGameLines(view([payload]), game, 'pregame', undefined, now);
+  const attached = nbaAttachOpenings(game.id, [], quotes, []).gameOdds[0];
+  assert.equal(attached.opening?.total_over?.odds, -110);
+  assert.equal(attached.opening?.total_over?.line, 214.5);
+  assert.equal(attached.opening?.total_over?.at, at);
+  const mismatch = {...quotes[0],opening:{total_over:{odds:-120,line:215.5,at}}};
+  assert.equal(nbaAttachOpenings(game.id, [], [mismatch], []).gameOdds[0].opening, undefined);
+  const future = {...quotes[0],opening:{total_over:{odds:-120,line:214.5,at:new Date(now+1000).toISOString()}}};
+  assert.equal(nbaAttachOpenings(game.id, [], [future], []).gameOdds[0].opening, undefined);
 });

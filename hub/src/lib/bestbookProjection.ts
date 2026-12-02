@@ -433,6 +433,7 @@ export function bestbookNbaGameLines(
     id: id(view.event.id + ':' + line.vendor),
     game_id: game.id,
     vendor: line.vendor,
+    oddsProvider: 'bestbook',
     spread_home_value: line.spreadHome == null ? null : String(line.spreadHome),
     spread_away_value: line.spreadAway == null ? null : String(line.spreadAway),
     spread_home_odds: line.spreadHomeOdds,
