@@ -101,7 +101,7 @@ export async function readBestBookView(
     : null;
   if (options.book && !rawBook) return null;
   const key = [
-    'bestbook-view:v1',
+    'bestbook-view:v2',
     scope.league,
     scope.date,
     scope.away,
@@ -112,7 +112,7 @@ export async function readBestBookView(
     rawBook ?? 'all',
     options.type ?? 'all',
   ].join(':');
-  const cached = await nbaSharedCache<BestBookView | null>(
+  const cached = await nbaSharedCache<{ view: BestBookView | null }>(
     key,
     closed && mode === 'pregame' ? 3600 : 5,
     0,
@@ -131,7 +131,7 @@ export async function readBestBookView(
           validBestBookEvent(row.payload) &&
           bestbookEventMatches(row.payload, scope),
       );
-      if (candidates.length !== 1) return null;
+      if (candidates.length !== 1) return { view: null };
       const event = candidates[0],
         start = Date.parse(event.start_at ?? ''),
         stop =
@@ -140,14 +140,14 @@ export async function readBestBookView(
             : Number.isFinite(cutoff)
               ? cutoff
               : start;
-      if (!Number.isFinite(stop)) return null;
+      if (!Number.isFinite(stop)) return { view: null };
       const checkedAt = Date.now();
       const frozen = mode === 'pregame' && checkedAt >= stop;
       const live =
         event.live &&
         Date.parse(event.received_at) <= checkedAt &&
         checkedAt - Date.parse(event.received_at) <= 45000;
-      if (!frozen && !live) return null;
+      if (!frozen && !live) return { view: null };
       const result = await admin
         .rpc('read_bestbook_event', {
           p_event_id: event.id,
@@ -179,24 +179,27 @@ export async function readBestBookView(
             .sort()
             .at(-1) ?? null)
         : event.received_at;
-      if (!observedAt) return null;
+      if (!observedAt) return { view: null };
       return {
-        event: event.payload as BestBookEvent,
-        lines,
-        observedAt,
-        live,
-        frozen,
-        cutoff: new Date(stop).toISOString(),
+        view: {
+          event: event.payload as BestBookEvent,
+          lines,
+          observedAt,
+          live,
+          frozen,
+          cutoff: new Date(stop).toISOString(),
+        },
       };
     },
     20,
   );
+  const view = cached.value.view;
   if (
-    cached.value &&
-    !cached.value.frozen &&
-    (Date.now() - Date.parse(cached.value.observedAt) > 45000 ||
-      (mode === 'pregame' && Date.now() >= Date.parse(cached.value.cutoff!)))
+    view &&
+    !view.frozen &&
+    (Date.now() - Date.parse(view.observedAt) > 45000 ||
+      (mode === 'pregame' && Date.now() >= Date.parse(view.cutoff!)))
   )
     return null;
-  return cached.value;
+  return view;
 }

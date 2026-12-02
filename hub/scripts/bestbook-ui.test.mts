@@ -85,6 +85,7 @@ globalThis.fetch = async (input: RequestInfo | URL) => {
       away: { id: 'BOS', name: 'Celtics' },
       home: { id: 'NYK', name: 'Knicks' },
     };
+  if (league === 'cbb') return new Response(JSON.stringify({ events: [] }));
   const prices = [
     {
       line: 'line',
@@ -199,6 +200,18 @@ for (const [width, theme] of [
         });
         await flush();
         assert.ok(calls.some((call) => call.includes('league=nfl')));
+        await act(async () => {
+          leagues.value = 'cbb';
+          leagues.dispatchEvent(new win.Event('change', { bubbles: true }));
+        });
+        await flush();
+        const refresh = host.querySelector<HTMLButtonElement>(
+          '[aria-label="Refresh markets"]',
+        );
+        assert.ok(
+          refresh && !refresh.disabled,
+          'an empty slate can be refreshed after changing leagues',
+        );
       } finally {
         await act(async () => root.unmount());
         host.remove();
