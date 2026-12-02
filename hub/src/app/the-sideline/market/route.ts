@@ -1,3 +1,4 @@
+import { nflExtraQuoteScopes } from '@/lib/nflQuoteScopes'
 import { NextResponse } from 'next/server'
 import { packSidelineBoard } from '@/lib/sidelineWire'
 import { requireNflAccess } from '@/lib/nflAccess'
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
   if (!/^[\w-]{1,64}$/.test(id)) return NextResponse.json({ error: 'Invalid game' }, { status: 400 })
   const focus=(params.get('extra_players')??'').split(',').filter(Boolean),extraBook=params.get('extra_book')??'all',extraMarket=params.get('extra_market')??undefined
   if(focus.length>4||focus.some(id=>!/^[-\w]{1,64}$/.test(id))||!/^[-\w]{1,40}$/.test(extraBook)||extraMarket&&!/^\w{1,80}$/.test(extraMarket))return NextResponse.json({error:'Invalid market scope'},{status:400})
-  const extraScope=focus.length?{players:focus,full:true}:extraMarket?{book:extraBook,market:extraMarket,full:true}:undefined
+  const extraScope=nflExtraQuoteScopes(focus,extraMarket,extraBook)
   const at = params.get('at')
   if (at && !Number.isFinite(Date.parse(at))) return NextResponse.json({ error: 'Invalid capture' }, { status: 400 })
   try {
