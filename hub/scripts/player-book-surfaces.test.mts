@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { build } from 'esbuild'
+import React, { act } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { SPORTSBOOKS } from '../src/lib/sportsbooks'
+import { nbaCurrentQuotes, nbaQuoteFormats } from '../src/lib/nbaQuoteSelection'
+import { nbaPrice, type PaintProp } from '../src/lib/nbaPaint'
+
+const require = createRequire(import.meta.url), { JSDOM } = require('jsdom')
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url:'https://www.slipsurge.com' })
+Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true})
+const { createRoot } = await import('react-dom/client')
+const entry = await build({stdin:{contents:`export {PaintLadders} from './src/app/the-paint/PaintLadders'; export {PaintComparisonPrices} from './src/app/the-paint/PaintComparisonPrices';export {PaintFirstBasketOdds} from './src/app/the-paint/PaintFirstBasketOdds';export {NflQuote} from './src/components/sideline/NflQuote'`,resolveDir:resolve('.'),loader:'tsx'},bundle:true,write:false,outfile:'surface-fixture.cjs',platform:'node',format:'cjs',jsx:'automatic',external:['react','react-dom'],tsconfig:'tsconfig.json',loader:{'.css':'empty'},plugins:[{name:'surface-fixture',setup(builder){
+  builder.onResolve({filter:/^(\.\/PaintEntitySelect|\.\/PaintVisuals|\.\/PaintPickActions|@\/components\/BookLogo|@\/components\/nba\/NbaOddsModeContext|@\/lib\/nbaRefresh|@\/lib\/publicWorkspaceClient)$/},args=>({path:args.path,namespace:'fixture'}))
+  builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({loader:'tsx',contents:args.path.includes('PaintEntitySelect')?`import React from 'react';export function PaintBookSelect({value,onChange,books,label}){return <select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}>{['all',...books].map(book=><option key={book} value={book}>{book}</option>)}</select>}`:args.path.includes('PaintVisuals')?`import React from 'react';export function PlayerAvatar({player}){return <span data-player={player.id}/>} export function number(x){return x??'—'}`:args.path.includes('PaintPickActions')?`import React from 'react';export function PaintPickActions(){return <span/>}`:args.path.includes('BookLogo')?`import React from 'react';export function BookLogo({vendor}){return <span data-book={vendor}/>}export function bookName(v){return v}`:args.path.includes('NbaOddsModeContext')?`export function useNbaOddsMode(){return 'pregame'}`:args.path.includes('nbaRefresh')?`export function watchNbaRefresh(callback){globalThis.refreshFirst=callback;return()=>{}}`:`export function publicWorkspaceFetch(...args){return globalThis.fetch(...args)}`}))
+}}]})
+const fixture = {exports:{} as Record<string,React.ComponentType<any>>}
+new Function('module','exports','require',entry.outputFiles[0].text)(fixture,fixture.exports,require)
+const at=new Date().toISOString(), later=new Date(Date.now()+1000).toISOString()
+const team={id:1,abbreviation:'MEM',name:'Grizzlies',full_name:'Memphis Grizzlies'}
+const game={id:12,date:'2026-12-02',datetime:new Date(Date.now()+3600000).toISOString(),status_state:'scheduled',status:'Scheduled',home_team:team,visitor_team:{...team,id:2,abbreviation:'DET'},season:2026}
+const offer=(book:string,id=1,price=-130):PaintProp=>({id,game_id:12,player_id:7,vendor:book,prop_type:'rebounds',line_value:'4.5',market:{type:'over_under',over_odds:price,under_odds:120},updated_at:at,opening:{over:{odds:-110,at},under:{odds:100,at}}})
+const player=(props:PaintProp[],id=7)=>({id,first_name:'Actual',last_name:`Player ${id}`,position:'G',team,props,logs:[],average:{min:30},jersey_number:'1'})
+
+for(const book of SPORTSBOOKS.filter(item=>item.bestbook))test(`${book.label}: drawers/ladders/comparisons preserve posted line, side and source clock`,()=>{
+  const current=offer(book.key),older={...current,id:2,market:{type:'over_under' as const,over_odds:350,under_odds:400},updated_at:new Date(Date.parse(at)-1000).toISOString()}
+  const quotes=nbaCurrentQuotes([older,current],'rebounds',book.key,'under')
+  assert.equal(quotes.length,1);assert.equal(nbaPrice(quotes[0],'under'),120)
+  assert.deepEqual(nbaQuoteFormats(quotes,'milestone'),{type:'over_under',milestone:false,overUnder:true})
+  const p=player([older,current]),board={game,players:[p]}
+  const ladder=renderToStaticMarkup(React.createElement(fixture.exports.PaintLadders,{player:p,board,market:'rebounds',side:'under',vendor:book.key}))
+  assert.match(ladder,/U 4\.5/);assert.doesNotMatch(ladder,/4\+/);assert.match(ladder,/\+120/);assert.doesNotMatch(ladder,/\+400/);assert.match(ladder,/dateTime=/i)
+  const comparison=renderToStaticMarkup(React.createElement(fixture.exports.PaintComparisonPrices,{players:[p,player([current],8)],board,market:'rebounds',side:'under',book:book.key,onBookChange:()=>{}}))
+  assert.match(comparison,/U 4\.5/);assert.match(comparison,/\+120/);assert.match(comparison,/Quote observed/);assert.doesNotMatch(comparison,/\+400/)
+  const nfl=renderToStaticMarkup(React.createElement(fixture.exports.NflQuote,{offer:{vendor:book.key,type:'over_under',line:4.5,openingLine:4.5,current:{under:120},opening:{under:100},updatedAt:at},side:'under'}))
+  assert.match(nfl,/U 4\.5/);assert.match(nfl,/\+120/);assert.match(nfl,/Quote observed/)
+})
+
+test('separate provider sides remain independent and book scopes never invent rungs',()=>{
+  const over={...offer('novig'),market:{type:'over_under' as const,over_odds:-130}},under={...offer('novig',2),market:{type:'over_under' as const,under_odds:120}}
+  assert.equal(nbaCurrentQuotes([over,under],'rebounds','novig','over').length,1)
+  assert.equal(nbaCurrentQuotes([over,under],'rebounds','novig','under').length,1)
+  assert.equal(nbaCurrentQuotes([over,under],'rebounds','fanduel','under').length,0)
+  assert.equal(nbaCurrentQuotes([{...over,market:{type:'milestone',odds:200}}],'rebounds','all','under').length,0)
+})
+
+test('First Basket pages retain every selection, reset for filters and update an existing quote without refresh',async()=>{
+  let price=650
+  const makeSlate=()=>({mode:'pregame',date:game.date,requestedDate:game.date,games:1,loaded:1,failed:0,status:'ready',fetchedAt:new Date().toISOString(),rows:Array.from({length:85},(_,index)=>({game,player:{...player([],index+1),first_name:'Player',last_name:String(index+1).padStart(3,'0')},offer:{...offer('fanduel',index+1,price),player_id:index+1,prop_type:'first_score',line_value:'0.5',updated_at:new Date().toISOString()}}))})
+  const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(makeSlate())
+  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+  try{
+    await act(async()=>{root.render(React.createElement(fixture.exports.PaintFirstBasketOdds,{date:game.date}));await new Promise(done=>setTimeout(done,35))})
+    const rows=()=>host.querySelectorAll('tbody tr')
+    assert.equal(rows().length,40);assert.match(host.textContent??'',/1–40 of 85/)
+    const quote=host.querySelector('[data-odds-value]')
+    price=700
+    await act(async()=>{await (globalThis as any).refreshFirst();await new Promise(done=>setTimeout(done,20))})
+    assert.match(rows()[0].textContent??'',/\+700/);if(quote)assert.equal(host.querySelector('[data-odds-value]'),quote)
+    await act(async()=>{[...host.querySelectorAll('button')].find(button=>button.textContent==='Next')!.click()})
+    assert.equal(rows().length,40);assert.match(host.textContent??'',/41–80 of 85/)
+    await act(async()=>{[...host.querySelectorAll('button')].find(button=>button.textContent==='Next')!.click()})
+    assert.equal(rows().length,5);assert.match(host.textContent??'',/81–85 of 85/)
+    const market=host.querySelector('select[aria-label="First-basket market"]') as HTMLSelectElement
+    await act(async()=>{market.value='first_score';market.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})
+    assert.equal(rows().length,40);assert.match(host.textContent??'',/1–40 of 85/)
+    assert.ok(host.querySelector('time[datetime]'))
+  }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=original}
+})

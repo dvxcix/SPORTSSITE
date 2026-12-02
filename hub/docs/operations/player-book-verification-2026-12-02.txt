@@ -1,0 +1,22 @@
+Player books / continued interface verification, 2 December 2026
+
+Scope: existing Court/Sideline drawers, ladders, comparisons and NBA First Basket.
+No new market page, provider collector, job replay, migration or secret change.
+
+Corrections
+- Drawer All odds now falls back to actual selected-book O/U and disables unsupported types. Under uses actual Under quotes only.
+- NBA comparison keeps statistics and adds actual current book-specific target, odds, opening movement, source clock and existing save actions. Book changes refresh the parent scope.
+- NBA ladders deduplicate exact game/player/book/market/type/line on newest source observation, not the best older price. Opposite-side rows are independent.
+- Shared source observation time in NBA drawer/ladder/comparison, NFL quote/ladder and First Basket.
+- First Basket renders 40 selections per page, retains every result and filter, and uses exact contract identity for live-price highlighting. Source/pregame expiry checks remain unchanged.
+- Comparison table labels and close header remain available during scrolling; phone targets enlarged. Wide desktop social shortcuts have one labelled home in the header; mobile sidebar retains its links.
+
+Automated evidence
+117 focused checks, including 27 provider IDs through actual NBA ladder and comparison renderers/NFL quote renderer, original Over/Under sides, prices, observation clocks, current-over-old selection and First Basket pagination/update flow.
+135 production source checks; TypeScript and scoped ESLint pass.
+
+Source evidence, 22:17 UTC
+Both NBA December 2 and NFL December 3-7 have current-price store rows for all 27 provider IDs. This does not mean every venue posts every market/game. Stream frame advanced to 22:17:34 UTC.
+First Basket uses its existing five supported venues and shared polling, not an invented BestBook first-basket websocket. FanDuel, DraftKings, Fanatics and Caesars had recent December 2 observations; BetMGM's latest first-field-goal observation was 14:00:48 UTC and stays blocked by the existing five-minute rule. First-score and first-field-goal contracts remain distinct.
+
+Browser/release verification pending. Local Next compiles, but standalone local full-app render lacks Supabase public environment configuration; the local server was stopped. No local secrets were changed. Actual authenticated production browser verification follows release.

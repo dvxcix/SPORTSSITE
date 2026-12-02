@@ -17,3 +17,6 @@
 .ss-chat-connection-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:6px 12px;background:var(--surface-2);color:var(--text-2);font-size:12px}
 @media(max-width:767px){.ss-new-dm-selected button{min-height:44px}}
 @media(max-width:650px){.ss-community-heading{flex-wrap:wrap;gap:10px}.ss-community-heading h1{flex-basis:100%;padding-top:0}.ss-community-heading>div{width:100%;flex-wrap:nowrap;justify-content:flex-start}.ss-community-heading>div>a:first-child{flex:1;justify-content:center}.ss-community-studio{min-width:44px;justify-content:center}}
+
+/* The labelled desktop top bar owns social destinations; keep them in the phone menu. */
+@media(min-width:1151px){.ss-sidebar-social[data-compact=false]{display:none}}
