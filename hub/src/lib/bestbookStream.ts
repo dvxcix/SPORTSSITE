@@ -40,6 +40,8 @@ type Job = {
 /** A single server-side subscription is shared by every member. Function
  * rotations retain the original source times and resume through fresh snapshots. */
 export async function collectBestBookStream(durationMs = 235000) {
+  if (process.env.BESTBOOK_STREAM_PAUSED === 'true')
+    return { configured: !!process.env.BESTBOOK_API_KEY, skipped: true, reason: 'operator-paused' };
   if (!process.env.BESTBOOK_API_KEY)
     return { configured: false, skipped: true };
   const began = Date.now(),
