@@ -34,6 +34,7 @@ const socialDestinations = [
   { href: '/groups', label: 'Communities', icon: Users },
   { href: '/channels', label: 'Live rooms', icon: MessagesSquare },
   { href: '/messages', label: 'Messages', icon: MessageCircle },
+  { href: '/picks', label: 'Picks', icon: TrendingUp },
 ]
 
 type NotifRow = {

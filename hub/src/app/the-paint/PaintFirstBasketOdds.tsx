@@ -94,7 +94,7 @@ export function PaintFirstBasketOdds({date,initialBook='all',preferredBooks=[]}:
       return order||playerName(a.row).localeCompare(playerName(b.row))||a.key.localeCompare(b.key)
     })
   },[currentRows,game,team,market,book,query,basis,direction,minimum,sort,bookFilter.books])
-  const vendors=book==='all'?bookFilter.books.filter(vendor=>currentRows.some(row=>row.offer.vendor===vendor)):[book]
+  const vendors=book==='all'?bookFilter.books.filter(vendor=>groups.some(group=>group.quotes.some(row=>row.offer.vendor===vendor))):[book]
   const pageKey=[game,team,market,book,query,basis,direction,minimum,sort,...vendors].join(':')
   const [pagination,setPagination]=useState({key:pageKey,index:0})
   const page=Math.min(pagination.key===pageKey?pagination.index:0,Math.max(0,Math.ceil(groups.length/40)-1))

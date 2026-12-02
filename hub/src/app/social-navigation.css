@@ -19,4 +19,6 @@
 @media(max-width:650px){.ss-community-heading{flex-wrap:wrap;gap:10px}.ss-community-heading h1{flex-basis:100%;padding-top:0}.ss-community-heading>div{width:100%;flex-wrap:nowrap;justify-content:flex-start}.ss-community-heading>div>a:first-child{flex:1;justify-content:center}.ss-community-studio{min-width:44px;justify-content:center}}
 
 /* The labelled desktop top bar owns social destinations; keep them in the phone menu. */
-@media(min-width:1151px){.ss-sidebar-social[data-compact=false]{display:none}}
+@media(min-width:1280px){.ss-sidebar-social[data-compact=false]{display:none}}
+
+@media(min-width:768px) and (max-width:1279px){.ss-topbar-social a{width:42px;padding:8px}.ss-topbar-social a span{display:none}}
