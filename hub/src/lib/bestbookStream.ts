@@ -41,7 +41,11 @@ type Job = {
  * rotations retain the original source times and resume through fresh snapshots. */
 export async function collectBestBookStream(durationMs = 235000) {
   if (process.env.BESTBOOK_STREAM_PAUSED === 'true')
-    return { configured: !!process.env.BESTBOOK_API_KEY, skipped: true, reason: 'operator-paused' };
+    return {
+      configured: !!process.env.BESTBOOK_API_KEY,
+      skipped: true,
+      reason: 'operator-paused',
+    };
   if (!process.env.BESTBOOK_API_KEY)
     return { configured: false, skipped: true };
   const began = Date.now(),
@@ -114,12 +118,13 @@ export async function collectBestBookStream(durationMs = 235000) {
       stopping = false,
       lastMessage = Date.now(),
       lastHeartbeat = 0;
+    let lastProgress = Date.now();
     const changedLeagues = new Set<string>();
     let wake: (() => void) | undefined;
     let preferPrices = false;
     const deadline = began + Math.min(Math.max(durationMs, 1000), 235000);
     const pump = () => {
-      while (active < 4 && !failed) {
+      while (active < 2 && !failed) {
         const seen = new Set(running);
         const eligible: number[] = [];
         for (let i = 0; i < jobs.length; i++) {
@@ -137,8 +142,8 @@ export async function collectBestBookStream(durationMs = 235000) {
         const chosen: number[] = [];
         let bytes = 0;
         for (const index of eligible) {
-          if (chosen.length >= 32) break;
-          if (chosen.length && bytes + jobs[index].bytes > 8000000) continue;
+          if (chosen.length >= 8) break;
+          if (chosen.length && bytes + jobs[index].bytes > 4000000) continue;
           chosen.push(index);
           bytes += jobs[index].bytes;
         }
@@ -344,6 +349,19 @@ export async function collectBestBookStream(durationMs = 235000) {
         Math.max(1, deadline - Date.now()),
       );
       heartbeatTimer = setInterval(() => {
+        if (Date.now() - lastProgress >= 30000) {
+          lastProgress = Date.now();
+          console.info('[bestbook-stream]', {
+            stage: 'progress',
+            queued: jobs.length,
+            queuedBytes,
+            active,
+            stored: report.frames,
+            oldestQueuedMs: jobs.length
+              ? Date.now() - Math.min(...jobs.map((job) => Date.parse(job.at)))
+              : 0,
+          });
+        }
         // No odds payload or provider credentials are broadcast to browsers.
         // A bounded signal asks visible tools to re-read their authorized view.
         for (const league of changedLeagues) {

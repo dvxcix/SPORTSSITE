@@ -23,6 +23,18 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
         'utf8',
       ),
     );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202170908_bestbook_group_price_state.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202170224_bestbook_shared_frame_batches.sql',
+        'utf8',
+      ),
+    );
     await db.exec('set role service_role');
     const owner = '11111111-1111-4111-8111-111111111111';
     await db.query('select claim_bestbook_stream($1)', [owner]);
@@ -63,6 +75,20 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
       "select record_bestbook_frame($1,$2,99,$3,true,$4,'[]',true)",
       [owner, event, stamp(0), JSON.stringify([line])],
     );
+    await db.exec('reset role');
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202172443_bestbook_normalized_quote_state.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202172709_bestbook_delta_entrypoint.sql',
+        'utf8',
+      ),
+    );
+    await db.exec('set role service_role');
     const frame = (
       seq: number,
       n: number,
@@ -91,7 +117,7 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
         changed_at: string;
         observed_at: string;
       }>(
-        'select payload,opening_prices,changed_at::text,observed_at::text from bestbook_lines',
+        "select payload,opening_prices,changed_at::text,observed_at::text from read_bestbook_lines('game')",
       )
     ).rows[0];
     assert.equal(
@@ -179,6 +205,8 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
       'all intermediate economic revisions survive a full batch',
     );
     assert.equal(burst.last, 455);
+    await db.query('select record_bestbook_price_delta($1,$2,999,$3,true,$4,\'[]\')',[owner,event,stamp(12000),JSON.stringify([price(600)])]);
+    assert.equal((await db.query<{payload:{american:number};opening_price:{american:number}}>("select payload,opening_price from bestbook_current_prices where book='fd'")).rows[0].payload.american,600);
     await db.exec('set role anon');
     await assert.rejects(
       db.query('select record_bestbook_price_batch($1,$2)', [owner, '[]']),

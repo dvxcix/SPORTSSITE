@@ -27,10 +27,39 @@ test('BestBook storage is private, leased, ordered, withdrawal-aware and preserv
         'utf8',
       ),
     );
-    await db.exec(await readFile('supabase/migrations/20261202163852_bestbook_stream_price_deltas.sql','utf8'));
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202163852_bestbook_stream_price_deltas.sql',
+        'utf8',
+      ),
+    );
     await db.exec(
       await readFile(
         'supabase/migrations/20261202165829_bestbook_set_based_price_batches.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202170908_bestbook_group_price_state.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202170224_bestbook_shared_frame_batches.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202172443_bestbook_normalized_quote_state.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202172709_bestbook_delta_entrypoint.sql',
         'utf8',
       ),
     );

@@ -107,6 +107,24 @@ for (const scenario of ['normal', 'resync', 'burst'])
             'utf8',
           ),
         );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202170908_bestbook_group_price_state.sql',
+            'utf8',
+          ),
+        );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202172443_bestbook_normalized_quote_state.sql',
+            'utf8',
+          ),
+        );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202172709_bestbook_delta_entrypoint.sql',
+            'utf8',
+          ),
+        );
         if (scenario === 'burst') {
           const receipt = (await target.exports.collectBestBookStream(
             1000,
@@ -125,7 +143,7 @@ for (const scenario of ['normal', 'resync', 'burst'])
           const receipt = await target.exports.collectBestBookStream(1000);
           assert.ok(receipt.frames >= 7);
           const rows = await db.query<{ payload: { prices: unknown[] } }>(
-            "select payload from bestbook_lines where event_id='nba'",
+            "select jsonb_build_object('prices',coalesce(jsonb_agg(payload) filter(where payload is not null),'[]')) payload from bestbook_current_prices where event_id='nba'",
           );
           assert.equal(rows.rows[0].payload.prices.length, 0);
           assert.equal(
