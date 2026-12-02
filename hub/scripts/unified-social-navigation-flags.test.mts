@@ -32,15 +32,9 @@ async function menu(profile:{account_type:string}|null,flags:()=>Promise<Record<
   return {links:()=>[...host.querySelectorAll('a')].map(link=>link.getAttribute('href')),async close(){await act(async()=>root.unmount());host.remove()}}
 }
 
-test('pending flags keep optional destinations off without hiding core community actions',async()=>{
-  let finish!:(flags:Record<string,boolean>)=>void
-  const result=new Promise<Record<string,boolean>>(resolve=>{finish=resolve})
-  const ui=await menu(null,()=>result)
-  try{
-    assert.deepEqual(ui.links(),required)
-    await act(async()=>finish({...disabled,feature_pages:true}))
-    assert.deepEqual(ui.links(),[...required,'/pages'])
-  }finally{await ui.close()}
+test('retired community pages stay absent when legacy flags are enabled',async()=>{
+  const ui=await menu(null,async()=>({...disabled,feature_pages:true}))
+  try{assert.deepEqual(ui.links(),required);for(const href of optional)assert.ok(!ui.links().includes(href))}finally{await ui.close()}
 })
 
 test('disabled social features stay out of guest and regular-member navigation',async()=>{
@@ -50,9 +44,9 @@ test('disabled social features stay out of guest and regular-member navigation',
   }
 })
 
-test('administrators retain access to optional tools without changing their site flags',async()=>{
+test('administrators retain core community actions without reviving retired pages',async()=>{
   const ui=await menu({account_type:'admin'},async()=>disabled)
-  try{assert.deepEqual(ui.links(),[...required,...optional]);assert.ok(Object.values(disabled).every(value=>value===false))}finally{await ui.close()}
+  try{assert.deepEqual(ui.links(),required);assert.ok(Object.values(disabled).every(value=>value===false))}finally{await ui.close()}
 })
 
 test('a rejected feature lookup preserves the initial off state and usable core destinations',async()=>{
