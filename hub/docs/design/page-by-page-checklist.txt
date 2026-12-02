@@ -326,4 +326,7 @@ quotes remain visible; NBA player chooser scopes to that book's priced players.
 sidebar and mobile chooser. All tools retained; no duplicated league controls.
 159 focused tests, 135 production source checks, TypeScript and scoped lint
 pass. Actual IAB component widths/themes and keyboard controls checked.
-Production receipt pending: docs/operations/book-contract-formats-2026-12-02.txt.
+Core board/navigation live through PR133/134. Actual NBA Novig/ProphetX and NFL
+KC/LAR Novig/ProphetX prices verified on production at390/1440 Light/Dark.
+Sportsbooks explicit-book context follow-up pending. Exact evidence/limits:
+docs/operations/book-contract-formats-2026-12-02.txt.

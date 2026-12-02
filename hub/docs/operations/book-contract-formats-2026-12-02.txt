@@ -68,4 +68,28 @@ Verification before release
   Light/Dark, 44px format fields, no document overflow or console warnings.
   This is component evidence, not a physical phone or production data claim.
 
-Production rollout / real-data receipt: pending.
+Production rollout / real-data receipt
+- PR133 main 7c4e636bb070c83af1e64d49ce798ce9d588f183; production
+  dpl_3dvEw8Wzpkkp6gk3i4igyoBqPVbP READY. Compatibility PR134 main
+  5923d8ff1bbcd3b0dc8ac52737217d8e8cdd6a3b, production
+  dpl_8crbJhjFAZVT7HgwDvdX25ym4Ap3 READY.
+- Actual authenticated IAB: NBA rebound slate Novig 74 priced players;
+  ProphetX Over 99 players/965 quotes and Under 141 players/925 quotes.
+  Original O/U headers and exact Under drill-down book/type/line verified.
+- NFL KC/LAR December3: Novig receiving yards 17 priced players. ProphetX
+  Under 17 players/228 quotes, with original lines/opening/movement displayed.
+  Unavailable players remain in their separate section. Future-game public
+  splits remain uncaptured; no prices, picks or results were invented.
+- Both production boards checked at actual390/1440 Light/Dark: no document
+  overflow or observed console errors/warnings. NBA mobile tool menu retained
+  all15 secondary destinations and fit x12..378 within390px. NFL menu retained
+  its four secondary destinations. Account theme selection and focus worked.
+- Stream source check at21:35:41UTC:29 of30 NBA/NFL scoped stored events had
+  receipts within45sec. The remaining WAS/MIA December3 row has unknown start
+  and no new receipt since21:29:52; it remains stale-blocked. This is not proof
+  that every catalog event is currently offered or every market has a quote.
+- During real flow testing Sportsbooks honored saved defaults but ignored the
+  explicit book carried by research navigation. Corrected initial-book context,
+  including an unquoted requested book staying empty rather than substituting
+  another book. Three new actual-component cases pass;35 related checks pass.
+  This brings unique focused checks to162. Context follow-up rollout pending.

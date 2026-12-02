@@ -22,6 +22,7 @@ import { startNflPolling } from '@/lib/nflPolling'
 import { useNflAvailabilityBoard } from './useNflResearchBoard'
 import { nflAvailability } from '@/lib/nflAvailability'
 import { NflLastSeen } from './NflLastSeen'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 
 const price = (value: number) => value > 0 ? `+${value}` : String(value)
 const stamp = (value: string | null | undefined) => value&&Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET' : 'Time unavailable'
@@ -37,12 +38,12 @@ const toneFor = (key: string) => /td|touchdown/.test(key) ? 'lime' : /rec/.test(
 const marketLabel = (key: string) => key.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase()).replace(/\bTds?\b/g, word => word.toUpperCase())
 
 export function SidelineResearchClient(props: Parameters<typeof ResearchView>[0]) {
-  return <ResearchView key={`${props.gameId ?? props.boardHref}:${props.mode}:${props.board.capturedAt}:${props.board.picksCapturedAt}:${props.initialResults?.updatedAt}`} {...props} />
+  return <ResearchView key={`${props.gameId ?? props.boardHref}:${props.mode}:${props.initialBook??'default'}:${props.board.capturedAt}:${props.board.picksCapturedAt}:${props.initialResults?.updatedAt}`} {...props} />
 }
 
-function ResearchView({ board: initialBoard, boardHref, title, mode, teams, gameId, initialResults = null, initialPreferences = DEFAULT_RESEARCH_PREFERENCES }: {
+function ResearchView({ board: initialBoard, boardHref, title, mode, teams, gameId, initialResults = null, initialPreferences = DEFAULT_RESEARCH_PREFERENCES, initialBook }: {
   board: SidelineOddsBoard; boardHref: string; title: string; mode: 'public' | 'markets'; teams: SidelineTeam[]
-  gameId?: string; initialResults?: NflPublicResult | null; initialPreferences?: ResearchPreferences
+  gameId?: string; initialResults?: NflPublicResult | null; initialPreferences?: ResearchPreferences; initialBook?:string
 }) {
   const [observedBoard, setBoard] = useState(initialBoard)
   const board = useNflAvailabilityBoard(observedBoard)
@@ -83,8 +84,9 @@ function ResearchView({ board: initialBoard, boardHref, title, mode, teams, game
   const picks = useMemo(() => board.players.flatMap(player => (player.publicPicks ?? []).map(pick => ({
     player: player.name, team: player.team, playerId: player.id, ...pick,
   }))).sort((a, b) => b.picks - a.picks), [board.players])
-  const availableBooks = [...new Set(board.players.flatMap(player=>player.markets.flatMap(market=>market.offers.map(offer=>offer.vendor))))]
-  const bookFilter = useResearchBooks(availableBooks,initialPreferences.books)
+  const requestedBook=SPORTSBOOKS.some(book=>book.key===initialBook)?initialBook:undefined
+  const availableBooks = [...new Set([...board.players.flatMap(player=>player.markets.flatMap(market=>market.offers.map(offer=>offer.vendor))),...(requestedBook?[requestedBook]:[])])]
+  const bookFilter = useResearchBooks(availableBooks,requestedBook?[requestedBook]:initialPreferences.books)
   const markets = useMemo(() => board.players.flatMap(player => player.markets.flatMap(market => {
     // Lines and sides are separate contracts. Never compare an over with an under
     // or a 40+ yard offer with a 50+ yard offer.
