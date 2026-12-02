@@ -1,0 +1,13 @@
+Native-reference NBA/NFL interface pass, 3 December 2026
+
+Preflight: origin/main 0d5f08908b1d579cf78a35b8d576daad9060b134, production dpl_89x6j75MJ5Ahd7EzhDFGMPybEw1F READY, correct hub project/team. Required NFL ancestor retained. Clean task branch codex/native-research-interface-20261203; original unrelated local work preserved.
+
+Reference: real SwiftUI source from origin/codex/ios-parity-20261125, b1961c95, signed build29 records. ResearchToolDesign, ResearchArtworkPicker, CourtPlayerView, SlipPalette and SlipSurgeTabBar reviewed. Native scan-slip source exists. No connected iOS runtime: xcrun unavailable on Windows. No claim of running or changing the iOS build, scanning flow or adding a third global web theme.
+
+Changed: searchable complete research picker; compact semantic selected controls; desktop dialog/phone sheet; visible NBA/NFL player section rails; shared team-tinted identity/actual portraits; full names, status and rookie ribbon preserved; readable NBA book label; sidebar category icons, focus and disclosure relationships. Existing tools, entitlements, game/date/book/side navigation, quote identities, source clocks, stream and freeze rules preserved.
+
+Local browser evidence: loopback-only actual shared components in ChatGPT IAB at measured 320/390/768/1024/1440 widths, Light/Dark. No document overflow. Contained picker, all 17 NBA/six NFL tools, search and empty search, selection, Escape/focus return, scrollable phone research rail. NFL rookie ribbon checked. No console errors.
+
+Tests: 89 focused checks and 135 production source checks pass. TypeScript and scoped lint pass. Current focused suite includes real picker modal focus/keyboard/selection, all tool counts, disclosure controls, exact side/book/contract/source clocks, complete NFL ladder/comparison scopes and First Basket paging/update identity.
+
+Release and live verification: pending. No database/secret/collector/job changes for this UI pass.

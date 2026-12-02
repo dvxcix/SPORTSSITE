@@ -16,8 +16,8 @@ export function PlayerAvatar({ player, large = false }: { player: Pick<PaintPlay
   const portrait = nbaPortraitFallback(player.id)
   const missing = <span className={styles.initials}><UserRound size={large ? 85 : 27} aria-hidden="true"/></span>
   const fallback = player.headshot && portrait && portrait !== player.headshot ? <SafeImage src={portrait} alt="" width={large ? 180 : 46} height={large ? 148 : 46} fallback={missing}/> : missing
-  return <span className={large ? styles.portrait : styles.avatar} style={{ background: nbaTeamGradient(player.team.abbreviation) }} role={matches.length ? 'img' : undefined} aria-label={matches.length ? `Matrix matches: ${matches.map(match=>match.name).join(', ')}` : undefined}>
-    <span className={styles.avatarFrame}><SafeImage src={player.headshot || portrait} alt="" width={large ? 180 : 46} height={large ? 148 : 46} fallback={fallback}/></span>
+  return <span data-player-portrait className={large ? styles.portrait : styles.avatar} style={{ background: nbaTeamGradient(player.team.abbreviation) }} role={matches.length ? 'img' : undefined} aria-label={matches.length ? `Matrix matches: ${matches.map(match=>match.name).join(', ')}` : undefined}>
+    <span data-player-portrait-frame className={styles.avatarFrame}><SafeImage src={player.headshot || portrait} alt="" width={large ? 180 : 46} height={large ? 148 : 46} fallback={fallback}/></span>
     {!large && <span className={styles.avatarTeam}><TeamLogo abbr={player.team.abbreviation} size={15}/></span>}
     {matches.length>0&&<span className={styles.avatarMatrix} aria-hidden="true" style={{borderColor:matches[0].color}}/>}
   </span>

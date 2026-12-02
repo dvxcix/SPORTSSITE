@@ -348,3 +348,7 @@ Browser checks and production receipt: docs/operations/player-book-verification-
 [Live] NFL drawer market/book filters, supported First Basket columns, global Picks shortcut and44px paging controls.
 Final functional source f7df5510 / dpl_4ZLrqAjikKogkFX7H7KZouaNCGpm READY.
 Actual First Basket and final NFL drawer:320/390/768/1024/1440px, Light/Dark; no document horizontal overflow. NBA comparison/drawer and NFL ladder exact sides checked at390/1440px. Antislop audit002 completed. No fresh certification of unrelated pages or physical devices.
+
+2026-12-03 Native-reference navigation and drawers
+[Local verified; release pending] NBA/NFL complete searchable tools picker, native-style visible drawer rails, shared team-tinted player identity, readable sportsbook and sidebar category affordances.
+Reference is the actual SwiftUI app/build29 source, not a new design. Measured 320/390/768/1024/1440px local components, Light/Dark. 89 focused and135 source checks pass. Antislop audit003 and final live receipt: docs/operations/native-research-interface-2026-12-03.txt.

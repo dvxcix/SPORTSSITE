@@ -14,9 +14,9 @@ export function SidelinePlayerAvatar({player,team,rookie=false}:{player:AvatarPl
   const sources=useMemo(()=>Array.from(new Set([player.headshot,...(player.headshotFallbacks??[])].filter((source):source is string=>Boolean(source)))),[player.headshot,player.headshotFallbacks])
   const portrait=sources.reduceRight<ReactNode>((fallback,source)=><SafeImage key={source} src={source} alt={`${player.name} headshot`} width={42} height={42} fallback={fallback}/>,<b>{player.name.split(' ').map(part=>part[0]).slice(0,2).join('')}</b>)
   const logo=sportTeamLogoUrl('nfl',team.abbr)??team.logo
-  return <span className={styles.avatar} data-rookie={rookie || undefined} style={{background:`linear-gradient(145deg, ${team.color}, ${team.color2 || '#111820'})`}}>
+  return <span data-player-portrait className={styles.avatar} data-rookie={rookie || undefined} style={{background:`linear-gradient(145deg, ${team.color}, ${team.color2 || '#111820'})`}}>
     {rookie ? <span className={styles.rookieRibbon}>Rookie</span> : null}
-    <span className={styles.avatarFrame}>{portrait}</span>
+    <span data-player-portrait-frame className={styles.avatarFrame}>{portrait}</span>
     {logo?<SafeImage className={styles.avatarTeam} src={logo} alt={`${team.name} logo`} width={17} height={17}/>:null}
   </span>
 }

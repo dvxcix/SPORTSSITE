@@ -5,10 +5,12 @@ import { nbaModeHref } from '@/lib/nbaModeHref'
 import { nbaResearchRevision } from '@/lib/nbaResearchRevision'
 import { useNbaOddsMode } from '@/components/nba/NbaOddsModeContext'
 import { nbaSelectedProps, nbaSelectedPlayers, type NbaMarketSelection } from '@/lib/nbaMarketSelection'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { watchNbaRefresh } from '@/lib/nbaRefresh'
 import Link from 'next/link'
-import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, ChevronDown, Columns3, X } from 'lucide-react'
+import { Activity, ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, BookOpen, ChartNoAxesCombined, ChevronDown, Columns3, Layers3, Target, TrendingUp, X } from 'lucide-react'
+import { ResearchPlayerIdentity } from '@/components/research/ResearchPlayerIdentity'
+import { ResearchSectionNav } from '@/components/research/ResearchSectionNav'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 import { BookLogo } from '@/components/BookLogo'
 import { PaintBookSelect } from './PaintEntitySelect'
@@ -44,7 +46,6 @@ export function PaintPlayerPanel({ available = true, selection, player, board, m
   const scrollRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
-  const mobileTabsRef = useRef<HTMLLabelElement>(null)
   const [primary, secondary] = nbaTeamColors(player.team.abbreviation)
   const [tab, setTab] = useState<PaintPlayerTab>(initialTab); const [market, setMarket] = useState(initialMarket); const [side, setSide] = useState(initialSide); const [window, setWindow] = useState(10); const [split, setSplit] = useState<'all' | 'home' | 'away' | 'h2h'>('all'); const [alternate, setAlternate] = useState(true); const [profileState, setProfile] = useState<{ key: string; value: Profile } | null>(null); const [profileError, setProfileError] = useState<string | null>(null)
   const researchRevision = nbaResearchRevision(board)
@@ -57,7 +58,7 @@ export function PaintPlayerPanel({ available = true, selection, player, board, m
     if(next === tab)return
     setTab(next);onTabChange?.(next)
     if(scrollRef.current&&bodyRef.current){
-      const navHeight=tabsRef.current?.offsetHeight||mobileTabsRef.current?.offsetHeight||0
+      const navHeight=tabsRef.current?.offsetHeight||0
       scrollRef.current.scrollTop=Math.max(0,bodyRef.current.offsetTop-navHeight)
     }
   }
@@ -87,13 +88,12 @@ export function PaintPlayerPanel({ available = true, selection, player, board, m
     {available ? <>
     <header className={styles.drawerTop}><span><Link href={nbaModeHref(`/nba/teams/${player.team.id}?game=${board.game.id}`, oddsMode)} className="inline-flex items-center gap-2"><TeamLogo abbr={player.team.abbreviation} size={23}/>{player.team.full_name}</Link></span><Link className={styles.iconButton} href={nbaModeHref(`/nba/players/${player.id}?game=${board.game.id}`, oddsMode)} aria-label={`Open ${player.first_name} ${player.last_name} full profile`}><ArrowUpRight size={19}/></Link><button className={styles.iconButton} onClick={close} aria-label="Close player details"><X size={20}/></button></header>
     <div className={styles.drawerScroll} ref={scrollRef}>
-    <div className={styles.playerHero} style={{'--player-primary':primary,'--player-secondary':secondary} as CSSProperties}><div><span className={styles.playerPosition}>#{player.jersey_number || '—'} · {player.position} · {player.height || '—'}</span>{player.draft_year!=null&&<span className={styles.draftContext}>{player.draft_year} draft{player.draft_number!=null?' · #'+player.draft_number:''}</span>}<h2>{player.first_name} <strong>{player.last_name}</strong></h2><span className={styles.playerOpponent}><TeamLogo abbr={opponent.abbreviation} size={20}/>vs {opponent.name}</span></div><PlayerAvatar player={player} large/></div>
+    <ResearchPlayerIdentity name={player.first_name+' '+player.last_name} primary={primary} secondary={secondary} meta={<>#{player.jersey_number||'—'} · {player.position} · {player.height||'—'}</>} artwork={<PlayerAvatar player={player} large/>}><span className={styles.playerOpponent}><TeamLogo abbr={opponent.abbreviation} size={18}/>vs {opponent.name}</span>{player.draft_year!=null&&<span>{player.draft_year} draft{player.draft_number!=null?' · #'+player.draft_number:''}</span>}</ResearchPlayerIdentity>
     {teamContext.newTeam && <div className={styles.teamContext}><strong>New team</strong>{teamContext.priorTeams.map(id=>{const team=board.teams?.find(team=>team.id===id);return team?<span key={id}><TeamLogo abbr={team.abbreviation} size={20}/>{team.full_name}</span>:null})}<span>→</span><span><TeamLogo abbr={player.team.abbreviation} size={20}/>{player.team.full_name}</span></div>}
     <div className={styles.playerStrip}>{[{ label: 'PTS', value: player.average.pts }, { label: 'REB', value: player.average.reb }, { label: 'AST', value: player.average.ast }, { label: 'MIN', value: player.average.min }].map(s => <span key={s.label}><b>{number(s.value)}</b><small>{s.label}</small></span>)}</div>
-    <div className={styles.playerSample}><span>{nbaSeason(player.averageSeason??board.sampleSeason)} · Per game</span>{onBookChange&&<PaintBookSelect label="Player sportsbook" value={book??'all'} onChange={value=>{onClearQuote?.();onBookChange(value)}} books={[...new Set(player.props.filter(p=>p.prop_type===market).map(p=>p.vendor))].sort()}/>}<button onClick={compare} disabled={compareDisabled} aria-pressed={compared}><Columns3 size={14}/>{compared ? 'Comparing' : 'Compare'}</button></div>
+    <div className={styles.playerSample}><span>{nbaSeason(player.averageSeason??board.sampleSeason)} · Per game</span>{onBookChange&&<PaintBookSelect label="Player sportsbook" showLabel value={book??'all'} onChange={value=>{onClearQuote?.();onBookChange(value)}} books={[...new Set(player.props.filter(p=>p.prop_type===market).map(p=>p.vendor))].sort()}/>}<button onClick={compare} disabled={compareDisabled} aria-pressed={compared}><Columns3 size={14}/>{compared ? 'Comparing' : 'Compare'}</button></div>
     {player.injury && <details className={styles.injury}><summary>{player.injury.status}<span>Injury report<ChevronDown size={13}/></span></summary><p>{player.injury.description}</p>{player.injury.return_date && <small>Expected return: {player.injury.return_date}</small>}</details>}
-    <div className={styles.panelTabs} ref={tabsRef} role="group" aria-label="Player research view" onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')],index=buttons.indexOf(event.target as HTMLButtonElement);if(index<0)return;event.preventDefault();buttons[event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length]?.focus()}}>{(['trends', 'tracking', 'ladder', 'movement', 'court', 'markets'] as const).map(t => <button type="button" key={t} aria-pressed={tab === t} onClick={() => changeTab(t)}>{t === 'tracking' ? 'Game tracking' : t === 'court' ? 'Shots' : t === 'markets' ? 'All odds' : t === 'ladder' ? 'Ladders' : t === 'movement' ? 'Market Story' : 'Overview'}</button>)}</div>
-    <label className={styles.panelMobileTabs} ref={mobileTabsRef}><span className="sr-only">Player research view</span><select aria-label="Player research section" value={tab} onChange={event=>changeTab(event.target.value as PaintPlayerTab)}><option value="trends">Overview</option><option value="tracking">Game tracking</option><option value="ladder">Ladders</option><option value="movement">Market Story</option><option value="court">Shots</option><option value="markets">All odds</option></select></label>
+    <div ref={tabsRef} className={styles.playerRailShell}><ResearchSectionNav presentation="rail" label="Player research view" value={tab} onChange={changeTab} items={[{value:'trends',label:'Overview',icon:<ChartNoAxesCombined/>},{value:'tracking',label:'Game tracking',icon:<Activity/>},{value:'ladder',label:'Ladders',icon:<Layers3/>},{value:'movement',label:'Market Story',icon:<TrendingUp/>},{value:'court',label:'Shots',icon:<Target/>},{value:'markets',label:'All odds',icon:<BookOpen/>}]}/></div>
     <div className={styles.panelBody} ref={bodyRef}>
       {tab === 'tracking' ? <PaintTracking board={board} players={[player]} initialMetric={trackingMetric}/> : tab === 'ladder' || tab === 'movement' ? <><div className={styles.panelMarket}><select aria-label="Player tool market" value={market} onChange={e=>changeMarket(e.target.value as PaintMarket)}>{PAINT_MARKETS.map(m=><option key={m.key} value={m.key}>{m.label}</option>)}</select><div className={styles.segment}>{(['over','under'] as const).map(s=><button key={s} aria-pressed={s===side} onClick={()=>changeSide(s)}>{s==='over'?'Over':'Under'}</button>)}</div></div>{tab === 'ladder' ? <PaintLadders key={`${market}:${quote?.type??"default"}:${quote?.line??"all"}`} player={player} board={board} market={market} side={side} vendor={book} initialType={quote?.type??ladderType} selectedLine={quote?.line} onTypeChange={next=>{setLadderType(next);onClearQuote?.()}}/> : <PaintMovement key={`${market}:${quote?.line??'all'}`} initialLine={quote?.type==='milestone'?quote.line:undefined} board={board} market={market} side={side} book={book} onBookChange={onBookChange} player={player}/>}</> : tab === 'court' ? <>
         <PaintShotChart player={player} researchGame={board.game.id} researchRevision={researchRevision}/>

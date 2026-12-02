@@ -15,15 +15,17 @@ type SelectProps = {
   onChange: (value: string) => void
   label?: string
   allowAll?: boolean
+  showLabel?: boolean
   className?: string
 }
 
 /** A logo trigger with a portalled, keyboard-navigable choice list. */
-function PaintEntitySelect({ value, onChange, label, options, className, kind }: Omit<SelectProps, 'allowAll' | 'label'> & { label: string; options: EntityOption[]; kind: 'book' | 'team' }) {
+function PaintEntitySelect({ value, onChange, label, options, className, kind, showLabel }: Omit<SelectProps, 'allowAll' | 'label'> & { label: string; options: EntityOption[]; kind: 'book' | 'team' }) {
   const selected = options.find(option => option.value === value)
   return <DropdownMenu.Root modal={false}>
-    <DropdownMenu.Trigger className={`${styles.trigger} ${className ?? ''}`} data-paint-entity-select={kind} data-value={value} aria-label={`${label}: ${selected?.label ?? value}`}>
+    <DropdownMenu.Trigger className={`${styles.trigger} ${className ?? ''}`} data-paint-entity-select={kind} data-value={value} data-show-label={showLabel||undefined} aria-label={`${label}: ${selected?.label ?? value}`}>
       <span className={styles.mark} aria-hidden="true">{selected?.icon ?? (kind === 'book' ? <SportsbookMark/> : <UsersRound size={25}/>)}</span>
+      {showLabel&&<span className={styles.triggerLabel}>{selected?.label??value}</span>}
       <ChevronDown className={styles.chevron} size={13} aria-hidden="true"/>
     </DropdownMenu.Trigger>
     <DropdownMenu.Portal>
@@ -41,13 +43,13 @@ function PaintEntitySelect({ value, onChange, label, options, className, kind }:
   </DropdownMenu.Root>
 }
 
-export function PaintBookSelect({ value, onChange, books, label = 'Sportsbook', allowAll = true, className }: SelectProps & { books: readonly string[] }) {
+export function PaintBookSelect({ value, onChange, books, label = 'Sportsbook', allowAll = true, className, showLabel = false }: SelectProps & { books: readonly string[] }) {
   const available = [...new Set([...(value !== 'all' ? [value] : []), ...books, ...SPORTSBOOKS.map(book=>book.key)])].filter(book => book !== 'all')
   const options: EntityOption[] = [
     ...(allowAll ? [{ value: 'all', label: 'All sportsbooks', icon: <SportsbookMark books={available}/> }] : []),
     ...available.map(book => ({ value: book, label: bookName(book), icon: <SportsbookMark vendor={book} size={28}/> })),
   ]
-  return <PaintEntitySelect value={value} onChange={onChange} label={label} options={options} className={className} kind="book"/>
+  return <PaintEntitySelect value={value} onChange={onChange} label={label} options={options} className={className} kind="book" showLabel={showLabel}/>
 }
 
 export function PaintTeamSelect({ value, onChange, teams, label = 'Team', allowAll = true, className }: SelectProps & { teams: readonly { id: number | string; abbreviation: string; full_name: string }[] }) {

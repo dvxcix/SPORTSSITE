@@ -1,0 +1,18 @@
+Native-reference NBA/NFL interface pass, 3 December 2026
+
+Owner reference: the existing SwiftUI app, not a new visual direction.
+Reference branch codex/ios-parity-20261125, b1961c95 (signed build29 record, November29). Source is readable from this Windows session; simulator access fails because xcrun is unavailable. No claim of a fresh native runtime review.
+
+Source anchors
+- ios/SlipSurge/Research/ResearchToolDesign.swift:44px icon+label rails, selected surface and border, selected tool scrolled into view, reduced-motion gates.
+- ios/SlipSurge/Research/ResearchArtworkPicker.swift: real sportsbook/team artwork, selected title, searchable sheet and checkmark.
+- ios/SlipSurge/Research/CourtPlayerView.swift: team-tinted identity card, full name, position, market/book/side context and all research panels.
+- ios/SlipSurge/SlipPalette.swift: semantic Light/Dark and Color surface/selection treatment.
+- ios/SlipSurge/SlipSurgeTabBar.swift: restrained selected-state motion and press feedback.
+- ios/SlipSurge/Feed/ScanSlipReviewView.swift: native scanning source exists; this change focuses on research navigation/player drawers.
+
+Working brief
+Members move between sport, board, matchup and player while keeping market/book/side/date context. Keep the existing typography, ink/slate/lime, real team/player/book imagery and actual research data. Compact identity and tool controls should feel like the app. Energy2, rhythm1, motion1. No new assets.
+
+Implementation scope
+Searchable NBA/NFL tool picker, native-style visible player research rails, shared team-tinted player identity, readable selected book, coherent sidebar group affordances and phone/desktop targets. Preserve every tool and URL/context/entitlement boundary, exact quotes, source clocks, live update path and pregame archives.
