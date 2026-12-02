@@ -1,3 +1,4 @@
+import { reviewMarkets } from './markets'
 import {NextRequest,NextResponse} from 'next/server'
 import {authUser,reviewProfile,table,REVIEW_DATE,type ReviewRole} from './database'
 import {makeBoard,games,getPaintScouting,getPaintProfile,observedAt} from './nba'
@@ -17,6 +18,7 @@ import {creatorJourneyHttp} from './creator-journey-http'
 /** Complete interception of local review API requests. No request falls through to a real handler. */
 export async function reviewHttp(request:NextRequest){
  const path=request.nextUrl.pathname,q=request.nextUrl.searchParams
+ if(path==='/api/markets')return reviewMarkets(request)
  const role=(request.cookies.get('ss_ui_review_role')?.value??'member') as ReviewRole
  const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-SlipSurge-Review':'local-fixtures-only'}})
  const creatorResponse=await creatorJourneyHttp(request,role);if(creatorResponse)return creatorResponse

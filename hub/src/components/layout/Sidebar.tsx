@@ -84,6 +84,7 @@ const nav: NavItem[] = [
   { href: '/the-sideline?view=odds-board', icon: Table2, label: 'Odds Board', nflOnly: true },
   { href: '/the-sideline?mode=cheatsheets', icon: Table2, label: 'Cheatsheets', nflOnly: true },
   { href: '/the-sideline?mode=public', icon: Megaphone, label: 'The Public', nflOnly: true },
+  { href: '/markets?league=nfl', icon: ChartSpline, label: 'All markets', nflOnly: true },
   { href: '/the-sideline?mode=markets', icon: ChartSpline, label: 'Sportsbooks', nflOnly: true },
   { href: '/the-sideline?mode=research', icon: Crosshair, label: 'Matchup Lab', nflOnly: true },
   null,

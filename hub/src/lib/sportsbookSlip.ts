@@ -1,14 +1,8 @@
 import palettes from './sportsbookSlipPalettes.json'
-
-const aliases: Record<string, string> = {
-  fd: 'fanduel', dk: 'draftkings', mgm: 'betmgm', cz: 'caesars', williamhillus: 'caesars', williamhill: 'caesars',
-  fan: 'fanatics', br: 'betrivers', ballys: 'ballybet', bally: 'ballybet', parx: 'betparx',
-  kal: 'kalshi', poly: 'polymarket', pm: 'polymarket',
-}
+import { canonicalSportsbook } from './sportsbooks'
 
 export function normalizeVendor(value: string) {
-  const key = (value || '').toLowerCase().replace(/[^a-z]/g, '')
-  return Object.hasOwn(aliases, key) ? aliases[key] : key
+  return canonicalSportsbook(value)
 }
 
 export function sportsbookSlipPalette(value: string | null | undefined): readonly string[] | undefined {

@@ -2,9 +2,10 @@
 
 import { BookLogo, normalizeVendor } from './BookLogo'
 import styles from './SportsbookMark.module.css'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 
 const DEFAULT_BOOKS = ['fanduel', 'draftkings', 'betmgm']
-const LOCAL_BOOKS = new Set([...DEFAULT_BOOKS, 'caesars', 'betrivers', 'pinnacle', 'fanatics', 'betparx', 'ballybet'])
+const LOCAL_BOOKS = new Set<string>(SPORTSBOOKS.map(book=>book.key))
 
 /** Decorative identity for a sportsbook control; its parent supplies the accessible label. */
 export function SportsbookMark({ vendor = 'all', books = [], size = 30 }: { vendor?: string; books?: readonly string[]; size?: number }) {

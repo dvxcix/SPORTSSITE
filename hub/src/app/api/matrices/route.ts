@@ -1,3 +1,4 @@
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireTier } from '@/lib/requireTier'
@@ -95,7 +96,7 @@ type PipelineStepInput = {
   mm_amount_mode: 'at_least' | 'exactly' | null
 }
 
-const VALID_BOOKS = ['fanduel', 'caesars', 'betmgm', 'betrivers', 'fanatics']
+const VALID_BOOKS: string[] = SPORTSBOOKS.map(book=>book.key)
 const TIEBREAKER_CATEGORIES = ['odds', 'dugout_specs', 'pitchlog_stat', 'savant_stat', 'picks']
 // A tiebreaker chain longer than this has no real practical purpose — by
 // the time 5 fields haven't disambiguated a tie, the rule is "keep them

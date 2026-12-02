@@ -5,7 +5,7 @@ import { nflHasCurrentMarket, nflMarketExclusion } from '@/lib/nflAvailability'
 import { useNflResearchBoard } from './useNflResearchBoard'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ArrowUpDown, Gauge, Route, Search, Shield, Sparkles, Target } from 'lucide-react'
-import { BookLogo } from '@/components/BookLogo'
+import { BookLogo, bookName } from '@/components/BookLogo'
 import { americanImpliedProbability } from '@/lib/nflMarketMath'
 import { normalizeNflPlayerName } from '@/lib/nflPlayerName'
 import { nflPrimaryMarket } from '@/lib/nflPrimaryMarket'
@@ -33,7 +33,6 @@ const VIEW_META = [
 const cleanTeam = (value: string) => ({ LA: 'LAR', JAC: 'JAX', OAK: 'LV', WAS: 'WSH' }[value.toUpperCase()] ?? value.toUpperCase())
 const playerKey = (name: string, team: string) => `${cleanTeam(team)}:${normalizeNflPlayerName(name)}`
 const price = (value: number | null) => value == null ? '—' : value > 0 ? `+${value}` : String(value)
-const bookName = (value: string) => ({ fanduel: 'FanDuel', draftkings: 'DraftKings', betmgm: 'BetMGM', caesars: 'Caesars', betrivers: 'BetRivers', fanatics: 'Fanatics', polymarket: 'Polymarket', kalshi: 'Kalshi' }[value] ?? titleCase(value))
 const currentPrice = (offer: NflMarketOffer | undefined) => offer?.current.over ?? offer?.current.odds ?? null
 const openingPrice = (offer: NflMarketOffer | undefined) => offer?.opening?.over ?? offer?.opening?.odds ?? null
 const titleCase = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, character => character.toUpperCase()).replace(/\bTd(s)?\b/g, 'TD$1').replace(/\bQb\b/g, 'QB').replace(/\bWr\b/g, 'WR').replace(/\bRb\b/g, 'RB').replace(/\bTe\b/g, 'TE')

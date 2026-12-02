@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { PickCount, PicksMark, MarketMovement } from '@/components/research/ResearchMetrics'
 import { SidelinePlayerAvatar } from './SidelinePlayerAvatar'
 import type { SidelineTeam } from './types'
-import { BookLogo, normalizeVendor } from '@/components/BookLogo'
+import { BookLogo, bookName } from '@/components/BookLogo'
 import { NflScorerBadges } from '@/components/sideline/NflScorerBadges'
 import type { SidelineOddsBoard } from '@/lib/nflOddsTypes'
 import { ladderOffers, ladderPrice, estimateLadderPicks, observedPropPicks, contractPicks, type LadderSide } from '@/lib/nflLadders'
@@ -19,7 +19,7 @@ import { SidelineFinalLine } from './SidelineFinalLine'
 import { SidelineDesignation } from './SidelineDesignation'
 const price = (n: number | null) => (n == null ? '—' : n > 0 ? '+' + n : String(n))
 const marketLabel = (key: string) => ({ anytime_td: 'Anytime Touchdown', first_td: 'First Touchdown', passing_tds: 'Passing Touchdowns', passing_completions: 'Pass Completions' }[key] ?? key.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/\bTds?\b/g, 'Touchdowns'))
-const bookLabel = (key: string) => ({ fanduel: 'FanDuel', draftkings: 'DraftKings', betmgm: 'BetMGM', caesars: 'Caesars', betrivers: 'BetRivers', fanatics: 'Fanatics', espnbet: 'ESPN BET', hardrockbet: 'Hard Rock Bet' }[normalizeVendor(key)] ?? marketLabel(key))
+const bookLabel = bookName
 const marketGroup = (key: string) => key.startsWith('passing') || key === 'completions' ? 'Passing' : key.includes('rushing_receiving') || key.includes('scrimmage') ? 'Combined' : key.includes('receiv') || key.includes('reception') ? 'Receiving' : key.includes('rush') ? 'Rushing' : key.includes('td') || key.includes('touchdown') ? 'Touchdowns' : 'Other Markets'
 type ContextScore = { score: number; mm: number | null; label: string }
 export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, scores, game, teams, matrixMatches, initialPreview, finalResults=null, finished=false }: { board: SidelineOddsBoard; onPlayer: (id: number) => void; prop: string; onProp: (prop: string) => void; vendor: string; onVendor: (vendor: string) => void; scores: Map<number, ContextScore>; game?: { id: string; gameday: string; season?:number }; teams?: SidelineTeam[]; matrixMatches?: Map<number, Array<{ id: string; name: string; color: string }>>; initialPreview?: { player?: number; line?: number } | null; finalResults?:NflPublicResult|null; finished?:boolean }) {

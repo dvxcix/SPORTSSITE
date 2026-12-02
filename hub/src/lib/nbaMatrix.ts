@@ -1,3 +1,4 @@
+import { SPORTSBOOKS } from './sportsbooks'
 import { PAINT_MARKETS, nbaAverage, nbaHitRate, nbaMarketLogs, nbaMinutes, nbaPrice, nbaReference, nbaSample, nbaValue, type PaintBoard, type PaintPlayer, type PaintProp } from './nbaPaint'
 import { NBA_FIRST_MARKETS, nbaFirstMarket } from './nbaFirstBasketMarkets'
 import { impliedProbability, nbaMarketRanks } from './nbaMarketMetrics'
@@ -46,7 +47,7 @@ export const NBA_MATRIX_PROP_TYPES = [
   ...PAINT_MARKETS.map(m => [m.key, m.label] as const),
   ...NBA_FIRST_MARKETS.map(m => [m.key, m.label] as const),
 ] as const
-export const NBA_MATRIX_BOOKS = ['fanduel', 'draftkings', 'betmgm', 'caesars', 'fanatics', 'betrivers', 'betparx'] as const
+export const NBA_MATRIX_BOOKS: readonly string[] = SPORTSBOOKS.map(book=>book.key)
 export type NbaMatrixCandidate = { id: string; team: string; values: (factor: NbaMatrixFactor) => number | null }
 export function nbaMatrixFactorMatches(candidate: NbaMatrixCandidate, factor: NbaMatrixFactor) {
   const value = candidate.values(factor)

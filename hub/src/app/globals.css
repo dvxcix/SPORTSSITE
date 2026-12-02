@@ -2175,3 +2175,9 @@ html[data-theme="light"] .ss-member-chip.is-creator { color:#80500a; border-colo
 .ss-unsent-drafts>div>div{min-width:0;padding-top:8px;border-top:1px solid var(--border)}
 .ss-unsent-drafts p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ss-unsent-drafts button{min-height:36px;padding:5px 10px;border:1px solid var(--border-2);border-radius:7px;background:var(--surface-2);color:var(--text-1);font:inherit}
+
+.ss-onboarding-book-picker { border:1px solid var(--border); border-radius:var(--radius-md,12px); padding:12px; }
+.ss-onboarding-book-picker summary { cursor:pointer; font-weight:600; }
+.ss-onboarding-book-picker summary span { color:var(--text-3); font-size:.8em; margin-inline-start:8px; }
+.ss-onboarding-book-picker[open] > div { margin-top:12px; max-height:240px; overflow:auto; overscroll-behavior:contain; }
+.ss-onboarding-book-picker button { min-height:44px; }

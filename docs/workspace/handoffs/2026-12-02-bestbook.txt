@@ -1,0 +1,8 @@
+BestBook odds integration
+Branch: codex/bestbook-odds, isolated worktree work/bestbook-odds.
+Baseline: d778a9a5d853fd2fc929e8e8313815fba7464bfb. Required recovered NFL
+ancestor is retained. Main/live were refreshed before work and release checks.
+See hub/docs/operations/bestbook-integration-work.txt for implementation,
+new applied migration names, tests, limits and live verification.
+Existing original checkout work remains untouched. Never commit .env files,
+source samples, local build/test logs, Supabase temp files or browser sessions.

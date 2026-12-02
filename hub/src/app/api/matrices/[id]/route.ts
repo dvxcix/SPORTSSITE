@@ -1,3 +1,4 @@
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireTier } from '@/lib/requireTier'
@@ -7,7 +8,7 @@ export const revalidate = 0
 
 const MAX_FACTORS_PER_MATRIX = 40
 const TIEBREAKER_CATEGORIES = ['odds', 'dugout_specs', 'pitchlog_stat', 'savant_stat', 'picks']
-const VALID_BOOKS = ['fanduel', 'caesars', 'betmgm', 'betrivers', 'fanatics']
+const VALID_BOOKS: string[] = SPORTSBOOKS.map(book=>book.key)
 const MAX_TIEBREAKERS = 5
 const PIPELINE_STEP_KINDS = ['filter', 'group', 'rank', 'unless']
 const PIPELINE_OPERATORS = ['gte', 'lte', 'eq', 'up', 'down', 'flat', 'up_or_flat', 'down_or_flat', 'positive', 'negative', 'zero', 'is_null', 'is_not_null', 'lt_anchor', 'gt_anchor', 'mm_trend']

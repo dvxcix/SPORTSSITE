@@ -10,6 +10,7 @@ import {watchlistPickPayload} from '../src/lib/nflWatchlist.ts'
 import type {WatchlistItem} from '../src/lib/watchlist.ts'
 
 async function compiled(file:string,imports:Record<string,unknown>){
+  imports={'@/lib/nativePagePublishing':{},'./bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},'@/lib/bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},'./nbaSupplementalProps':{nbaMergePropSources:(a:unknown[],b:unknown[])=>[...a,...b]},...imports}
   const source=await readFile(new URL(file,import.meta.url),'utf8')
   const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}})
   const target={exports:{} as Record<string,unknown>}

@@ -7,3 +7,22 @@ https://www.betparx.com/assets/images/touch-icons/website-betparx-primary-apple-
 ballybet.webp
 Official Bally Bet website application icon, fetched 2026-10-19.
 https://assets.ballys.com/asset/f3b98405-9ad7-45da-9689-d2977a6f728b/ballybet-na-192x192.webp
+hub/public/sportsbooks/dkpredictions.webp <- https://bestbook.app/assets/books/dkp.webp
+hub/public/sportsbooks/hardrock.webp <- https://bestbook.app/assets/books/hr.webp
+hub/public/sportsbooks/unibet.png <- https://bestbook.app/assets/books/ub.png
+hub/public/sportsbooks/rebet.webp <- https://bestbook.app/assets/books/rebet.webp
+hub/public/sportsbooks/stake.svg <- https://bestbook.app/assets/books/stake.svg
+hub/public/sportsbooks/bet105.svg <- https://bestbook.app/assets/books/b105.svg
+hub/public/sportsbooks/bovada.webp <- https://bestbook.app/assets/books/bov.webp
+hub/public/sportsbooks/thescore.svg <- https://bestbook.app/assets/books/tsb.svg
+hub/public/sportsbooks/betway.webp <- https://bestbook.app/assets/books/bwy.webp
+hub/public/sportsbooks/onyx.webp <- https://bestbook.app/assets/books/onyx.webp
+hub/public/sportsbooks/betonline.svg <- https://bestbook.app/assets/books/bol.svg
+hub/public/sportsbooks/fliff.webp <- https://bestbook.app/assets/books/fliff.webp
+hub/public/sportsbooks/pointsbet.webp <- https://bestbook.app/assets/books/pb.webp
+hub/public/sportsbooks/888sport.webp <- https://bestbook.app/assets/books/s888.webp
+hub/public/sportsbooks/kalshi.webp <- https://bestbook.app/assets/books/kalshi.webp
+hub/public/sportsbooks/polymarket.webp <- https://bestbook.app/assets/books/polymarket.webp
+hub/public/sportsbooks/novig.webp <- https://bestbook.app/assets/books/novig.webp
+hub/public/sportsbooks/novigprotected.webp <- https://bestbook.app/assets/books/novig.webp
+hub/public/sportsbooks/prophetx.webp <- https://bestbook.app/assets/books/px.webp

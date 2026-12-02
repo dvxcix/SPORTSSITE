@@ -20,6 +20,7 @@ export function useSidelineMarket(
   initialTimeline: string[],
   initialCapture?: string | null,
   oddsBoardOpen = false,
+  extraPlayers = '', extraMarket = '', extraBook = 'all',
 ) {
   const [current, setCurrent] = useState(initialOdds)
   const [gameState, setGameState] = useState(initialGameState)
@@ -75,7 +76,7 @@ export function useSidelineMarket(
     const update = async (pollSignal: AbortSignal) => {
       try {
         const signal = AbortSignal.any([controller.signal, pollSignal])
-        const base = '/the-sideline/market?packed=1&game=' + encodeURIComponent(gameId) + (oddsBoardOpen?'&oddsBoardToken=only':'')
+        const base = '/the-sideline/market?packed=1&game=' + encodeURIComponent(gameId) + (oddsBoardOpen?'&oddsBoardToken=only':'&'+new URLSearchParams({extra_players:extraPlayers,extra_market:extraMarket,extra_book:extraBook}))
         const currentResponse = await fetch(base, { signal })
         if(oddsBoardOpen&&(currentResponse.status===401||currentResponse.status===403)){
           if(!controller.signal.aborted)setOddsBoardPhase({gameId,token:null,observedAt:null,checkedAt:Date.now(),accessDenied:true})
@@ -104,9 +105,9 @@ export function useSidelineMarket(
         throw new Error('Market refresh failed')
       }
     }
-    const stop = startNflPolling(update, { immediate: refreshKey > 0, ...(oddsBoardOpen?{resumeDelay:()=>16000+Math.random()*4000}:{}) })
+    const stop = startNflPolling(update, { immediate: refreshKey > 0 || !!extraPlayers || !!extraMarket, ...(oddsBoardOpen?{resumeDelay:()=>16000+Math.random()*4000}:{}) })
     return () => { controller.abort(); stop() }
-  }, [gameId, refreshKey, oddsBoardOpen])
+  }, [gameId, refreshKey, oddsBoardOpen, extraPlayers, extraMarket, extraBook])
 
   useEffect(() => {
     if (!selectedAt) return

@@ -5,6 +5,8 @@ import { favoritePlayerKey, favoritePlayerSport, favoriteUpdates, normalizeFavor
 import { getFavoriteCatalog } from '@/lib/favoriteCatalog'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { safeApiError } from '@/lib/safeApiError'
+import { SPORTSBOOKS } from './sportsbooks'
+import { readResearchPreferences } from './researchPreferencesServer'
 
 const ALLOWED_SPORTS = new Set(['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA', 'Tennis', 'Golf'])
 const ALLOWED_CONTENT = new Set(['research', 'picks', 'live-games', 'community', 'creators', 'results'])
@@ -44,6 +46,9 @@ export async function saveAccountOnboarding(request: Request, userId: string) {
   const sports = boundedStrings(body.sports, ALLOWED_SPORTS, 8)
   const contentMix = boundedStrings(body.contentMix, ALLOWED_CONTENT, 6)
   const marketFocus = boundedStrings(body.marketFocus, ALLOWED_MARKETS, 6)
+  const allowedBooks=new Set<string>(SPORTSBOOKS.map(book=>book.key))
+  const books=body.books===undefined?null:boundedStrings(body.books,allowedBooks,SPORTSBOOKS.length)
+  if(body.books!==undefined&&(!Array.isArray(body.books)||body.books.length>SPORTSBOOKS.length||body.books.some(book=>typeof book!=='string'||!allowedBooks.has(book))))return NextResponse.json({error:'Choose supported sportsbooks.'},{status:400})
   const requestedAlerts = body.alerts && typeof body.alerts === 'object' ? body.alerts as Record<string, unknown> : {}
 
   const admin = createAdminClient()
@@ -88,9 +93,18 @@ export async function saveAccountOnboarding(request: Request, userId: string) {
   }
 
   const interests = (profile.interest_settings as Record<string, unknown> | null) ?? {}
+  if(books){
+    const existing=await readResearchPreferences(userId)
+    if(!existing.available)return NextResponse.json({error:'Sportsbook preferences could not be loaded. Try again.'},{status:503})
+    const preferences={...existing.preferences,books,primaryBook:books.includes(existing.preferences.primaryBook??'')?existing.preferences.primaryBook:books[0]??null}
+    const saved=await admin.rpc('save_member_research_preferences',{p_user_id:userId,p_preferences:preferences,p_expected:existing.preferences})
+    if(saved.error)return safeApiError('onboarding-sportsbooks-save',saved.error,'Sportsbook preferences could not be saved.')
+    if(saved.data!==true)return NextResponse.json({error:'Sportsbook preferences changed. Reload and try again.'},{status:409})
+  }
   const { error: updateError } = await admin.from('users').update({
     display_name: displayName || undefined,
     bio: bio || undefined,
+    ...(books?{sportsbooks:books}:{}),
     avatar_url: safeImageUrl(body.avatarUrl) || undefined,
     banner_url: safeImageUrl(body.bannerUrl) || undefined,
     ...favoriteUpdates({ teams: body.teams ?? [], players: body.favoritePlayers ?? [] }, profile, true),

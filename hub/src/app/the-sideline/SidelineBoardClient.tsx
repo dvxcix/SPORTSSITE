@@ -1,5 +1,6 @@
 'use client'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { publicWorkspaceFetch as fetch, publicWorkspaceHref, currentPublicWorkspace, publicWorkspaceAccessOr } from '@/lib/publicWorkspaceClient'
 
 import { ResearchBookFilter, useResearchBooks } from '@/components/research/ResearchBookFilter'
@@ -137,14 +138,7 @@ const ROLE_OPTIONS: { id: RoleFilter; label: string; positions: string[] }[] = [
     positions: ['DEF', 'DST', 'CB', 'DB', 'FS', 'SS', 'LB', 'OLB', 'ILB', 'MLB', 'DE', 'DT', 'NT'],
   },
 ]
-const PREFERRED_BOOKS: BookSpec[] = [
-  { id: 'fanduel', short: 'FD' },
-  { id: 'draftkings', short: 'DK' },
-  { id: 'betmgm', short: 'MGM' },
-  { id: 'caesars', short: 'CZ' },
-  { id: 'fanatics', short: 'FAN' },
-  { id: 'betrivers', short: 'BR' },
-]
+const PREFERRED_BOOKS: BookSpec[] = SPORTSBOOKS.map(book=>({id:book.key,short:book.label}))
 const FEATURED_MARKETS = [
   {
     prop: 'first_td',
@@ -1392,8 +1386,10 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all')
   const [activeProp, setActiveProp] = useState('receiving_yards')
   const [activeBook, setActiveBook] = useState(()=>initialResearchBook(initialBook,initialPreferences,'fanduel'))
+  const [expanded, setExpanded] = useState<PlayerRow | null>(null)
+  const [compareIds, setCompareIds] = useState<string[]>([])
   const initialOdds = useMemo(() => unpackSidelineBoard(odds), [odds])
-  const marketStory = useSidelineMarket(selectedId, initialOdds, gameState, touchdowns, timeline, initialCapture, view === 'odds-board')
+  const marketStory = useSidelineMarket(selectedId, initialOdds, gameState, touchdowns, timeline, initialCapture, view === 'odds-board', [...new Set([...(expanded?[expanded.id]:[]),...compareIds])].slice(0,4).sort().join(','), view==='props'?activeProp:'', activeBook)
   const finished = initialFinalResults?.status==='final' || marketStory.gameState?.statusState==='final' || !marketStory.gameState && selected.awayScore!=null && selected.homeScore!=null
   const finalResults = useSidelineFinals(selectedId, finished, initialFinalResults)
   const { index: frameIndex, select: setFrameIndex, timeline: history } = marketStory
@@ -1407,8 +1403,6 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const [toolsOpen, setToolsOpen] = useState(false)
   const [slateEdgeOpen, setSlateEdgeOpen] = useState(false)
   const [columnsOpen, setColumnsOpen] = useState(false)
-  const [expanded, setExpanded] = useState<PlayerRow | null>(null)
-  const [compareIds, setCompareIds] = useState<string[]>([])
   const [collapsedTeams, setCollapsedTeams] = useState<Set<string>>(new Set())
   const [preferencesReady, setPreferencesReady] = useState(false)
   useEffect(() => {
@@ -1818,6 +1812,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         <button type="button" className={styles.slateEdgeButton} onClick={() => setSlateEdgeOpen(true)}>
           <Crosshair size={15} /> Slate Edge
         </button>
+        <Link href={'/markets?'+new URLSearchParams({league:'nfl',date:selected.gameday,match:selected.away.abbr+'@'+selected.home.abbr})} className={styles.slateEdgeButton}><BookLogo vendor={activeBook} size={17}/>All markets</Link>
         <NflTouchdownTracker
           events={marketStory.touchdowns}
           onJumpToGame={(gameId) => router.push(publicWorkspaceHref(`/the-sideline?date=${selected.gameday}&game=${encodeURIComponent(gameId)}`))}

@@ -25,9 +25,11 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url)
   const requestedDate = searchParams.get('date') ?? undefined
+  const requestedGame=searchParams.get('game'),requestedPlayer=searchParams.get('player')
+  if(requestedGame&&!/^[-\w]{1,64}$/.test(requestedGame)||requestedPlayer&&!/^[-\w:]{1,64}$/.test(requestedPlayer))return NextResponse.json({error:'Choose a valid player'},{status:400})
   const { games, date } = await getSidelineGames(requestedDate)
-  const payload = await Promise.all(games.map(async game => {
-    const { odds, pickCutoff } = await getSidelineOddsBundle(game)
+  const payload = await Promise.all(games.filter(game=>!requestedGame||game.id===requestedGame).map(async game => {
+    const { odds, pickCutoff } = await getSidelineOddsBundle(game,requestedPlayer?{players:[requestedPlayer],full:true}:undefined)
     const open = pickCutoff != null && pickCutoff > Date.now()
     return {
       gameKey: game.id,

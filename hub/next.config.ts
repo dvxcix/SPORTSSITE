@@ -4,6 +4,7 @@ import { withPrivateDesignReview } from './review/config';
 
 const privateRoutes = [
   '/the-paint/:path*',
+  '/markets/:path*',
   '/nba/:path*',
   '/admin/:path*',
   '/api/:path*',

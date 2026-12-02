@@ -28,13 +28,14 @@ export const productAreaMeta: Record<ProductArea, { label: string; eyebrow: stri
 
 export const primaryNavigation: ProductNavItem[] = [
   { href: '/launch', label: 'Home', icon: Home, matches: ['/feed', '/explore', '/search', '/hashtag', '/post', '/profile', '/notifications'] },
-  { href: '/dugout', label: 'Research', icon: FlaskConical, matches: ['/dugout', '/the-sideline', '/the-paint', '/nba', '/workspace', '/sports', '/batter-cost', '/odds-terminal', '/slate-breakdown', '/pitcher-report', '/weather-lab', '/synergy', '/daily-recap', '/spray-charts', '/the-public', '/nfl'] },
+  { href: '/dugout', label: 'Research', icon: FlaskConical, matches: ['/dugout', '/the-sideline', '/the-paint', '/nba', '/workspace', '/sports', '/batter-cost', '/odds-terminal', '/markets', '/slate-breakdown', '/pitcher-report', '/weather-lab', '/synergy', '/daily-recap', '/spray-charts', '/the-public', '/nfl'] },
   { href: '/groups', label: 'Communities', icon: MessagesSquare, badge: 'LIVE', matches: ['/community', '/channels', '/messages', '/groups'] },
   { href: '/picks', label: 'Picks', icon: TrendingUp, matches: ['/picks', '/bookmarks', '/missions', '/activity'] },
 ]
 
 /** Public destinations; consumers offer an Ultimate upgrade without fetching gated data. */
 export const nbaResearchNavigation: ProductNavItem[] = [
+  { href:'/markets?league=nba',label:'NBA All markets',shortLabel:'All markets',icon:ChartSpline },
   { href: '/the-paint', label: 'The Court · NBA', shortLabel: 'The Court', icon: Layers3 },
   { href: '/the-paint?view=odds-board', label: 'NBA Odds Board', shortLabel: 'Odds Board', icon: Table2 },
   { href: '/the-paint?view=odds', label: 'NBA Odds', shortLabel: 'Odds', icon: ChartSpline },

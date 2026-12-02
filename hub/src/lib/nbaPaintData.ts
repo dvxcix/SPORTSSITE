@@ -14,6 +14,7 @@ import { getNbaOddsGame } from './nbaOddsClockData'
 import { nbaNormalizePrimaryProps } from './nbaPrimaryProps'
 import { getNbaSupplementalProps, nbaMergePropSources, nbaSupplementalQuote, type NbaSupplementalSnapshot } from './nbaSupplementalProps'
 import { getNbaBookPropEntries, nbaBookPropsSupplement } from './nbaBookPropsData'
+import { getBestBookNba } from './bestbookResearch'
 import { nbaPregameResearch, readNbaPregameResearch } from './nbaPregameResearchData'
 import { nbaMarketRoster, type NbaInjuryReportRow } from './nbaMarketAvailability'
 
@@ -133,7 +134,7 @@ async function getPaintPrimaryProps(gameId: number, fresh = false): Promise<Pain
   return nbaNormalizePrimaryProps(json.data)
 }
 export async function getPaintPropSnapshot(game: PaintGame, mode: NbaOddsMode = 'pregame', freshPrimary = false, privateDiagnostics = false) {
-  const [primary, supplemental, bookEntries] = await Promise.allSettled([getPaintPrimaryProps(game.id, freshPrimary), getNbaSupplementalProps(game, mode),mode==='pregame'?getNbaBookPropEntries(game):Promise.resolve([])])
+  const [primary, supplemental, bookEntries, bestbook] = await Promise.allSettled([getPaintPrimaryProps(game.id, freshPrimary), getNbaSupplementalProps(game, mode),mode==='pregame'?getNbaBookPropEntries(game):Promise.resolve([]),process.env.BESTBOOK_API_KEY?getPaintRoster(game).then(roster=>getBestBookNba(game,roster,mode)):Promise.resolve(null)])
   const coverage: Pick<NbaSupplementalSnapshot, 'complete' | 'deferred' | 'accepted' | 'unmatched' | 'stale' | 'eventMatched' | 'applicable' | 'observedAt' | 'diagnostics'> = supplemental.status === 'fulfilled'
     ? { complete: supplemental.value.complete, deferred: supplemental.value.deferred, accepted: supplemental.value.accepted, unmatched: supplemental.value.unmatched, stale: supplemental.value.stale, eventMatched: supplemental.value.eventMatched, applicable: supplemental.value.applicable, observedAt: supplemental.value.observedAt, diagnostics: privateDiagnostics ? supplemental.value.diagnostics : undefined }
     : { complete: false, accepted: 0, unmatched: 0, stale: 0, eventMatched: false, applicable: true, observedAt: new Date().toISOString() }
@@ -160,7 +161,7 @@ export async function getPaintPropSnapshot(game: PaintGame, mode: NbaOddsMode = 
   } : undefined
   if(!book.complete){coverage.complete=false;coverage.deferred=false}
   const complete=apiComplete&&book.complete
-  return { props: nbaMergePropSources('retainedPrimary' in book ? book.retainedPrimary ?? apiProps : apiProps,book.props), complete, primaryComplete: primary.status === 'fulfilled', coverage, ...(sourceDiagnostics ? { sourceDiagnostics } : {}), issues: primary.status === 'fulfilled' && book.complete && (complete || coverage.deferred) ? [] : ['Some sportsbook prices unavailable'] }
+  return { props: nbaMergePropSources(nbaMergePropSources('retainedPrimary' in book ? book.retainedPrimary ?? apiProps : apiProps,book.props),bestbook.status==='fulfilled'?bestbook.value?.props??[]:[]), complete, primaryComplete: primary.status === 'fulfilled', coverage, ...(sourceDiagnostics ? { sourceDiagnostics } : {}), issues: primary.status === 'fulfilled' && book.complete && (complete || coverage.deferred) ? [] : ['Some sportsbook prices unavailable'] }
 }
 export async function getPaintProps(gameId: number, fresh = false): Promise<PaintProp[]> {
   const game = await getPaintGame(gameId)
@@ -168,13 +169,21 @@ export async function getPaintProps(gameId: number, fresh = false): Promise<Pain
   if (!nbaPregameOpen(game) && !nbaLiveOpen(game)) return (await getNbaPhaseSnapshot(game, mode)).props
   return (await getPaintPropSnapshot(game, mode, fresh)).props
 }
-export async function getPaintGameOdds(gameId: number, fresh = false): Promise<PaintGameOdds[]> {
+async function getPaintPrimaryGameOdds(gameId: number, fresh = false): Promise<PaintGameOdds[]> {
   if (!fresh) return (await bdl<PaintGameOdds>(`/v2/odds?game_ids[]=${gameId}`, 30)).data.filter(offer => offer.game_id == null || offer.game_id === gameId)
   const response = await fetch(`${BASE}/v2/odds?game_ids[]=${gameId}`, { headers: bdlHeaders, cache: 'no-store', signal: AbortSignal.timeout(12_000) })
   if (!response.ok) throw new PaintProviderError('game odds', response.status)
   const json = await response.json(); if (!Array.isArray(json.data)) throw new PaintProviderError('game odds', 502)
   if (json.data.some((offer: PaintGameOdds) => offer.game_id != null && offer.game_id !== gameId)) throw new PaintProviderError('game odds identity', 502)
   return json.data
+}
+export async function getPaintGameOdds(gameId:number,fresh=false,mode:NbaOddsMode='pregame'):Promise<PaintGameOdds[]> {
+  if(!process.env.BESTBOOK_API_KEY)return getPaintPrimaryGameOdds(gameId,fresh)
+  const [primary,extra]=await Promise.allSettled([getPaintPrimaryGameOdds(gameId,fresh),getPaintGame(gameId).then(game=>getBestBookNba(game,[],mode))])
+  const offers=new Map((primary.status==='fulfilled'?primary.value:[]).map(offer=>[offer.vendor,offer]))
+  if(extra.status==='fulfilled')for(const offer of extra.value.gameOdds)offers.set(offer.vendor,offer)
+  if(primary.status==='rejected'&&!offers.size)throw primary.reason
+  return [...offers.values()]
 }
 type Average = { player: { id: number }; stats: Record<string, number | null> }
 export async function getPaintScouting(game: PaintGame, mode: NbaOddsMode = 'pregame'): Promise<PaintScouting> {
@@ -270,7 +279,7 @@ export async function getPaintPrices(game: PaintGame, mode: NbaOddsMode = 'prega
     const optional = async <T,>(label: string, promise: Promise<T>, fallback: T): Promise<T> => { try { return await promise } catch { issues.push(label); return fallback } }
     const [snapshot, gameOdds, firstBasket] = await Promise.all([
       getPaintPropSnapshot(game, mode, true),
-      optional('Game lines unavailable', getPaintGameOdds(game.id, true), []),
+      optional('Game lines unavailable', getPaintGameOdds(game.id, true, mode), []),
       optional('First-basket prices unavailable', getNbaFirstOddsForMode(game, mode).then(result => result.rows.map(row => row.offer)), []),
     ])
     const now = Date.now()
@@ -280,7 +289,7 @@ export async function getPaintPrices(game: PaintGame, mode: NbaOddsMode = 'prega
   // Neither a response crossing tipoff nor an unexpired pregame cache can
   // replace the stored closing frame after the boundary.
   if (mode === 'pregame' && !nbaPregameOpen(game)) return frozen()
-  const fresh = (quote: PaintProp) => !nbaSupplementalQuote(quote) || (Date.parse(quote.updated_at) <= Date.now() && Date.now() - Date.parse(quote.updated_at) <= 300_000)
+  const fresh = (quote: PaintProp) => quote.oddsProvider==='bestbook'||quote.quoteSource?.provider==='bestbook'?Date.parse(quote.updated_at)<=Date.now()&&Date.now()-Date.parse(quote.updated_at)<=45000:!nbaSupplementalQuote(quote) || (Date.parse(quote.updated_at) <= Date.now() && Date.now() - Date.parse(quote.updated_at) <= 300_000)
   const current = cached.value.props.filter(fresh), firstBasket = cached.value.firstBasket.filter(quote => Date.parse(quote.updated_at) <= Date.now() && Date.now() - Date.parse(quote.updated_at) <= 300_000)
   const issues = [...cached.value.issues]
   if (current.length !== cached.value.props.length || firstBasket.length !== cached.value.firstBasket.length) issues.push('Some sportsbook prices unavailable')

@@ -194,7 +194,7 @@ export async function POST(req: Request) {
       }
       let bundle = bundles.get(game.id)
       if (!bundle) {
-        bundle = await getSidelineOddsBundle(game)
+        bundle = await getSidelineOddsBundle(game,{players:legs.filter(leg=>leg.game_pk===game.id).map(leg=>leg.player_id??'').filter(Boolean),full:true})
         bundles.set(game.id, bundle)
       }
       if (bundle.pickCutoff == null || bundle.pickCutoff <= Date.now()) {

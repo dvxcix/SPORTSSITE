@@ -1,4 +1,5 @@
 'use client'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
@@ -18,7 +19,7 @@ import { compareMlbPublicRows, type MlbPublicMovement, type MlbPublicSort } from
 // specific player/line rather than being artificially capped to FanDuel;
 // confirmed live that most markets here (TB, RBI, Hits, etc.) commonly
 // carry 4-5 real books, not just one.
-const ALL_BOOKS = ['fanduel', 'draftkings', 'betmgm', 'caesars', 'betrivers', 'fanatics']
+const ALL_BOOKS = SPORTSBOOKS.map(book=>book.key)
 
 // Every prop category we track odds AND community Pikkit picks for —
 // anything else (walks, strikeouts, runs) has one or the other but not

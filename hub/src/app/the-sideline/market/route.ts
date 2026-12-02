@@ -18,6 +18,9 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
   const id = params.get('game') ?? ''
   if (!/^[\w-]{1,64}$/.test(id)) return NextResponse.json({ error: 'Invalid game' }, { status: 400 })
+  const focus=(params.get('extra_players')??'').split(',').filter(Boolean),extraBook=params.get('extra_book')??'all',extraMarket=params.get('extra_market')??undefined
+  if(focus.length>4||focus.some(id=>!/^[-\w]{1,64}$/.test(id))||!/^[-\w]{1,40}$/.test(extraBook)||extraMarket&&!/^\w{1,80}$/.test(extraMarket))return NextResponse.json({error:'Invalid market scope'},{status:400})
+  const extraScope=focus.length?{players:focus,full:true}:extraMarket?{book:extraBook,market:extraMarket,full:true}:undefined
   const at = params.get('at')
   if (at && !Number.isFinite(Date.parse(at))) return NextResponse.json({ error: 'Invalid capture' }, { status: 400 })
   try {
@@ -42,10 +45,10 @@ export async function GET(request: Request) {
     }
     if (params.get('summary') === '1' && !at) {
       const [bundle, results] = await Promise.all([
-        getSidelineOddsBundle(game),
+        getSidelineOddsBundle(game, extraScope),
         params.get('results') === '1' ? getNflPublicResults(game, null).catch(() => null) : Promise.resolve(undefined),
       ])
-      const final = beganOpen && !nflPregameOpen(game) ? await getSidelineOddsBundle(game) : bundle
+      const final = beganOpen && !nflPregameOpen(game) ? await getSidelineOddsBundle(game, extraScope) : bundle
       return NextResponse.json({ ...final, results }, { headers: { 'Cache-Control': 'private, no-store' } })
     }
     if (at) {
@@ -56,12 +59,12 @@ export async function GET(request: Request) {
     // one authenticated response avoids a second Function invocation every
     // 30 seconds for every open Sideline tab.
     const [bundle, timeline, touchdowns, boardClocks] = await Promise.all([
-      getSidelineOddsBundle(game),
+      getSidelineOddsBundle(game, extraScope),
       getSidelineTimeline(game),
       getNflTouchdownFeed(game.gameday),
       params.get('oddsBoardToken')==='1' ? sharedNflOddsBoardClocks(game.gameday,games).catch(()=>null) : Promise.resolve(undefined),
     ])
-    const final = beganOpen && !nflPregameOpen(game) ? await getSidelineOddsBundle(game) : bundle
+    const final = beganOpen && !nflPregameOpen(game) ? await getSidelineOddsBundle(game, extraScope) : bundle
     const oddsBoardToken=boardClocks===undefined?undefined:boardClocks===null?null:{token:nflOddsBoardClockToken(publicWorkspaceGames(boardClocks.clocks,'nfl')),observedAt:boardClocks.observedAt}
     const visibleTouchdowns=publicWorkspaceScope('nfl')?touchdowns.filter(event=>event.gameId===game.id):touchdowns
     return NextResponse.json(
