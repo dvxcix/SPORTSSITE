@@ -10,4 +10,8 @@ Local browser evidence: loopback-only actual shared components in ChatGPT IAB at
 
 Tests: 89 focused checks and 135 production source checks pass. TypeScript and scoped lint pass. Current focused suite includes real picker modal focus/keyboard/selection, all tool counts, disclosure controls, exact side/book/contract/source clocks, complete NFL ladder/comparison scopes and First Basket paging/update identity.
 
-Release and live verification: pending. No database/secret/collector/job changes for this UI pass.
+Release: PR139 merged as5fda6ce74fb68503096fefd1baa3c7675cd72848, initial dpl_H85y5vzgFdz3RV4JgUCR4bE51iVM READY. Live check caught the older NFL rookie-avatar height rule shrinking the new card. Scoped portrait/frame selectors corrected it in e9b4c2c0b7e79eacd23b6f82eab313960b55f4ae; final functional dpl_Hv19mnzGHCvgNGVQtfzv5cA71Cd2 READY on www.slipsurge.com.
+
+Live IAB: Ausar Thompson NBA and rookie Emmett Johnson NFL; all six NBA/three NFL sections at320/390/768/1024/1440px Light/Dark (90 section/size/theme states). Document horizontal overflow0 and contained dialogs. Rookie portrait86px phone/94px desktop, actual headshot/ribbon visible. Exact FanDuel NBA5+/10+/15+/20+ ladder/current/opening/source clocks and NFL actual ATD quotes/market/book filters rendered. NBA17/NFL6 tool pickers, NBA search/no-result/Escape/focus return checked. Both console error lists empty. Dark theme and default viewport restored.
+
+No database/secret/collector/job changes for this UI pass. Additional opening/current team/category-share request is a separate follow-up, not claimed released here.
