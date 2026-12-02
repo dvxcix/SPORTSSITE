@@ -57,13 +57,13 @@ export async function GET(request:NextRequest) {
     const games=schedule.complete?nbaBoardPhaseGames(schedule.games,await readPhase(fullSchedule)):await Promise.all(schedule.games.map(game=>getNbaOddsGame(game)))
     const {boundary,key}=phaseKeys(games,mode)
     // Earlier cached boards predate the player availability check.
-    const version=process.env.BESTBOOK_API_KEY?'v9-streamed:'+book:'v7'
+    const version=process.env.BESTBOOK_API_KEY?'v10-shared-native':'v7'
     const partialKey=`odds-board-partial:${version}:${date}:${market}:${key}`
     const interval=60
     let cached:Awaited<ReturnType<typeof nbaSharedCache<NbaPackedBoard>>>
     try{
       cached=await nbaSharedCache(`odds-board:${version}:${date}:${market}:${key}`,interval,mode==='live'?0:60,async()=>{
-        const loaded=await loadSlate(date,market!,mode,games,schedule.complete,book),packed=nbaPackFullBoardWithinLimit(loaded)
+        const loaded=await loadSlate(date,market!,mode,games,schedule.complete),packed=nbaPackFullBoardWithinLimit(loaded)
         if(packed.identities.length>1024||packed.books.length>64||packed.times.length>36000||Buffer.byteLength(JSON.stringify(packed))>1_048_576)throw new Error('NBA odds board exceeds capacity')
         if(!loaded.complete){
           // Never overwrite the last verified complete slate with a partial
@@ -136,7 +136,7 @@ async function readActiveCachedPrices(game:PaintGame,mode:NbaOddsMode,market:str
   }catch{return null}
 }
 
-async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintGame[],scheduleComplete:boolean,book:string):Promise<NbaFullOddsBoard> {
+async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintGame[],scheduleComplete:boolean):Promise<NbaFullOddsBoard> {
   const results:PromiseSettledResult<{game:PaintGame;players:NbaFullOddsBoard['players'];cells:NbaFullOddsBoard['cells'];missing:boolean;firstUnavailable:boolean;firstFailed:boolean;fallbackUsed:boolean;capturedAt:string|null;fingerprint:string|null}>[]=[]
   const deadline=Date.now()+100_000
   // Bounded concurrency: at most three games, two scoped frames per game; no
@@ -188,7 +188,7 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
       return at!=null && currentAt!=null && at<=currentAt && (mode==='live'?at>=cutoffAt:at<cutoffAt)
     }):[]
     const cells=nbaFullBoardCells(game.id,market,current.filter(quote=>quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook'),previous.filter(quote=>quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook'),eligibleOpenings,latest?.captured_at).filter(cell=>known.has(cell.playerId))
-    const extra=await getBestBookNba(game,eligibleRoster,mode,{book,market,full:true}).catch(()=>null)
+    const extra=await getBestBookNba(game,eligibleRoster,mode,{market}).catch(()=>null)
     // Streamed prices are layered after this heavy shared cache.
     if(!latest&&!extra?.available)throw new Error('NBA current odds unavailable')
     return {game,players,cells,missing:!latest&&!extra?.props.length,firstUnavailable:!openingResult.ok||!confidenceResult.ok||!firstSeenConfident,firstFailed:!openingResult.ok||!confidenceResult.ok,fallbackUsed:!!fallback,capturedAt:latest?.captured_at??extra?.props[0]?.updated_at??null,fingerprint:fallback?null:tape?.fingerprint??null}

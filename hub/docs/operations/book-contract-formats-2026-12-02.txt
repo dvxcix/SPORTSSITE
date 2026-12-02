@@ -24,6 +24,9 @@ Changes
 - Five-second regional streamed view, metadata-only update broadcasts,
   changed-price animation and original observation/source clocks remain.
   No refresh button, per-viewer provider call, local collector or DB mutation.
+- NBA heavy roster/history cache is shared across books; selecting a new book
+  does not create a second full slate assembly. NFL quote reads scope both the
+  actual provider book ID and source market type, including multiple-TD aliases.
 - Pregame/live/archive boundaries and unavailable-player gates unchanged.
 
 Navigation

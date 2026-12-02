@@ -300,12 +300,13 @@ export async function GET(request:NextRequest){
       } catch { availabilityUnavailable.push(game.id) }
     }))
     const extraQuotes:CompactQuote[]=[],overQuotes:CompactQuote[]=[],underQuotes:CompactQuote[]=[],extraIdentities:NflBoardIdentity[]=[],coveredGames=new Set<string>()
+    const sourceType=Object.entries(BESTBOOK_MARKETS).find(([,value])=>value.nfl===requestedMarket)?.[0]??(['two_plus_td','three_plus_td','four_plus_td'].includes(requestedMarket)?'player_tds':undefined)
     if(process.env.BESTBOOK_API_KEY)for(let offset=0;offset<games.length;offset+=3)await Promise.all(games.slice(offset,offset+3).map(async game=>{
       if(availabilityUnavailable.includes(game.id))return
       const cutoff=clocks.find(clock=>clock.id===game.id)?.cutoff;if(!cutoff)return
       try {
         const [view,board]=await Promise.all([
-          readBestBookView({league:'nfl',date:game.gameday,away:game.away.abbr,home:game.home.abbr,cutoff},{book:requestedBook}),
+          readBestBookView({league:'nfl',date:game.gameday,away:game.away.abbr,home:game.home.abbr,cutoff},{book:requestedBook,type:sourceType}),
           currentBoards.has(game.id)?Promise.resolve(currentBoards.get(game.id)!):getSidelineOddsBundle(game).then(bundle=>bundle.odds),
         ])
         if(!view)return
