@@ -99,7 +99,7 @@ export default async function SidelinePage({ searchParams }: {
     const results = mode === 'public' ? await getNflPublicResults(selected, market.odds.bdlGameId).catch(() => null) : null
     if (beganOpen && !nflPregameOpen(selected)) market = await getSidelineOddsBundle(selected)
     return <>{navigation}<SidelineResearchClient
-    initialPreferences={preferences} key={selected.id + mode} mode={mode} board={market.odds} teams={[selected.away, selected.home]}
+    initialPreferences={preferences} initialBook={typeof params.book==='string'?params.book:undefined} key={selected.id + mode} mode={mode} board={market.odds} teams={[selected.away, selected.home]}
     gameId={selected.id} initialResults={results}
     title={`${selected.away.abbr} @ ${selected.home.abbr} · ${date}`}
     boardHref={`/the-sideline?date=${date}&game=${encodeURIComponent(selected.id)}&sample=${sample}`} /></>
