@@ -19,6 +19,8 @@ import {
   bestbookNbaGameLines,
   mergeBestBookNfl,
   bestbookNbaProps,
+  bestbookNativeNbaMilestones,
+  nbaIndependentMilestones,
   bestbookNflPlayers,
   type BestBookView,
 } from '../src/lib/bestbookProjection';
@@ -242,7 +244,7 @@ test('player identity needs one exact game-roster match, never a first-name frag
     null,
   );
 });
-test('NBA maps both exact O/U sides and equivalent N+ without turning integer O/U into a different contract', () => {
+test('NBA retains source O/U sides without inventing native N+ markets', () => {
   const quotes = bestbookNbaProps(
     view([line()]),
     game,
@@ -251,11 +253,8 @@ test('NBA maps both exact O/U sides and equivalent N+ without turning integer O/
     undefined,
     now,
   );
-  assert.equal(quotes.length, 3);
-  assert.equal(
-    quotes.find((q) => q.market.type === 'milestone')!.line_value,
-    '15',
-  );
+  assert.equal(quotes.length, 2);
+  assert.ok(quotes.every(quote => quote.market.type === 'over_under'));
   assert.equal(
     quotes.find((q) => q.market.under_odds != null)!.line_value,
     '14.5',
@@ -308,8 +307,23 @@ test('live NBA never promotes an unchanged pregame quote into a live observation
   }));
   assert.equal(
     bestbookNbaProps(live, game, roster, 'live', undefined, after).length,
-    3,
+    2,
   );
+});
+test('a FanDuel N+ price requires the exact independently listed book/player/market/rung', () => {
+  const raw = bestbookNbaProps(view([line({ line: 3.5 })]), game, roster, 'pregame', undefined, now);
+  const proof = { game_id: game.id, player_id: roster[0].id, vendor: 'fanduel', prop_type: 'points', line_value: '4' };
+  assert.deepEqual(bestbookNativeNbaMilestones(raw, []), []);
+  for (const different of [
+    { vendor: 'draftkings' }, { prop_type: 'rebounds' }, { line_value: '5' }, { player_id: roster[0].id + 1 }, { game_id: game.id + 1 },
+  ]) assert.deepEqual(bestbookNativeNbaMilestones(raw, [{ ...proof, ...different }]), []);
+  const listed = bestbookNativeNbaMilestones(raw, [proof]);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].line_value, '4');
+  assert.deepEqual(listed[0].market, { type: 'milestone', odds: raw.find(quote => quote.market.over_odds != null)!.market.over_odds });
+  assert.equal(listed[0].updated_at, at);
+  assert.equal(nbaIndependentMilestones(listed).length, 0, 'streamed equivalence cannot certify itself');
+  assert.equal(raw.length, 2, 'original over/under selections remain available');
 });
 test('quarterback passing TD markets stay separate from actual scorer TDs', () => {
   const qb = {

@@ -15,6 +15,7 @@ import { nbaNormalizePrimaryProps } from './nbaPrimaryProps'
 import { getNbaSupplementalProps, nbaMergePropSources, nbaSupplementalQuote, type NbaSupplementalSnapshot } from './nbaSupplementalProps'
 import { getNbaBookPropEntries, nbaBookPropsSupplement } from './nbaBookPropsData'
 import { getBestBookNba } from './bestbookResearch'
+import { bestbookNativeNbaMilestones, nbaIndependentMilestones } from './bestbookProjection'
 import { nbaPregameResearch, readNbaPregameResearch } from './nbaPregameResearchData'
 import { nbaMarketRoster, type NbaInjuryReportRow } from './nbaMarketAvailability'
 
@@ -161,7 +162,9 @@ export async function getPaintPropSnapshot(game: PaintGame, mode: NbaOddsMode = 
   } : undefined
   if(!book.complete){coverage.complete=false;coverage.deferred=false}
   const complete=apiComplete&&book.complete
-  return { props: nbaMergePropSources(nbaMergePropSources('retainedPrimary' in book ? book.retainedPrimary ?? apiProps : apiProps,book.props),bestbook.status==='fulfilled'?bestbook.value?.props??[]:[]), complete, primaryComplete: primary.status === 'fulfilled', coverage, ...(sourceDiagnostics ? { sourceDiagnostics } : {}), issues: primary.status === 'fulfilled' && book.complete && (complete || coverage.deferred) ? [] : ['Some sportsbook prices unavailable'] }
+  const native = nbaMergePropSources('retainedPrimary' in book ? book.retainedPrimary ?? apiProps : apiProps, book.props)
+  const streamed = bestbook.status === 'fulfilled' ? bestbook.value?.props ?? [] : []
+  return { props: nbaMergePropSources(native,[...streamed,...bestbookNativeNbaMilestones(streamed,nbaIndependentMilestones(native))]), complete, primaryComplete: primary.status === 'fulfilled', coverage, ...(sourceDiagnostics ? { sourceDiagnostics } : {}), issues: primary.status === 'fulfilled' && book.complete && (complete || coverage.deferred) ? [] : ['Some sportsbook prices unavailable'] }
 }
 export async function getPaintProps(gameId: number, fresh = false): Promise<PaintProp[]> {
   const game = await getPaintGame(gameId)

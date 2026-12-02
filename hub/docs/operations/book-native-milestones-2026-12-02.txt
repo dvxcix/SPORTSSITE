@@ -1,0 +1,35 @@
+Book-native milestone correction, 2 December 2026
+
+Customer report: NBA Odds Board displayed 1+/3+/5+ rebound/assist and
+nonstandard points rungs under FanDuel after streamed odds integration.
+BestBook returns normalized Over/Under thresholds. Its documented matching
+can combine a sportsbook's Over N.5 with another venue's (N+1)+ settlement.
+That equivalence is not evidence of a native N+ selection on a given book.
+
+Read-only production preflight confirmed CHA/BOS FanDuel rebound observations
+whose actual source outcome names are Over 0.5 / Under 0.5. The projection was
+unconditionally creating a 1+ milestone from those observations.
+
+Correction:
+- NBA source projection retains original O/U sides and thresholds.
+- N+ refresh requires an independently listed exact game, player, sportsbook,
+  market and milestone. BestBook cannot certify its own derived milestone.
+- Court detail, full Odds Board, composer and saved-pick validation use the
+  same independent contract evidence. Native board columns remain derived
+  only from populated selected-book rows.
+- NFL non-scorer O/U quotes receive the same native-listing check. Actual
+  anytime/first/multiple touchdown markets retain scorer semantics.
+- Five-second streamed board view uses a new cache namespace. Raw streaming,
+  original prices/history, timestamps, stale withdrawal and kickoff/archive
+  boundaries are unchanged. No database mutation, job replay or collector run.
+
+Validation: 74 focused quote/board/pick/cutoff checks (67 + seven repaired
+mock-plumbing cases) and 135 production source contracts passed; TypeScript
+and scoped ESLint passed. The broader legacy NFL pregame suite was attempted
+and has missing dependency stubs for pre-existing bestbookResearch and
+researchPreferences imports. It is not represented as passing certification.
+The NBA posting harness now supplies the real pure milestone helpers and
+preserves the existing merge stub rather than hiding posting assertions.
+
+Release and live browser receipt: pending.
+Navigation redesign remains separate local work during this urgent correction.

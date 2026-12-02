@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       if (!nbaPickGameOpen(game)) return nbaComposerGame(game, [], [])
       const [roster, prices] = await Promise.all([getPaintRoster(game), getPaintPrices(game, 'pregame')])
       const portraits = new Map((await hydrateNbaPlayers(roster)).map(player => [`bdl:${player.id}`, player.headshot]))
-      const extra=requestedPlayer?await getBestBookNba(game,(await getPaintMarketRoster(game)).filter(player=>'bdl:'+player.id===requestedPlayer),'pregame',{full:true}).catch(()=>null):null
+      const extra=requestedPlayer?await getBestBookNba(game,(await getPaintMarketRoster(game)).filter(player=>'bdl:'+player.id===requestedPlayer),'pregame',{full:true,nativeMilestones:prices.props.filter(quote=>quote.market.type==='milestone'&&quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook')}).catch(()=>null):null
       const result = nbaComposerGame(game, roster, extra?nbaMergePropSources(prices.props,extra.props):prices.props)
       return { ...result, players: result.players.map(player => ({ ...player, headshot_url: portraits.get(player.player_id) ?? null })) }
     }))

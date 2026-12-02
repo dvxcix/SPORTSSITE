@@ -6,6 +6,9 @@ import {
   bestbookNbaGameLines,
   mergeBestBookNfl,
   bestbookReferenceProps,
+  bestbookNativeNbaMilestones,
+  nbaIndependentMilestones,
+  type BestBookNativeMilestone,
 } from './bestbookProjection';
 import type { PaintBoard, PaintGame, PaintProp, PaintRoster } from './nbaPaint';
 import type { NbaOddsMode } from './nbaOddsMode';
@@ -18,7 +21,7 @@ export async function getBestBookNba(
   game: PaintGame,
   roster: PaintRoster[],
   mode: NbaOddsMode = 'pregame',
-  scope: { book?: string; market?: string; full?: boolean } = {},
+  scope: { book?: string; market?: string; full?: boolean; nativeMilestones?: BestBookNativeMilestone[] } = {},
 ) {
   const start = nbaGameStart(game);
   if (start == null || !process.env.BESTBOOK_API_KEY)
@@ -60,7 +63,8 @@ export async function getBestBookNba(
     mode,
     scope.book === 'all' ? undefined : scope.book,
   );
-  const props = scope.full ? raw : bestbookReferenceProps(raw);
+  const exact = [...raw, ...bestbookNativeNbaMilestones(raw, scope.nativeMilestones ?? [])];
+  const props = scope.full ? exact : bestbookReferenceProps(exact);
   return {
     props: props.filter((quote) => nbaQuoteInMode(quote, game, mode)),
     gameOdds: scope.market
@@ -83,7 +87,7 @@ export async function withBestBookNbaDetails(
     board.game,
     nbaMarketRoster(board.game, board.players),
     board.oddsMode ?? 'pregame',
-    { ...scope, full: true },
+    { ...scope, full: true, nativeMilestones: nbaIndependentMilestones(board.players.flatMap(player => player.props)) },
   ).catch(() => null);
   if (!extra?.available) return board;
   const props = nbaMergePropSources(
