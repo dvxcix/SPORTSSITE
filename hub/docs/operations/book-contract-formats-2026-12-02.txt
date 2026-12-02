@@ -16,6 +16,8 @@ Changes
 - Each response has one explicit contract and side. Client request identity,
   links, original thresholds, opening comparisons and final Hit/Miss/Push
   follow that contract. An explicit O/U failure cannot show a native N+ board.
+  Older open clients without a format parameter retain native-only responses;
+  the new UI explicitly requests auto, avoiding mislabelled O/U during rollout.
 - Under openings/history cannot borrow Over, other-book or milestone values.
   Milestone pick allocations are not re-labelled as O/U pick counts.
 - Court research switches to an actually offered format for the selected book.

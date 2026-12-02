@@ -5,7 +5,9 @@ export type OddsContract = {
   side: "over" | "under";
 };
 export function oddsFormat(value: string | null): OddsFormat | null {
-  return value == null || value === "auto"
+  // Older open tabs only label N+ columns. New clients explicitly request auto.
+  if (value == null) return "milestone";
+  return value === "auto"
     ? "auto"
     : value === "milestone" || value === "over" || value === "under"
       ? value
