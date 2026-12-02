@@ -1,3 +1,4 @@
+import { QuoteObserved } from '@/components/research/QuoteObserved'
 import { LiveOdds } from '@/components/research/LiveOdds'
 import type { NflMarketOffer } from '@/lib/nflOddsTypes'
 import { americanImpliedProbability } from '@/lib/nflMarketMath'
@@ -18,5 +19,6 @@ export function NflQuote({offer,side,neutralLine=false}:{offer:NflMarketOffer;si
   return <span className={styles.quote}>
     <span className={styles.current}><span>{line}</span><b><LiveOdds value={current} identity={[offer.vendor,offer.type,offer.line,side].join(':')}>{price(current)}</LiveOdds></b></span>
     <span className={styles.reference}><span aria-label={offer.openingLine==null?'Opening price; opening line unavailable':undefined}>Open {openingLine}{price(opening)}</span><MarketMovement value={movement}/></span>
+    {!offer.isOpeningOnly && <QuoteObserved at={offer.updatedAt}/>}
   </span>
 }

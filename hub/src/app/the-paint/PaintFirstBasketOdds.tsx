@@ -12,6 +12,7 @@ import { watchNbaRefresh } from '@/lib/nbaRefresh'
 import { BookLogo, bookName } from '@/components/BookLogo'
 import { PaintPickActions } from './PaintPickActions'
 import { PaintPriceValue } from './PaintPrice'
+import { QuoteObserved } from '@/components/research/QuoteObserved'
 import { PlayerAvatar } from './PaintVisuals'
 import styles from './paint.module.css'
 import { ResearchBookFilter, useResearchBooks } from '@/components/research/ResearchBookFilter'
@@ -23,7 +24,6 @@ type Slate = {mode?:'pregame'|'live';date:string;requestedDate:string;games:numb
 type QuoteGroup = {key:string;row:FirstBasketRow;quotes:FirstBasketRow[]}
 const groupKey = (row:FirstBasketRow) => `${row.game.id}:${row.player.id}:${row.offer.prop_type}:${row.offer.market.type}:${row.offer.line_value}`
 const playerName = (row:FirstBasketRow) => `${row.player.last_name} ${row.player.first_name}`
-const time = (at:string) => new Date(at).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})
 const bestProbability = (group:QuoteGroup) => Math.min(...group.quotes.map(row=>impliedProbability(nbaPrice(row.offer))??Infinity))
 
 export function PaintFirstBasketOdds({date,initialBook='all',preferredBooks=[]}:{date:string;initialBook?:string;preferredBooks?:string[]}) {
@@ -95,6 +95,11 @@ export function PaintFirstBasketOdds({date,initialBook='all',preferredBooks=[]}:
     })
   },[currentRows,game,team,market,book,query,basis,direction,minimum,sort,bookFilter.books])
   const vendors=book==='all'?bookFilter.books.filter(vendor=>currentRows.some(row=>row.offer.vendor===vendor)):[book]
+  const pageKey=[game,team,market,book,query,basis,direction,minimum,sort,...vendors].join(':')
+  const [pagination,setPagination]=useState({key:pageKey,index:0})
+  const page=Math.min(pagination.key===pageKey?pagination.index:0,Math.max(0,Math.ceil(groups.length/40)-1))
+  const pageRows=groups.slice(page*40,(page+1)*40)
+  const pager=<nav className={styles.firstBasketPagination} aria-label="First-basket result pages"><span>{groups.length?`${page*40+1}–${Math.min((page+1)*40,groups.length)} of ${groups.length}`:'0 selections'}</span><button disabled={page===0} onClick={()=>setPagination({key:pageKey,index:page-1})}>Previous</button><button disabled={(page+1)*40>=groups.length} onClick={()=>setPagination({key:pageKey,index:page+1})}>Next</button></nav>
   return <section aria-label="First-basket slate odds" className={`${styles.movement} ${styles.firstBasketOdds}`}>
     <div className={styles.sectionHeading}><h3>First-basket odds · NBA slate</h3></div>
     <div className={styles.movementTools}>
@@ -117,9 +122,10 @@ export function PaintFirstBasketOdds({date,initialBook='all',preferredBooks=[]}:
     {!slate&&!error&&<p className={styles.panelEmpty} role="status">Loading first-basket prices…</p>}
     {slate?.status==='connection_unavailable'&&<p className={styles.panelEmpty} role="status">First-basket prices unavailable.</p>}
     {slate&&slate.status!=='connection_unavailable'&&<p className={styles.finePrint}>{slate.loaded}/{slate.games} games · {currentRows.length} prices · {groups.length} selections{slate.failed?` · ${slate.failed} games could not refresh`:''}{currentRows.length<slate.rows.length?' · Awaiting fresh prices':''}</p>}
+    {groups.length>0&&pager}
     {groups.length>0&&<div className={styles.oddsScroll} role="region" aria-label="First-basket book comparisons" tabIndex={0}><table className={styles.ladderTable}>
       <thead><tr><th>Player / market</th>{vendors.map(vendor=><th key={vendor}><BookLogo vendor={vendor} size={25}/><span>{bookName(vendor)}</span></th>)}</tr></thead>
-      <tbody>{groups.map(group=>{
+      <tbody>{pageRows.map(group=>{
         const {row,quotes}=group,best=bestProbability(group),comparison=new Set(quotes.map(quote=>quote.offer.vendor)).size>1
         return <tr key={group.key}><th><div className={styles.firstBasketPlayer}><PlayerAvatar player={row.player}/><span><strong>{row.player.first_name} {row.player.last_name}</strong><small>{row.player.position} · {row.game.visitor_team.abbreviation} @ {row.game.home_team.abbreviation}</small></span></div><small className={styles.firstBasketMarket}>{NBA_FIRST_MARKETS.find(value=>value.key===row.offer.prop_type)?.label}</small></th>{vendors.map(vendor=>{
           const quote=quotes.find(value=>value.offer.vendor===vendor),isBest=comparison&&quote&&impliedProbability(nbaPrice(quote.offer))===best
@@ -127,13 +133,14 @@ export function PaintFirstBasketOdds({date,initialBook='all',preferredBooks=[]}:
           const opening=basis==='previous'?quote.movement?.previousOdds:quote.offer.opening?.over?.odds,at=basis==='previous'?quote.movement?.previousAt:quote.offer.opening?.over?.at
           return <td key={vendor} data-best={isBest}><div className={styles.firstBasketQuote}>
             {isBest&&<span className={styles.bestPrice}>Best price</span>}
-            <PaintPriceValue current={nbaPrice(quote.offer)} opening={opening} at={at??undefined} openingLabel={basis==='previous'?'PREV':'OPEN'} comparable={(basis==='previous'?quote.movement?.previousChange:quote.movement?.change)!=null}/>
-            <small className={styles.firstBasketCaptured}>{time(quote.offer.updated_at)} ET</small>
+            <PaintPriceValue identity={[quote.offer.game_id,quote.offer.player_id,quote.offer.vendor,quote.offer.prop_type,quote.offer.market.type,quote.offer.line_value].join(':')} current={nbaPrice(quote.offer)} opening={opening} at={at??undefined} openingLabel={basis==='previous'?'PREV':'OPEN'} comparable={(basis==='previous'?quote.movement?.previousChange:quote.movement?.change)!=null}/>
+            <QuoteObserved at={quote.offer.updated_at}/>
             <PaintPickActions player={quote.player} game={quote.game} offer={quote.offer} side="over"/>
           </div></td>
         })}</tr>
       })}</tbody>
     </table></div>}
+    {groups.length>40&&pager}
     {slate&&slate.status!=='connection_unavailable'&&!groups.length&&<p className={styles.panelEmpty}>{slate.failed?'Price coverage is incomplete. Retry the failed games.':'No matching first-basket prices.'}</p>}
   </section>
 }

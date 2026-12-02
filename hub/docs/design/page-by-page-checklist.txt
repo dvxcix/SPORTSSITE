@@ -332,3 +332,14 @@ Sportsbooks explicit-book context follow-up live through PR135, verified with
 real Novig cards at390px Light/Dark. NFL ladder alternate-line/Under controls
 also exercised with real quotes.162 focused checks now pass. Exact evidence/limits:
 docs/operations/book-contract-formats-2026-12-02.txt.
+
+2026-12-02 Player book verification and continued interface cleanup
+[Verification] NBA drawer All odds follows actual selected-book contract/side; unsupported formats disabled.
+[Verification] NBA player comparison includes real book lines, prices and source observation times.
+[Verification] NBA ladders select newest exact quote rather than a better older observation.
+[Verification] NBA/NFL drawers, ladders and comparison quote components show source clocks.
+[Verification] First Basket bounded to 40 rows/page; all selections retained, source clocks and stable quote identity.
+[Verification] Wide desktop social duplication removed; phone menu retained. Comparison labels/close header and phone targets refined.
+117 focused and 135 production source checks pass; TypeScript/scoped lint pass.
+All 27 provider IDs have NBA/NFL store coverage. Five First Basket venues are scoped by real market support; stale BetMGM remains blocked.
+Browser checks and production receipt: docs/operations/player-book-verification-2026-12-02.txt.

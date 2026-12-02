@@ -24,6 +24,8 @@ import { nbaTeamColors } from '@/lib/nbaTeamColors'
 
 
 import { PaintPrice } from './PaintPrice'
+import { QuoteObserved } from '@/components/research/QuoteObserved'
+import { nbaCurrentQuotes, nbaQuoteFormats } from '@/lib/nbaQuoteSelection'
 import styles from './paint.module.css'
 import { nbaHeatStyle } from './paintHeat'
 
@@ -69,7 +71,9 @@ export function PaintPlayerPanel({ available = true, selection, player, board, m
   const rank = board.statsComplete && (!nbaPeriod(market) || board.periodStatsComplete !== false) ? nbaMarketRanks(nbaSelectedPlayers(board.players,market,selection), market, book ?? 'all', 'all', { gameId: board.game.id, beforeDate: board.game.date }).get(player.id) : undefined
   const teamContext = nbaRosterHistory(player, board.game.date)
   const definition = PAINT_MARKETS.find(m => m.key === market)!
-  const offers = player.props.filter(p => p.prop_type === market && (book == null || book === 'all' || p.vendor === book) && (alternate ? p.market.type === 'milestone' : p.market.type === 'over_under')).sort((a, b) => Number(a.line_value) - Number(b.line_value) || a.vendor.localeCompare(b.vendor))
+  const currentOffers = nbaCurrentQuotes(player.props, market, book ?? 'all', side)
+  const formats = nbaQuoteFormats(currentOffers, alternate ? 'milestone' : 'over_under')
+  const offers = currentOffers.filter(p => p.market.type === formats.type).sort((a, b) => Number(a.line_value) - Number(b.line_value) || a.vendor.localeCompare(b.vendor))
   useEffect(() => {
     if (!available || tab !== 'court') return
     const controller = new AbortController()
@@ -108,15 +112,15 @@ export function PaintPlayerPanel({ available = true, selection, player, board, m
           <div className={styles.gameLogScroll} role="region" aria-label="Player game log" tabIndex={0}><table className={styles.logTable}><caption className="sr-only">{player.first_name} {player.last_name} · {definition.label} game log</caption><thead><tr><th aria-sort={logSort==='date'?logAscending?'ascending':'descending':'none'}><button type="button" onClick={()=>sortLogs('date')}>Date{logSort==='date'?(logAscending?<ArrowUp size={11}/>:<ArrowDown size={11}/>):null}</button></th><th>Opponent</th><th aria-sort={logSort==='minutes'?logAscending?'ascending':'descending':'none'}><button type="button" onClick={()=>sortLogs('minutes')}>MIN{logSort==='minutes'?(logAscending?<ArrowUp size={11}/>:<ArrowDown size={11}/>):null}</button></th><th aria-sort={logSort==='stat'?logAscending?'ascending':'descending':'none'}><button type="button" onClick={()=>sortLogs('stat')}>{definition.short}{logSort==='stat'?(logAscending?<ArrowUp size={11}/>:<ArrowDown size={11}/>):null}</button></th><th>Result</th></tr></thead><tbody>{displayedLogs.map(log => { const value = nbaValue(log, market); const result = line == null ? null : gradeNbaValue(value,line,reference?.market.type === 'milestone'?'milestone':side); const hit = result == null ? null : result === 'win'; const push = result === 'push'; return <tr key={log.id}><td>{new Date(`${log.game.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}</td><td>{(()=>{const home=log.team.id===log.game.home_team_id,opponent=board.teams?.find(team=>team.id===(home?log.game.visitor_team_id:log.game.home_team_id));return <span className={styles.logOpponent}>{opponent&&<TeamLogo abbr={opponent.abbreviation} size={21}/>}<span>{opponent?.name??'Opponent'}<small className={styles.blockMuted}>{home?'Home':'Away'}</small></span></span>})()}</td><td>{number(nbaMinutes(log.min), 0)}</td><td>{value ?? '—'}</td><td><span className={push || hit == null ? styles.muted : hit ? styles.hit : styles.miss}>{push ? 'Push' : hit == null ? '—' : hit ? <><ArrowUpRight size={13}/>Hit</> : <><ArrowDownRight size={13}/>Miss</>}</span></td></tr> })}</tbody></table></div>
           {!logs.length && <div className={styles.panelEmpty}>No appearances in this sample.</div>}
         </> : <>
-          <div className={styles.chartFilters}><div className={styles.segment}><button aria-pressed={!alternate} onClick={() => setAlternate(false)}>All O/U lines</button><button aria-pressed={alternate} onClick={() => setAlternate(true)}>Milestones</button></div><span className={styles.muted}>{offers.length} offers</span></div>
-          <div className={styles.offerList}>{offers.map(offer => <div className={styles.offer} key={offer.id}><span><BookLogo vendor={offer.vendor} size={30}/></span><span><small className="sr-only">{alternate ? 'Target' : side}</small><b>{nbaTarget(offer,side)}</b></span><span className={styles.offerOdds}><PaintPrice offer={offer} side={side}/></span><PaintPickActions player={player} offer={offer} side={side} game={board.game}/></div>)}</div>
-          {!offers.length && <div className={styles.panelEmpty}>No {alternate ? 'ladder' : 'main-line'} prices posted for this market.</div>}
+          <div className={styles.chartFilters}><div className={styles.segment}><button disabled={!formats.overUnder} aria-pressed={formats.type==='over_under'} onClick={() => setAlternate(false)}>All O/U lines</button><button disabled={!formats.milestone} aria-pressed={formats.type==='milestone'} onClick={() => setAlternate(true)}>Milestones</button></div><span className={styles.muted}>{offers.length} offers</span></div>
+          <div className={styles.offerList}>{offers.map(offer => <div className={styles.offer} key={offer.id}><span><BookLogo vendor={offer.vendor} size={30}/></span><span><small className="sr-only">{formats.type==='milestone' ? 'Target' : side}</small><b>{nbaTarget(offer,side)}</b></span><span className={styles.offerOdds}><PaintPrice offer={offer} side={side}/><QuoteObserved at={offer.updated_at}/></span><PaintPickActions player={player} offer={offer} side={side} game={board.game}/></div>)}</div>
+          {!offers.length && <div className={styles.panelEmpty}>No {formats.type==='milestone' ? 'milestone' : 'O/U'} prices posted for this market.</div>}
 
         </>}
       </>}
     </div>
     </div>
-    {tab !== 'markets' && tab !== 'ladder' && reference && <footer className={styles.drawerFooter}><BookLogo vendor={reference.vendor} size={22}/><span><strong>{nbaTarget(reference, side)} {definition.short}</strong><PaintPrice offer={reference} side={side} compact/></span><PaintPickActions player={player} offer={reference} side={side} game={board.game}/><button onClick={() => {onClearQuote?.();onBookChange?.('all');changeTab('markets')}}>All books<ArrowUpRight size={15}/></button></footer>}
+    {tab !== 'markets' && tab !== 'ladder' && reference && <footer className={styles.drawerFooter}><BookLogo vendor={reference.vendor} size={22}/><span><strong>{nbaTarget(reference, side)} {definition.short}</strong><PaintPrice offer={reference} side={side} compact/><QuoteObserved at={reference.updated_at}/></span><PaintPickActions player={player} offer={reference} side={side} game={board.game}/><button onClick={() => {onClearQuote?.();onBookChange?.('all');changeTab('markets')}}>All books<ArrowUpRight size={15}/></button></footer>}
     </> : <section className={styles.panelEmpty} role="status"><p>Player unavailable for this matchup.</p><button onClick={close}>Close</button></section>}
   </ModalSurface>
 }

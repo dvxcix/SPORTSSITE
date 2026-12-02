@@ -1,4 +1,5 @@
 'use client'
+import { QuoteObserved } from '@/components/research/QuoteObserved'
 import { LiveOdds } from '@/components/research/LiveOdds'
 import { useMemo, useState } from 'react'
 import { PickCount, PicksMark, MarketMovement } from '@/components/research/ResearchMetrics'
@@ -256,6 +257,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
                       style={ladderHeatBackground(strength)}
                     >
                       {mode==='picks'?<PickCount value={v} estimated={exact==null}/>:mode==='move'?<MarketMovement value={v} precision={2}/>:<b>{mode==='odds'?<LiveOdds value={now} identity={[row.player.id,prop,vendor,side,line].join(':')}/>:v==null?'—':v.toFixed(2)}</b>}
+                      {!openingOnly && mode==='odds' && <QuoteObserved at={e.offer.updatedAt}/>}
                       <small>{openingOnly ? 'Open only ' + price(open) : mode === 'odds' ? 'Open ' + price(open) : 'Odds ' + price(now)}</small>
                       {e.offer.openingLine != null && e.offer.openingLine !== e.offer.line ? <small>Opening line {e.offer.openingLine ?? '—'}</small> : null}
                       {mode!=='picks'?<small><PickCount value={exact??est} estimated={exact==null&&est!=null}/></small>:null}
