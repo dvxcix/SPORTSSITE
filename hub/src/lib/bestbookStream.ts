@@ -30,6 +30,8 @@ type Job = {
   live: boolean;
   lines: BestBookLine[];
   removed: string[];
+  prices?: BestBookPrice[];
+  removedPrices?: Pick<BestBookPrice, 'line' | 'book' | 'side'>[];
   complete: boolean;
   bytes: number;
 };
@@ -66,6 +68,8 @@ export async function collectBestBookStream(durationMs = 235000) {
     messages: 0,
     heartbeats: 0,
     failed: 0,
+    peakQueuedBytes: 0,
+    peakQueuedFrames: 0,
   };
   try {
     const [events, books, leagues, markets] = await Promise.all([
@@ -113,27 +117,68 @@ export async function collectBestBookStream(durationMs = 235000) {
         if (index < 0) break;
         const job = jobs.splice(index, 1)[0];
         queuedBytes -= job.bytes;
+        const batch = [job];
+        let batchBytes = job.bytes;
+        if (job.prices) {
+          // Skip other events, but never pass a full-line change for this event.
+          for (let i = 0; i < jobs.length && batch.length < 256; ) {
+            const next = jobs[i];
+            if (next.event.id !== job.event.id) {
+              i++;
+              continue;
+            }
+            if (!next.prices || batchBytes + next.bytes > 1000000) break;
+            jobs.splice(i, 1);
+            queuedBytes -= next.bytes;
+            batchBytes += next.bytes;
+            batch.push(next);
+          }
+        }
         active++;
         running.add(job.event.id);
         void track(
           (async () => {
+            const fresh = job.live && Date.now() - Date.parse(job.at) < 15000;
             const result = await admin
-              .rpc('record_bestbook_frame', {
-                p_owner: owner,
-                p_event: job.event,
-                p_seq: job.seq,
-                p_received_at: job.at,
-                p_live: job.live,
-                p_lines: job.lines,
-                p_removed: job.removed,
-                p_complete: job.complete,
-              })
+              .rpc(
+                job.prices
+                  ? 'record_bestbook_price_batch'
+                  : 'record_bestbook_frame',
+                job.prices
+                  ? {
+                      p_owner: owner,
+                      p_frames: batch.map((frame) => ({
+                        event: frame.event,
+                        seq: frame.seq,
+                        at: frame.at,
+                        live:
+                          frame.live &&
+                          Date.now() - Date.parse(frame.at) < 15000,
+                        prices: frame.prices,
+                        removedPrices: frame.removedPrices,
+                      })),
+                    }
+                  : {
+                      p_owner: owner,
+                      p_event: job.event,
+                      p_seq: job.seq,
+                      p_received_at: job.at,
+                      p_live: fresh,
+                      p_lines: job.lines,
+                      p_removed: job.removed,
+                      p_complete: job.complete,
+                    },
+              )
               .abortSignal(AbortSignal.timeout(20000));
             if (result.error) {
-              console.error('[bestbook-stream]',{stage:'frame-write',code:result.error.code,event:job.event.id});
+              console.error('[bestbook-stream]', {
+                stage: 'frame-write',
+                code: result.error.code,
+                event: job.event.id,
+              });
               throw new Error('BestBook frame persistence failed');
             }
-            report.frames++;
+            report.frames += batch.length;
             report.changed += Number(result.data?.changed ?? 0);
             report.removed += Number(result.data?.removed ?? 0);
           })()
@@ -151,6 +196,15 @@ export async function collectBestBookStream(durationMs = 235000) {
         );
       }
     };
+    const queue = (job: Job) => {
+      if (jobs.length >= 12000 || queuedBytes + job.bytes > 512 * 1024 * 1024)
+        throw new Error('BestBook stream backlog exceeded');
+      jobs.push(job);
+      queuedBytes += job.bytes;
+      report.peakQueuedBytes = Math.max(report.peakQueuedBytes, queuedBytes);
+      report.peakQueuedFrames = Math.max(report.peakQueuedFrames, jobs.length);
+      pump();
+    };
     const enqueue = (
       event: BestBookEvent,
       ids: string[],
@@ -163,14 +217,9 @@ export async function collectBestBookStream(durationMs = 235000) {
       const removed = complete ? [] : ids.filter((id) => !lines.has(id));
       if (!complete && !current.length && !removed.length) return;
       const bytes = Buffer.byteLength(JSON.stringify(current));
-      if (
-        current.length > 15000 ||
-        bytes > 25000000 ||
-        jobs.length > 4000 ||
-        queuedBytes + bytes > 192 * 1024 * 1024
-      )
+      if (current.length > 15000 || bytes > 25000000)
         throw new Error('BestBook stream backlog exceeded');
-      jobs.push({
+      queue({
         event,
         seq: latestSeq,
         at,
@@ -180,8 +229,6 @@ export async function collectBestBookStream(durationMs = 235000) {
         complete,
         bytes,
       });
-      queuedBytes += bytes;
-      pump();
     };
     const apply = (message: Message, at: string) => {
       const dirty = applyBestBookUpdate(lines, message),
@@ -192,14 +239,50 @@ export async function collectBestBookStream(durationMs = 235000) {
         const event = lines.get(id)?.event ?? lineEvents.get(id);
         if (event) byEvent.set(event, [...(byEvent.get(event) ?? []), id]);
       }
+      const fullIds = new Set([
+        ...(message.removed ?? []),
+        ...(message.lines ?? []).map((line) => line.id),
+      ]);
       for (const [id, ids] of byEvent) {
         const event = eventMap.get(id);
-        if (event) enqueue(event, ids, false, at);
+        if (!event) continue;
+        enqueue(
+          event,
+          ids.filter((line) => fullIds.has(line)),
+          false,
+          at,
+        );
+        const priceIds = new Set(ids.filter((line) => !fullIds.has(line)));
+        const prices = (message.prices ?? []).filter((price) =>
+          priceIds.has(price.line),
+        );
+        const removedPrices = (message.removed_prices ?? []).filter((price) =>
+          priceIds.has(price.line),
+        );
+        if (prices.length || removedPrices.length)
+          queue({
+            event,
+            seq: latestSeq,
+            at,
+            live: feedLive,
+            lines: [],
+            removed: [],
+            complete: false,
+            prices,
+            removedPrices,
+            bytes: Buffer.byteLength(JSON.stringify([prices, removedPrices])),
+          });
       }
     };
     const heartbeat = async (live: boolean) => {
       const result = await admin
-        .rpc('heartbeat_bestbook_stream', { p_owner: owner, p_live: live })
+        .rpc('heartbeat_bestbook_stream', {
+          p_owner: owner,
+          p_live: live,
+          p_pending: [
+            ...new Set([...jobs.map((job) => job.event.id), ...running]),
+          ],
+        })
         .abortSignal(AbortSignal.timeout(10000));
       if (result.error) throw new Error('BestBook liveness persistence failed');
       report.heartbeats++;
@@ -312,7 +395,18 @@ export async function collectBestBookStream(durationMs = 235000) {
               buffer.push(message);
             } else apply(message, at);
           }
-        } catch {
+        } catch (cause) {
+          const reason =
+            cause instanceof Error &&
+            /^(BestBook|Invalid BestBook|Unknown BestBook)/.test(cause.message)
+              ? cause.message
+              : 'Invalid BestBook message';
+          console.error('[bestbook-stream]', {
+            stage: 'message',
+            reason,
+            queuedFrames: jobs.length,
+            queuedBytes,
+          });
           failed = new Error('BestBook stream validation failed');
           socket?.close();
         }
@@ -351,7 +445,10 @@ export async function collectBestBookStream(durationMs = 235000) {
       );
     return report;
   } catch (cause) {
-    console.error('[bestbook-stream]',{stage:'refresh',reason:cause instanceof Error?cause.message:'unknown'});
+    console.error('[bestbook-stream]', {
+      stage: 'refresh',
+      reason: cause instanceof Error ? cause.message : 'unknown',
+    });
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     socket?.terminate();
     await Promise.allSettled([...pending]);
