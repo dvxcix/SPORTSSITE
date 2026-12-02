@@ -1788,7 +1788,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const periodScores = periodScoreCopy(marketStory.gameState)
   return (
     <NflScorerProvider gameId={selectedId} events={marketStory.touchdowns}><div className={`${styles.page} ${view === 'core' ? styles.compactBoard : ''}`} data-nfl-workspace={view}>{view!=='odds-board'&&<h1 className="sr-only">The Sideline · NFL research</h1>}
-      {board.availabilityStale ? <p role="status">Checking current player availability. Rankings and prices are paused until the report is verified. <button type="button" onClick={marketStory.retry}>Retry</button></p> : null}
+      {view!=='odds-board' && board.availabilityStale ? <p role="status">Checking current player availability. Rankings and prices are paused until the report is verified. <button type="button" onClick={marketStory.retry}>Retry</button></p> : null}
       <section className={styles.controlBar}>
         <div className={styles.matchupMini}>
           <TeamLogo team={selected.away} size={28} />

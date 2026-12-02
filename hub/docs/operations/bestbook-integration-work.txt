@@ -417,3 +417,31 @@ XL live recovery proof / native workspace correction (2 December, 20:10 UTC)
   checks and four archive/cron checks pass. TypeScript passes. Scoped lint has
   only the removed now-unused Link import to recheck. Deployment and actual
   native board animation verification are pending at this source checkpoint.
+
+Native production browser proof (2 December, 20:23 UTC)
+- PR130 merged as adc3245b49c7ea5652324ef4d41e6602c07861e2; production
+  dpl_BVN7LbJzEZmN6wFsN9v3SjJuUu8c READY. Scoped lint/TypeScript pass.
+- Real IAB NBA Odds Board:497 live quote nodes, genuine value changes observed
+  automatically without navigation or a click.49 direction-highlighted nodes
+  accumulated during review. Table remained at scrollTop620/scrollLeft40
+  across updates and theme changes. No All Markets links or refresh buttons.
+  Desktop1440 and actual390px Light/Dark checked; no document overflow.
+- Real native NFL Odds Board:184 FanDuel cells and151 Kalshi cells loaded;
+  sportsbook selection, mobile390 and desktop1440 Light/Dark checked. No
+  All Markets links/refresh buttons and no browser errors/warnings observed.
+  No natural price move occurred in the sampled NFL contracts during review.
+  SQL at20:23:26 verifies fresh observations; sampled Blake Corum receiving
+  prices were unchanged since17:17-19:51, so no fake animation was expected.
+- Release restarted the worker normally at20:14:19 with new lease
+  cf14e07f-0539-4586-9acb-1b447198db5f. By20:15:35 all130 offered events
+  were fresh again; by20:19:27 a newly offered event was captured (131 fresh).
+  Database start remains19:46:53; no unplanned restart after XL.
+- Follow-up: hide the parent research table's stale-availability warning only
+  when viewing Odds Board, which already owns its independently verified
+  availability/phase proof. It was misleading above a healthy Odds Board.
+  Core research warning remains.43 NFL context/availability/trust/UI tests pass,
+  including reconnect, queued updates, stale proof, membership and unavailable
+  player separation. No availability gate or price expiry was relaxed.
+- Platform error query found two unrelated /pricing public-preview schedule
+  revalidation errors at20:16; do not claim production globally error-free.
+  Final warning-only rollout and live confirmation remain to record.
