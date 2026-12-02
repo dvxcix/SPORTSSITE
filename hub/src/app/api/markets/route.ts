@@ -293,8 +293,9 @@ export async function GET(request: NextRequest) {
     );
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';
-    const reason =
-      message === 'BestBook prices unavailable'
+    const reason = message.startsWith('BestBook view cache')
+      ? 'view-cache'
+      : message === 'BestBook prices unavailable'
         ? 'quote-read'
         : message === 'BestBook event state unavailable'
           ? 'event-read'

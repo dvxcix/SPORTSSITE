@@ -243,3 +243,25 @@ Live proof and recovery corrections (2 December, 18:25 UTC)
 - Date/league transitions clear the previous request's loading indicator, and
   aborted catalogs cannot overwrite the current scope. Empty slate remains
   refreshable. Nine reader/stream and four theme/width component checks pass.
+
+Database recovery / read-cache isolation (2 December, 18:41 UTC)
+- A second production connection outage interrupted the active capture around
+  18:29 UTC. SQL returned 57P03 (Hot standby mode is disabled); Postgres restarted
+  at 18:30:29 and logged ready at 18:31:34. The collected system logs do not
+  establish whether this was memory, disk, infrastructure or another cause.
+- Paused only BestBook, verified by operator-paused cron receipts at 18:32:50
+  and 18:33:50. Containment release: main 5cd8e769 / dpl_9oxAk7VKL6o56JSNPSymKENYAj2h.
+  Existing collectors, migrations, member data and history were not reset.
+- Current database size observed 63.4 GB; BestBook history 3.21 GB, current
+  prices 1.06 GB, line metadata/history 0.56 GB. Shared source cache is 0.93 GB.
+  No whole-table history aggregation will be used for further live proof.
+- Removed repeated large BestBook quote-view copies from Postgres source cache.
+  Regional Runtime Cache holds gzip chunks below the 2 MB item limit and an
+  immutable manifest. A tiny SQL receipt retains the existing distributed lease;
+  bounded process memory coalesces local reads. Cache eviction/failure does not
+  return partial/stale quotes or fan out unleased direct database reads.
+- Added official @vercel/functions 3.12.0. Seven cache/reader tests verify chunk
+  reconstruction across instances, small SQL receipts, local coalescing, missing
+  parts, expiry and offline-cache fail-closed behavior. Historical records and
+  quote freshness/cutoff guards remain authoritative in SQL/server validation.
+- Collector stays paused until this read-path change is live and verified.
