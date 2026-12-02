@@ -9,6 +9,8 @@ const bridge = {
   remote: new Map<string, unknown>(),
   receipts: [] as unknown[],
   failed: false,
+  receiptDelayMs: 0,
+  advance: (ms: number) => { void ms; },
 };
 (
   globalThis as typeof globalThis & { bestbookCacheFixture: typeof bridge }
@@ -16,7 +18,7 @@ const bridge = {
 const stubs: Record<string, string> = {
   'server-only': '',
   '@vercel/functions': `export const getCache=()=>({get:async k=>{const f=globalThis.bestbookCacheFixture;if(f.failed)throw Error('cache offline');return f.remote.get(k)??null},set:async(k,v)=>{if(Buffer.byteLength(JSON.stringify(v))>2*1024*1024)throw Error('cache item too large');globalThis.bestbookCacheFixture.remote.set(k,v)},delete:async k=>{globalThis.bestbookCacheFixture.remote.delete(k)}})`,
-  './nbaSharedCache': `export const nbaSharedCache=async(k,t,s,load)=>{const value=await load();globalThis.bestbookCacheFixture.receipts.push(value);if(Buffer.byteLength(JSON.stringify(value))>1024)throw Error('quote payload reached Postgres cache');return{value}}`,
+  './nbaSharedCache': `export const nbaSharedCache=async(k,t,s,load)=>{const value=await load();const f=globalThis.bestbookCacheFixture;f.receipts.push(value);if(Buffer.byteLength(JSON.stringify(value))>1024)throw Error('quote payload reached Postgres cache');const expires=Date.now()+t*1000;f.advance(f.receiptDelayMs);if(expires<=Date.now())throw Error('NBA shared refresh missing');return{value}}`,
 };
 const bundle = await build({
   stdin: {
@@ -117,6 +119,37 @@ test('regional quote cache chunks large payloads, shares readers and keeps only 
     );
   } finally {
     bridge.failed = false;
+    if (old == null) delete process.env.VERCEL;
+    else process.env.VERCEL = old;
+  }
+});
+
+test('a slow SQL receipt round trip does not expire a fresh quote view during commit', async () => {
+  const old = process.env.VERCEL,
+    realNow = Date.now;
+  let clock = realNow(),
+    loads = 0;
+  Date.now = () => clock;
+  bridge.advance = (ms) => {
+    clock += ms;
+  };
+  bridge.receiptDelayMs = 1200;
+  bridge.remote.clear();
+  process.env.VERCEL = '1';
+  try {
+    const cache = instance();
+    const load = async () => ({ revision: ++loads, observedAt: clock });
+    assert.equal((await cache('slow-receipt', 5, load)).value.revision, 1);
+    clock += 5000;
+    assert.equal(
+      (await cache('slow-receipt', 5, load)).value.revision,
+      2,
+      'receipt timing cannot extend the quote view lifetime',
+    );
+  } finally {
+    Date.now = realNow;
+    bridge.receiptDelayMs = 0;
+    bridge.advance = () => {};
     if (old == null) delete process.env.VERCEL;
     else process.env.VERCEL = old;
   }

@@ -282,3 +282,22 @@ Snapshot outcome key repair (2 December, 18:58 UTC)
   opening observations, followed by 8192 economic revisions. Scoped lint passes.
 - Scheduled receiver completion/handoff and populated regional-cache browser
   verification remain pending at this source checkpoint.
+
+Startup request and refresh-receipt correction (2 December, 19:08 UTC)
+- The 18:48:50 receiver completed at 19:01:46: 130 events, 146153 stored frames,
+  862354 economic revisions, 61378 removals, 51 heartbeats, zero failed writes.
+  Its lease released and a different owner began at 19:01:50. That cold restart
+  hit the 20s client request deadline, while SQL timing peaked at 17.8s; it is
+  not recorded as a successful continuous handoff. The 19:02:50 retry is active.
+- Single full snapshots now call their atomic recorder directly, removing the
+  outer event-batch JSON copy. Only their client upload/request budget is 40s;
+  thin batches stay 20s and the SQL execution limit stays 18s. Bounded failure
+  diagnostics include bytes, duration and snapshot class, without raw payloads.
+- Fixed a separate cache coordination race: a 1s SQL refresh receipt could expire
+  before its post-commit read. Its TTL now ends before the actual 5s quote view;
+  the view lifetime, original timestamps and 45s source guard are unchanged.
+  A simulated 1.2s commit/read regression reproduces the old failure and passes.
+- Native NFL additional-source failures now log allowlisted private categories
+  instead of silently disappearing. Existing independently sourced data remains.
+- All 37 integration checks, scoped lint and TypeScript pass. Production source
+  remains Git-backed. Final cold-restart and native drawer proof is pending.

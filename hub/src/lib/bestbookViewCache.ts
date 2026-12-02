@@ -110,7 +110,9 @@ export async function bestbookViewCache<T>(
     }
     const receipt = await nbaSharedCache<{ manifest: Manifest }>(
       'bestbook-view-receipt:v1:' + hash,
-      1,
+      // A one-second SQL receipt can expire during its own commit/read trip.
+      // Leave a margin before the payload's expiry, without extending the view.
+      Math.max(1, Math.min(20, ttl - 1)),
       0,
       async () => {
         const value = await load(),

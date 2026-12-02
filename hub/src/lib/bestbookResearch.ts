@@ -135,7 +135,28 @@ export async function withBestBookNfl(
       cutoff,
     },
     { book: scope.book === 'all' ? undefined : scope.book },
-  );
+  ).catch((cause) => {
+    const reason =
+      cause instanceof Error &&
+      [
+        'BestBook view cache expired',
+        'BestBook view cache unavailable',
+        'BestBook view cache size exceeded',
+        'BestBook prices unavailable',
+        'BestBook event state unavailable',
+        'NBA shared cache refresh unavailable',
+        'NBA shared cache unavailable',
+        'NBA shared refresh unavailable',
+        'NBA shared refresh could not commit',
+        'NBA shared refresh missing',
+        'NBA source temporarily unavailable; retry shortly',
+        'NBA research is warming; retry shortly',
+      ].includes(cause.message)
+        ? cause.message
+        : 'Additional quote view unavailable';
+    console.warn('[bestbook-research]', { league: 'nfl', reason });
+    return null;
+  });
   if (!view)
     return {
       ...base,
