@@ -79,3 +79,17 @@ matter; exchange freshness uses book_ts because since is only approximate.
   against origin/main using original source read-through: missing mocked tracking,
   StoreKit, native account and market-metric imports. New integration fixtures were
   added explicitly; no business assertion or existing failure was hidden.
+
+Live release: PR113 merged as 33da1650f8594360256a51fb3d69ced4f9f1cd95.
+Production dpl_r4Nwr7CcjmBYHTKtXhwQzudQmtqf READY; all site aliases point here.
+Live assets return 200; guests are redirected from Markets and receive 401 from
+NBA/NFL markets APIs and the capture route. No credentials appeared in responses.
+Live startup exposed the service role's inherited 8s statement limit and provider
+counters arriving out of numeric order across subscriptions. Applied only reviewed
+20261202161801_bestbook_frame_receipt_order: separate actual frame receipt clock,
+retain raw provider sequence, and a function-only 18s timeout. Ownership, source
+identity, cutoff/history, size/time bounds and service-only access are unchanged.
+Receipt ordering and lower source sequence with newer real observations are tested.
+Receiver budget is 235s so normal cloud handoffs align with the next minute check.
+Private diagnostic errors include bounded stage/code fields; no raw tokens/payloads.
+Fresh all-league verification is still in progress after this repair.

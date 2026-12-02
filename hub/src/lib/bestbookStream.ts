@@ -36,7 +36,7 @@ type Job = {
 
 /** A single server-side subscription is shared by every member. Function
  * rotations retain the original source times and resume through fresh snapshots. */
-export async function collectBestBookStream(durationMs = 270000) {
+export async function collectBestBookStream(durationMs = 235000) {
   if (!process.env.BESTBOOK_API_KEY)
     return { configured: false, skipped: true };
   const began = Date.now(),
@@ -106,7 +106,7 @@ export async function collectBestBookStream(durationMs = 270000) {
       lastMessage = Date.now(),
       lastHeartbeat = 0;
     let wake: (() => void) | undefined;
-    const deadline = began + Math.min(Math.max(durationMs, 1000), 270000);
+    const deadline = began + Math.min(Math.max(durationMs, 1000), 235000);
     const pump = () => {
       while (active < 4 && !failed) {
         const index = jobs.findIndex((job) => !running.has(job.event.id));
@@ -129,8 +129,10 @@ export async function collectBestBookStream(durationMs = 270000) {
                 p_complete: job.complete,
               })
               .abortSignal(AbortSignal.timeout(20000));
-            if (result.error)
+            if (result.error) {
+              console.error('[bestbook-stream]',{stage:'frame-write',code:result.error.code,event:job.event.id});
               throw new Error('BestBook frame persistence failed');
+            }
             report.frames++;
             report.changed += Number(result.data?.changed ?? 0);
             report.removed += Number(result.data?.removed ?? 0);
@@ -348,7 +350,8 @@ export async function collectBestBookStream(durationMs = 270000) {
         new Error('BestBook stream did not finish storing its observations')
       );
     return report;
-  } catch {
+  } catch (cause) {
+    console.error('[bestbook-stream]',{stage:'refresh',reason:cause instanceof Error?cause.message:'unknown'});
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     socket?.terminate();
     await Promise.allSettled([...pending]);
