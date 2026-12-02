@@ -309,6 +309,10 @@ Native price layer avoids NBA's heavy 60-second research cache. Changed odds
 highlight in place; no refresh CTA, page reset or added provider request.
 Automated: 60 integration/native/supplemental, 135 production and four archive
 checks pass, TypeScript passes. Actual 390px Light/Dark Court openings verified.
-Final native update animation and deployment checks pending at this checkpoint.
+Native NBA auto-update/49 price-change highlights observed live with preserved
+scroll. Native NFL FanDuel/Kalshi tested; sampled NFL contracts did not move.
+Both boards:desktop1440/mobile390, Light/Dark, no document overflow or refresh
+CTA.43 additional NFL availability/trust/UI checks pass. PR130 deployed READY.
+Warning-only follow-up preserves the Odds Board independent availability gate.
 This task does not newly certify unrelated pages or a physical phone.
 See docs/operations/bestbook-integration-work.txt for exact evidence and limits.

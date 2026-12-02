@@ -50,3 +50,16 @@ retain existing native Court/Sideline/Odds Board integration and durable intake.
 A native NBA streamed quote layer bypasses the expensive60s research cache.
 Shared quote animation reacts to genuine in-place value changes.60+135+4 checks
 pass, TypeScript passes; final native browser proof and Git release pending.
+
+20:23 UTC native release proof
+Canonical main adc3245b (PR130), live dpl_BVN7LbJzEZmN6wFsN9v3SjJuUu8c.
+Native NBA497 quote nodes updated automatically;49 genuine direction highlights,
+scroll preserved. Native NFL FD184/Kalshi151 cells, no source price movement
+in sampled NFL contracts; fresh observations confirmed. Actual desktop1440 and
+mobile390, Light/Dark checked. Extra All Markets page and links are removed.
+60 focused +43 NFL flow +135 production +4 archive checks, types/lint pass.
+XL remains active. New normal-deploy daemon lease cf14e07f... at20:14,
+all130 fresh by20:15,131 fresh by20:19; Postgres unchanged19:46:53.
+Branch codex/bestbook-native-release-proof scopes a misleading parent stale
+research warning away from independently verified Odds Board. Final deploy
+and exact live warning-removal confirmation remain; do not relax its own gate.
