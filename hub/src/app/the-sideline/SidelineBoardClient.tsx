@@ -1,4 +1,5 @@
 'use client'
+import { LiveOdds } from '@/components/research/LiveOdds'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { publicWorkspaceFetch as fetch, publicWorkspaceHref, currentPublicWorkspace, publicWorkspaceAccessOr } from '@/lib/publicWorkspaceClient'
@@ -454,7 +455,7 @@ function BestMarketCell({ player, propType }: { player: PlayerRow; propType: str
   return (
     <span className={styles.bestMarketValue}>
       <BookLogo vendor={best.offer.vendor} size={15} />
-      <b>{oddsLabel(best.current)}</b>
+      <b><LiveOdds value={best.current} identity={[best.offer.vendor,market.key].join(':')}/></b>
       <small>{opening == null ? 'OPEN -' : `OPEN ${oddsLabel(opening)}`}</small>
       {moved ? <em className={moved < 0 ? styles.moveUp : styles.moveDown}>{moved < 0 ? <ChevronDown size={9} /> : <ChevronUp size={9} />}</em> : null}
     </span>
@@ -547,7 +548,7 @@ function MarketCell({ player, marketKey, vendor, saved, onToggleSaved }: { playe
     <span className={styles.marketValue}>
       <b>
         {market.line != null && !['anytime_td', 'first_td', 'last_td'].includes(market.propType) ? <i>{market.line}</i> : null}
-        {oddsLabel(current)}
+        <LiveOdds value={current} identity={[player.id,marketKey,vendor,offer.line].join(':')}/>
         {moved !== 0 ? <em className={moved < 0 ? styles.moveUp : styles.moveDown}>{moved < 0 ? <ChevronDown size={9} /> : <ChevronUp size={9} />}</em> : null}
       </b>
       <small>{opening != null ? `OPEN ${oddsLabel(opening)}` : 'OPEN -'}</small>
@@ -905,7 +906,7 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
                 <BookLogo vendor={best.offer.vendor} size={15} />
                 <b>
                   {target.line != null ? <i>{target.line}</i> : null}
-                  {oddsLabel(best.current)}
+                  <LiveOdds value={best.current} identity={[best.offer.vendor,target.key].join(':')}/>
                 </b>
                 <small>{opening == null ? 'OPEN -' : `OPEN ${oddsLabel(opening)}`}</small>
               </span>
@@ -1003,7 +1004,7 @@ function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedC
         <span className={styles.signalContext}>{contextLabel}</span>
         <span className={styles.signalMetrics}>
           <b>{kind === 'score' ? <>{item.index}<small>/100</small></> : <>MM {item.mm! > 0 ? '+' : ''}{item.mm}</>}</b>
-          {offer ? <span className={styles.signalQuote}><BookLogo vendor={offer.offer.vendor} size={17} /><span>{quoteLine && <small>{quoteLine} </small>}<strong>{oddsLabel(offer.odds)}</strong></span></span> : <small>Price unavailable</small>}
+          {offer ? <span className={styles.signalQuote}><BookLogo vendor={offer.offer.vendor} size={17} /><span>{quoteLine && <small>{quoteLine} </small>}<strong><LiveOdds value={offer.odds} identity={[item.id,offer.offer.vendor,item.contextProp].join(':')}/></strong></span></span> : <small>Price unavailable</small>}
         </span>
       </button>
     )
@@ -1812,7 +1813,6 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         <button type="button" className={styles.slateEdgeButton} onClick={() => setSlateEdgeOpen(true)}>
           <Crosshair size={15} /> Slate Edge
         </button>
-        <Link href={'/markets?'+new URLSearchParams({league:'nfl',date:selected.gameday,match:selected.away.abbr+'@'+selected.home.abbr})} className={styles.slateEdgeButton}><BookLogo vendor={activeBook} size={17}/>All markets</Link>
         <NflTouchdownTracker
           events={marketStory.touchdowns}
           onJumpToGame={(gameId) => router.push(publicWorkspaceHref(`/the-sideline?date=${selected.gameday}&game=${encodeURIComponent(gameId)}`))}

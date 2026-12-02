@@ -96,6 +96,19 @@ test('odds invalidation shares one channel, coalesces bursts, ignores hidden/off
     await fire();
     assert.equal(a, 1);
     assert.equal(b, 1);
+    assert.equal(
+      timers.size,
+      2,
+      'one trailing read crosses the shared cache TTL',
+    );
+    await fire();
+    assert.equal(a, 2);
+    assert.equal(b, 2);
+    assert.equal(
+      timers.size,
+      0,
+      'no refresh loop without another source update',
+    );
     document.visibilityState = 'hidden';
     fixture.handler!();
     assert.equal(timers.size, 0);
@@ -108,8 +121,8 @@ test('odds invalidation shares one channel, coalesces bursts, ignores hidden/off
     assert.equal(fixture.closed, 0);
     fixture.handler!();
     await fire();
-    assert.equal(a, 1);
-    assert.equal(b, 2);
+    assert.equal(a, 2);
+    assert.equal(b, 3);
     fixture.handler!();
     stopB();
     assert.equal(fixture.closed, 1);

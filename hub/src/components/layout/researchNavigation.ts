@@ -57,7 +57,6 @@ export function researchToolHref(href: string, path: string, search: { get(key: 
 
 export function researchToolActive(href: string, path: string, search: { get(key: string): string | null }) {
   const [target, query] = href.split('?')
-  if(target==='/markets')return path===target&&(search.get('league')??'nba')===(new URLSearchParams(query).get('league')??'nba')
   if (target === '/the-sideline') {
     const requested = new URLSearchParams(query)
     const mode = search.get('mode') ?? ''

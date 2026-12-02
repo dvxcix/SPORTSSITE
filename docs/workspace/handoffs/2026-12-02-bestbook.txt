@@ -37,3 +37,16 @@ Containment scaling override is iad1=0. Preserve it through subsequent builds.
 Clear only that override after approval, a healthy database and live preflight.
 61 combined tests, 135 production source checks and four freeze checks passed.
 Native NBA opening display and sustained daemon proof remain unfinished.
+
+20:10 UTC approved recovery / native scope correction
+Owner approved and applied XL16GB/4vCPU, $0.2877/hour. Planned restart completed
+19:46:53 UTC. BESTBOOK_STREAM_PAUSED=false; scaling override cleared; 1/1 daemon.
+Same lease c7032b7f-dc8b-4b08-a57e-b7f3015d6bdd from 19:49 through20:10,
+all130 offered events fresh, no further DB restart. Current branch:
+codex/bestbook-xl-verification, from canonical81468ba1. Prior containment notes
+are historical; do not restore paused/zero configuration without a real incident.
+Owner explicitly rejected the extra All markets page. Remove it and links,
+retain existing native Court/Sideline/Odds Board integration and durable intake.
+A native NBA streamed quote layer bypasses the expensive60s research cache.
+Shared quote animation reacts to genuine in-place value changes.60+135+4 checks
+pass, TypeScript passes; final native browser proof and Git release pending.

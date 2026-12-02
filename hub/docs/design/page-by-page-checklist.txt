@@ -299,17 +299,16 @@ Published as 375e1532; all nine live drawer sections and shared table sorting ch
 Published guided creator Discord setup, 24 November 2026: source 20cb79f7 / dpl_A8gDqQn1nGaTJAnS19VPzuJEtBSX READY on www.slipsurge.com. Reviewed Whop's official flow; Set up, Member preview and Access rules now guide creators through account authorization, scoped installation, checked roles and saved membership delivery. Automatic cancellable server checks, one-shot installation return, bot permission recovery, honest saved-vs-unsaved preview and real owned-product context added. 84 focused tests, 141 smoke/access checks, lint and TypeScript pass. Eighteen private and twelve live layout/theme checks passed, including 320px private and 390px live; no observed overflow or console errors. Live protected endpoints remain 401 and runtime error query returned no records. No production server/role changes, migration or secret changes for QA. Prior external-consent verification limits and existing tools remain intact. See creator-discord-guided-2026-11-24.txt.
 Published creator Discord provider branding, 24 November 2026: b5ed4808 plus shared-mark correction 54fbbf57 / dpl_7WE6E2AjYQ6HSTvtr9TeBrhWBosD READY on www.slipsurge.com. Shared existing Discord logo/colors across Connected Accounts, creator setup, member preview and member claim. Added verified account identity, server imagery/fallback, readable role tags and branded connection actions within the existing guided views. Whop access and settings now share a theme-readable provider mark. 225/225 focused checks, scoped lint and TypeScript pass. Eighteen private layout checks (1440/390/320px, Light/Dark) and twelve live creator checks (1440/390px, Light/Dark) passed without document overflow. Final shared marks visually checked live at 1280/390px, Light/Dark; final creator reload and both pages' console checks passed. Existing authorization/membership rules preserved; no real server or role changes were made for QA. Checklist evidence and consent limits: creator-discord-brand-2026-11-24.txt and associated layout receipts.
 
-2026-12-02 BestBook integration
-Implemented: shared additional-source capture/history; common book choices and
-logos in onboarding, profiles, preferences, research, matrices and pick posting;
-full supported NBA/NFL player ladders on demand; All markets with dates, exact
-periods, quote clocks, fee/liquidity fields and history for all five offered leagues.
-Automated: 61 combined integration/supplemental checks, four NBA archive/cron checks,
-and 135 production source checks pass. TypeScript and scoped ESLint pass.
-ChatGPT IAB review: All markets controls and populated NBA quote/history views
-at desktop/mobile sizes in Light/Dark; Kalshi fee/liquidity display on mobile;
-NFL KC/LAR markets, native Sideline and Mahomes Matchup/Sportsbooks drawer.
-Quote-source recovery and rotation verification remain in progress after two
-database connection outages. Do not treat the whole-site checklist as newly
-certified by this task. Exact evidence, releases and limits are recorded in
-docs/operations/bestbook-integration-work.txt.
+2026-12-02 BestBook integration / native research workspaces
+Implemented: continuous shared capture/history, all shared book choices/logos,
+existing NBA/NFL board and player-ladder integration. Owner rejected a separate
+All markets product; it is removed and old links return to Court/Sideline.
+XL upgrade approved/applied. Same daemon lease and database start sustained
+past 20 minutes with all 130 offered events fresh; retired events stay blocked.
+Native price layer avoids NBA's heavy 60-second research cache. Changed odds
+highlight in place; no refresh CTA, page reset or added provider request.
+Automated: 60 integration/native/supplemental, 135 production and four archive
+checks pass, TypeScript passes. Actual 390px Light/Dark Court openings verified.
+Final native update animation and deployment checks pending at this checkpoint.
+This task does not newly certify unrelated pages or a physical phone.
+See docs/operations/bestbook-integration-work.txt for exact evidence and limits.
