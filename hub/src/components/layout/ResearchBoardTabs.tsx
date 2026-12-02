@@ -1,45 +1,34 @@
 'use client'
 
-import * as Menu from '@radix-ui/react-dropdown-menu'
-import { Check, ChevronDown, LayoutGrid } from 'lucide-react'
+import { useState } from 'react'
+import { Check, ChevronDown, LayoutGrid, Search, X } from 'lucide-react'
+import { ModalSurface } from '@/components/ui/ModalSurface'
 import { researchToolSections, researchWorkspaceValue } from './researchToolCatalog'
 import styles from './ResearchBoardTabs.module.css'
 
-/** The native app's board rail, shared by both web research workspaces. */
+/** The app's board rail and searchable artwork picker, shared by both sports. */
 export function ResearchBoardTabs({ sport, value, onSelect, disabled = false }: {
-  sport: 'NBA' | 'NFL'
-  value: string
-  onSelect: (workspace: string) => void
-  disabled?: boolean
+  sport: 'NBA' | 'NFL'; value: string; onSelect: (workspace: string) => void; disabled?: boolean
 }) {
-  const sections = researchToolSections(sport === 'NBA' ? 'nba' : 'nfl')
-  const primary = sections[0].items
-  const secondary = sections.slice(1)
-  const selected = secondary.flatMap(section => section.items).find(item => researchWorkspaceValue(item) === value)
-  const SelectedIcon = selected?.icon ?? LayoutGrid
-  return <nav className={styles.tabs} aria-label={`${sport} boards`}>
-    <div className={styles.primary}>
-      {primary.map(item => <button key={item.href} type="button" disabled={disabled}
-        aria-current={researchWorkspaceValue(item) === value ? 'page' : undefined}
-        onClick={() => onSelect(researchWorkspaceValue(item))}>
-        <item.icon size={16} aria-hidden="true" /><span>{item.shortLabel ?? item.label}</span>
-      </button>)}
-    </div>
-    <Menu.Root>
-      <Menu.Trigger asChild><button type="button" className={styles.more} disabled={disabled}
-        aria-current={selected ? 'page' : undefined} aria-label={`${sport} tools: ${selected?.shortLabel ?? 'All tools'}`}>
-        <SelectedIcon size={16} aria-hidden="true" /><span>{selected?.shortLabel ?? 'All tools'}</span><ChevronDown size={14} aria-hidden="true" />
-      </button></Menu.Trigger>
-      <Menu.Portal><Menu.Content className={styles.menu} sideOffset={8} align="end" collisionPadding={12} aria-label={`${sport} research tools`}>
-        {secondary.map(section => <Menu.Group key={section.label} className={styles.group}>
-          <Menu.Label className={styles.groupLabel}>{section.label}</Menu.Label>
-          {section.items.map(item => <Menu.Item key={item.href} className={styles.item} onSelect={() => onSelect(researchWorkspaceValue(item))}
-            aria-current={selected?.href === item.href ? 'page' : undefined}>
-            <item.icon size={16} aria-hidden="true" /><span>{item.shortLabel ?? item.label}</span>
-            {selected?.href === item.href && <Check size={15} aria-hidden="true" />}
-          </Menu.Item>)}
-        </Menu.Group>)}
-      </Menu.Content></Menu.Portal>
-    </Menu.Root>
-  </nav>
+  const [open,setOpen]=useState(false),[query,setQuery]=useState('')
+  const sections=researchToolSections(sport==='NBA'?'nba':'nfl'),primary=sections[0].items
+  const selected=sections.slice(1).flatMap(section=>section.items).find(item=>researchWorkspaceValue(item)===value)
+  const SelectedIcon=selected?.icon??LayoutGrid
+  const groups=new Map<string,typeof primary>()
+  for(const section of sections)groups.set(section.label,[...(groups.get(section.label)??[]),...section.items])
+  const search=query.trim().toLowerCase()
+  const visible=[...groups].map(([label,items])=>({label,items:items.filter(item=>(item.label+' '+(item.shortLabel??'')+' '+label).toLowerCase().includes(search))})).filter(group=>group.items.length)
+  const choose=(next:string)=>{setOpen(false);onSelect(next)}
+  return <>
+    <nav className={styles.tabs} aria-label={sport+' boards'}>
+      <div className={styles.primary}>{primary.map(item=><button key={item.href} type="button" disabled={disabled} aria-current={researchWorkspaceValue(item)===value?'page':undefined} onClick={()=>onSelect(researchWorkspaceValue(item))}><item.icon size={17} aria-hidden="true"/><span>{item.shortLabel??item.label}</span></button>)}</div>
+      <button type="button" className={styles.more} disabled={disabled} aria-current={selected?'page':undefined} aria-haspopup="dialog" aria-expanded={open} aria-label={sport+' tools: '+(selected?.shortLabel??'All tools')} onClick={()=>{setQuery('');setOpen(true)}}><SelectedIcon size={17} aria-hidden="true"/><span>{selected?.shortLabel??'All tools'}</span><ChevronDown size={14} aria-hidden="true"/></button>
+    </nav>
+    <ModalSurface open={open} onClose={()=>setOpen(false)} label={sport+' research tools'} backdropClassName={styles.backdrop} panelClassName={styles.picker}>
+      <header className={styles.pickerHeader}><div><span>{sport==='NBA'?'The Court':'The Sideline'}</span><h2>Research tools</h2></div><button type="button" aria-label={'Close '+sport+' tools'} onClick={()=>setOpen(false)}><X size={20}/></button></header>
+      <label className={styles.search}><Search size={17} aria-hidden="true"/><input type="search" aria-label={'Find an '+sport+' tool'} placeholder="Find a tool" value={query} onChange={event=>setQuery(event.target.value)}/>{query&&<button type="button" aria-label="Clear tool search" onClick={()=>setQuery('')}><X size={16}/></button>}</label>
+      <div className={styles.toolGroups}>{visible.map(group=><section key={group.label} aria-label={group.label}><h3>{group.label}</h3><div>{group.items.map(item=><button type="button" key={item.href} className={styles.tool} aria-current={researchWorkspaceValue(item)===value?'page':undefined} onClick={()=>choose(researchWorkspaceValue(item))}><span className={styles.toolIcon}><item.icon size={20} aria-hidden="true"/></span><span>{item.shortLabel??item.label}</span>{researchWorkspaceValue(item)===value&&<Check size={16} aria-hidden="true"/>}</button>)}</div></section>)}</div>
+      {!visible.length&&<p className={styles.empty} role="status">No matching tools. Try another name.</p>}
+    </ModalSurface>
+  </>
 }

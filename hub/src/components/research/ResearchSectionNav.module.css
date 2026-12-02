@@ -5,4 +5,13 @@
 .root .rail button:hover{background:var(--surface-2)}
 .root button:focus-visible,.root select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mobile{display:none}
+.root[data-presentation=rail] .rail{display:flex;position:relative;gap:5px;border:0;border-radius:17px;padding:4px;background:var(--surface-2);scrollbar-width:none;scroll-padding-inline:4px}
+.root[data-presentation=rail] .rail::-webkit-scrollbar{display:none}
+.root[data-presentation=rail] .rail button{border-radius:13px;min-height:44px;padding:9px 12px;gap:7px;color:var(--text-2);transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .12s ease}
+.root[data-presentation=rail] .rail button svg{width:17px;height:17px;flex-shrink:0}
+.root[data-presentation=rail] .rail button[aria-pressed=true]{color:var(--accent);border-color:var(--selected-border);background:var(--selected-bg)}
+.root[data-presentation=rail] .rail button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.root[data-presentation=rail] .rail button{transition:none;transform:none}}
 @media(max-width:767px){.root .rail{display:none}.mobile{display:block}.root .mobile select{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--control-border);border-radius:8px;background:var(--input-bg);color:var(--text-1);font-size:16px;text-transform:none}}
+
+.root .rail{position:relative}

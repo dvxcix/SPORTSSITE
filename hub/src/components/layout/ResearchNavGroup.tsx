@@ -1,15 +1,16 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useId, useState, type ReactNode } from 'react'
+import { ChevronDown, Layers3, ChartNoAxesCombined, Crosshair, TrendingUp } from 'lucide-react'
 import type { ResearchToolGroup } from './researchToolCatalog'
 export { researchToolGroup, type ResearchToolGroup } from './researchToolCatalog'
 
 export function ResearchNavGroup({ label, active, children }: { label: ResearchToolGroup; active: boolean; children: ReactNode }) {
+  const id=useId(), Icon=({Boards:Layers3,Markets:ChartNoAxesCombined,Matchups:Crosshair,Trends:TrendingUp})[label]
   const [state, setState] = useState({ active, open: active })
   if (state.active !== active) setState({ active, open: active })
-  return <section className="ss-research-nav-group">
-    <button type="button" aria-expanded={state.open} onClick={() => setState(value => ({ ...value, open: !value.open }))}><span>{label}</span><ChevronDown size={13} aria-hidden="true"/></button>
-    <div hidden={!state.open}>{children}</div>
+  return <section className="ss-research-nav-group" data-active={active||undefined}>
+    <button type="button" aria-expanded={state.open} aria-controls={id} onClick={() => setState(value => ({ ...value, open: !value.open }))}><span><Icon size={16} aria-hidden="true"/>{label}</span><ChevronDown size={13} aria-hidden="true"/></button>
+    <div id={id} hidden={!state.open}>{children}</div>
   </section>
 }

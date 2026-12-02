@@ -22,6 +22,8 @@ import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Column
 import { BookLogo, bookName, normalizeVendor } from '@/components/BookLogo'
 import { nflPrimaryMarket } from '@/lib/nflPrimaryMarket'
 import { ModalSurface } from '@/components/ui/ModalSurface'
+import { ResearchPlayerIdentity } from '@/components/research/ResearchPlayerIdentity'
+import { Activity, BookOpen } from 'lucide-react'
 import { ResearchSectionNav } from '@/components/research/ResearchSectionNav'
 import { NflPlayerPrices } from './NflPlayerPrices'
 import { NflQuote, type NflQuoteSide } from '@/components/sideline/NflQuote'
@@ -1101,22 +1103,9 @@ function PlayerModal({ player, players, team, lens, board, game, initialWindow, 
   return (
     <ModalSurface open onClose={onClose} label={`${player.name} NFL breakdown`} backdropClassName={styles.modalTheme + ' ' + styles.modalBackdrop} backdropStyle={{ display: 'grid' }} panelClassName={styles.playerModal}>
         <header>
-          <div className={styles.modalPlayer} style={{'--player-primary':team.color} as CSSProperties}>
-            <PlayerAvatar player={player} team={team} rookie={player.rookieSeason===gameSeason} />
-            <div>
-              <small>
-                {team.abbr} · {player.position}
-                {player.jersey!=null ? ` · #${player.jersey}` : ''}
-              </small>
-              <h2>{player.name}</h2>
-              <SidelineFinalLine player={player} result={finalResults} finished={finished} />
-              <div className={styles.playerGameStatus}>
-                <span>{player.statusLabel ?? 'No game designation'}</span>
-                {player.market?.availability?.injury ? <span>{player.market.availability.injury}</span> : null}
-                {player.market?.availability?.updatedAt ? <time dateTime={player.market.availability.updatedAt}>Reported {new Date(player.market.availability.updatedAt).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET</time> : null}
-              </div>
-            </div>
-          </div>
+          <ResearchPlayerIdentity name={player.name} primary={team.color} secondary={team.color2} meta={<>{team.abbr} · {player.position}{player.jersey!=null?' · #'+player.jersey:''}</>} artwork={<PlayerAvatar player={player} team={team} rookie={player.rookieSeason===gameSeason}/>}>
+            <SidelineFinalLine player={player} result={finalResults} finished={finished}/><div className={styles.playerGameStatus}><span>{player.statusLabel??'No game designation'}</span>{player.market?.availability?.injury&&<span>{player.market.availability.injury}</span>}{player.market?.availability?.updatedAt&&<time dateTime={player.market.availability.updatedAt}>Reported {new Date(player.market.availability.updatedAt).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} ET</time>}</div>
+          </ResearchPlayerIdentity>
           <div className={styles.modalHeaderActions}>
             <span className={styles.modalTeam}><TeamLogo team={team} size={22}/><span>{team.name}</span></span>
             <button type="button" disabled={!previousPlayer} onClick={() => previousPlayer && onSelect(previousPlayer)} aria-label="Previous player">
@@ -1131,7 +1120,7 @@ function PlayerModal({ player, players, team, lens, board, game, initialWindow, 
             </button>
           </div>
         </header>
-        <ResearchSectionNav label="NFL player section" value={tab} onChange={changeSection} items={[{value:'matchup',label:'Matchup'},{value:'tracking',label:'NFL Tracking'},{value:'markets',label:'Sportsbooks'}]}/>
+        <ResearchSectionNav presentation="rail" label="NFL player section" value={tab} onChange={changeSection} items={[{value:'matchup',label:'Matchup',icon:<Crosshair/>},{value:'tracking',label:'NFL Tracking',icon:<Activity/>},{value:'markets',label:'Sportsbooks',icon:<BookOpen/>}]}/>
         <div className={styles.modalBody} ref={bodyRef}>
           {tab !== 'markets' && <div className={styles.modalWindows}>
             {WINDOW_OPTIONS.map(option => (

@@ -1394,3 +1394,6 @@
 }
 :global(.ss-site-shell):has(.page[data-nfl-workspace]){overflow-x:clip}
 @media(max-width:767px){.marketValue{grid-template-columns:minmax(max-content,1fr) 44px}.marketSave,.marketSaved{width:44px;height:44px;min-width:44px;min-height:44px}}
+
+.playerModal .modalHeaderActions>button,.modalHeaderActions>a{border-radius:13px;transition:background-color .16s ease,transform .12s ease}.modalHeaderActions>button:active,.modalHeaderActions>a:active{transform:scale(.96)}.playerModal>div[data-presentation=rail]{padding:8px 12px;border-top:0}.playerModal .modalBody{padding-top:16px}.modalHeaderActions>a svg{rotate:none}.playerModal .modalTeam{font-weight:500}.playerModal .playerGameStatus{display:flex;flex-wrap:wrap;gap:3px 8px;line-height:1.4}.playerModal .playerGameStatus>time{flex-basis:100%}
+@media(max-width:640px){.playerModal>div[data-presentation=rail]{padding:7px 10px}}@media(prefers-reduced-motion:reduce){.modalHeaderActions>button,.modalHeaderActions>a{transition:none;transform:none}}
