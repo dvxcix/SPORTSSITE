@@ -476,8 +476,18 @@ export function mergeBestBookNfl(
 ): SidelineOddsBoard {
   const projected = bestbookNflPlayers(view, base.players, book),
     byId = new Map(projected.map((player) => [player.id, player]));
+  const hasQuotes =
+    projected.some((player) =>
+      player.markets.some((market) => market.offers.length),
+    ) || bestbookGameLines(view, 'pregame', book).length > 0;
   return {
     ...base,
+    ...(hasQuotes
+      ? {
+          status: 'ready' as const,
+          source: view.frozen ? ('snapshot' as const) : ('live' as const),
+        }
+      : {}),
     capturedAt:
       [base.capturedAt, view.observedAt]
         .filter((at): at is string => !!at)

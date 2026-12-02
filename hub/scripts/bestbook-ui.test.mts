@@ -192,7 +192,7 @@ for (const [width, theme] of [
         await act(async () => live.click());
         await flush();
         assert.ok(calls.at(-1)?.includes('mode=live'));
-        const leagues = host.querySelector('label select')!;
+        const leagues = host.querySelector<HTMLSelectElement>('label select')!;
         await act(async () => {
           leagues.value = 'nfl';
           leagues.dispatchEvent(new win.Event('change', { bubbles: true }));

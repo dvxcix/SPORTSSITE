@@ -15,6 +15,7 @@ import {
 } from '../src/lib/bestbook';
 import {
   bestbookGameLines,
+  mergeBestBookNfl,
   bestbookNbaProps,
   bestbookNflPlayers,
   type BestBookView,
@@ -349,4 +350,22 @@ test('moneyline is away/home, spread sign follows declared team, and total remai
   assert.equal(books[0].spreadHomeOdds, -115);
   assert.equal(books[0].totalOverOdds, -112);
   assert.equal(books[0].totalUnderOdds, -108);
+});
+
+test('a healthy additional source recovers market readiness without inventing public picks', () => {
+  const frame = view([line({ type: 'moneyline', player: null, line: null })]);
+  const base = {
+    bdlGameId: 1,
+    status: 'unavailable' as const,
+    capturedAt: null,
+    source: 'none' as const,
+    players: [],
+    gameLines: [],
+    picksCapturedAt: null,
+  };
+  const merged = mergeBestBookNfl(base, frame);
+  assert.equal(merged.status, 'ready');
+  assert.equal(merged.source, 'live');
+  assert.equal(merged.gameLines.length, 1);
+  assert.equal(merged.picksCapturedAt, null);
 });

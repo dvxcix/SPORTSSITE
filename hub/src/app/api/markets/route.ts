@@ -177,6 +177,19 @@ export async function GET(request: NextRequest) {
         Date.parse(event.start ?? cutoff),
       ),
       frozen = mode === 'pregame' && Date.now() >= stop;
+    if (mode === 'live' && Date.now() < stop)
+      return NextResponse.json(
+        {
+          event,
+          rows: [],
+          total: 0,
+          available: false,
+          frozen: false,
+          mode,
+          reason: 'Live prices appear after the game starts.',
+        },
+        { headers },
+      );
     if (history) {
       const rawBook = SPORTSBOOKS.find(
         (candidate) => candidate.key === book,
