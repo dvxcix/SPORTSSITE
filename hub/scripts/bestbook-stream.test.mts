@@ -18,7 +18,7 @@ const bridge = {
 ).bestbookFixture = bridge;
 const stubs: Record<string, string> = {
   'server-only': '',
-  './supabase/admin': `export const createAdminClient=()=>({from:()=>({upsert:()=>({abortSignal:async()=>({error:null})})}),rpc:(name,args)=>({abortSignal:async()=>{const fixture=globalThis.bestbookFixture;const db=fixture.db;if(name==='record_bestbook_price_batch'&&fixture.scenario==='burst'){fixture.priceFrames.push(...args.p_frames);return{data:{changed:args.p_frames.length},error:null}}try{let result;if(name==='claim_bestbook_stream'||name==='release_bestbook_stream')result=await db.query('select '+name+'($1) value',[args.p_owner]);else if(name==='heartbeat_bestbook_stream')result=await db.query('select heartbeat_bestbook_stream($1,$2,$3) value',[args.p_owner,args.p_live,JSON.stringify(args.p_pending??[])]);else if(name==='record_bestbook_price_batch')result=await db.query('select record_bestbook_price_batch($1,$2) value',[args.p_owner,JSON.stringify(args.p_frames)]);else result=await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8) value',[args.p_owner,args.p_event,args.p_seq,args.p_received_at,args.p_live,JSON.stringify(args.p_lines),JSON.stringify(args.p_removed),args.p_complete]);return{data:result.rows[0].value,error:null}}catch(cause){console.error(cause);return{data:null,error:{code:'failed'}}}}})})`,
+  './supabase/admin': `export const createAdminClient=()=>({from:()=>({upsert:()=>({abortSignal:async()=>({error:null})})}),rpc:(name,args)=>({abortSignal:async()=>{const fixture=globalThis.bestbookFixture;const db=fixture.db;if(name==='record_bestbook_event_batches'&&fixture.scenario==='burst'){for(const b of args.p_batches){if(b.frames)fixture.priceFrames.push(...b.frames);else await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8)',[args.p_owner,b.event,b.seq,b.at,b.live,JSON.stringify(b.lines),JSON.stringify(b.removed),b.complete])}return{data:{changed:0},error:null}}try{let result;if(name==='claim_bestbook_stream'||name==='release_bestbook_stream')result=await db.query('select '+name+'($1) value',[args.p_owner]);else if(name==='heartbeat_bestbook_stream')result=await db.query('select heartbeat_bestbook_stream($1,$2,$3) value',[args.p_owner,args.p_live,JSON.stringify(args.p_pending??[])]);else if(name==='record_bestbook_event_batches')result=await db.query('select record_bestbook_event_batches($1,$2) value',[args.p_owner,JSON.stringify(args.p_batches)]);else if(name==='record_bestbook_price_batch')result=await db.query('select record_bestbook_price_batch($1,$2) value',[args.p_owner,JSON.stringify(args.p_frames)]);else result=await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8) value',[args.p_owner,args.p_event,args.p_seq,args.p_received_at,args.p_live,JSON.stringify(args.p_lines),JSON.stringify(args.p_removed),args.p_complete]);return{data:result.rows[0].value,error:null}}catch(cause){console.error(cause);return{data:null,error:{code:'failed'}}}}})})`,
   './bestbookServer': `export const events=['nba','nfl','cbb','cfb','nhl'].map(league=>({id:league,league,date:'2026-12-02',start:'2026-12-03T23:00:00Z',away:{id:'AAA',name:'Away'},home:{id:'BBB',name:'Home'}}));export const bestbookEvents=async()=>events;export const bestbookGet=async()=>({})`,
   ws: `import {EventEmitter} from 'node:events';export default class Socket extends EventEmitter{constructor(){super();queueMicrotask(()=>this.emit('open'))}send(raw){const message=JSON.parse(raw);globalThis.bestbookFixture.subscriptions.push(message.id);const line={id:'line-'+message.id,event:message.id,type:'total',period:'full',team:null,player:null,line:200.5,outcomes:[{side:'yes',name:'Over'},{side:'no',name:'Under'}],prices:[{line:'line-'+message.id,book:'fd',side:'yes',american:-110,decimal:1.91,prob:.524,fee:null,size:null,since:Date.now()-1000,book_ts:null}]};queueMicrotask(()=>{this.emit('message',Buffer.from(JSON.stringify({type:'snapshot',sub:message.id,seq:1,live:true,done:true,lines:[line]})));if(message.id==='nhl')setTimeout(()=>{if(globalThis.bestbookFixture.scenario==='burst'){for(let i=0;i<13050;i++)this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:i+2,prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]})));return}if(globalThis.bestbookFixture.scenario==='resync'){this.emit('message',Buffer.from(JSON.stringify({type:'resync',seq:0})));return}this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:2,prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]})));this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:3,removed_prices:[{line:'line-nba',book:'fd',side:'yes'}]})))},25)})}close(){queueMicrotask(()=>this.emit('close'))}terminate(){}}`,
 };
@@ -92,6 +92,18 @@ for (const scenario of ['normal', 'resync', 'burst'])
         await db.exec(
           await readFile(
             'supabase/migrations/20261202163852_bestbook_stream_price_deltas.sql',
+            'utf8',
+          ),
+        );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202165829_bestbook_set_based_price_batches.sql',
+            'utf8',
+          ),
+        );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202170224_bestbook_shared_frame_batches.sql',
             'utf8',
           ),
         );
