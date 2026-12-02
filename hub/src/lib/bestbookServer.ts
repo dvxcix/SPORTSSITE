@@ -141,11 +141,12 @@ export async function readBestBookView(
               ? cutoff
               : start;
       if (!Number.isFinite(stop)) return null;
-      const frozen = mode === 'pregame' && now >= stop;
+      const checkedAt = Date.now();
+      const frozen = mode === 'pregame' && checkedAt >= stop;
       const live =
         event.live &&
-        Date.parse(event.received_at) <= now &&
-        now - Date.parse(event.received_at) <= 45000;
+        Date.parse(event.received_at) <= checkedAt &&
+        checkedAt - Date.parse(event.received_at) <= 45000;
       if (!frozen && !live) return null;
       const result = await admin
         .rpc('read_bestbook_event', {
@@ -156,6 +157,9 @@ export async function readBestBookView(
         })
         .abortSignal(AbortSignal.timeout(15000));
       const lines = result.data?.lines as BestBookStoredLine[] | undefined;
+      // The stream can commit a newer observation while this read is in flight.
+      // Validate its time against read completion, retaining the strict cutoff.
+      const verifiedAt = Date.now();
       if (
         result.error ||
         !Array.isArray(lines) ||
@@ -164,7 +168,7 @@ export async function readBestBookView(
           (row) =>
             !validBestBookLine(row.payload, event.id) ||
             !Number.isFinite(Date.parse(row.observed_at)) ||
-            Date.parse(row.observed_at) > now ||
+            Date.parse(row.observed_at) > verifiedAt ||
             (frozen && Date.parse(row.observed_at) >= stop),
         )
       )

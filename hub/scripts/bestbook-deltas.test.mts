@@ -100,6 +100,7 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
         'utf8',
       ),
     );
+await db.exec(await readFile('supabase/migrations/20261202180012_bestbook_snapshot_key_sets.sql','utf8'));
     await db.exec('set role service_role');
     const frame = (
       seq: number,

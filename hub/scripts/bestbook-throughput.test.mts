@@ -19,7 +19,7 @@ test('normalized current state retains 8,192 economic revisions without rewritin
       '20261202172443_bestbook_normalized_quote_state',
       '20261202172709_bestbook_delta_entrypoint',
       '20261202173654_bestbook_metadata_only_markets',
-      '20261202174441_bestbook_stream_lease_renewal',
+      '20261202174441_bestbook_stream_lease_renewal','20261202180012_bestbook_snapshot_key_sets',
     ])
       await db.exec(
         await readFile('supabase/migrations/' + name + '.sql', 'utf8'),

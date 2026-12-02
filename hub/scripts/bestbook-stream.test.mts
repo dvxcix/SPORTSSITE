@@ -137,6 +137,7 @@ for (const scenario of ['normal', 'resync', 'burst'])
             'utf8',
           ),
         );
+await db.exec(await readFile('supabase/migrations/20261202180012_bestbook_snapshot_key_sets.sql','utf8'));
         if (scenario === 'burst') {
           const receipt = (await target.exports.collectBestBookStream(
             1000,

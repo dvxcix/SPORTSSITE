@@ -189,3 +189,16 @@ Continuous receiver and snapshot correction (2 December, 17:46 UTC)
 - 31 focused tests pass, including bounded lease renewal, indexed API state,
   8,192 economic changes, short-window closure/release and original archives.
   TypeScript and scoped ESLint pass. Live all-slate proof remains required.
+
+Snapshot/read corrections (2 December, 18:04 UTC)
+- Applied only 20261202180012_bestbook_snapshot_key_sets after seven storage,
+  stream and throughput checks passed. Snapshot withdrawal scans materialize
+  incoming keys once; missing lines still withdraw atomically with history.
+- Catalog refreshes replace event metadata objects. Pending price batches now
+  stop at that boundary rather than mixing catalog generations and failing the
+  database's receipt validation. Logs report only allowlisted failure classes.
+- Readers validate source observation times against read completion. A quote
+  committed during a request is valid; true future quotes and post-kickoff
+  pregame leakage remain blocked. Four asynchronous reader regressions pass.
+- Live collector verification is still in progress; no successful all-slate
+  rotation or final completion is claimed by this source release.
