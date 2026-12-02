@@ -146,3 +146,28 @@ Database/network throughput correction (2 December, 17:02 UTC)
 - 30 tests pass, including all 256 intermediate revisions of a full SQL batch,
   actual PostgreSQL-compatible snapshot/delta persistence, openings, withdrawals,
   as-of reconstruction, anonymous denial and a 13,050-observation stream burst.
+
+Indexed quote-state correction and recovery (2 December, 17:29 UTC)
+- The database API returned PGRST002 / 57P03 during full-slate verification.
+  PostgreSQL reports a restart at 17:15:20 UTC. Root cause is not established by
+  the available logs. BestBook capture was explicitly paused; existing sources
+  were not reset/replayed. Database/API recovery was verified independently.
+- Applied 20261202170908_bestbook_group_price_state, then
+  20261202172443_bestbook_normalized_quote_state and
+  20261202172709_bestbook_delta_entrypoint. Current quotes are indexed per
+  event/line/book/side. Delta updates no longer rewrite full market arrays.
+  Current and frozen API shapes remain identical; economic history, withdrawals,
+  original openings and earliest starts remain canonical. Copied 829,328 known
+  current/withdrawn quote slots with their existing times, not new observations.
+- New table is RLS-protected, service-only. Writer work_mem is scoped to 2 MB.
+  Collector concurrency is two, with at most eight games / 4 MB per shared write
+  (an individual bounded full snapshot may be larger). Safe progress counts are
+  logged every 30s, with no payloads/keys/member information.
+- Local PostgreSQL-compatible scale check: 2,000 opening lines / 16,000 outcomes
+  in 792ms; 8,192 economic revisions in 255ms. Actual API reads use the indexed
+  outcomes; opening market arrays are not rewritten by price ticks. Cutover
+  tests verify pre-existing openings and history survive without invented moves.
+- 31 focused checks pass, including single-delta compatibility. TypeScript/lint
+  and the 135 production source checks are retained as scoped evidence.
+- Production capture will resume only with this bounded source deployed, followed
+  by fresh receipts, all-league price/history and rotation verification.
