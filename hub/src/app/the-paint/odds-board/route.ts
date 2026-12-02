@@ -23,6 +23,7 @@ import { nbaBoardCaptureWarnings } from '@/lib/nbaBoardCaptureWarning'
 import { nbaSupplementalQuote } from '@/lib/nbaSupplementalProps'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { publicWorkspaceGames, publicWorkspacePhase } from '@/lib/publicWorkspaceScope'
+import { oddsFormat } from '@/lib/oddsContractFormat'
 
 export const maxDuration = 120
 const phaseKeys=(games:PaintGame[],mode:NbaOddsMode)=>{
@@ -36,6 +37,8 @@ const phaseKeys=(games:PaintGame[],mode:NbaOddsMode)=>{
 export async function GET(request:NextRequest) {
   const gate=await requirePaintAccess();if(gate.error)return gate.error
   const date=request.nextUrl.searchParams.get('date'), market=request.nextUrl.searchParams.get('market'), book=request.nextUrl.searchParams.get('book')??'fanduel'
+  const format=oddsFormat(request.nextUrl.searchParams.get('format'))
+  if(!format)return NextResponse.json({error:'Choose a valid market format'},{status:400})
   if(!date||nbaDate(date)!==date||!PAINT_MARKETS.some(item=>item.key===market)||nbaBinary(market!)||!/^[a-z0-9_]{1,30}$/.test(book))return NextResponse.json({error:'Choose a valid date and market'},{status:400})
   const mode=nbaOddsMode(request.nextUrl.searchParams.get('mode'))
   try {
@@ -94,7 +97,7 @@ export async function GET(request:NextRequest) {
     }
     // A phase crossing while a shared result was loading must not use the old
     // slate key. The next request loads the new boundary, never a live fallback.
-    const streamed = await nbaStreamedOddsBoard(cached.value,games,market!,book,mode)
+    const streamed = await nbaStreamedOddsBoard(cached.value,games,market!,book,mode,format)
     let phaseCheckedAt:number
     if(mode==='pregame'){
       phaseCheckedAt=Date.now();const check=await nbaFullBoardCutoffs(games)

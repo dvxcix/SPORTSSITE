@@ -2,11 +2,12 @@ import type { PaintGame, PaintProp, PaintRoster } from './nbaPaint'
 import { nbaPrice } from './nbaPaint'
 import { impliedProbability } from './nbaMarketMetrics'
 import { nbaValidOdds, type NbaQuoteOpeningRow } from './nbaOddsHistory'
+import type { OddsContract } from './oddsContractFormat'
 
 export type NbaBoardObservation = { odds:number; at:string }
 export type NbaBoardCell = { gameId:number; playerId:number; vendor:string; market:string; line:number; current:NbaBoardObservation; opening:NbaBoardObservation|null; previous:NbaBoardObservation|null }
 export type NbaBoardPlayer = Pick<PaintRoster,'id'|'first_name'|'last_name'|'position'|'team'> & { gameId:number; headshot?:string|null; publicPicks?:number|null; injuryStatus?:string|null }
-export type NbaFullOddsBoard = { date:string; games:PaintGame[]; players:NbaBoardPlayer[]; cells:NbaBoardCell[]; failed:number[]; unavailable:number[]; firstUnavailable?:number[]; captureWarning?:number[]; complete:boolean; stale?:boolean; books?:string[]; selectedBook?:string; phaseCheckedAt?:number }
+export type NbaFullOddsBoard = { date:string; games:PaintGame[]; players:NbaBoardPlayer[]; cells:NbaBoardCell[]; failed:number[]; unavailable:number[]; firstUnavailable?:number[]; captureWarning?:number[]; complete:boolean; stale?:boolean; books?:string[]; selectedBook?:string; phaseCheckedAt?:number; contract?:OddsContract['contract']; side?:OddsContract['side'] }
 /** Preserve sub-millisecond quote order; Date.parse alone truncates it. */
 export function nbaTimestampNanoseconds(value:string):bigint|null {
   const match=/^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}(?::?\d{2})?)$/i.exec(value)
@@ -42,7 +43,7 @@ export function nbaPackFullBoard(board:NbaFullOddsBoard):NbaPackedBoard {
   const identity=(gameId:number,playerId:number)=>{const key=`${gameId}:${playerId}`,found=identityIndex.get(key);if(found!=null)return found;const index=identities.length;identities.push([gameId,playerId]);identityIndex.set(key,index);return index}
   const time=(value:string)=>{const found=timeIndex.get(value);if(found!=null)return found;const prefix=value.slice(0,11);let p=prefixIndex.get(prefix);if(p==null){p=prefixes.length;prefixes.push(prefix);prefixIndex.set(prefix,p)}const index=times.length;times.push([p,value.slice(11)]);timeIndex.set(value,index);return index}
   const quotes=board.cells.map((cell):NbaPackedCell=>[identity(cell.gameId,cell.playerId),bookIndex.get(cell.vendor)!,cell.line,cell.current.odds,time(cell.current.at),cell.opening?.odds??null,cell.opening?time(cell.opening.at):null,cell.previous?.odds??null,cell.previous?time(cell.previous.at):null])
-  return {date:board.date,games:board.games,players:board.players,failed:board.failed,unavailable:board.unavailable,firstUnavailable:board.firstUnavailable,captureWarning:board.captureWarning,complete:board.complete,stale:board.stale,selectedBook:board.selectedBook,phaseCheckedAt:board.phaseCheckedAt,books,identities,prefixes,times,quotes}
+  return {date:board.date,games:board.games,players:board.players,failed:board.failed,unavailable:board.unavailable,firstUnavailable:board.firstUnavailable,captureWarning:board.captureWarning,complete:board.complete,stale:board.stale,selectedBook:board.selectedBook,phaseCheckedAt:board.phaseCheckedAt,contract:board.contract,side:board.side,books,identities,prefixes,times,quotes}
 }
 /** Estimates are optional: if they push a valid board over its shared-cache
  * budget, keep the prices and report estimates unavailable. */
@@ -60,6 +61,7 @@ export function nbaSelectPackedBoard(board:NbaPackedBoard,book:string):NbaPacked
   return {...board,selectedBook:selected,prefixes,times,quotes}
 }
 export function nbaUnpackFullBoard(board:NbaPackedBoard,market:string):NbaFullOddsBoard {
+  if(board.contract!=null&&!['milestone','over_under'].includes(board.contract)||board.side!=null&&!['over','under'].includes(board.side)||board.contract==='milestone'&&board.side==='under')throw new Error('Invalid odds format')
   if(!Array.isArray(board.books)||board.books.length>64||new Set(board.books).size!==board.books.length||board.books.some(book=>typeof book!=='string'||!/^[a-z0-9_]{1,30}$/.test(book))||!Array.isArray(board.identities)||board.identities.length>1024||!Array.isArray(board.prefixes)||board.prefixes.length>36000||!Array.isArray(board.times)||!Array.isArray(board.quotes)||board.quotes.length>12000||board.times.length>36000)throw new Error('Invalid odds board')
   const identities=new Set<string>()
   const observation=(odds:number|null,index:number|null):NbaBoardObservation|null=>{
@@ -81,27 +83,28 @@ export function nbaUnpackFullBoard(board:NbaPackedBoard,market:string):NbaFullOd
   })
   if(board.firstUnavailable!=null&&(!Array.isArray(board.firstUnavailable)||board.firstUnavailable.length>16||board.firstUnavailable.some(id=>!Number.isSafeInteger(id)||id<=0)))throw new Error('Invalid unavailable games')
   if(board.captureWarning!=null&&(!Array.isArray(board.captureWarning)||board.captureWarning.length>16||board.captureWarning.some(id=>!Number.isSafeInteger(id)||id<=0)))throw new Error('Invalid warning games')
-  return {date:board.date,games:board.games,players:board.players,failed:board.failed,unavailable:board.unavailable,firstUnavailable:board.firstUnavailable,captureWarning:board.captureWarning,complete:board.complete,stale:board.stale,selectedBook:board.selectedBook,phaseCheckedAt:board.phaseCheckedAt,books:board.books,cells}
+  return {date:board.date,games:board.games,players:board.players,failed:board.failed,unavailable:board.unavailable,firstUnavailable:board.firstUnavailable,captureWarning:board.captureWarning,complete:board.complete,stale:board.stale,selectedBook:board.selectedBook,phaseCheckedAt:board.phaseCheckedAt,contract:board.contract,side:board.side,books:board.books,cells}
 }
 
 /** Compare only the exact game/player/book/market/milestone/over contract. */
-export function nbaFullBoardCells(gameId:number, market:string, current:PaintProp[], previous:PaintProp[], openings:NbaQuoteOpeningRow[], capturedAt?:string):NbaBoardCell[] {
+export function nbaFullBoardCells(gameId:number, market:string, current:PaintProp[], previous:PaintProp[], openings:NbaQuoteOpeningRow[], capturedAt?:string, selection:OddsContract={contract:'milestone',side:'over'}):NbaBoardCell[] {
+  const price=(quote:PaintProp)=>nbaPrice(quote,selection.side)
   const key = (p:PaintProp) => JSON.stringify([p.game_id,p.player_id,p.vendor,p.prop_type,p.market.type,Number(p.line_value)])
-  const usable = (p:PaintProp) => p.game_id===gameId && p.prop_type===market && p.market.type==='milestone' && p.vendor!=='' && String(p.line_value??'').trim()!=='' && Number.isFinite(Number(p.line_value)) && Number(p.line_value)>=0 && nbaValidOdds(nbaPrice(p)) && nbaTimestampNanoseconds(p.updated_at)!=null
+  const usable = (p:PaintProp) => p.game_id===gameId && p.prop_type===market && p.market.type===selection.contract && p.vendor!=='' && String(p.line_value??'').trim()!=='' && Number.isFinite(Number(p.line_value)) && Number(p.line_value)>=0 && nbaValidOdds(price(p)) && nbaTimestampNanoseconds(p.updated_at)!=null
   const byKey = (items:PaintProp[]) => {
     const result=new Map<string,PaintProp|null>()
     for(const item of items.filter(usable)) {
       const k=key(item), before=result.get(k)
       if(before===null)continue
       if(!before || nbaTimestampNanoseconds(item.updated_at)!>nbaTimestampNanoseconds(before.updated_at)!)result.set(k,item)
-      else if(nbaTimestampNanoseconds(item.updated_at)===nbaTimestampNanoseconds(before.updated_at)&&nbaPrice(item)!==nbaPrice(before))result.set(k,null)
+      else if(nbaTimestampNanoseconds(item.updated_at)===nbaTimestampNanoseconds(before.updated_at)&&price(item)!==price(before))result.set(k,null)
     }
     return result
   }
   const latest=byKey(current), prior=byKey(previous), result:NbaBoardCell[]=[]
   const openingIndex=new Map<string,NbaQuoteOpeningRow|null>()
   for(const row of openings){
-    if(row.game_id!==gameId||row.market!==market||row.market_type!=='milestone'||row.side!=='over'||!row.vendor||!Number.isFinite(Number(row.line))||!nbaValidOdds(row.odds)||nbaTimestampNanoseconds(row.observed_at)==null)continue
+    if(row.game_id!==gameId||row.market!==market||row.market_type!==selection.contract||row.side!==selection.side||!row.vendor||!Number.isFinite(Number(row.line))||!nbaValidOdds(row.odds)||nbaTimestampNanoseconds(row.observed_at)==null)continue
     const k=JSON.stringify([row.game_id,row.player_id,row.vendor,row.market,row.market_type,Number(row.line)]),old=openingIndex.get(k)
     if(old===null)continue
     if(!old||nbaTimestampNanoseconds(row.observed_at)!<nbaTimestampNanoseconds(old.observed_at)!)openingIndex.set(k,row)
@@ -109,12 +112,12 @@ export function nbaFullBoardCells(gameId:number, market:string, current:PaintPro
   }
   for(const [k,quote] of latest) {
     if(!quote)continue
-    const at=nbaTimestampNanoseconds(quote.updated_at)!, odds=nbaPrice(quote)!
+    const at=nbaTimestampNanoseconds(quote.updated_at)!, odds=price(quote)!
     const capture=capturedAt?nbaTimestampNanoseconds(capturedAt):at,found=openingIndex.get(k),row=found&&capture!=null&&nbaTimestampNanoseconds(found.observed_at)!<=capture?found:null
     const old=prior.get(k), oldAt=old?nbaTimestampNanoseconds(old.updated_at):null
-    if(old&&oldAt!=null&&(oldAt>at||oldAt===at&&nbaPrice(old)!==odds))continue
+    if(old&&oldAt!=null&&(oldAt>at||oldAt===at&&price(old)!==odds))continue
     const opening=row&&(nbaTimestampNanoseconds(row.observed_at)!<at||row.odds===odds)?{odds:row.odds,at:row.observed_at}:null
-    result.push({gameId,playerId:quote.player_id,vendor:quote.vendor,market,line:Number(quote.line_value),current:{odds,at:quote.updated_at},opening,previous:old&&oldAt!=null&&oldAt<at?{odds:nbaPrice(old)!,at:old.updated_at}:null})
+    result.push({gameId,playerId:quote.player_id,vendor:quote.vendor,market,line:Number(quote.line_value),current:{odds,at:quote.updated_at},opening,previous:old&&oldAt!=null&&oldAt<at?{odds:price(old)!,at:old.updated_at}:null})
   }
   return result
 }

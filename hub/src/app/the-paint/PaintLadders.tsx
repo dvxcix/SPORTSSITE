@@ -26,8 +26,8 @@ export function PaintLadders({player,board,market,side='over',vendor='all',locat
 }
 export function PaintLadderBoard({players,board,market,side,vendor,location,onVendorChange,open}:{players:PaintPlayer[];board:PaintBoard;market:PaintMarket;side:'over'|'under';vendor:string;location:'all'|'home'|'away';onVendorChange:(vendor:string)=>void;open:(id:number)=>void}) {
   const [selected,setSelected]=useState<number|null>(()=>players.find(p=>p.props.some(o=>o.prop_type===market))?.id??null)
-  const available=players.filter(p=>p.props.some(o=>o.prop_type===market))
+  const available=players.filter(p=>p.props.some(o=>o.prop_type===market&&(vendor==='all'||o.vendor===vendor)&&nbaPrice(o,side)!=null))
   const player=available.find(p=>p.id===selected)??available[0]
-  const books=[...new Set([...(vendor==='all'?[]:[vendor]),...player?.props.filter(p=>p.prop_type===market).map(p=>p.vendor)??[]])].sort()
+  const books=[...new Set([...(vendor==='all'?[]:[vendor]),...players.flatMap(player=>player.props.filter(p=>p.prop_type===market).map(p=>p.vendor))])].sort()
   return <section className={styles.ladderBoard}>{player?<><div className={styles.ladderPlayer}><button className={styles.playerButton} onClick={()=>open(player.id)}><PlayerAvatar player={player}/><span><strong>{player.first_name} {player.last_name}</strong><small>{player.position}</small></span></button><div className={styles.ladderSelectors}><select aria-label="Ladder player" value={player.id} onChange={e=>setSelected(Number(e.target.value))}>{available.map(p=><option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>)}</select><PaintBookSelect label="Ladder sportsbook" value={vendor} onChange={onVendorChange} books={books}/></div></div><PaintLadders key={`${player.id}:${market}`} player={player} board={board} market={market} side={side} vendor={vendor} location={location}/></>:<div className={styles.panelEmpty}>No alternative lines posted for this market yet.</div>}</section>
 }

@@ -11,6 +11,8 @@ import { nbaModeHref } from '@/lib/nbaModeHref'
 import { nbaGameStart, nbaPregameOpen } from '@/lib/nbaOddsMode'
 import { nbaBinary, nbaOdds, PAINT_MARKETS, type PaintGame, type PaintMarket } from '@/lib/nbaPaint'
 import type { NbaFinalOutcome } from '@/lib/nbaFinalOutcomes'
+import { nbaFinalContractResult } from '@/lib/nbaFinalOutcomes'
+import { oddsLineLabel, type OddsFormat } from '@/lib/oddsContractFormat'
 import { nbaFinalValue } from './useNbaFinalOutcomes'
 import { nbaBoardMove,nbaUnpackFullBoard, type NbaFullOddsBoard, type NbaPackedBoard } from '@/lib/nbaFullOddsBoard'
 import { nbaBoardEstimatedPicks } from '@/lib/nbaBoardEstimatedPicks'
@@ -33,6 +35,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   const supported=!nbaBinary(market)
   const [game,setGame]=useState('all'),[team,setTeam]=useState('all'),[sort,setSort]=useState('name'),[target,setTarget]=useState('all'),[query,setQuery]=useState(''),[comparison,setComparison]=useState<Comparison>('opening')
   const activeComparison:Comparison=comparison
+  const [format,setFormat]=useState<OddsFormat>('auto')
   const [clock,setClock]=useState(()=>Date.now()),[data,setData]=useState<{key:string;value:NbaFullOddsBoard}|null>(null),[errorKey,setErrorKey]=useState<string|null>(null)
   const [deniedKey,setDeniedKey]=useState<string|null>(null)
   const [resumeAfter,setResumeAfter]=useState(0)
@@ -49,7 +52,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   const signature=trackedSignature(tracked)
   const hasOpen=tracked.some(item=>item.open)
   const nextStart=tracked.map(item=>item.start).filter((start):start is number=>start!=null&&start>now).sort((a,b)=>a-b)[0]
-  const key=`${date}:${mode}:${market}:${book}:${signature}`
+  const key=`${date}:${mode}:${market}:${book}:${format}:${signature}`
   const candidate=data?.key===key?data.value:null,dataAt=candidate?.phaseCheckedAt??0,tokenAt=scopedCheck?.phase?.checkedAt??0
   const phaseFailed=!!scopedCheck&&!scopedCheck.phase&&scopedCheck.receivedAt>=dataAt
   const mismatch=!!candidate&&!!scopedCheck?.phase&&tokenAt>=dataAt&&nbaOddsBoardPhaseSignature(candidate.games)!==scopedCheck.phase.signature
@@ -81,13 +84,14 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
     return()=>window.clearTimeout(timer)
   },[candidate,verifiedAt])
   const update=useCallback(async(signal:AbortSignal)=>{if(signal.aborted||pending.current===signal)return;pending.current=signal;try{
-      const response=await fetch(nbaModeHref(`/the-paint/odds-board?${new URLSearchParams({date,market,book})}`,mode),{cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(115000)])})
+      const response=await fetch(nbaModeHref(`/the-paint/odds-board?${new URLSearchParams({date,market,book,format})}`,mode),{cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(115000)])})
       if(response.status===401||response.status===403){if(!signal.aborted)setDeniedKey(key);return}
       if(!response.ok)throw new Error('board')
       const value=nbaUnpackFullBoard(await response.json() as NbaPackedBoard,market)
+      if(format!=='auto'&&(value.contract!==(format==='milestone'?'milestone':'over_under')||(value.side??'over')!==(format==='under'?'under':'over')))throw new Error('contract identity')
       if(value.date!==date||value.selectedBook!==book||!Array.isArray(value.games)||!Array.isArray(value.players)||!Array.isArray(value.cells)||!Number.isSafeInteger(value.phaseCheckedAt)||value.phaseCheckedAt!>Date.now()+5000||Date.now()-value.phaseCheckedAt!>NBA_ODDS_BOARD_PHASE_MAX_AGE)throw new Error('identity')
       if(!signal.aborted){
-        const responseAt=Date.now(),resultSignature=trackedSignature(trackedGames(games,value.games,responseAt)),resultKey=`${date}:${mode}:${market}:${book}:${resultSignature}`
+        const responseAt=Date.now(),resultSignature=trackedSignature(trackedGames(games,value.games,responseAt)),resultKey=`${date}:${mode}:${market}:${book}:${format}:${resultSignature}`
         setClock(responseAt)
         // A response which crossed tip after its phase validation cannot stand
         // in for the final frozen board. The changed key triggers a fresh read.
@@ -97,7 +101,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
         lastLoadedKey.current=resultKey;setData({key:resultKey,value});setErrorKey(null);setDeniedKey(null)
       }
     }catch{if(!signal.aborted)setErrorKey(key) }finally{if(pending.current===signal){pending.current=null;const retry=retryAfter.current;retryAfter.current=null;if(retry)queueMicrotask(retry)}}
-  },[date,market,book,parentBook,mode,key,games])
+  },[date,market,book,parentBook,mode,key,games,format])
   useEffect(()=>{
     const controller=new AbortController();active.current=controller;if(supported&&lastLoadedKey.current!==key)void update(controller.signal)
     // Fully closed pregame slates are immutable. Open/live users share one
@@ -128,6 +132,8 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   const error=errorKey===key
   const books=useMemo(()=>slate?.books??[],[slate])
   const actualBook=slate?.selectedBook??book
+  const contract=slate?.contract??'milestone',side=slate?.side??'over'
+  const lineLabel=(line:number)=>oddsLineLabel(line,{contract,side})
   const filtered=useMemo(()=>(slate?.cells??[]).filter(cell=>cell.vendor===actualBook&&(game==='all'||String(cell.gameId)===game)),[slate,actualBook,game])
   const playerIndex=useMemo(()=>new Map((slate?.players??[]).map(player=>[`${player.gameId}:${player.id}`,player])),[slate])
   const teams=useMemo(()=>[...new Map((slate?.players??[]).map(player=>[player.team.id,player.team])).values()].sort((a,b)=>a.full_name.localeCompare(b.full_name)),[slate])
@@ -160,10 +166,11 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
     <details className={styles.options}>
       <summary>Filters{filterCount>0&&<span> · {filterCount} active</span>}</summary>
       <div className={styles.controls}>
+      <label>Market format<select aria-label="Odds board market format" value={format} onChange={event=>{setFormat(event.target.value as OddsFormat);setTarget('all')}}><option value="auto">Book’s markets</option><option value="milestone">Milestones · N+</option><option value="over">Over lines</option><option value="under">Under lines</option></select></label>
       <label>Game<select aria-label="Odds board game" value={game} onChange={event=>setGame(event.target.value)}><option value="all">All games</option>{(slate?.games??games).map(item=><option key={item.id} value={item.id}>{item.visitor_team.abbreviation} @ {item.home_team.abbreviation}</option>)}</select></label>
       <label>Team<select aria-label="Odds board team" value={team} onChange={event=>setTeam(event.target.value)}><option value="all">All teams</option>{teams.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}</select></label>
       <label>Compare<select aria-label="Compare odds to" value={comparison} onChange={event=>setComparison(event.target.value as Comparison)}><option value="opening">{mode==='live'?'First seen':'Opening'}</option><option value="previous">Earlier</option></select></label>
-      <label>Sort milestone<select aria-label="Sort by milestone" value={target} onChange={event=>setTarget(event.target.value)}><option value="all">All milestones</option>{target!=='all'&&!columns.includes(Number(target))&&<option value={target}>{target}+ · not posted</option>}{columns.map(line=><option key={line} value={line}>{line}+</option>)}</select></label>
+      <label>Sort line<select aria-label="Sort by milestone" value={target} onChange={event=>setTarget(event.target.value)}><option value="all">All lines</option>{target!=='all'&&!columns.includes(Number(target))&&<option value={target}>{lineLabel(Number(target))} · not posted</option>}{columns.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</select></label>
       </div>
     </details>
     </div>
@@ -174,20 +181,20 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
       {captureWarning.length>0&&<p role="status">Prices may be out of date: {captureWarning.join(', ')}.</p>}
       {rows.length>0&&rows.every(row=>row.player.publicPicks==null)&&<p role="status">Pick estimates unavailable.</p>}
       <OddsBoardGuide players={rows.length}/>
-      <div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={styles.scroll} role="region" aria-label="NBA milestone odds board" tabIndex={0}><table><thead><tr><th scope="col">Player</th>{columns.map(line=><th scope="col" key={line}>{line}+</th>)}</tr></thead><tbody>{rows.map(row=>{
-        const estimates=nbaBoardEstimatedPicks(row.cells,row.player.publicPicks),actual=mode==='pregame'?nbaFinalValue(finalOutcomes,row.player.gameId,row.player.id,row.player.team.id):null
+      <div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={styles.scroll} role="region" aria-label="NBA milestone odds board" tabIndex={0}><table><thead><tr><th scope="col">Player</th>{columns.map(line=><th scope="col" key={line}>{lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=>{
+        const estimates=contract==='milestone'?nbaBoardEstimatedPicks(row.cells,row.player.publicPicks):new Map<number,number>(),actual=mode==='pregame'?nbaFinalValue(finalOutcomes,row.player.gameId,row.player.id,row.player.team.id):null
         return <tr key={row.id}><th scope="row"><div className={styles.player}><PlayerAvatar player={{id:row.player.id,team:row.player.team,headshot:row.player.headshot??null}}/><span className={styles.playerText}><strong>{row.player.first_name} {row.player.last_name}</strong><small>{row.player.team.abbreviation}{row.player.position?` · ${row.player.position}`:''}</small>{row.player.injuryStatus&&<small className={styles.injuryStatus}>{row.player.injuryStatus}</small>}{row.player.publicPicks!=null&&<PickCount value={row.player.publicPicks} observed/>}{actual!=null&&<small>Final {actual}</small>}</span></div></th>{columns.map(line=>{
           const cell=row.cells.find(item=>item.line===line),base=cell?.[activeComparison],change=cell?nbaBoardMove(cell,activeComparison):null,estimate=estimates.get(line)
           return <td key={line} className={!cell||change==null?styles.unknown:change>0?styles.shortenedCell:change<0?styles.lengthenedCell:styles.unchangedCell}>{cell?<div className={styles.quote}>
-            <div className={styles.priceLine}><small className="sr-only">Last seen</small>{lastSeen?<strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,line].join(':')}/></strong>:<Link prefetch={false} aria-label={`Analyze ${row.player.first_name} ${row.player.last_name} ${line}+ ${PAINT_MARKETS.find(item=>item.key===market)?.label ?? market}, ${bookName(cell.vendor)}, last seen ${nbaOdds(cell.current.odds)}`} href={nbaModeHref(`/the-paint?${new URLSearchParams({date,game:String(cell.gameId),player:String(cell.playerId),market,book:cell.vendor,side:'over',view:'research',panel:'ladder',line:String(line),type:'milestone',contract:'milestone',target:String(line)})}`,mode)}><strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,line].join(':')}/></strong></Link>}</div>
+            <div className={styles.priceLine}><small className="sr-only">Last seen</small>{lastSeen?<strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong>:<Link prefetch={false} aria-label={`Analyze ${row.player.first_name} ${row.player.last_name} ${lineLabel(line)} ${PAINT_MARKETS.find(item=>item.key===market)?.label ?? market}, ${bookName(cell.vendor)}, last seen ${nbaOdds(cell.current.odds)}`} href={nbaModeHref(`/the-paint?${new URLSearchParams({date,game:String(cell.gameId),player:String(cell.playerId),market,book:cell.vendor,side,view:'research',panel:'ladder',line:String(line),type:contract,contract,target:String(line)})}`,mode)}><strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong></Link>}</div>
             <div className={styles.priceLine}><small>{activeComparison==='opening'?(mode==='live'?'First seen':'Open'):'Earlier'}</small><b>{base?nbaOdds(base.odds):'—'}</b></div>
             <div className={styles.quoteMeta}><MarketMovement value={change}/><PickCount value={estimate} estimated/></div>
-            {actual!=null&&<div className={styles.picksLine}><small>Result</small><b>{actual>=line?'Hit':'Miss'}</b></div>}
+            {actual!=null&&<div className={styles.picksLine}><small>Result</small><b>{nbaFinalContractResult(actual,market,line,contract,side)}</b></div>}
 
           </div>:<span className={styles.muted}>—</span>}</td>
         })}</tr>
       })}</tbody></table></div>
-      {!rows.length&&<p>No milestone prices for these filters.</p>}
+      {!rows.length&&<p>No {contract==='milestone'?'milestone':side} prices posted for this book and these filters.</p>}
     </>}
   </section>
 }
