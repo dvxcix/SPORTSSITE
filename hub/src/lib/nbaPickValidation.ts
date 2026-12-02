@@ -1,4 +1,5 @@
 import { getBestBookNba } from './bestbookResearch'
+import { bestbookNativeNbaMilestones, nbaIndependentMilestones } from './bestbookProjection'
 import { nbaMergePropSources } from './nbaSupplementalProps'
 import 'server-only'
 import { getPaintGame, getPaintProps, getPaintMarketRoster } from './nbaPaintData'
@@ -57,7 +58,8 @@ export async function validatePaintPickLegs(legs: PaintPickLeg[]): Promise<Paint
       ])
       const now = Date.now()
       if (!nbaPickGameOpen(game, now)) return { error: 'An NBA game has already started or is unavailable.' }
-      const props = nbaMergePropSources([...regular, ...first.rows.map(row => row.offer)],additional?.props??[]).filter(quote =>
+      const extra = additional?.props ?? []
+      const props = nbaMergePropSources([...regular, ...first.rows.map(row => row.offer)],[...extra,...bestbookNativeNbaMilestones(extra,nbaIndependentMilestones(regular))]).filter(quote =>
         nbaQuoteInMode(quote, game, 'pregame', now) && (!nbaSupplementalQuote(quote) || now - Date.parse(quote.updated_at) <= 300_000))
       for (const leg of gameLegs) {
         if (!props.some(offer => paintOfferMatches(offer, leg))) return { error: `${leg.player_name}'s selected NBA price changed. Remove the old saved selection and save the current price from The Court.` }

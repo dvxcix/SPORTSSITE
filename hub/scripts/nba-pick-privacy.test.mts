@@ -1,5 +1,6 @@
 import * as firstMarkets from '../src/lib/nbaFirstBasketMarkets.ts'
 import * as oddsMode from '../src/lib/nbaOddsMode.ts'
+import * as bestbookProjection from '../src/lib/bestbookProjection.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as crypto from 'node:crypto'
@@ -11,6 +12,8 @@ import type {WatchlistItem} from '../src/lib/watchlist.ts'
 
 async function compiled(file:string,imports:Record<string,unknown>){
   imports={'@/lib/nativePagePublishing':{},'./bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},'@/lib/bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},'./nbaSupplementalProps':{nbaMergePropSources:(a:unknown[],b:unknown[])=>[...a,...b]},...imports}
+  imports['./bestbookProjection'] = bestbookProjection
+  imports['./nbaSupplementalProps'] = { nbaMergePropSources: (a:unknown[],b:unknown[]) => [...a,...b], ...(imports['./nbaSupplementalProps'] as object ?? {}) }
   const source=await readFile(new URL(file,import.meta.url),'utf8')
   const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}})
   const target={exports:{} as Record<string,unknown>}

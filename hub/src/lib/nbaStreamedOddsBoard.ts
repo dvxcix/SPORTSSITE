@@ -23,7 +23,7 @@ export async function nbaStreamedOddsBoard(
 ): Promise<NbaPackedBoard> {
   if (!process.env.BESTBOOK_API_KEY) return base;
   const key =
-    'nba-streamed-board:v1:' +
+    'nba-streamed-board:v2-native-contracts:' +
     createHash('sha256')
       .update(JSON.stringify([base, games, market, book, mode]))
       .digest('hex');
@@ -41,6 +41,9 @@ export async function nbaStreamedOddsBoard(
             book,
             market,
             full: true,
+            nativeMilestones: board.cells.filter(cell => cell.gameId === game.id).map(cell => ({
+              game_id: cell.gameId, player_id: cell.playerId, vendor: cell.vendor, prop_type: cell.market, line_value: String(cell.line),
+            })),
           }).catch(() => null);
           if (!extra?.available) return;
           const known = new Set(roster.map((player) => player.id));

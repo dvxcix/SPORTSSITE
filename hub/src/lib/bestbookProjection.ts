@@ -164,22 +164,31 @@ export function bestbookNbaProps(
           : {}),
       };
       output.push(quote);
-      // For integer-valued stats, Over N.5 and (N+1)+ are the exact same
-      // contract. Keep the original O/U too; never turn integer O/U into N+.
-      if (
-        price.side === 'yes' &&
-        Number.isInteger(line.line + 0.5) &&
-        !['double_double', 'triple_double'].includes(market)
-      )
-        output.push({
-          ...quote,
-          id: id(line.id + ':' + price.book + ':milestone'),
-          line_value: String(line.line + 0.5),
-          market: { type: 'milestone', odds: price.american },
-        });
     }
   }
   return output;
+}
+
+export type BestBookNativeMilestone = Pick<PaintProp, 'game_id' | 'player_id' | 'vendor' | 'prop_type' | 'line_value'>;
+
+/** A normalized O/U line proves its price, not the book's native N+ menu.
+ * Refresh an equivalent milestone only when an independent source actually
+ * lists that exact game/player/book/market/rung. Never use BestBook as its
+ * own proof; retain every unconverted O/U quote in its original format. */
+export function bestbookNativeNbaMilestones(quotes: PaintProp[], native: BestBookNativeMilestone[]): PaintProp[] {
+  const key = (quote: BestBookNativeMilestone) => JSON.stringify([quote.game_id, quote.player_id, quote.vendor, quote.prop_type, Number(quote.line_value)]);
+  const listed = new Set(native.map(key));
+  return quotes.flatMap(quote => {
+    const target = Number(quote.line_value) + 0.5;
+    if (quote.market.type !== 'over_under' || quote.market.over_odds == null || !Number.isInteger(target)
+      || ['double_double', 'triple_double'].includes(quote.prop_type) || !listed.has(key({ ...quote, line_value: String(target) }))) return [];
+    return [{ ...quote, id: id(quote.id + ':native-milestone'), line_value: String(target), market: { type: 'milestone' as const, odds: quote.market.over_odds },
+      opening: quote.opening?.over ? { over: quote.opening.over } : undefined }];
+  });
+}
+
+export function nbaIndependentMilestones(quotes: PaintProp[]): BestBookNativeMilestone[] {
+  return quotes.filter(quote => quote.market.type === 'milestone' && quote.oddsProvider !== 'bestbook' && quote.quoteSource?.provider !== 'bestbook');
 }
 const category = (market: string): NflPlayerMarket['category'] =>
   market.includes('td')
@@ -268,7 +277,9 @@ export function bestbookNflPlayers(
         add('over_under', lineValue, {
           [price.side === 'yes' ? 'over' : 'under']: price.american,
         });
-        if (price.side === 'yes' && Number.isInteger(lineValue + 0.5))
+        if (price.side === 'yes' && Number.isInteger(lineValue + 0.5) && player.markets.some(market =>
+          market.propType === propType && market.line === lineValue + 0.5 && market.offers.some(offer =>
+            offer.vendor === vendor && offer.type === 'milestone' && offer.oddsProvider !== 'bestbook' && offer.quoteSource?.provider !== 'bestbook')))
           add('milestone', lineValue + 0.5, { odds: price.american });
       }
       people.set(player.id, { ...current, markets: [...markets.values()] });
