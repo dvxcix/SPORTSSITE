@@ -127,3 +127,22 @@ Bounded queue and board notifications (2 December)
   the shared five-second read cache and the selected phase/archive rules.
 - 30 focused storage, stream, burst, component, notification and archive tests
   pass. Scoped ESLint and TypeScript pass. Full live-cycle verification continues.
+
+Database/network throughput correction (2 December, 17:02 UTC)
+- Live metadata-only NBA notifications arrived 172-222ms after sending. Their
+  payload contained only an invalidation timestamp, with no quotes or credentials.
+- Full provider update diagnostic: 32 update messages in 18 seconds carried
+  86,754 price outcomes and 599 line replacements across 109 games. Per-game
+  HTTP requests were the remaining bottleneck, even after queue compaction.
+- Applied 20261202165829_bestbook_set_based_price_batches: windowed economic
+  changes preserve every transition and current/opening state in set-based writes.
+  Existing openings are reused; historical opening reads run only on relisting.
+- The actual-receipt acceptance window matches the existing 295-second lease;
+  delayed writes retain original times and remain stale until caught up. Earliest
+  kickoff, source live checks, receipt ordering and service-only grants remain.
+- Applied 20261202170224_bestbook_shared_frame_batches: up to 32 independent
+  game batches share one network write. The collector never passes an earlier
+  queued frame for any game and still uses four bounded concurrent writes.
+- 30 tests pass, including all 256 intermediate revisions of a full SQL batch,
+  actual PostgreSQL-compatible snapshot/delta persistence, openings, withdrawals,
+  as-of reconstruction, anonymous denial and a 13,050-observation stream burst.

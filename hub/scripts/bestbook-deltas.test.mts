@@ -17,6 +17,12 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
       await db.exec(
         await readFile('supabase/migrations/' + file + '.sql', 'utf8'),
       );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202165829_bestbook_set_based_price_batches.sql',
+        'utf8',
+      ),
+    );
     await db.exec('set role service_role');
     const owner = '11111111-1111-4111-8111-111111111111';
     await db.query('select claim_bestbook_stream($1)', [owner]);
@@ -154,6 +160,25 @@ test('thin batches preserve every price change, withdrawal, relisting and openin
       ]),
       /out of order/,
     );
+    const large = Array.from({ length: 256 }, (_, i) =>
+      frame(200 + i, 6000 + i * 10, [price(200 + i)]),
+    );
+    await db.query('select record_bestbook_price_batch($1,$2)', [
+      owner,
+      JSON.stringify(large),
+    ]);
+    const burst = (
+      await db.query<{ n: number; last: number }>(
+        "select count(*)::integer n,max((payload->>'american')::integer) last from bestbook_price_history where book='fd' and observed_at >= $1",
+        [stamp(6000)],
+      )
+    ).rows[0];
+    assert.equal(
+      burst.n,
+      256,
+      'all intermediate economic revisions survive a full batch',
+    );
+    assert.equal(burst.last, 455);
     await db.exec('set role anon');
     await assert.rejects(
       db.query('select record_bestbook_price_batch($1,$2)', [owner, '[]']),

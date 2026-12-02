@@ -21,7 +21,19 @@ test('BestBook storage is private, leased, ordered, withdrawal-aware and preserv
         'utf8',
       ),
     );
-    await db.exec(await readFile('supabase/migrations/20261202161801_bestbook_frame_receipt_order.sql','utf8'));
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202161801_bestbook_frame_receipt_order.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(await readFile('supabase/migrations/20261202163852_bestbook_stream_price_deltas.sql','utf8'));
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202165829_bestbook_set_based_price_batches.sql',
+        'utf8',
+      ),
+    );
     const owner = '11111111-1111-4111-8111-111111111111',
       other = '22222222-2222-4222-8222-222222222222';
     await db.exec('set role service_role');
@@ -151,7 +163,7 @@ test('BestBook storage is private, leased, ordered, withdrawal-aware and preserv
       write(6, 5000, [quote(150)], true, other),
       /lease unavailable/,
     );
-    await write(4,4500,[quote(140)],false);
+    await write(4, 4500, [quote(140)], false);
     const corrected = { ...event, start: stamp(2500) };
     await db.query(
       "select record_bestbook_frame($1,$2,6,$3,true,'[]','[]',false)",

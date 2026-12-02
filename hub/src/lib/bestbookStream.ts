@@ -126,86 +126,76 @@ export async function collectBestBookStream(durationMs = 235000) {
           seen.add(id);
           eligible.push(i);
         }
-        const index =
-          (preferPrices ? eligible.find((i) => jobs[i].prices) : undefined) ??
-          eligible[0] ??
-          -1;
+        if (!eligible.length) break;
+        if (preferPrices)
+          eligible.sort(
+            (a, b) => Number(!!jobs[b].prices) - Number(!!jobs[a].prices),
+          );
         preferPrices = !preferPrices;
-        if (index < 0) break;
-        const job = jobs.splice(index, 1)[0];
-        if (tails.get(job.event.id) === job) tails.delete(job.event.id);
-        queuedBytes -= job.bytes;
-        const batch = job.ticks ?? [job];
-        let batchBytes = job.bytes;
-        if (job.prices) {
-          // Skip other events, but never pass a full-line change for this event.
-          for (let i = 0; i < jobs.length && batch.length < 256; ) {
-            const next = jobs[i];
-            if (next.event.id !== job.event.id) {
-              i++;
-              continue;
-            }
-            if (
-              !next.prices ||
-              batchBytes + next.bytes > 1000000 ||
-              batch.length + (next.ticks?.length ?? 1) > 256
-            )
-              break;
-            jobs.splice(i, 1);
-            if (tails.get(next.event.id) === next) tails.delete(next.event.id);
-            queuedBytes -= next.bytes;
-            batchBytes += next.bytes;
-            batch.push(...(next.ticks ?? [next]));
-          }
+        const chosen: number[] = [];
+        let bytes = 0;
+        for (const index of eligible) {
+          if (chosen.length >= 32) break;
+          if (chosen.length && bytes + jobs[index].bytes > 8000000) continue;
+          chosen.push(index);
+          bytes += jobs[index].bytes;
+        }
+        const batch = chosen.map((index) => jobs[index]);
+        for (const index of [...chosen].sort((a, b) => b - a))
+          jobs.splice(index, 1);
+        for (const job of batch) {
+          if (tails.get(job.event.id) === job) tails.delete(job.event.id);
+          running.add(job.event.id);
+          queuedBytes -= job.bytes;
         }
         active++;
-        running.add(job.event.id);
         void track(
           (async () => {
-            const fresh = job.live && Date.now() - Date.parse(job.at) < 15000;
             const result = await admin
-              .rpc(
-                job.prices
-                  ? 'record_bestbook_price_batch'
-                  : 'record_bestbook_frame',
-                job.prices
-                  ? {
-                      p_owner: owner,
-                      p_frames: batch.map((frame) => ({
-                        event: frame.event,
-                        seq: frame.seq,
-                        at: frame.at,
+              .rpc('record_bestbook_event_batches', {
+                p_owner: owner,
+                p_batches: batch.map((job) =>
+                  job.prices
+                    ? {
+                        frames: (job.ticks ?? [job]).map((frame) => ({
+                          event: frame.event,
+                          seq: frame.seq,
+                          at: frame.at,
+                          live:
+                            frame.live &&
+                            Date.now() - Date.parse(frame.at) < 15000,
+                          prices: frame.prices,
+                          removedPrices: frame.removedPrices,
+                        })),
+                      }
+                    : {
+                        event: job.event,
+                        seq: job.seq,
+                        at: job.at,
                         live:
-                          frame.live &&
-                          Date.now() - Date.parse(frame.at) < 15000,
-                        prices: frame.prices,
-                        removedPrices: frame.removedPrices,
-                      })),
-                    }
-                  : {
-                      p_owner: owner,
-                      p_event: job.event,
-                      p_seq: job.seq,
-                      p_received_at: job.at,
-                      p_live: fresh,
-                      p_lines: job.lines,
-                      p_removed: job.removed,
-                      p_complete: job.complete,
-                    },
-              )
+                          job.live && Date.now() - Date.parse(job.at) < 15000,
+                        lines: job.lines,
+                        removed: job.removed,
+                        complete: job.complete,
+                      },
+                ),
+              })
               .abortSignal(AbortSignal.timeout(20000));
             if (result.error) {
               console.error('[bestbook-stream]', {
                 stage: 'frame-write',
                 code: result.error.code,
-                event: job.event.id,
+                events: batch.length,
               });
               throw new Error('BestBook frame persistence failed');
             }
-            report.frames += batch.length;
+            report.frames += batch.reduce(
+              (count, job) => count + (job.ticks?.length ?? 1),
+              0,
+            );
             report.changed += Number(result.data?.changed ?? 0);
             report.removed += Number(result.data?.removed ?? 0);
-            changedLeagues.add(job.event.league);
+            for (const job of batch) changedLeagues.add(job.event.league);
           })()
             .catch(() => {
               report.failed++;
@@ -214,7 +204,7 @@ export async function collectBestBookStream(durationMs = 235000) {
             })
             .finally(() => {
               active--;
-              running.delete(job.event.id);
+              for (const job of batch) running.delete(job.event.id);
               pump();
               wake?.();
             }),
