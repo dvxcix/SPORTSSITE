@@ -14,12 +14,13 @@ import { canShowLastSeenOdds, ODDS_BOARD_LAST_SEEN_MS } from '@/lib/oddsBoardCon
 import { MarketMovement, OddsBoardGuide, PickCount } from '@/components/research/ResearchMetrics'
 import { Check, X } from 'lucide-react'
 import { nflBoardFinalMap, type NflBoardFinal } from '@/lib/nflOddsBoardResults'
+import { oddsContractResult, oddsLineLabel, type OddsFormat, type OddsContract } from '@/lib/oddsContractFormat'
 import styles from './nflOddsBoard.module.css'
 
 type Quote=[string,number,string,string,string,string,string,number,number,string,number|null,string|null,number|null,boolean]
 type Game={id:string;away:string;home:string;status:'ready'|'incomplete'|'unavailable'}
 type TeamVisual=[gameId:string,abbr:string,primary:string,secondary:string,logo:string|null]
-type Payload={date:string;games:Game[];markets:string[];books:string[];market:string;book:string;quotes:Quote[];picks?:NflBoardPick[];identities?:NflBoardIdentity[];teams?:TeamVisual[];finals?:NflBoardFinal[];finalGames?:string[];resultsUnavailable?:string[];resultsPending?:boolean;unavailablePlayers?:Array<{gameId:string;id:number;name:string;team:string;position:string;status:string;injury:string|null;headshot:string|null}>;availabilityUnavailable?:string[];phaseToken:string;phaseObservedAt:string;availabilityObservedAt?:string;nextStart:string|null}
+type Payload={date:string;games:Game[];markets:string[];books:string[];market:string;book:string;quotes:Quote[];contract?:OddsContract['contract'];side?:OddsContract['side'];picks?:NflBoardPick[];identities?:NflBoardIdentity[];teams?:TeamVisual[];finals?:NflBoardFinal[];finalGames?:string[];resultsUnavailable?:string[];resultsPending?:boolean;unavailablePlayers?:Array<{gameId:string;id:number;name:string;team:string;position:string;status:string;injury:string|null;headshot:string|null}>;availabilityUnavailable?:string[];phaseToken:string;phaseObservedAt:string;availabilityObservedAt?:string;nextStart:string|null}
 type Row={id:string;gameId:string;playerId:number;player:string;team:string;position:string;matchup:string;cells:Map<number,NflOddsBoardQuote>}
 const price=(n:number|null)=>n==null?'—':n>0?`+${n}`:String(n)
 const label=(name:string)=>name.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bTds?\b/g,'Touchdowns')
@@ -27,7 +28,10 @@ const unpack=(q:Quote):NflOddsBoardQuote=>({gameId:q[0],playerId:q[1],player:q[2
 
 export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{date:string;phase?:NflOddsBoardPhase|null;market:string;onMarket:(market:string)=>void;vendor:string;onVendor:(vendor:string)=>void}){
   const [game,setGame]=useState('all'),[team,setTeam]=useState('all'),[sort,setSort]=useState<'player'|'shortened'|'lengthened'>('shortened'),[sortLine,setSortLine]=useState('all'),[search,setSearch]=useState(''),[comparison,setComparison]=useState<'opening'|'earlier'>('opening')
-  const requestKey=JSON.stringify([date,market,vendor])
+  const [preferredFormat,setFormat]=useState<OddsFormat>('auto')
+  const scorerMarket=['anytime_td','first_td','two_plus_td','three_plus_td','four_plus_td'].includes(market)
+  const format:OddsFormat=scorerMarket?'milestone':preferredFormat
+  const requestKey=JSON.stringify([date,market,vendor,format])
   const [saved,setSaved]=useState<{key:string;value:Payload;receivedAt:number}|null>(null),[errorKey,setErrorKey]=useState<string|null>(null)
   const [deniedKey,setDeniedKey]=useState<string|null>(null)
   const [openedAt]=useState(()=>Date.now()),[clock,setClock]=useState(()=>Date.now()),[requireAfter,setRequireAfter]=useState(0)
@@ -47,6 +51,8 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
   const accessDenied=deniedKey===requestKey||trust?.reason==='denied'||phase?.accessDenied===true&&phase.checkedAt>=openedAt
   const lastSeen=!accessDenied&&!!raw&&!trust?.safe&&verified?.value===raw&&canShowLastSeenOdds(now,verified.at,rejected)
   const payload=!accessDenied&&((trust?.safe&&!rejected)||lastSeen)?raw:null
+  const selection:OddsContract={contract:payload?.contract??'milestone',side:payload?.side??'over'}
+  const lineLabel=(line:number)=>oddsLineLabel(line,selection)
   useEffect(()=>{
     const controller=new AbortController();let timer:ReturnType<typeof setTimeout>,pending=false,queued=false,nextStart:number|null=null,failures=0,resultsPending=false
     const load=async()=>{
@@ -55,11 +61,12 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
       if(document.visibilityState!=='visible'){timer=setTimeout(load,300000);return}
       pending=true
       try{
-        const query=new URLSearchParams({date,market,book:vendor})
+        const query=new URLSearchParams({date,market,book:vendor,format})
         const response=await fetch(`/api/the-sideline/odds-board?${query}`,{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(115000)])})
         if(response.status===401||response.status===403){if(!controller.signal.aborted)setDeniedKey(requestKey);throw new Error('access denied')}
         if(!response.ok)throw new Error('unavailable')
         const value=await response.json() as Payload
+        if(format!=='auto'&&!nflOddsBoardScorerLabel(market)&&(value.contract!==(format==='milestone'?'milestone':'over_under')||(value.side??'over')!==(format==='under'?'under':'over')))throw new Error('contract identity')
         if(value.date!==date||value.market!==market||value.book!==vendor||!Array.isArray(value.games)||!Array.isArray(value.markets)||!Array.isArray(value.books)||!Array.isArray(value.quotes)||value.quotes.length>5000||!value.phaseToken||!value.phaseObservedAt)throw new Error('invalid')
         if(value.nextStart!=null&&!Number.isFinite(Date.parse(value.nextStart)))throw new Error('invalid')
         if(!controller.signal.aborted){setSaved({key:requestKey,value,receivedAt:Date.now()});setErrorKey(null);setDeniedKey(null);failures=0;resultsPending=value.resultsPending===true;nextStart=value.nextStart?Date.parse(value.nextStart):null}
@@ -76,7 +83,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     const stopBooks=watchBookUpdates('nfl',()=>{clearTimeout(timer);return load()})
     void load()
     return()=>{stopBooks();controller.abort();clearTimeout(timer);reload.current=()=>{}}
-  },[date,market,vendor,requestKey])
+  },[date,market,vendor,requestKey,format])
   useEffect(()=>{if(trust?.reason==='availability'||trust?.reason==='changed'&&phase?.token)reload.current()},[trust?.reason,phase?.token,phase?.observedAt])
   useEffect(()=>{
     const invalidate=()=>{const now=Date.now();flushSync(()=>{setClock(now);setRequireAfter(previous=>Math.max(previous,now))})}
@@ -152,7 +159,8 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
       })}</select></label>
       <label>Team<select aria-label="Odds board team" value={team} onChange={e=>setTeam(e.target.value)}><option value="all">All teams</option>{teams.map(t=><option key={t} value={t}>{t}</option>)}</select></label>
       <label>Compare<select aria-label="Compare odds to" value={comparison} onChange={e=>setComparison(e.target.value as typeof comparison)}><option value="opening">Opening</option><option value="earlier">Earlier</option></select></label>
-      {!scorerLabel && <label>Sort milestone<select aria-label="Sort odds board milestone" value={lines.some(line=>String(line)===sortLine)?sortLine:'all'} onChange={e=>setSortLine(e.target.value)}><option value="all">Any milestone</option>{lines.map(line=><option key={line} value={line}>{line}+</option>)}</select></label>}
+      {!scorerMarket && <label>Market format<select aria-label="Odds board market format" value={format} onChange={e=>{setFormat(e.target.value as OddsFormat);setSortLine('all')}}><option value="auto">Book’s markets</option><option value="milestone">Milestones · N+</option><option value="over">Over lines</option><option value="under">Under lines</option></select></label>}
+      {!scorerLabel && <label>Sort line<select aria-label="Sort odds board milestone" value={lines.some(line=>String(line)===sortLine)?sortLine:'all'} onChange={e=>setSortLine(e.target.value)}><option value="all">Any line</option>{lines.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</select></label>}
       </div>
     </details>
     {accessDenied&&<p role="status">Odds Board access unavailable.</p>}
@@ -164,8 +172,8 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     {!!payload?.resultsUnavailable?.length && <p role="status">Final results are being verified for {payload.games.filter(item=>payload.resultsUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length && !!gamesWithoutPrices.length && <p role="status">No saved prices for this market and sportsbook in {gamesWithoutPrices.map(item => `${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length&&<OddsBoardGuide players={rows.length} className={styles.boardMeta}/>}
-    {!!rows.length&&<div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={styles.scroll} role="region" aria-label={scorerLabel ? `${scorerLabel} odds and movement` : "NFL milestone odds and movement"} tabIndex={0}><table><thead><tr><th scope="col">Player</th>{lines.map(line=><th scope="col" key={line}>{scorerLabel ?? `${line}+`}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><th scope="row">{playerCard(row)}</th>{lines.map(line=>{const q=row.cells.get(line);if(!q)return <td key={line} className={styles.unknown}>—</td>;const baseline=comparison==='opening'?q.opening:q.previous,move=nflOddsBoardMove(q.current,baseline),count=picks.get(nflBoardPickKey(q.gameId,q.playerId,q.team,q.market,q.vendor,q.line)),actual=finalValue(row),hit=actual!=null&&actual>=line;return <td key={line} className={move==null?styles.unknown:move>0?styles.shortenedCell:move<0?styles.lengthenedCell:styles.unchangedCell}><span className={styles.priceLine}><small className="sr-only">Last seen</small>{' '}<b><LiveOdds value={q.current} identity={[q.gameId,q.playerId,q.vendor,q.market,line].join(':')}/></b></span><span className={styles.priceLine}><small>{comparison==='opening'?'Open':'Earlier'}</small>{' '}<b>{price(baseline)}</b></span><div className={styles.quoteMeta}><MarketMovement value={move} precision={2}/><PickCount value={count?.[6]} estimated={count?.[7]===true}/></div>{actual!=null&&<span className={styles.result} data-result={hit?'hit':'miss'}>{hit?<Check size={13}/>:<X size={13}/>} {hit?'Hit':'Miss'}</span>}</td>})}</tr>)}</tbody></table></div>}
-    {payload&&!rows.length&&<p role="status">{scorerLabel ? `No saved ${scorerLabel.toLowerCase()} prices for these filters.` : 'No milestone prices for these filters.'}</p>}
+    {!!rows.length&&<div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={styles.scroll} role="region" aria-label={scorerLabel ? `${scorerLabel} odds and movement` : "NFL milestone odds and movement"} tabIndex={0}><table><thead><tr><th scope="col">Player</th>{lines.map(line=><th scope="col" key={line}>{scorerLabel ?? lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><th scope="row">{playerCard(row)}</th>{lines.map(line=>{const q=row.cells.get(line);if(!q)return <td key={line} className={styles.unknown}>—</td>;const baseline=comparison==='opening'?q.opening:q.previous,move=nflOddsBoardMove(q.current,baseline),count=picks.get(nflBoardPickKey(q.gameId,q.playerId,q.team,q.market,q.vendor,q.line)),actual=finalValue(row),result=actual==null?null:oddsContractResult(actual,line,selection);return <td key={line} className={move==null?styles.unknown:move>0?styles.shortenedCell:move<0?styles.lengthenedCell:styles.unchangedCell}><span className={styles.priceLine}><small className="sr-only">Last seen</small>{' '}<b><LiveOdds value={q.current} identity={[q.gameId,q.playerId,q.vendor,q.market,selection.contract,selection.side,line].join(':')}/></b></span><span className={styles.priceLine}><small>{comparison==='opening'?'Open':'Earlier'}</small>{' '}<b>{price(baseline)}</b></span><div className={styles.quoteMeta}><MarketMovement value={move} precision={2}/><PickCount value={count?.[6]} estimated={count?.[7]===true}/></div>{result&&<span className={styles.result} data-result={result.toLowerCase()}>{result==='Hit'?<Check size={13}/>:result==='Miss'?<X size={13}/>:null} {result}</span>}</td>})}</tr>)}</tbody></table></div>}
+    {payload&&!rows.length&&<p role="status">{scorerLabel ? `No saved ${scorerLabel.toLowerCase()} prices for these filters.` : `No ${selection.contract==='milestone'?'milestone':selection.side} prices posted for this book and these filters.`}</p>}
     {!!payload?.unavailablePlayers?.length && <details className={styles.unavailablePlayers}><summary>Unavailable for this game <span>{payload.unavailablePlayers.filter(player=>(game==='all'||player.gameId===game)&&(team==='all'||player.team===team)&&(!search||player.name.toLowerCase().includes(search.toLowerCase()))).length}</span></summary><div>{payload.unavailablePlayers.filter(player=>(game==='all'||player.gameId===game)&&(team==='all'||player.team===team)&&(!search||player.name.toLowerCase().includes(search.toLowerCase()))).map(player=><div key={player.gameId+':'+player.id}><strong>{player.name}</strong><span>{player.team} · {player.position}</span><span>{player.status}{player.injury?` · ${player.injury}`:''}</span></div>)}</div></details>}
   </section>
 }

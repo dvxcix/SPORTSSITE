@@ -2,16 +2,14 @@
 import { publicWorkspaceHref } from '@/lib/publicWorkspaceClient'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useTransition, type CSSProperties } from 'react'
-import { ChevronDown, Trophy, Table2, Megaphone, ChartSpline, Crosshair } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { SidelineGame, SidelineTeam } from './types'
 import styles from './sidelineNavigation.module.css'
 import { scheduleWeekKey, scheduleWeekLabel, type SidelineScheduleDay } from './scheduleNavigation'
 import { researchToolHref } from '@/components/layout/researchNavigation'
 import { ResearchBoardTabs } from '@/components/layout/ResearchBoardTabs'
-import { ResearchWorkspacePicker } from '@/components/layout/ResearchWorkspacePicker'
 import { ResearchSavedActions } from '@/components/research/ResearchSavedActions'
 
 function shortDay(date: string) {
@@ -47,8 +45,7 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
         <Image className={styles.nflMark} src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt="NFL" width={30} height={30} unoptimized />
         <div><strong>The Sideline</strong><small>{scheduleWeekLabel(selectedDay)}</small></div>
       </div>
-      <ResearchWorkspacePicker className={styles.mobileTools} label="NFL research workspace" value={workspace} disabled={pending} onChange={value => change(researchToolHref(href(value), '/the-sideline', searchParams))}><option value="">The Sideline</option><option value="odds-board">Odds Board</option><option value="cheatsheets">Cheatsheets</option><option value="public">The Public</option><option value="markets">Sportsbooks</option><option value="research">Matchup Lab</option></ResearchWorkspacePicker>
-      <ResearchBoardTabs sport="NFL" researchLabel="The Sideline" oddsActive={workspace==='odds-board'} onSelect={board=>change(researchToolHref(href(board==='research'?'':board),'/the-sideline',searchParams))}/></div>
+      <ResearchBoardTabs sport="NFL" value={workspace} disabled={pending} onSelect={value => change(researchToolHref(href(value), '/the-sideline', searchParams))}/></div>
       <div className={styles.savedActions}><ResearchSavedActions nflMatrix /></div>
       <div className={styles.contextControls}>
         <label className={styles.selectControl}>
@@ -61,13 +58,6 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
         </label>
       </div>
     </header>
-
-    <nav className={styles.toolNav} aria-label="NFL tools">
-      {[{mode:'',label:'The Sideline',icon:Trophy},{mode:'odds-board',label:'Odds Board',icon:Table2},{mode:'cheatsheets',label:'Cheatsheets',icon:Table2},{mode:'public',label:'The Public',icon:Megaphone},{mode:'markets',label:'Sportsbooks',icon:ChartSpline},{mode:'research',label:'Matchup Lab',icon:Crosshair}].map(tool =>
-        <Link key={tool.mode} href={researchToolHref(href(tool.mode), '/the-sideline', searchParams)} prefetch={false} scroll={false} aria-current={workspace === tool.mode ? 'page' : undefined}><tool.icon size={16} aria-hidden="true" /><span>{tool.label}</span></Link>)}
-    </nav>
-
-
 
     <div className={styles.schedulePicker}>
       <nav className={styles.dayRail} aria-label="NFL game days">

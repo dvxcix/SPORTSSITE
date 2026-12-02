@@ -31,5 +31,9 @@ researchPreferences imports. It is not represented as passing certification.
 The NBA posting harness now supplies the real pure milestone helpers and
 preserves the existing merge stub rather than hiding posting assertions.
 
-Release and live browser receipt: pending.
-Navigation redesign remains separate local work during this urgent correction.
+Released through PR132 as main a77140e6e64133d53b6ce6cf184adad66e8b13ce.
+Production dpl_DwNVxjv6tUujwS43dmth2mmxV6co reached READY. Actual IAB
+CHA/BOS FanDuel rebounds showed 13 players/47 quotes with only 4+/6+/8+/10+/
+12+/14+/16+ columns; assists showed 2+/4+/6+/8+/10+/12+. Points retained
+5+/10+/15+/20+/25+/30+/35+/40+/45+. No wholly empty columns or browser errors.
+Navigation redesign remained separate local work during that urgent release.

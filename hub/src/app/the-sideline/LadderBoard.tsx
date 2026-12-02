@@ -26,7 +26,9 @@ type ContextScore = { score: number; mm: number | null; label: string }
 export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, scores, game, teams, matrixMatches, initialPreview, finalResults=null, finished=false }: { board: SidelineOddsBoard; onPlayer: (id: number) => void; prop: string; onProp: (prop: string) => void; vendor: string; onVendor: (vendor: string) => void; scores: Map<number, ContextScore>; game?: { id: string; gameday: string; season?:number }; teams?: SidelineTeam[]; matrixMatches?: Map<number, Array<{ id: string; name: string; color: string }>>; initialPreview?: { player?: number; line?: number } | null; finalResults?:NflPublicResult|null; finished?:boolean }) {
   const statusFor = (player: SidelineOddsBoard['players'][number]) => nflAvailability(player, game?.gameday)
   const [side, setSide] = useState<LadderSide>('over'),
-    [kind, setKind] = useState<'milestone' | 'over_under'>('milestone')
+    [preferredKind, setKind] = useState<'milestone' | 'over_under'>('milestone')
+  const offered=board.players.flatMap(player=>ladderOffers(player,prop,vendor,side))
+  const kind=offered.some(entry=>entry.offer.type===preferredKind)||!offered.length?preferredKind:offered.some(entry=>entry.offer.type==='over_under')?'over_under':'milestone'
   const [offset, setOffset] = useState<number | null>(null),
     [mode, setMode] = useState<'odds' | 'move' | 'ratio' | 'picks'>('odds')
   const [sort, setSort] = useState<LadderSort>({ key: 'player', direction: 'asc' })

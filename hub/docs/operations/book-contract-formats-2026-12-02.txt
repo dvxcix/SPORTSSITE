@@ -1,0 +1,69 @@
+Selected-book contract display and research navigation, 2 December 2026
+
+Problem and evidence
+The native milestone correction exposed a second presentation gap: existing
+full Odds Boards accepted only N+ contracts. Stored Novig and ProphetX O/U
+prices were valid but filtered out. Read-only reconstructed source RPCs for
+CHA/BOS and KC/LAR confirmed prices from all 27 mapped provider IDs. Coverage
+differs by book and market; BetOnline/Stake did not offer the sampled NBA core
+player props. Zero filling, another-book substitution and synthetic N+ remain
+prohibited. Existing API uses unified source book/type/period identifiers;
+there is no evidence for inventing a separate endpoint for each venue.
+
+Changes
+- Existing NBA/NFL Odds Boards automatically choose native milestones when
+  supported, otherwise original Over lines. Filters offer N+, Over and Under.
+- Each response has one explicit contract and side. Client request identity,
+  links, original thresholds, opening comparisons and final Hit/Miss/Push
+  follow that contract. An explicit O/U failure cannot show a native N+ board.
+- Under openings/history cannot borrow Over, other-book or milestone values.
+  Milestone pick allocations are not re-labelled as O/U pick counts.
+- Court research switches to an actually offered format for the selected book.
+  NBA ladders choose a player quoted at that book; all book choices remain
+  accessible. NFL ladders switch to real O/U when native N+ is not offered.
+- Five-second regional streamed view, metadata-only update broadcasts,
+  changed-price animation and original observation/source clocks remain.
+  No refresh button, per-viewer provider call, local collector or DB mutation.
+- NBA heavy roster/history cache is shared across books; selecting a new book
+  does not create a second full slate assembly. NFL quote reads scope both the
+  actual provider book ID and source market type, including multiple-TD aliases.
+- Pregame/live/archive boundaries and unavailable-player gates unchanged.
+
+Navigation
+Actual native source inspected on codex/ios-parity-20261125 at b1961c95:
+Feed/Research/Community/Inbox/You and compact ResearchToolRail/board rails.
+Web retains its established shell and all tools: one common Court/Sideline
+board rail plus grouped All tools menu; one mobile league switcher, grouped
+research choices; consistent sidebar grouping. Preserve game/date/book/mode
+and existing tier checks. No iOS source wholesale merge or new market page.
+Secondary Mobbin reference: X sports compact contextual tabs and SeatGeek's
+category/context hierarchy, not copied visual branding.
+
+Design direction
+Researcher comparing a slate, matchup, book, quote, player and watchlist.
+Dense workbench, clear selected tool, brief motion. Existing lime/ink/slate
+tokens plus meaningful team/league colors. ENERGY2 / RHYTHM1 / MOTION1.
+The signature is the shared research rail with league marks and contextual
+book/game selection. Avoid duplicate selectors, another boxed tool grid and
+a horizontally overflowing row. Menu elevation marks a temporary surface;
+160ms entry respects Reduce Motion. Existing functional icons retained.
+
+Verification before release
+- 159 focused source, reader, streaming, native/O/U, clock, privacy, board UI,
+  reconnect and navigation tests pass. New end-to-end pure projection cases
+  exercise both NBA and NFL for every mapped provider ID.
+- 135 production source checks pass. TypeScript and scoped ESLint pass.
+- Legacy market-token integration harness had missing public-workspace/final
+  boundary stubs. Added those boundaries, preserving phase/auth assertions.
+- Separate earlier research-saved-actions suite still expects an obsolete
+  VOLT accessible label. Legacy NFL pregame harness has unrelated missing
+  dependency stubs; neither is represented as passing full-site certification.
+- Real ChatGPT IAB navigation component review: 15 secondary NBA and four NFL
+  tools, both board shortcuts, keyboard End/Escape/focus return, single league
+  selection. 320/390/768/1024/1440 widths, Light/Dark, no document overflow.
+- Real IAB actual board components with explicitly synthetic loopback data:
+  Over/Under format switches on NBA/NFL, exact NBA drill-down link, 390/1440
+  Light/Dark, 44px format fields, no document overflow or console warnings.
+  This is component evidence, not a physical phone or production data claim.
+
+Production rollout / real-data receipt: pending.

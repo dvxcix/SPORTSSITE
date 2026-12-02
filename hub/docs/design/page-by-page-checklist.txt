@@ -316,3 +316,14 @@ CTA.43 additional NFL availability/trust/UI checks pass. PR130 deployed READY.
 Warning-only follow-up preserves the Odds Board independent availability gate.
 This task does not newly certify unrelated pages or a physical phone.
 See docs/operations/bestbook-integration-work.txt for exact evidence and limits.
+
+2026-12-02 Selected-book formats and unified research navigation
+[Verified locally] NBA/NFL Odds Boards: actual native N+ or original O/U;
+explicit Over/Under, exact-side opening/history, correct finals and links.
+[Verified locally] Court format fallback and NBA/NFL ladders: selected-book
+quotes remain visible; NBA player chooser scopes to that book's priced players.
+[Verified locally] Shared Court/Sideline board rail and grouped tool menus,
+sidebar and mobile chooser. All tools retained; no duplicated league controls.
+159 focused tests, 135 production source checks, TypeScript and scoped lint
+pass. Actual IAB component widths/themes and keyboard controls checked.
+Production receipt pending: docs/operations/book-contract-formats-2026-12-02.txt.

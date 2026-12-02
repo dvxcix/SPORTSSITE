@@ -81,11 +81,12 @@ test('mobile sport picker and switcher show every NBA tool with explicit Ultimat
   for (const allowed of [false,true]) {
     const html=render('MobileResearchPicker',{path:'/the-paint',sport:'nba',nflAccess:true,nbaAccess:allowed,hasUltimate:true,onSport:noop,onClose:noop})
     const switcher=render('ResearchSportSwitcher',{sport:'nba',nflAccess:true,nbaAccess:allowed,onChange:noop})
-    assert.match(html,/NBA tools/);assert.match(switcher,/>NBA<\/span>/)
+    assert.match(html,/aria-label="NBA quick tools"/);assert.match(switcher,/>NBA<\/span>/)
     if (allowed) { assert.match(html,/href="\/the-paint\?view=ladders/);assert.doesNotMatch(html,/Ultimate required/) }
     else { assert.doesNotMatch(html,/href="\/the-paint/);assert.equal((html.match(/href="\/pricing#plan-ultimate"/g)??[]).length,17);assert.match(switcher,/aria-label="NBA research · Ultimate required"/) }
-    assert.match(html,/NFL tools/)
-    assert.doesNotMatch(html,/MLB tools/)
+    assert.match(html,/aria-label="NFL research"/)
+    assert.doesNotMatch(html,/aria-label="MLB research"/)
+    assert.equal((html.match(/aria-label="Research sport"/g)??[]).length,1)
   }
 })
 
@@ -140,11 +141,11 @@ test('mobile NBA tab changes the actual tool menu and dismissing restores focus 
     await act(async()=>root.render(createElement(Fixture)))
     assert.equal(document.body.style.overflow,'hidden')
     assert.ok(host.querySelector('nav[aria-label="NFL quick tools"]'))
-    const tab=host.querySelector('button[aria-label="NBA tools · Ultimate required"]')!
+    const tab=host.querySelector('button[aria-label="NBA research · Ultimate required"]')!
     await act(async()=>tab.dispatchEvent(new dom.window.MouseEvent('click',{bubbles:true})))
     assert.equal(tab.getAttribute('aria-pressed'),'true')
     const links=[...host.querySelectorAll('nav[aria-label="NBA quick tools"] a')]
-    assert.equal(links.length,16)
+    assert.equal(links.length,17)
     assert.ok(links.every(link=>link.getAttribute('href')==='/pricing#plan-ultimate'))
     await act(async()=>host.querySelector('dialog')!.dispatchEvent(new dom.window.Event('cancel',{bubbles:false,cancelable:true})))
     assert.equal(host.querySelector('dialog'),null)

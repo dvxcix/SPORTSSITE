@@ -25,6 +25,7 @@ import { nbaResearchNavigation } from './navigationConfig'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { UpdateCenter } from './UpdateCenter'
 import { ResearchNavGroup, researchToolGroup } from './ResearchNavGroup'
+import { researchToolGroupOrder } from './researchToolCatalog'
 import { AccountMenu } from './AccountMenu'
 import navigationStyles from './researchNavigation.module.css'
 
@@ -240,7 +241,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           const link = (
             <Link key={item.href} href={researchNavigationHref(item.href, path, searchParams, nbaAccess)} prefetch={false} className="nav-item" data-active={isActive} aria-current={isActive ? 'page' : undefined} aria-label={locked ? `${item.label} · Ultimate required` : isCollapsed ? item.label : undefined} title={!item.nbaOnly && isCollapsed ? item.label : undefined} style={{
               position: 'relative', display: 'flex', alignItems: 'center', gap: isCollapsed ? 0 : 10,
-              minHeight: 36,
+              minHeight: item.nbaOnly || item.nflOnly ? 44 : 36,
               justifyContent: isCollapsed ? 'center' : 'flex-start',
               padding: isCollapsed ? '8px' : '8px 10px', borderRadius: 8,
               fontSize: 13, fontWeight: isActive ? 600 : 450,
@@ -332,9 +333,11 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         {visibleNav.map((item, index) => {
           const group = item && 'href' in item ? researchToolGroup(item.href) : null
           if (!group || isCollapsed || query) return renderNavItem(item, index)
-          if (visibleNav.findIndex(row => row && 'href' in row && researchToolGroup(row.href) === group) !== index) return null
-          const members = visibleNav.filter((row): row is NavLink => !!row && 'href' in row && researchToolGroup(row.href) === group)
-          return <ResearchNavGroup key={group} label={group} active={members.some(row => active(row.href))}>{members.map(renderNavItem)}</ResearchNavGroup>
+          if (visibleNav.findIndex(row => row && 'href' in row && researchToolGroup(row.href)) !== index) return null
+          return researchToolGroupOrder.map(label => {
+            const members = visibleNav.filter((row): row is NavLink => !!row && 'href' in row && researchToolGroup(row.href) === label)
+            return members.length ? <ResearchNavGroup key={label} label={label} active={members.some(row => active(row.href))}>{members.map(renderNavItem)}</ResearchNavGroup> : null
+          })
         })}
       </nav>
 

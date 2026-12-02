@@ -11,8 +11,8 @@ export function ResearchSportSwitcher({ sport, onChange, nflAccess, nbaAccess = 
   const selected = resolveResearchSport(sport, nflAccess, mlbAccess)
   return <div className={styles.switcher} data-compact={compact} role="group" aria-label="Research sport">
     {availableResearchSports(nflAccess, mlbAccess).map(value =>
-      <button key={value} type="button" aria-pressed={selected === value} onClick={() => onChange(value)} aria-label={`${value.toUpperCase()} research${value === 'nba' && !nbaAccess ? ' · Ultimate required' : ''}`} title={value === 'nba' ? undefined : value.toUpperCase() + ' research'}>
-        <SafeImage src={`https://a.espncdn.com/i/teamlogos/leagues/500/${value}.png`} alt="" />
+      <button key={value} type="button" aria-pressed={selected === value} onClick={() => onChange(value)} aria-label={`${value.toUpperCase()} research${value === 'nba' && !nbaAccess ? ' · Ultimate required' : ''}`}>
+        <SafeImage src={`https://a.espncdn.com/i/teamlogos/leagues/500/${value}.png`} alt="" width={20} height={20} />
         <span>{value.toUpperCase()}</span>
         {value === 'nba' && !nbaAccess && <LockKeyhole size={11} aria-hidden="true" />}
       </button>)}

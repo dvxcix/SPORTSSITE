@@ -1,6 +1,7 @@
 import type { NflMarketOffer, NflPlayerMarket, SidelineOddsBoard } from './nflOddsTypes'
 import { nflMatchupTeam } from './nflMatchupBoard'
 import { americanImpliedProbability } from './nflMarketMath'
+import type { OddsContract } from './oddsContractFormat'
 
 export type NflOddsBoardFrame = { capturedAt: string; board: SidelineOddsBoard; typedOpeningSource?: boolean }
 export type NflOddsBoardQuote = { gameId: string; playerId: number; player: string; team: string; position: string; market: string; label: string; vendor: string; line: number; current: number; updatedAt: string; previous: number | null; previousAt: string | null; opening: number | null; openingConflict: boolean }
@@ -29,8 +30,9 @@ export function isNflOddsBoardLine(market: string, line: unknown): line is numbe
   return !market.startsWith('anytime_td') && typeof line === 'number' && Number.isSafeInteger(line) && line > 0
 }
 
-export function nflOddsBoardOfferLine(market: NflPlayerMarket, offer: NflMarketOffer): number | null {
+export function nflOddsBoardOfferLine(market: NflPlayerMarket, offer: NflMarketOffer, selection:OddsContract={contract:'milestone',side:'over'}): number | null {
   const { line } = offer
+  if(selection.contract==='over_under')return offer.type==='over_under'&&!offer.isOpeningOnly&&market.line===line&&market.key===`${market.propType}:${line}:over_under`&&typeof line==='number'&&Number.isFinite(line)&&line>=0&&!nflOddsBoardScorerLabel(market.propType)?line:null
   if (offer.type !== 'milestone' || offer.isOpeningOnly || market.line !== line
     || (market.key !== `${market.propType}:${line ?? ''}` && !(line === null && market.key === `${market.propType}:null`))) return null
   // Older one-sided scorer records encode the same Yes outcome as 1 or no line.
@@ -45,7 +47,7 @@ export function nflOddsBoardMove(current: number | null, previous: number | null
 
 /** Uses only the latest frame per source for visible prices. A second frame
  * can supply a previous observation only for the identical outcome. */
-export function nflOddsBoardQuotes(gameId: string, teams: string[], cutoff: string, sources: NflOddsBoardFrame[][], now = Date.now(), carryLastSeen = false): NflOddsBoardQuote[] {
+export function nflOddsBoardQuotes(gameId: string, teams: string[], cutoff: string, sources: NflOddsBoardFrame[][], now = Date.now(), carryLastSeen = false, selection:OddsContract={contract:'milestone',side:'over'}): NflOddsBoardQuote[] {
   const stop = date(cutoff)
   if (stop == null) return []
   const current = new Map<string, Candidate[]>(), prior = new Map<string, Candidate[]>()
@@ -58,15 +60,15 @@ export function nflOddsBoardQuotes(gameId: string, teams: string[], cutoff: stri
         const team = typeof player.team === 'string' ? nflOddsBoardTeam(teams, player.team) : null
         if (!Number.isSafeInteger(player.id) || player.id <= 0 || !team || !player.name || !Array.isArray(player.markets)) continue
         for (const market of player.markets) for (const offer of market.offers ?? []) {
-          const observed = date(offer.updatedAt), line = nflOddsBoardOfferLine(market, offer), value = offer.current?.odds
+          const observed = date(offer.updatedAt), line = nflOddsBoardOfferLine(market, offer,selection), field=selection.contract==='milestone'?'odds':selection.side, value = offer.current?.[field]
           if (line == null || !offer.vendor || observed == null || observed > frameTime || observed >= stop || observed > now || americanImpliedProbability(value) == null) continue
           // Only base-feed history has this typed provider opening. Direct
           // sportsbook archives can synthesize opening=current and are never
           // evidence of an opening. The opening's original time is not stored.
           const rawOpening = offer.opening
           const opening = frame.typedOpeningSource && offer.openingLine === offer.line && rawOpening &&
-            Object.keys(rawOpening).every(key => key === 'odds') && americanImpliedProbability(rawOpening.odds) != null
-            ? rawOpening.odds! : null
+            Object.keys(rawOpening).every(key => selection.contract==='milestone'?key==='odds':key==='over'||key==='under') && americanImpliedProbability(rawOpening[field]) != null
+            ? rawOpening[field]! : null
           const quote: Candidate = { gameId, playerId: player.id, player: player.name, team, position: player.position ?? '', market: market.propType, label: market.label, vendor: offer.vendor, line, current: value!, updatedAt: offer.updatedAt!, opening }
           const id = key(quote); frameKeys.set(id, [...(frameKeys.get(id) ?? []), quote])
         }

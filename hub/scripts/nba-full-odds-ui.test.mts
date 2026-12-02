@@ -25,6 +25,23 @@ const otherGame={...game,id:13}
 const players=[{id:1,gameId:12,first_name:'Amy',last_name:'Adams',position:'G',team,publicPicks:1000,headshot:'https://images.example/amy.png'},{id:2,gameId:12,first_name:'Bea',last_name:'Baker',position:'F',team:away,headshot:null},{id:3,gameId:13,first_name:'Cam',last_name:'Clark',position:'G',team,headshot:null}]
 const base={gameId:12,vendor:'fanduel',market:'points',opening:{odds:200,at:'2026-11-02T15:00:00Z'},previous:{odds:175,at:'2026-11-02T16:00:00Z'}}
 const data={date:'2026-11-02',games:[game,otherGame],players,failed:[],unavailable:[],complete:true,books:['fanduel'],selectedBook:'fanduel',cells:[{...base,playerId:1,line:15,current:{odds:150,at:'2026-11-02T17:00:00Z'}},{...base,playerId:1,line:20,current:{odds:220,at:'2026-11-02T17:00:00Z'}},{...base,playerId:2,line:15,current:{odds:300,at:'2026-11-02T17:00:00Z'}},{...base,gameId:13,playerId:3,line:15,current:{odds:250,at:'2026-11-02T17:00:00Z'}}]}
+
+test('O/U format changes preserve exact drill-down contract and final grading',async()=>{
+ const original=globalThis.fetch,requests:string[]=[]
+ globalThis.fetch=async input=>{const format=new URL(String(input),'https://www.slipsurge.com').searchParams.get('format')??'auto';requests.push(format);return Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,contract:'over_under',side:format==='under'?'under':'over',cells:[{...data.cells[0],line:14.5}],phaseCheckedAt:Date.now()}),'fanduel'))}
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  const finalOutcomes=new Map([['12:1',{gameId:12,playerId:1,teamId:1,value:14}]])
+  await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game,otherGame],finalOutcomes}));await new Promise(done=>setTimeout(done,30))})
+  assert.match(host.querySelector('thead')?.textContent??'',/O 14.5/)
+  let link=host.querySelector<HTMLAnchorElement>('tbody a')!;assert.equal(new URL(link.href).searchParams.get('type'),'over_under');assert.equal(new URL(link.href).searchParams.get('side'),'over')
+  assert.match(host.querySelector('tbody')?.textContent??'',/Miss/)
+  const selector=host.querySelector<HTMLSelectElement>('[aria-label="Odds board market format"]')!
+  await act(async()=>{selector.value='under';selector.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await new Promise(done=>setTimeout(done,30))})
+  assert.ok(requests.includes('under'));assert.match(host.querySelector('thead')?.textContent??'',/U 14.5/)
+  link=host.querySelector<HTMLAnchorElement>('tbody a')!;assert.equal(new URL(link.href).searchParams.get('side'),'under');assert.match(host.querySelector('tbody')?.textContent??'',/Hit/)
+ }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=original}
+})
 test('a failed game capture shows one concise warning without hiding prices',async()=>{
  const original=globalThis.fetch
  globalThis.fetch=async()=>Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,captureWarning:[12],phaseCheckedAt:Date.now()}),'fanduel'))

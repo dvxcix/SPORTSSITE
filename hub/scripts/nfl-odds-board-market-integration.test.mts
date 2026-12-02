@@ -13,6 +13,8 @@ const {createRoot}=await import('react-dom/client')
 const state={calls:0,bundleCalls:0,auth:0,clockCalls:0,failClock:false,missing:false,failRequest:false,token:'a'.repeat(64),observedAt:new Date(Date.now()-1000).toISOString(),poll:null as null|((signal:AbortSignal)=>Promise<void>),latest:null as null|{phase:{gameId:string;token:string|null;observedAt:string|null;checkedAt:number}|null;safe:boolean;reason:string}}
 ;(globalThis as typeof globalThis&{marketFixture:typeof state}).marketFixture=state
 const stubs:Record<string,string>={
+  '@/lib/publicWorkspaceScope':`export const publicWorkspaceGames=games=>games;export const publicWorkspaceScope=()=>null`,
+  '@/lib/nflSidelineFinalsServer':`export const readNflVerifiedPlayerResults=async()=>null`,
   'next/server':`export class NextResponse extends Response{static json(v,o={}){return new Response(JSON.stringify(v),{...o,headers:{'Content-Type':'application/json',...o.headers}})}}`,
   '@/lib/nflAccess':`export async function requireNflAccess(){globalThis.marketFixture.auth++;return {userId:'member'}}`,
   '@/app/the-sideline/data':``,
