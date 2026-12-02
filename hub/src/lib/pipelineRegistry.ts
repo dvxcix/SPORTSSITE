@@ -13,7 +13,7 @@ const everyFifteenMinutes = 35
 const daily = 1_560
 
 export const TRACKED_PIPELINES: PipelineDefinition[] = [
-  { name: 'bestbook-stream', label: 'BestBook shared odds stream', schedule: 'Continuous; automatic server rotation', staleAfterMinutes: 6, area: 'Odds' },
+  { name: 'bestbook-stream', label: 'BestBook shared odds stream', schedule: 'Continuous; automatic server rotation', staleAfterMinutes: 15, area: 'Odds' },
   { name: 'bdl-odds', label: 'Live odds capture', schedule: 'Every minute', staleAfterMinutes: everyMinute, area: 'Odds' },
   { name: 'nfl-bdl-odds', label: 'NFL live odds capture', schedule: 'Every minute', staleAfterMinutes: everyMinute, area: 'Odds' },
   { name: 'poll-pikkit-nba-picks', label: 'NBA public pick capture', schedule: 'Checks every 30 minutes; captures at 24h, 12h, 4h and 1h before tip when due', staleAfterMinutes: 75, area: 'Picks' },

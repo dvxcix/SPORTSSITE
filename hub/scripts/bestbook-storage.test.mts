@@ -63,6 +63,18 @@ test('BestBook storage is private, leased, ordered, withdrawal-aware and preserv
         'utf8',
       ),
     );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202173654_bestbook_metadata_only_markets.sql',
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        'supabase/migrations/20261202174441_bestbook_stream_lease_renewal.sql',
+        'utf8',
+      ),
+    );
     const owner = '11111111-1111-4111-8111-111111111111',
       other = '22222222-2222-4222-8222-222222222222';
     await db.exec('set role service_role');
@@ -180,7 +192,9 @@ test('BestBook storage is private, leased, ordered, withdrawal-aware and preserv
     const restored = await db.query<{
       opening_prices: { american: number }[];
       first_observed_at: string;
-    }>('select opening_prices,first_observed_at::text from bestbook_lines');
+    }>(
+      "select opening_prices,first_observed_at::text from read_bestbook_lines('opaque')",
+    );
     assert.equal(
       restored.rows[0].opening_prices[0].american,
       -110,

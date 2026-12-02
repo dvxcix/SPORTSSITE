@@ -18,6 +18,8 @@ test('normalized current state retains 8,192 economic revisions without rewritin
       '20261202170908_bestbook_group_price_state',
       '20261202172443_bestbook_normalized_quote_state',
       '20261202172709_bestbook_delta_entrypoint',
+      '20261202173654_bestbook_metadata_only_markets',
+      '20261202174441_bestbook_stream_lease_renewal',
     ])
       await db.exec(
         await readFile('supabase/migrations/' + name + '.sql', 'utf8'),
@@ -109,9 +111,9 @@ test('normalized current state retains 8,192 economic revisions without rewritin
         "select payload from bestbook_lines where line_id='line-0'",
       )
     ).rows[0];
-    assert.equal(
-      snapshot.payload.prices[0].american,
-      120,
+    assert.deepEqual(
+      snapshot.payload.prices,
+      [],
       'a delta does not rewrite the opening market array',
     );
     const current = (

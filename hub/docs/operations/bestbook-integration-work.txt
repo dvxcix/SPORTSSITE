@@ -171,3 +171,21 @@ Indexed quote-state correction and recovery (2 December, 17:29 UTC)
   and the 135 production source checks are retained as scoped evidence.
 - Production capture will resume only with this bounded source deployed, followed
   by fresh receipts, all-league price/history and rotation verification.
+
+Continuous receiver and snapshot correction (2 December, 17:46 UTC)
+- Applied 20261202173654_bestbook_metadata_only_markets. Snapshot line rows now
+  hold metadata only; native/API price arrays and openings are composed from
+  indexed outcomes. Identical snapshots do not rewrite current rows. Current
+  and historical API contracts, original observations and redaction are preserved.
+- Applied 20261202174441_bestbook_stream_lease_renewal. A healthy owner renews
+  the existing short 295-second lease; a crashed owner cannot hold a long lock.
+- Receiver now uses the existing Pro 800s route budget with a 775s connection
+  window, bounded drain/release and 30s event-catalog refresh. New games and
+  changed start times are recognized during a long connection. Active writes
+  require the current healthy feed flag. Four indexed writes are bounded to
+  eight games / 4 MB per group, with 2 MB function work memory.
+- A production-only 235000ms short-window override is set for initial rotation
+  verification, then will return to the default 775000ms steady window.
+- 31 focused tests pass, including bounded lease renewal, indexed API state,
+  8,192 economic changes, short-window closure/release and original archives.
+  TypeScript and scoped ESLint pass. Live all-slate proof remains required.
