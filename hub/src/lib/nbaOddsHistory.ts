@@ -13,6 +13,12 @@ export type NbaQuoteOpeningRow = {
 
 const validNumber = (value: unknown) => value != null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null
 export const nbaValidOdds = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && Math.abs(value) >= 100 && Math.abs(value) <= 1_000_000
+/** BestBook openings come from the private durable per-outcome ledger. */
+export function nbaProviderOpening(offer: PaintProp, side: 'over' | 'under') {
+  if (offer.oddsProvider !== 'bestbook' && offer.quoteSource?.provider !== 'bestbook') return undefined
+  const first = offer.opening?.[side], current = side === 'under' ? offer.market.under_odds : offer.market.odds ?? offer.market.over_odds
+  return first && nbaValidOdds(current) && nbaValidOdds(first.odds) && Number.isFinite(Date.parse(first.at)) && Date.parse(first.at) <= Date.parse(offer.updated_at) ? first : undefined
+}
 const key = (game: number, player: number, vendor: string, market: string, type: string, line: number, side: string) => JSON.stringify([game, player, vendor, market, type, line, side])
 
 export function nbaGameQuote(offer: PaintGameOdds, market: NbaGameQuoteKey) {
@@ -36,8 +42,10 @@ export function nbaAttachOpenings(gameId: number, props: PaintProp[], gameOdds: 
       const opening: NbaOpening = {}
       if (offer.game_id === gameId && validNumber(offer.line_value) != null) for (const side of ['over', 'under'] as const) {
         if (offer.market.type === 'milestone' && side === 'under') continue
+        const provider = nbaProviderOpening(offer, side)
+        if (provider) opening[side] = provider
         const row = index.get(key(gameId, offer.player_id, offer.vendor, offer.prop_type, offer.market.type, Number(offer.line_value), side))
-        if (row) opening[side] = { odds: row.odds, at: row.observed_at }
+        if (row && (!provider || Date.parse(row.observed_at) < Date.parse(provider.at))) opening[side] = { odds: row.odds, at: row.observed_at }
       }
       return { ...current, ...(Object.keys(opening).length ? { opening } : {}) }
     }),
@@ -47,8 +55,11 @@ export function nbaAttachOpenings(gameId: number, props: PaintProp[], gameOdds: 
       if (offer.game_id == null || offer.game_id === gameId) for (const market of NBA_GAME_QUOTES) {
         const quote = nbaGameQuote(offer, market)
         if (quote.odds == null || (!market.startsWith('moneyline_') && quote.line == null)) continue
+        const first = offer.oddsProvider === 'bestbook' ? offer.opening?.[market] : undefined
+        const provider = first && nbaValidOdds(first.odds) && first.line === quote.line && Number.isFinite(Date.parse(first.at)) && Date.parse(first.at) <= Date.parse(offer.updated_at) ? first : undefined
+        if (provider) opening[market] = provider
         const row = index.get(key(gameId, 0, offer.vendor, market, 'game', quote.line ?? 0, 'over'))
-        if (row) opening[market] = { odds: row.odds, at: row.observed_at, line: quote.line }
+        if (row && (!provider || Date.parse(row.observed_at) < Date.parse(provider.at))) opening[market] = { odds: row.odds, at: row.observed_at, line: quote.line }
       }
       return { ...current, ...(Object.keys(opening).length ? { opening } : {}) }
     }),

@@ -7,7 +7,7 @@ import { nbaName, type PaintGame, type PaintProp, type PaintRoster } from './nba
 import { nbaGameStart, nbaLiveOpen, nbaPregameOpen, nbaQuoteInMode, nbaQuoteTimeEvidence, type NbaOddsMode, type NbaQuoteTimeReason } from './nbaOddsMode'
 import { nbaPlayerIdentities } from './nbaPlayerIdentity'
 import { nbaSharedCache } from './nbaSharedCache'
-import { nbaValidOdds } from './nbaOddsHistory'
+import { nbaValidOdds, nbaProviderOpening } from './nbaOddsHistory'
 
 const STATS = ['points', 'rebounds', 'assists', 'threes', 'blocks', 'steals', 'turnovers', 'points_rebounds_assists', 'points_rebounds', 'points_assists', 'rebounds_assists'] as const
 export const NBA_SUPPLEMENTAL_MARKETS = [...STATS.map(key => `player_${key}`), ...STATS.map(key => `player_${key}_alternate`), 'player_double_double', 'player_triple_double', 'player_points_q1', 'player_rebounds_q1', 'player_assists_q1']
@@ -65,13 +65,16 @@ export function nbaMergePropSources(primary: PaintProp[], supplemental: PaintPro
       if (!nbaValidOdds(price)) continue
       const key = `${base}:${field}`, prior = sides.get(key)
       // A tie prefers the supplemental exact contract, without comparing prices.
-      if (!prior || !Number.isFinite(Date.parse(prior.updated_at)) || Date.parse(quote.updated_at) >= Date.parse(prior.updated_at)) sides.set(key, { ...quote, opening: undefined, market: { type: quote.market.type, [field]: price } })
+      if (!prior || !Number.isFinite(Date.parse(prior.updated_at)) || Date.parse(quote.updated_at) >= Date.parse(prior.updated_at)) {
+        const side = field === 'under_odds' ? 'under' : 'over', first = nbaProviderOpening(quote, side)
+        sides.set(key, { ...quote, opening: first ? { [side]: first } : undefined, market: { type: quote.market.type, [field]: price } })
+      }
     }
   }
   const grouped = new Map<string, PaintProp>()
   for (const [key, quote] of sides) {
     const group = `${key.slice(0, key.lastIndexOf(':'))}:${quote.updated_at}`, prior = grouped.get(group)
-    grouped.set(group, prior ? { ...prior, id: nbaSupplementalQuote(quote) ? quote.id : prior.id, market: { ...prior.market, ...quote.market } } : quote)
+    grouped.set(group, prior ? { ...prior, id: nbaSupplementalQuote(quote) ? quote.id : prior.id, opening: prior.opening || quote.opening ? { ...prior.opening, ...quote.opening } : undefined, market: { ...prior.market, ...quote.market } } : quote)
   }
   return [...grouped.values()]
 }

@@ -25,7 +25,7 @@ const market = (key = 'player_points_alternate', outcomes: unknown[] = [outcome]
 const payload = (markets = [market()]) => ({ ...event, bookmakers: [{ key: 'betmgm', markets }] })
 type Module = typeof import('../src/lib/nbaSupplementalProps.ts')
 async function compile<T>(path: string, imports: Record<string, unknown>, globals: Record<string, unknown> = {}) {
-  imports = { './nbaPregameResearchData': {}, './nbaMarketAvailability': marketAvailability, './nbaOddsMode': modes, ...imports }
+  imports = { './nbaPregameResearchData': {}, './nbaMarketAvailability': marketAvailability, './nbaOddsMode': modes, './bestbookResearch': { getBestBookNba: async () => ({ props: [], gameOdds: [], available: false }), withBestBookNbaDetails: async (board: unknown) => board }, ...imports }
   const source = await readFile(new URL(path, import.meta.url), 'utf8')
   const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const target = { exports: {} }
@@ -286,6 +286,20 @@ test('source merge chooses newest exact side and never mixes game/book/line or t
   const movement=nbaMovement([{captured_at:new Date(now-5000).toISOString(),props:previous},{captured_at:new Date(now).toISOString(),props:split}],player.id,'points','betmgm','under')
   assert.equal(movement.priceFirstOdds,400);assert.equal(movement.priceLatestOdds,380)
   assert.notDeepEqual(nbaEconomicSnapshot([old]), nbaEconomicSnapshot([quote]))
+})
+
+test('durable BestBook opening prices survive exact-side merging and board attachment', async () => {
+  const h = await fixture(), quote = (await h.getNbaSupplementalProps(game, 'pregame')).props[0]
+  const first = { odds: -600, at: new Date(now - 5000).toISOString() }
+  const source: paint.PaintProp = { ...quote, vendor: 'kalshi', oddsProvider: 'bestbook', opening: { over: first } }
+  const merged = h.nbaMergePropSources([], [source])
+  assert.deepEqual(merged[0].opening, { over: first })
+  assert.deepEqual(history.nbaAttachOpenings(game.id, merged, [], []).props[0].opening, { over: first })
+  assert.equal(history.nbaAttachOpenings(game.id + 1, merged, [], []).props[0].opening, undefined)
+  const future = { ...source, opening: { over: { ...first, at: new Date(now + 1000).toISOString() } } }
+  assert.equal(h.nbaMergePropSources([], [future])[0].opening, undefined)
+  const legacy = { ...source, oddsProvider: undefined }
+  assert.equal(h.nbaMergePropSources([], [legacy])[0].opening, undefined, 'unverified legacy openings still require their own ledger')
 })
 
 test('common snapshot normalizes primary on cached and fresh ingress; incomplete source retains healthy sibling prices', async () => {

@@ -301,3 +301,24 @@ Startup request and refresh-receipt correction (2 December, 19:08 UTC)
   instead of silently disappearing. Existing independently sourced data remains.
 - All 37 integration checks, scoped lint and TypeScript pass. Production source
   remains Git-backed. Final cold-restart and native drawer proof is pending.
+
+NBA opening context and native verification (2 December, 19:17 UTC)
+- Actual native browser use exposed a second display-path omission: NBA source
+  merging and legacy opening attachment discarded the durable BestBook opening.
+  Preserve only validated BestBook openings for the exact selected side/contract;
+  earlier matching canonical observations still win. Wrong games, thresholds and
+  future opening timestamps remain rejected. Game quotes carry a provider tag.
+- Added projection/merge/attachment regressions. Updated two obsolete fixture
+  imports to explicitly model an unavailable additional source; no assertions
+  were relaxed. Combined BestBook and supplemental-source suite now passes 60/60.
+  Scoped ESLint and TypeScript pass; production source 135/135 and archive 4/4.
+- ChatGPT IAB: native NFL player drawer shows all offered new books and actual
+  prices, including protected Novig, at 390px Light/Dark. Native NBA Kalshi
+  milestones and full player ladder were used at desktop and 390px Dark.
+  Global book menus list all 28 choices; unavailable prices remain separate.
+- Second receiver window completed at 19:15:46, 142177 frames, 776590 economic
+  revisions, 57804 removals and zero failed writes. A new lease began at
+  19:15:50 on source 385b6797 with the direct-snapshot request correction.
+  Database restart remains 18:30:29 UTC; no further restart was observed.
+- Final cold-start catchup and newly retained NBA opening display verification
+  remain pending at this source checkpoint.
