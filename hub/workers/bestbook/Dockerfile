@@ -10,6 +10,7 @@ RUN node workers/bestbook/build.mjs && npm prune --omit=dev --ignore-scripts
 FROM node:24-slim
 WORKDIR /app
 ENV NODE_ENV=production
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && apt-get clean
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist/bestbook-worker.cjs ./worker.cjs
 USER node

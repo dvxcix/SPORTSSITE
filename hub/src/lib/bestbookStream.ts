@@ -149,7 +149,7 @@ export async function collectBestBookStream(
       ? Infinity
       : began + Math.min(Math.max(durationMs, 1000), 775000);
     const pump = () => {
-      while (active < 4 && !failed) {
+      while (active < (options.continuous ? 2 : 4) && !failed) {
         const seen = new Set(running);
         const eligible: number[] = [];
         for (let i = 0; i < jobs.length; i++) {

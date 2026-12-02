@@ -304,7 +304,7 @@ Implemented: shared additional-source capture/history; common book choices and
 logos in onboarding, profiles, preferences, research, matrices and pick posting;
 full supported NBA/NFL player ladders on demand; All markets with dates, exact
 periods, quote clocks, fee/liquidity fields and history for all five offered leagues.
-Automated: 36 current focused integration checks, four NBA archive/cron checks,
+Automated: 61 combined integration/supplemental checks, four NBA archive/cron checks,
 and 135 production source checks pass. TypeScript and scoped ESLint pass.
 ChatGPT IAB review: All markets controls and populated NBA quote/history views
 at desktop/mobile sizes in Light/Dark; Kalshi fee/liquidity display on mobile;
