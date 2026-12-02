@@ -2,7 +2,7 @@ import 'server-only';
 import WebSocket from 'ws';
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from './supabase/admin';
-import { bestbookEvents, bestbookGet } from './bestbookServer';
+import { bestbookEvents, bestbookGet } from './bestbookClient';
 import {
   applyBestBookUpdate,
   bestbookLinePriceDelta,
@@ -54,6 +54,11 @@ export async function collectBestBookStream(
   durationMs = process.env.BESTBOOK_STREAM_WINDOW_MS === '235000'
     ? 235000
     : 775000,
+  options: {
+    continuous?: boolean;
+    signal?: AbortSignal;
+    onProgress?: () => void;
+  } = {},
 ) {
   if (process.env.BESTBOOK_STREAM_PAUSED === 'true')
     return {
@@ -140,7 +145,9 @@ export async function collectBestBookStream(
     const changedLeagues = new Set<string>();
     let wake: (() => void) | undefined;
     let preferPrices = false;
-    const deadline = began + Math.min(Math.max(durationMs, 1000), 775000);
+    const deadline = options.continuous
+      ? Infinity
+      : began + Math.min(Math.max(durationMs, 1000), 775000);
     const pump = () => {
       while (active < 4 && !failed) {
         const seen = new Set(running);
@@ -376,6 +383,9 @@ export async function collectBestBookStream(
             bytes: Buffer.byteLength(JSON.stringify([prices, removedPrices])),
           });
       }
+      // A continuous process must not retain every withdrawn line ID forever.
+      // Removal jobs already carry their event identity and receipt time.
+      for (const id of dirty) if (!lines.has(id)) lineEvents.delete(id);
     };
     const heartbeat = async (live: boolean) => {
       const result = await admin
@@ -404,16 +414,19 @@ export async function collectBestBookStream(
         maxPayload: 32 * 1024 * 1024,
         handshakeTimeout: 20000,
       });
-      const stopTimer = setTimeout(
-        () => {
-          stopping = true;
-          catalogController?.abort();
-          socket?.close();
-          finish();
-        },
-        Math.max(1, deadline - Date.now()),
-      );
+      const stop = () => {
+        stopping = true;
+        catalogController?.abort();
+        socket?.close();
+        finish();
+      };
+      const stopTimer = Number.isFinite(deadline)
+        ? setTimeout(stop, Math.max(1, deadline - Date.now()))
+        : undefined;
+      options.signal?.addEventListener('abort', stop, { once: true });
+      if (options.signal?.aborted) stop();
       heartbeatTimer = setInterval(() => {
+        options.onProgress?.();
         if (
           !catalogLoading &&
           !stopping &&
@@ -444,6 +457,19 @@ export async function collectBestBookStream(
                       complete: false,
                       bytes: 512,
                     });
+                }
+                const currentIds = new Set(current.map((event) => event.id));
+                const retainedIds = new Set(
+                  [...lines.values()].map((line) => line.event),
+                );
+                for (const id of eventMap.keys()) {
+                  if (
+                    !currentIds.has(id) &&
+                    !retainedIds.has(id) &&
+                    !running.has(id) &&
+                    !jobs.some((job) => job.event.id === id)
+                  )
+                    eventMap.delete(id);
                 }
                 report.events = eventMap.size;
               })
@@ -618,6 +644,7 @@ export async function collectBestBookStream(
       });
       socket.on('close', () => {
         clearTimeout(stopTimer);
+        options.signal?.removeEventListener('abort', stop);
         finish(
           failed ??
             (!stopping ? new Error('BestBook stream disconnected') : undefined),
@@ -625,7 +652,9 @@ export async function collectBestBookStream(
       });
     });
     if (heartbeatTimer) clearInterval(heartbeatTimer);
-    const drainUntil = Math.min(began + 790000, deadline + 55000);
+    const drainUntil = options.continuous
+      ? Date.now() + 60000
+      : Math.min(began + 790000, deadline + 55000);
     while ((jobs.length || active) && !failed && Date.now() < drainUntil)
       await new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, 100);
