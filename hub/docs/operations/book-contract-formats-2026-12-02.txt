@@ -92,4 +92,17 @@ Production rollout / real-data receipt
   explicit book carried by research navigation. Corrected initial-book context,
   including an unquoted requested book staying empty rather than substituting
   another book. Three new actual-component cases pass;35 related checks pass.
-  This brings unique focused checks to162. Context follow-up rollout pending.
+  This brings unique focused checks to162.
+- Context follow-up PR135 main216070e2e2b1f2a40f63bb9db92a1d37a756b7dd,
+  production dpl_BB6J1cxZPko7c4ttTZawPXtP5uhx READY. Actual IAB reload of
+  Sportsbooks with book=novig showed one selected book and Novig quote cards
+  across receiving yards, receptions, rush attempts and longest-rush markets.
+  Both390px Light/Dark retained the selection with no page overflow/errors.
+- Actual NFL Novig Props ladder selected real O/U automatically. Opening
+  display options and choosing starting line30.5 plus Under showed17 players,
+  22 priced cells across the six displayed actual lines. Lower/Higher line
+  pages keep the other quoted thresholds accessible; absent cells are not
+  invented or filled from another book.
+- Original Dark preference restored and viewport overrides cleared after QA.
+  Loopback-only fixture processes stopped. Tracked task source is reconciled
+  with canonical main; unrelated original-checkout work remains untouched.

@@ -318,15 +318,17 @@ This task does not newly certify unrelated pages or a physical phone.
 See docs/operations/bestbook-integration-work.txt for exact evidence and limits.
 
 2026-12-02 Selected-book formats and unified research navigation
-[Verified locally] NBA/NFL Odds Boards: actual native N+ or original O/U;
+[Live] NBA/NFL Odds Boards: actual native N+ or original O/U;
 explicit Over/Under, exact-side opening/history, correct finals and links.
-[Verified locally] Court format fallback and NBA/NFL ladders: selected-book
+[Live] Court format fallback and NBA/NFL ladders: selected-book
 quotes remain visible; NBA player chooser scopes to that book's priced players.
-[Verified locally] Shared Court/Sideline board rail and grouped tool menus,
+[Live] Shared Court/Sideline board rail and grouped tool menus,
 sidebar and mobile chooser. All tools retained; no duplicated league controls.
 159 focused tests, 135 production source checks, TypeScript and scoped lint
 pass. Actual IAB component widths/themes and keyboard controls checked.
 Core board/navigation live through PR133/134. Actual NBA Novig/ProphetX and NFL
 KC/LAR Novig/ProphetX prices verified on production at390/1440 Light/Dark.
-Sportsbooks explicit-book context follow-up pending. Exact evidence/limits:
+Sportsbooks explicit-book context follow-up live through PR135, verified with
+real Novig cards at390px Light/Dark. NFL ladder alternate-line/Under controls
+also exercised with real quotes.162 focused checks now pass. Exact evidence/limits:
 docs/operations/book-contract-formats-2026-12-02.txt.
