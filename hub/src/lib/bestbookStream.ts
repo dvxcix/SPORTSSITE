@@ -39,7 +39,11 @@ type Job = {
 
 /** A single server-side subscription is shared by every member. Function
  * rotations retain the original source times and resume through fresh snapshots. */
-export async function collectBestBookStream(durationMs = 235000) {
+export async function collectBestBookStream(
+  durationMs = process.env.BESTBOOK_STREAM_WINDOW_MS === '235000'
+    ? 235000
+    : 775000,
+) {
   if (process.env.BESTBOOK_STREAM_PAUSED === 'true')
     return {
       configured: !!process.env.BESTBOOK_API_KEY,
@@ -64,6 +68,7 @@ export async function collectBestBookStream(durationMs = 235000) {
     return task;
   };
   let socket: WebSocket | undefined,
+    catalogController: AbortController | undefined,
     heartbeatTimer: ReturnType<typeof setInterval> | undefined;
   const report = {
     configured: true,
@@ -118,13 +123,15 @@ export async function collectBestBookStream(durationMs = 235000) {
       stopping = false,
       lastMessage = Date.now(),
       lastHeartbeat = 0;
-    let lastProgress = Date.now();
+    let lastProgress = Date.now(),
+      lastCatalog = Date.now(),
+      catalogLoading = false;
     const changedLeagues = new Set<string>();
     let wake: (() => void) | undefined;
     let preferPrices = false;
-    const deadline = began + Math.min(Math.max(durationMs, 1000), 235000);
+    const deadline = began + Math.min(Math.max(durationMs, 1000), 775000);
     const pump = () => {
-      while (active < 2 && !failed) {
+      while (active < 4 && !failed) {
         const seen = new Set(running);
         const eligible: number[] = [];
         for (let i = 0; i < jobs.length; i++) {
@@ -170,6 +177,7 @@ export async function collectBestBookStream(durationMs = 235000) {
                           at: frame.at,
                           live:
                             frame.live &&
+                            feedLive &&
                             Date.now() - Date.parse(frame.at) < 15000,
                           prices: frame.prices,
                           removedPrices: frame.removedPrices,
@@ -180,7 +188,9 @@ export async function collectBestBookStream(durationMs = 235000) {
                         seq: job.seq,
                         at: job.at,
                         live:
-                          job.live && Date.now() - Date.parse(job.at) < 15000,
+                          job.live &&
+                          feedLive &&
+                          Date.now() - Date.parse(job.at) < 15000,
                         lines: job.lines,
                         removed: job.removed,
                         complete: job.complete,
@@ -343,12 +353,58 @@ export async function collectBestBookStream(durationMs = 235000) {
       const stopTimer = setTimeout(
         () => {
           stopping = true;
+          catalogController?.abort();
           socket?.close();
           finish();
         },
         Math.max(1, deadline - Date.now()),
       );
       heartbeatTimer = setInterval(() => {
+        if (
+          !catalogLoading &&
+          !stopping &&
+          !failed &&
+          snapshots.size === BESTBOOK_LEAGUES.length &&
+          Date.now() - lastCatalog >= 30000
+        ) {
+          catalogLoading = true;
+          lastCatalog = Date.now();
+          catalogController = new AbortController();
+          void track(
+            bestbookEvents(catalogController.signal)
+              .then((current) => {
+                if (stopping || failed) return;
+                const at = new Date().toISOString();
+                for (const event of current) {
+                  const previous = eventMap.get(event.id);
+                  eventMap.set(event.id, event);
+                  if (!previous) enqueue(event, [], true, at);
+                  else if (previous.start !== event.start)
+                    queue({
+                      event,
+                      seq: latestSeq,
+                      at,
+                      live: feedLive,
+                      lines: [],
+                      removed: [],
+                      complete: false,
+                      bytes: 512,
+                    });
+                }
+                report.events = eventMap.size;
+              })
+              .catch(() => {
+                if (!stopping)
+                  console.warn('[bestbook-stream]', {
+                    stage: 'catalog-refresh',
+                    reason: 'catalog unavailable',
+                  });
+              })
+              .finally(() => {
+                catalogLoading = false;
+              }),
+          );
+        }
         if (Date.now() - lastProgress >= 30000) {
           lastProgress = Date.now();
           console.info('[bestbook-stream]', {
@@ -498,7 +554,7 @@ export async function collectBestBookStream(durationMs = 235000) {
       });
     });
     if (heartbeatTimer) clearInterval(heartbeatTimer);
-    const drainUntil = began + 290000;
+    const drainUntil = Math.min(began + 790000, deadline + 55000);
     while ((jobs.length || active) && !failed && Date.now() < drainUntil)
       await new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, 100);
@@ -517,6 +573,8 @@ export async function collectBestBookStream(durationMs = 235000) {
         failed ??
         new Error('BestBook stream did not finish storing its observations')
       );
+    await Promise.allSettled([...pending]);
+    if (failed) throw failed;
     return report;
   } catch (cause) {
     console.error('[bestbook-stream]', {
@@ -525,6 +583,7 @@ export async function collectBestBookStream(durationMs = 235000) {
     });
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     socket?.terminate();
+    catalogController?.abort();
     await Promise.allSettled([...pending]);
     await Promise.resolve(
       admin
@@ -537,6 +596,7 @@ export async function collectBestBookStream(durationMs = 235000) {
   } finally {
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     socket?.terminate();
+    catalogController?.abort();
     await Promise.resolve(
       admin
         .rpc('release_bestbook_stream', { p_owner: owner })

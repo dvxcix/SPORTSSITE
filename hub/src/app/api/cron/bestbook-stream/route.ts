@@ -4,7 +4,7 @@ import { withPipelineHealth } from '@/lib/pipelineHealth';
 import { collectBestBookStream } from '@/lib/bestbookStream';
 
 export const runtime = 'nodejs';
-export const maxDuration = 300;
+export const maxDuration = 800;
 export const revalidate = 0;
 async function run(request: Request) {
   const denied = requireCronAuth(request);

@@ -125,6 +125,18 @@ for (const scenario of ['normal', 'resync', 'burst'])
             'utf8',
           ),
         );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202173654_bestbook_metadata_only_markets.sql',
+            'utf8',
+          ),
+        );
+        await db.exec(
+          await readFile(
+            'supabase/migrations/20261202174441_bestbook_stream_lease_renewal.sql',
+            'utf8',
+          ),
+        );
         if (scenario === 'burst') {
           const receipt = (await target.exports.collectBestBookStream(
             1000,

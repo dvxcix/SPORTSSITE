@@ -42,8 +42,10 @@ export async function bestbookGet<T>(
     throw new Error('BestBook frame too large');
   return JSON.parse(raw) as T;
 }
-export async function bestbookEvents(): Promise<BestBookEvent[]> {
-  const data = await bestbookGet<{ events: unknown[] }>('/events');
+export async function bestbookEvents(
+  signal?: AbortSignal,
+): Promise<BestBookEvent[]> {
+  const data = await bestbookGet<{ events: unknown[] }>('/events', signal);
   if (
     !Array.isArray(data.events) ||
     data.events.length > 1000 ||
