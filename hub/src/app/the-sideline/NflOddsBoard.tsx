@@ -1,5 +1,6 @@
 'use client'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
+import { watchBookUpdates } from '@/lib/watchBookUpdates'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { BookLogo, bookName } from '@/components/BookLogo'
@@ -71,8 +72,9 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
       }
     }
     reload.current=()=>{clearTimeout(timer);void load()}
+    const stopBooks=watchBookUpdates('nfl',()=>{clearTimeout(timer);return load()})
     void load()
-    return()=>{controller.abort();clearTimeout(timer);reload.current=()=>{}}
+    return()=>{stopBooks();controller.abort();clearTimeout(timer);reload.current=()=>{}}
   },[date,market,vendor,requestKey])
   useEffect(()=>{if(trust?.reason==='availability'||trust?.reason==='changed'&&phase?.token)reload.current()},[trust?.reason,phase?.token,phase?.observedAt])
   useEffect(()=>{

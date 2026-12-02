@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { watchBookUpdates } from '@/lib/watchBookUpdates'
 import { publicWorkspaceFetch as fetch, publicWorkspaceHref, currentPublicWorkspace, PUBLIC_WORKSPACE_ACCESS_EVENT } from '@/lib/publicWorkspaceClient'
 import dynamic from 'next/dynamic'
 import { nbaPlayerMarketGroups } from '@/lib/nbaPlayerMarketGroups'
@@ -159,7 +160,7 @@ export function PaintBoardClient({ initial, games, days, date, initialMode = 'pr
     finally { clearTimeout(timeout); refreshLock.current = false; setRefreshing(false); if (boundaryQueued.current && requestRef.current === controller) { boundaryQueued.current = false; queueMicrotask(() => refreshAgain.current()) } else boundaryQueued.current = false }
   }, [gameId, selectedGameId, oddsMode, switchingMode,view,date,market,vendor])
   useEffect(() => { refreshAgain.current = () => { void refresh(true) }; return () => { refreshAgain.current = () => {}; boundaryQueued.current = false } }, [refresh])
-  useEffect(() => { const stop = watchNbaRefresh(refresh); return () => { stop(); requestRef.current?.abort(); requestRef.current = null } }, [refresh])
+  useEffect(() => { const stop = watchNbaRefresh(refresh); const stopBooks = watchBookUpdates('nba', refresh); return () => { stop(); stopBooks(); requestRef.current?.abort(); requestRef.current = null } }, [refresh])
   const resumeOddsBoard=useCallback((at:number)=>{
     if(view!=='odds-board')return
     const resume=resumePhase.current;resume.after=at;resume.tries=0

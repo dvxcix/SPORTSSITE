@@ -107,8 +107,23 @@ Stream throughput follow-up (2 December, 16:39 UTC)
   headroom is bounded at 512 MiB. Source message errors now log safe static reasons.
 - New quote-only NBA markets do not enter the existing score-grading ledger;
   this prevents field_goals/steals_blocks from rejecting existing score batches.
-- 25 focused tests pass including real PostgreSQL-compatible delta/stream storage,
+- 28 focused tests pass including real PostgreSQL-compatible delta/stream storage,
   withdrawal/relisting/opening and pending-heartbeat checks. TypeScript and scoped
   ESLint pass; production source checks remain 135/135.
 - Publishing collector repair next. Successful full-cycle live proof remains
   required; no claim of all-league ingestion until verified.
+
+Bounded queue and board notifications (2 December)
+- Live diagnostics confirmed the remaining guard was the count of tiny queued
+  observations (12,000), rather than payload bytes. Queued observations now share
+  per-event nodes and bounded RPC batches; no economic tick is discarded.
+- A 13,050-observation burst preserves every sequence with fewer than 100 queue
+  nodes. Snapshot and price scheduling alternate without passing an earlier frame
+  for the same event. NBA/NFL opening snapshots are prioritized.
+- Shared, payload-free Supabase broadcasts invalidate visible Markets, Court,
+  NBA/NFL Odds Boards and Sideline research/drawer views. Each browser uses one
+  channel per league, coalesces bursts, ignores hidden/offline views, and keeps
+  existing bounded polling as recovery. Actual odds still use authorized APIs,
+  the shared five-second read cache and the selected phase/archive rules.
+- 30 focused storage, stream, burst, component, notification and archive tests
+  pass. Scoped ESLint and TypeScript pass. Full live-cycle verification continues.

@@ -34,6 +34,7 @@ type Job = {
   removedPrices?: Pick<BestBookPrice, 'line' | 'book' | 'side'>[];
   complete: boolean;
   bytes: number;
+  ticks?: Job[];
 };
 
 /** A single server-side subscription is shared by every member. Function
@@ -70,6 +71,7 @@ export async function collectBestBookStream(durationMs = 235000) {
     failed: 0,
     peakQueuedBytes: 0,
     peakQueuedFrames: 0,
+    broadcasts: 0,
   };
   try {
     const [events, books, leagues, markets] = await Promise.all([
@@ -100,6 +102,7 @@ export async function collectBestBookStream(durationMs = 235000) {
     const snapshots = new Set<string>(),
       buffer: Message[] = [],
       jobs: Job[] = [],
+      tails = new Map<string, Job>(),
       running = new Set<string>();
     let active = 0,
       queuedBytes = 0,
@@ -109,15 +112,30 @@ export async function collectBestBookStream(durationMs = 235000) {
       stopping = false,
       lastMessage = Date.now(),
       lastHeartbeat = 0;
+    const changedLeagues = new Set<string>();
     let wake: (() => void) | undefined;
+    let preferPrices = false;
     const deadline = began + Math.min(Math.max(durationMs, 1000), 235000);
     const pump = () => {
       while (active < 4 && !failed) {
-        const index = jobs.findIndex((job) => !running.has(job.event.id));
+        const seen = new Set(running);
+        const eligible: number[] = [];
+        for (let i = 0; i < jobs.length; i++) {
+          const id = jobs[i].event.id;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          eligible.push(i);
+        }
+        const index =
+          (preferPrices ? eligible.find((i) => jobs[i].prices) : undefined) ??
+          eligible[0] ??
+          -1;
+        preferPrices = !preferPrices;
         if (index < 0) break;
         const job = jobs.splice(index, 1)[0];
+        if (tails.get(job.event.id) === job) tails.delete(job.event.id);
         queuedBytes -= job.bytes;
-        const batch = [job];
+        const batch = job.ticks ?? [job];
         let batchBytes = job.bytes;
         if (job.prices) {
           // Skip other events, but never pass a full-line change for this event.
@@ -127,11 +145,17 @@ export async function collectBestBookStream(durationMs = 235000) {
               i++;
               continue;
             }
-            if (!next.prices || batchBytes + next.bytes > 1000000) break;
+            if (
+              !next.prices ||
+              batchBytes + next.bytes > 1000000 ||
+              batch.length + (next.ticks?.length ?? 1) > 256
+            )
+              break;
             jobs.splice(i, 1);
+            if (tails.get(next.event.id) === next) tails.delete(next.event.id);
             queuedBytes -= next.bytes;
             batchBytes += next.bytes;
-            batch.push(next);
+            batch.push(...(next.ticks ?? [next]));
           }
         }
         active++;
@@ -181,6 +205,7 @@ export async function collectBestBookStream(durationMs = 235000) {
             report.frames += batch.length;
             report.changed += Number(result.data?.changed ?? 0);
             report.removed += Number(result.data?.removed ?? 0);
+            changedLeagues.add(job.event.league);
           })()
             .catch(() => {
               report.failed++;
@@ -199,7 +224,24 @@ export async function collectBestBookStream(durationMs = 235000) {
     const queue = (job: Job) => {
       if (jobs.length >= 12000 || queuedBytes + job.bytes > 512 * 1024 * 1024)
         throw new Error('BestBook stream backlog exceeded');
+      const tail = tails.get(job.event.id);
+      if (
+        job.prices &&
+        tail?.prices &&
+        tail.bytes + job.bytes <= 1000000 &&
+        (tail.ticks?.length ?? 1) < 256
+      ) {
+        // Keep every observation while avoiding thousands of tiny queue nodes
+        // during bootstrap. Never append into an already-running RPC.
+        tail.ticks ??= [{ ...tail }];
+        tail.ticks.push(job);
+        tail.bytes += job.bytes;
+        queuedBytes += job.bytes;
+        report.peakQueuedBytes = Math.max(report.peakQueuedBytes, queuedBytes);
+        return;
+      }
       jobs.push(job);
+      tails.set(job.event.id, job);
       queuedBytes += job.bytes;
       report.peakQueuedBytes = Math.max(report.peakQueuedBytes, queuedBytes);
       report.peakQueuedFrames = Math.max(report.peakQueuedFrames, jobs.length);
@@ -310,6 +352,23 @@ export async function collectBestBookStream(durationMs = 235000) {
         Math.max(1, deadline - Date.now()),
       );
       heartbeatTimer = setInterval(() => {
+        // No odds payload or provider credentials are broadcast to browsers.
+        // A bounded signal asks visible tools to re-read their authorized view.
+        for (const league of changedLeagues) {
+          changedLeagues.delete(league);
+          const channel = admin.channel('odds-updates:' + league);
+          void track(
+            channel
+              .httpSend('changed', { at: Date.now() }, { timeout: 5000 })
+              .then(() => {
+                report.broadcasts++;
+              })
+              .catch(() => null)
+              .finally(() => {
+                void admin.removeChannel(channel);
+              }),
+          );
+        }
         if (Date.now() - lastMessage > 35000) {
           failed = new Error('BestBook heartbeat expired');
           socket?.close();
@@ -383,7 +442,12 @@ export async function collectBestBookStream(durationMs = 235000) {
               buffer.length = 0;
               for (const line of lines.values())
                 lineEvents.set(line.id, line.event);
-              for (const event of events) enqueue(event, [], true, at);
+              const priority = (event: BestBookEvent) =>
+                event.league === 'nfl' || event.league === 'nba' ? 0 : 1;
+              for (const event of [...events].sort(
+                (a, b) => priority(a) - priority(b),
+              ))
+                enqueue(event, [], true, at);
               report.events = events.length;
             }
             return;

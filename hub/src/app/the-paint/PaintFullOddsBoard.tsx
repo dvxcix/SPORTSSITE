@@ -1,5 +1,6 @@
 'use client'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
+import { watchBookUpdates } from '@/lib/watchBookUpdates'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Link from 'next/link'
@@ -101,7 +102,8 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
     // Fully closed pregame slates are immutable. Open/live users share one
     // bounded server cache rather than starting source requests per viewer.
     const timer=supported&&(mode==='live'||hasOpen)?window.setInterval(()=>{if(document.visibilityState==='visible')void update(controller.signal)},60000):null
-    return()=>{controller.abort();if(active.current===controller)active.current=null;retryAfter.current=null;if(timer!=null)window.clearInterval(timer)}
+    const stopBooks=supported&&(mode==='live'||hasOpen)?watchBookUpdates('nba',()=>update(controller.signal)):()=>{}
+    return()=>{stopBooks();controller.abort();if(active.current===controller)active.current=null;retryAfter.current=null;if(timer!=null)window.clearInterval(timer)}
   },[update,hasOpen,mode,key,supported])
   useEffect(()=>{
     if(!retryKey||!active.current||attempted.current===retryKey)return
