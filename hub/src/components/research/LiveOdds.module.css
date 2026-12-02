@@ -1,0 +1,7 @@
+.value {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+  vertical-align: baseline;
+}

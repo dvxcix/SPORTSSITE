@@ -367,3 +367,53 @@ Third database interruption / capacity review (2 December, 19:34 UTC)
 - Remaining: verify the approved capacity change if authorized, resume the
   continuous worker, verify sustained capture, no database restart, native NBA
   opening display and final browser flow. This task is not complete.
+
+Owner-approved XL recovery (2 December, 19:43 UTC)
+- Owner explicitly approved XL upgrade and verification in chat. Applied through
+  the authenticated ChatGPT in-app browser to project hkldweedwnxartkfhror.
+  Review showed Large -> XL only, $0.2877/hour, estimated +$97.92/720h month
+  (or +$99.28/730h), before taxes. Disk 90GB / 3000 IOPS / 125MB/s unchanged.
+- Confirmation accepted; Supabase reports RESIZING and the planned restart.
+  BestBook remains operator-paused and daemon iad1=0 until health verification.
+  Completion, source resume and sustained streaming checks are still pending.
+- Resize completed: dashboard identifies XL 16GB/4 dedicated vCPUs, and SQL
+  returned at 19:47:22 UTC with planned Postgres start 19:46:53.117139 UTC,
+  28 connections. REST returned expected 401/42501 in 1057ms for the private
+  source table under anonymous credentials; no privilege was broadened.
+- Set BESTBOOK_STREAM_PAUSED=false after health checks. Canonical source
+  81468ba1 redeploy dpl_5NN6JiQ3xEmvAhf61rvVvyFEvSpZ started at 19:47:40 UTC.
+  Daemon scaling remains zero until this unpaused deployment is READY.
+
+XL live recovery proof / native workspace correction (2 December, 20:10 UTC)
+- Resumed prod dpl_5NN6JiQ3xEmvAhf61rvVvyFEvSpZ after XL health checks.
+  Cleared only the daemon's iad1=0 scaling override at 19:49 UTC; desired/ready
+  instances 1/1, instance dmni_01m8w4vc23fb7zs8tm2bkzpzcn.
+- SQL lease c7032b7f-dc8b-4b08-a57e-b7f3015d6bdd remained unchanged from
+  19:49:21 through 20:10:20, beyond the prior 775-second rotation. Postgres
+  start stayed 19:46:53.117139 throughout. All 130 offered events were fresh
+  at 19:52, 19:55, 19:58, 20:00, 20:03 and 20:10. REST catalog at 19:56 confirms
+  CBB64, CFB20, NBA16, NFL15, NHL15. Two retired CBB events remain stale-blocked.
+  Cron receipts correctly defer as already-running. Daemon stdout is not
+  returned by platform log queries; do not claim measured internal queue age.
+- Native Court Kalshi prices and all five Ty Jerome milestones were verified
+  in real IAB at desktop and actual 390px Light/Dark. Original opening times
+  remain visible. SQL verifies his 20+ revisions -100/-104/-100/-104/-108
+  at their original 19:52-19:56 observation times, with provider timestamps.
+- Owner clarified scope: remove the separate All markets product and its links.
+  Old /markets links redirect to the existing Court/Sideline. The unwanted
+  client, stylesheet and four page tests are removed. Backend capture/history,
+  shared book choices, logos and native player tools remain in scope.
+- Fixed an actual native NBA delay: streamed prices no longer sit inside the
+  60-second research/roster cache. An independent five-second regional shared
+  price layer merges exact roster/game/book/market/rung quotes and original
+  openings. A stale or withdrawn streamed price cannot survive in that cache.
+  Existing exact phase/availability checks still run; no provider fetch per user.
+- Native Court, NBA/NFL Odds Boards, Sideline tables/ladders and shared NFL
+  quote views highlight genuine changed prices in place. No initial-load or
+  contract-switch flash, no extra request, stable nodes, reduced motion honored.
+  Broadcast readers coalesce bursts and perform one trailing cache-TTL read,
+  then stop without a refresh loop. Normal views have no manual refresh CTA.
+- Local checks: 60 combined BestBook/native/supplemental checks, 135 production
+  checks and four archive/cron checks pass. TypeScript passes. Scoped lint has
+  only the removed now-unused Link import to recheck. Deployment and actual
+  native board animation verification are pending at this source checkpoint.

@@ -43,12 +43,14 @@ export function watchBookUpdates(
 ) {
   let stopped = false,
     busy = false,
-    last = 0;
+    last = 0,
+    dirty = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const changed = () => {
+  const schedule = () => {
     if (
       stopped ||
       timer ||
+      busy ||
       document.visibilityState !== 'visible' ||
       navigator.onLine === false
     )
@@ -57,7 +59,15 @@ export function watchBookUpdates(
     timer = setTimeout(
       async () => {
         timer = undefined;
-        if (stopped || busy || document.visibilityState !== 'visible') return;
+        if (
+          stopped ||
+          busy ||
+          document.visibilityState !== 'visible' ||
+          navigator.onLine === false
+        )
+          return;
+        const settle = dirty;
+        dirty = false;
         busy = true;
         last = Date.now();
         try {
@@ -66,10 +76,23 @@ export function watchBookUpdates(
           /* The owning tool retains its error state. */
         } finally {
           busy = false;
+          // One trailing read crosses the shared cache TTL even if the final
+          // market change is the last broadcast. Never start a refresh loop.
+          if (dirty || settle) schedule();
         }
       },
       Math.max(100 + Math.random() * 500, last + 5000 - Date.now()),
     );
+  };
+  const changed = () => {
+    if (
+      stopped ||
+      document.visibilityState !== 'visible' ||
+      navigator.onLine === false
+    )
+      return;
+    dirty = true;
+    schedule();
   };
   try {
     const stop = subscribe(league, changed);

@@ -1,4 +1,5 @@
 'use client'
+import { LiveOdds } from '@/components/research/LiveOdds'
 
 import { memo } from 'react'
 import { MarketMovement } from '@/components/research/ResearchMetrics'
@@ -20,11 +21,11 @@ export function PaintPriceDelta({ open, current }: { open?: number | null; curre
 }
 
 /** Spans only: safe inside a quote button without extra controls or network requests. */
-export const PaintPriceValue = memo(function PaintPriceValue({ current, opening, at, compact = false, openingLabel = 'OPEN', comparable = true }: { current?: number | null; opening?: number | null; at?: string; compact?: boolean; openingLabel?: 'OPEN' | 'FIRST' | 'PREV'; comparable?: boolean }) {
+export const PaintPriceValue = memo(function PaintPriceValue({ current, opening, at, compact = false, openingLabel = 'OPEN', comparable = true, identity = 'current' }: { identity?: string; current?: number | null; opening?: number | null; at?: string; compact?: boolean; openingLabel?: 'OPEN' | 'FIRST' | 'PREV'; comparable?: boolean }) {
   const captured = at && Number.isFinite(Date.parse(at)) ? captureFormat.format(new Date(at)) + ' ET' : null
   const validOpening = nbaOddsDelta(opening, current) != null ? opening : null
   return <span className={styles.priceQuote} data-compact={compact || undefined} aria-label={`Now ${nbaOdds(current)}, ${openingLabel.toLowerCase()} ${nbaOdds(validOpening)}`}>
-    <span className={styles.priceNow}><small className="sr-only">Current odds</small><b>{nbaOdds(current)}</b></span>
+    <span className={styles.priceNow}><small className="sr-only">Current odds</small><b><LiveOdds value={current} identity={identity}>{nbaOdds(current)}</LiveOdds></b></span>
     <span className={styles.priceComparison}><span className={styles.priceOpen} aria-label={validOpening == null ? 'Comparison price unavailable' : `${openingLabel === 'PREV' ? 'Previous capture' : openingLabel === 'FIRST' ? 'First available' : 'First captured'} ${captured ?? 'quote'}`}><small>{openingLabel === 'OPEN' ? 'Open' : openingLabel === 'FIRST' ? 'First' : 'Prev'}</small><span>{nbaOdds(validOpening)}</span></span>
     <PaintPriceDelta open={comparable ? validOpening : null} current={current}/></span>
   </span>
@@ -32,10 +33,10 @@ export const PaintPriceValue = memo(function PaintPriceValue({ current, opening,
 
 export function PaintPrice({ offer, side = 'over', compact = false }: { offer: PaintProp; side?: 'over' | 'under'; compact?: boolean }) {
   const opening = offer.opening?.[side]
-  return <PaintPriceValue current={nbaPrice(offer, side)} opening={opening?.odds} at={opening?.at} compact={compact}/>
+  return <PaintPriceValue identity={[offer.game_id,offer.player_id,offer.vendor,offer.prop_type,offer.market.type,offer.line_value,side].join(':')} current={nbaPrice(offer, side)} opening={opening?.odds} at={opening?.at} compact={compact}/>
 }
 
 export function PaintGamePrice({ quote, field, compact = false }: { quote: PaintGameOdds; field: GameField; compact?: boolean }) {
   const opening = quote.opening?.[field]
-  return <PaintPriceValue current={quote[`${field}_odds`]} opening={opening?.odds} at={opening?.at} compact={compact}/>
+  return <PaintPriceValue identity={[quote.game_id,quote.vendor,field].join(':')} current={quote[`${field}_odds`]} opening={opening?.odds} at={opening?.at} compact={compact}/>
 }

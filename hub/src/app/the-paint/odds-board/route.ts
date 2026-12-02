@@ -1,3 +1,4 @@
+import { nbaStreamedOddsBoard } from '@/lib/nbaStreamedOddsBoard'
 import { NextRequest, NextResponse } from 'next/server'
 import { requirePaintAccess } from '@/lib/paintAccess'
 import { getBestBookNba } from '@/lib/bestbookResearch'
@@ -53,7 +54,7 @@ export async function GET(request:NextRequest) {
     const games=schedule.complete?nbaBoardPhaseGames(schedule.games,await readPhase(fullSchedule)):await Promise.all(schedule.games.map(game=>getNbaOddsGame(game)))
     const {boundary,key}=phaseKeys(games,mode)
     // Earlier cached boards predate the player availability check.
-    const version=process.env.BESTBOOK_API_KEY?'v8:'+book:'v7'
+    const version=process.env.BESTBOOK_API_KEY?'v9-streamed:'+book:'v7'
     const partialKey=`odds-board-partial:${version}:${date}:${market}:${key}`
     const interval=60
     let cached:Awaited<ReturnType<typeof nbaSharedCache<NbaPackedBoard>>>
@@ -93,6 +94,7 @@ export async function GET(request:NextRequest) {
     }
     // A phase crossing while a shared result was loading must not use the old
     // slate key. The next request loads the new boundary, never a live fallback.
+    const streamed = await nbaStreamedOddsBoard(cached.value,games,market!,book,mode)
     let phaseCheckedAt:number
     if(mode==='pregame'){
       phaseCheckedAt=Date.now();const check=await nbaFullBoardCutoffs(games)
@@ -107,7 +109,7 @@ export async function GET(request:NextRequest) {
       if(phase.signature!==nbaOddsBoardPhaseSignature(games))throw new Error('NBA phase unavailable')
       phaseCheckedAt=phase.checkedAt
     }
-    return NextResponse.json({...nbaSelectPackedBoard(cached.value,book),stale:cached.stale||cached.value.stale,phaseCheckedAt},{headers:{'Cache-Control':'private, no-store'}})
+    return NextResponse.json({...nbaSelectPackedBoard(streamed,book),stale:cached.stale||cached.value.stale,phaseCheckedAt},{headers:{'Cache-Control':'private, no-store'}})
   }catch{return NextResponse.json({error:'Odds board unavailable'},{status:503})}
 }
 
@@ -182,15 +184,9 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
       const at=nbaTimestampNanoseconds(row.observed_at)
       return at!=null && currentAt!=null && at<=currentAt && (mode==='live'?at>=cutoffAt:at<cutoffAt)
     }):[]
-    let cells=nbaFullBoardCells(game.id,market,current,previous,eligibleOpenings,latest?.captured_at).filter(cell=>known.has(cell.playerId))
+    const cells=nbaFullBoardCells(game.id,market,current.filter(quote=>quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook'),previous.filter(quote=>quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook'),eligibleOpenings,latest?.captured_at).filter(cell=>known.has(cell.playerId))
     const extra=await getBestBookNba(game,eligibleRoster,mode,{book,market,full:true}).catch(()=>null)
-    if(extra?.available){
-      const extraOpenings=extra.props.flatMap(quote=>Object.entries(quote.opening??{}).flatMap(([side,value])=>value?[{game_id:game.id,player_id:quote.player_id,vendor:quote.vendor,market:quote.prop_type,market_type:quote.market.type,line:Number(quote.line_value),side:side as 'over'|'under',odds:value.odds,observed_at:value.at}]:[]))
-      const at=extra.props.map(quote=>quote.updated_at).sort().at(-1)
-      const added=nbaFullBoardCells(game.id,market,extra.props,[],extraOpenings,at).filter(cell=>known.has(cell.playerId))
-      const key=(cell:typeof cells[number])=>[cell.playerId,cell.vendor,cell.market,cell.line].join(':')
-      const combined=new Map(cells.map(cell=>[key(cell),cell]));for(const cell of added)combined.set(key(cell),cell);cells=[...combined.values()]
-    }
+    // Streamed prices are layered after this heavy shared cache.
     if(!latest&&!extra?.available)throw new Error('NBA current odds unavailable')
     return {game,players,cells,missing:!latest&&!extra?.props.length,firstUnavailable:!openingResult.ok||!confidenceResult.ok||!firstSeenConfident,firstFailed:!openingResult.ok||!confidenceResult.ok,fallbackUsed:!!fallback,capturedAt:latest?.captured_at??extra?.props[0]?.updated_at??null,fingerprint:fallback?null:tape?.fingerprint??null}
     })))

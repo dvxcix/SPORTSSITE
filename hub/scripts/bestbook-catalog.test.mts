@@ -27,24 +27,22 @@ test('all catalog logos are local, exist, and SVG files contain no active conten
     }
   }
 });
-test('market navigation and phone layout expose history and all price/time fields without hidden tools', async () => {
-  const source = await readFile('src/app/markets/MarketsClient.tsx', 'utf8'),
-    css = await readFile('src/app/markets/markets.module.css', 'utf8');
-  for (const label of [
-    'Sportsbook',
-    'Market',
-    'Period',
-    'Quote times',
-    'History',
-    'Book timestamp',
-    'source first seen',
-    'Previous',
-    'Next',
-    'Date',
-  ])
-    assert.ok(source.includes(label), label);
-  assert.match(css, /@media\(max-width:600px\)/);
-  assert.match(css, /min-height:44px/);
-  assert.match(css, /focus-visible/);
-  assert.match(css, /prefers-reduced-motion/);
+test('streamed books stay inside existing research workspaces with no extra markets page', async () => {
+  for (const file of [
+    'src/components/layout/navigationConfig.ts',
+    'src/components/layout/Sidebar.tsx',
+    'src/app/the-paint/PaintBoardClient.tsx',
+    'src/app/the-sideline/SidelineBoardClient.tsx',
+  ]) {
+    assert.doesNotMatch(
+      await readFile(file, 'utf8'),
+      /href[:=]\s*['"]\/markets/,
+    );
+  }
+  const page = await readFile('src/app/markets/page.tsx', 'utf8');
+  assert.match(page, /redirect\(/);
+  assert.doesNotMatch(page, /MarketsClient/);
+  const projection = await readFile('src/lib/bestbookProjection.ts', 'utf8');
+  for (const field of ['observedAt', 'changedAt', 'firstObservedAt', 'bookAt'])
+    assert.ok(projection.includes(field), field);
 });
