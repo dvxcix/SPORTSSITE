@@ -1,3 +1,4 @@
+import { applyNflQuoteScopes, type NflQuoteScope } from '@/lib/nflQuoteScopes'
 import 'server-only'
 
 import { unstable_cache } from 'next/cache'
@@ -278,7 +279,7 @@ const loadEnrichedPregameOdds = unstable_cache(async (game: SidelineGame) => {
 
 // The boundary check must run outside Next's cache: a cached pregame response
 // cannot substitute for another process's final snapshot after kickoff.
-export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:{book?:string;market?:string;full?:boolean;players?:string[]}) {
+export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:NflQuoteScope|NflQuoteScope[]) {
   const beganOpen = nflPregameOpen(game)
   let odds: NflObservedOdds, cutoff = nflKickoffAt(game)?.getTime() ?? NaN
   try { const result = await nflPregameResearch(game, 'odds:v1', () => loadEnrichedPregameOdds(game)); odds = result.value; cutoff = Date.parse(result.cutoffAt) }
@@ -306,7 +307,7 @@ export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:{
   const availabilityNow = Date.now()
   const availabilityOpen = nflAvailabilityWindowOpen({ scheduledOpen: nflPregameOpen(game), cutoffAt: cutoff, started }, availabilityNow)
   const pickCutoff = availabilityOpen && Number.isFinite(cutoff) ? cutoff : null
-  const additional=Number.isFinite(cutoff)?await withBestBookNfl(game,visible,new Date(cutoff).toISOString(),bestbookScope).catch(()=>visible):visible
+  const additional=Number.isFinite(cutoff)?await applyNflQuoteScopes(visible,bestbookScope,(base,scope)=>withBestBookNfl(game,base,new Date(cutoff).toISOString(),scope)):visible
   const eligible = { ...filterNflMarkets(additional, nflMarketExclusions([...(odds.availabilityPlayers??[]),...odds.players], game.season)),
     ...(Number.isFinite(cutoff) ? { availabilityCutoffAt: new Date(cutoff).toISOString() } : {}) }
   const stale = availabilityOpen && !nflAvailabilityIsFresh(odds, availabilityNow)
