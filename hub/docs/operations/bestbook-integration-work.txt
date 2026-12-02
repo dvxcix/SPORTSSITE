@@ -93,3 +93,22 @@ Receipt ordering and lower source sequence with newer real observations are test
 Receiver budget is 235s so normal cloud handoffs align with the next minute check.
 Private diagnostic errors include bounded stage/code fields; no raw tokens/payloads.
 Fresh all-league verification is still in progress after this repair.
+
+Stream throughput follow-up (2 December, 16:39 UTC)
+- PR114 released receipt-order correction as c5cbe624; its source stayed safely
+  stale because bootstrap still tripped the queue/validation path.
+- Read-only provider diagnostic validated 180 messages, all five subscriptions,
+  131 known events and a 188.7 MB complete opening snapshot. No malformed quote
+  or unknown event was observed. The old queue budget left too little headroom.
+- Applied only 20261202163852_bestbook_stream_price_deltas. Private thin deltas
+  update the actual book/outcome; bounded per-event batches retain intermediate
+  changes/removals. Heartbeats exclude pending writes. No public data grants.
+- Full-line replacement/removal still uses the existing atomic writer. Queue
+  headroom is bounded at 512 MiB. Source message errors now log safe static reasons.
+- New quote-only NBA markets do not enter the existing score-grading ledger;
+  this prevents field_goals/steals_blocks from rejecting existing score batches.
+- 25 focused tests pass including real PostgreSQL-compatible delta/stream storage,
+  withdrawal/relisting/opening and pending-heartbeat checks. TypeScript and scoped
+  ESLint pass; production source checks remain 135/135.
+- Publishing collector repair next. Successful full-cycle live proof remains
+  required; no claim of all-league ingestion until verified.

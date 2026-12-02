@@ -65,6 +65,9 @@ async function run(request: Request) {
           const tracking = await getNbaResearchTracking(board).catch(()=>null)
           const scoreWorkloads = nbaScoreWorkloads(board,tracking?.rows??[],tracking?.fetchedAt??board.fetchedAt)
           const rows = board.players.flatMap(player => PAINT_MARKETS.flatMap(market => {
+            // Quote-only additions are available on research boards. The score
+            // ledger keeps its established grading contracts until extended.
+            if (market.key === 'field_goals' || market.key === 'steals_blocks') return []
             if (nbaPeriod(market.key) && board.periodStatsComplete === false) return []
             const opponent = player.team.id === game.home_team.id ? game.visitor_team.id : game.home_team.id
             const matchup = context.profiles.find(profile => profile.teamId === opponent && profile.position === nbaPosition(player.position) && profile.market === market.key)
