@@ -322,3 +322,22 @@ NBA opening context and native verification (2 December, 19:17 UTC)
   Database restart remains 18:30:29 UTC; no further restart was observed.
 - Final cold-start catchup and newly retained NBA opening display verification
   remain pending at this source checkpoint.
+
+Continuous worker correction (2 December, 19:24 UTC)
+- The bounded receiver still needs minutes to ingest a whole-board reconnect
+  snapshot. Doing that every 775s is avoidable overhead and not a realtime
+  steady-state design. A single continuous Vercel daemon now owns the same
+  collector/SQL lease; existing cron remains a mutually exclusive fallback.
+- Container uses pinned existing Supabase/ws versions, one 2Gi instance in iad1,
+  a process liveness probe and 75s termination grace. SIGTERM stops incoming work,
+  drains pending observations for at most 60s and releases the lease. Disconnects
+  back off up to 60s. Source credentials are runtime environment values only.
+- Provider REST code is extracted without Next/cache imports for the worker;
+  web imports retain compatible re-exports. Withdrawn identity maps and retired
+  empty event metadata are pruned in the continuous process, never from history.
+- 61 combined integration/supplemental checks pass, including real SQL-backed
+  continuous shutdown/drain/release. Bundled worker is 35KB and passes syntax,
+  scoped lint and TypeScript checks. No collector was run on this laptop. Docker
+  is not installed locally; the real container build will be verified in Vercel.
+- Container rollout, daemon lease admission, steady queue/freshness and final
+  native opening display remain pending at this source checkpoint.

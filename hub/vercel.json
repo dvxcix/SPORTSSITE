@@ -120,5 +120,30 @@
       "path": "/api/cron/bestbook-stream",
       "schedule": "* * * * *"
     }
-  ]
+  ],
+  "daemons": {
+    "bestbook-stream": {
+      "root": ".",
+      "entrypoint": "workers/bestbook/Dockerfile",
+      "instances": {
+        "iad1": 1
+      },
+      "resources": {
+        "requests": {
+          "memory": "2Gi"
+        }
+      },
+      "terminationGracePeriodSeconds": 75,
+      "livenessProbe": {
+        "httpGet": {
+          "port": 1234,
+          "path": "/health"
+        },
+        "initialDelaySeconds": 30,
+        "periodSeconds": 15,
+        "timeoutSeconds": 2,
+        "failureThreshold": 4
+      }
+    }
+  }
 }
