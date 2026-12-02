@@ -23,6 +23,7 @@ import { BookLogo, bookName, normalizeVendor } from '@/components/BookLogo'
 import { nflPrimaryMarket } from '@/lib/nflPrimaryMarket'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 import { ResearchSectionNav } from '@/components/research/ResearchSectionNav'
+import { NflPlayerPrices } from './NflPlayerPrices'
 import { NflQuote, type NflQuoteSide } from '@/components/sideline/NflQuote'
 import { PickCount, PicksMark } from '@/components/research/ResearchMetrics'
 import { useSidelineMarket } from './useSidelineMarket'
@@ -1177,26 +1178,7 @@ function PlayerModal({ player, players, team, lens, board, game, initialWindow, 
               })}
             </div>
           ) : (
-            <div className={styles.modalMarkets}>
-              {markets.map(market => (
-                <article key={market.key}>
-                  <header>
-                    <strong>{market.label}</strong>
-                    {!market.offers.length && market.line != null ? <span>Line {market.line}</span> : null}
-                  </header>
-                  <div>
-                    {market.offers.map((offer,index) => (
-                      <span className={styles.modalQuote} key={`${offer.vendor}:${offer.type}:${offer.line}:${index}`}>
-                        <BookLogo vendor={offer.vendor} size={19} />
-                        <span className="sr-only">{bookName(offer.vendor)}</span>
-                        <div>{(['odds','over','under'] as NflQuoteSide[]).filter(side=>offer.current[side]!=null||offer.opening?.[side]!=null).map(side=><NflQuote key={side} offer={offer} side={side}/>)}</div>
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              ))}
-              {!markets.length ? <p className={styles.noData}>No player markets posted in this capture.</p> : null}
-            </div>
+            <NflPlayerPrices key={player.id} markets={markets} initialMarket={player.contextProp??'anytime_td'}/>
           )}
         </div>
     </ModalSurface>
