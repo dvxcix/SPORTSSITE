@@ -8,6 +8,7 @@ const fixture = {
   clock: Date.now(),
   delay: 200,
   future: false,
+  stale: false,
   cutoff: 0,
   before: null as string | null,
 };
@@ -17,10 +18,10 @@ const fixture = {
 const stubs: Record<string, string> = {
   'server-only': '',
   './nbaSharedCache':
-    'export const nbaSharedCache=async(k,t,s,load)=>({value:await load()})',
+    'export const nbaSharedCache=async(k,t,s,load)=>{const value=await load();if(value==null)throw new Error("Null is not a shared cache hit");return{value}}',
   './supabase/admin': `const f=()=>globalThis.bestbookReaderFixture;
     const event=()=>({id:'game',league:'nba',date:'2026-12-02',start:new Date(f().cutoff).toISOString(),away:{id:'BKN',name:'Brooklyn'},home:{id:'OKC',name:'Oklahoma'}});
-    export const createAdminClient=()=>({from:()=>{const q={select:()=>q,eq:()=>q,limit:()=>q,abortSignal:async()=>({data:[{id:'game',payload:event(),start_at:event().start,received_at:new Date(f().clock-1000).toISOString(),live:true}]})};return q},rpc:(name,args)=>({abortSignal:async()=>{const x=f();x.before=args.p_before;x.clock+=x.delay;const observed=new Date(args.p_before?Date.parse(args.p_before)-1:x.clock+(x.future?10000:0)).toISOString();return{data:{lines:[{payload:{id:'line',event:'game',type:'total',period:'full',team:null,player:null,line:200.5,outcomes:[{side:'yes',name:'Over'}],prices:[{line:'line',book:'fd',side:'yes',american:-110,decimal:1.9091,prob:.5238,fee:null,size:null,since:x.clock-1000,book_ts:null}]},observed_at:observed,changed_at:observed,first_observed_at:observed,opening_prices:[]}]}}}})})`,
+    export const createAdminClient=()=>({from:()=>{const q={select:()=>q,eq:()=>q,limit:()=>q,abortSignal:async()=>({data:[{id:'game',payload:event(),start_at:event().start,received_at:new Date(f().clock-1000).toISOString(),live:!f().stale}]})};return q},rpc:(name,args)=>({abortSignal:async()=>{const x=f();x.before=args.p_before;x.clock+=x.delay;const observed=new Date(args.p_before?Date.parse(args.p_before)-1:x.clock+(x.future?10000:0)).toISOString();return{data:{lines:[{payload:{id:'line',event:'game',type:'total',period:'full',team:null,player:null,line:200.5,outcomes:[{side:'yes',name:'Over'}],prices:[{line:'line',book:'fd',side:'yes',american:-110,decimal:1.9091,prob:.5238,fee:null,size:null,since:x.clock-1000,book_ts:null}]},observed_at:observed,changed_at:observed,first_observed_at:observed,opening_prices:[]}]}}}})})`,
 };
 const bundle = await build({
   stdin: {
@@ -61,7 +62,13 @@ new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(
   target.exports,
 );
 
-for (const scenario of ['in-flight', 'future', 'crossed-start', 'frozen'])
+for (const scenario of [
+  'in-flight',
+  'future',
+  'crossed-start',
+  'frozen',
+  'stale',
+])
   test(
     'BestBook read validates ' +
       scenario +
@@ -72,6 +79,7 @@ for (const scenario of ['in-flight', 'future', 'crossed-start', 'frozen'])
       fixture.clock = realNow();
       fixture.delay = 200;
       fixture.future = scenario === 'future';
+      fixture.stale = scenario === 'stale';
       fixture.cutoff =
         fixture.clock +
         (scenario === 'frozen'
@@ -95,7 +103,8 @@ for (const scenario of ['in-flight', 'future', 'crossed-start', 'frozen'])
           await assert.rejects(read, /prices unavailable/);
         else {
           const view = await read();
-          if (scenario === 'crossed-start') assert.equal(view, null);
+          if (scenario === 'crossed-start' || scenario === 'stale')
+            assert.equal(view, null);
           else {
             assert.ok(view);
             assert.equal(view.frozen, scenario === 'frozen');

@@ -219,3 +219,27 @@ Full-line transport correction (2 December, 18:13 UTC)
 - ChatGPT browser access recovered. All markets controls/empty/error states
   visually inspected at 1440x1000 and 390x844, Light/Dark. Restored original
   Dark preference and reset viewport. Populated quote/history review is pending.
+
+Live proof and recovery corrections (2 December, 18:25 UTC)
+- Provider catalog now offers 130 events: NBA 15, NFL 15, CBB 65, CFB 20,
+  NHL 15. All 130 had fresh/live production receipts at 18:23-18:25 UTC.
+  ARMY/UMBC is no longer offered; its retained stale state stays blocked.
+- Receiver f4b3596b / dpl_AYUACEBykK5wULh2dSbuXVstyQqK caught up. At
+  18:24:27 its oldest queued observation was 1168ms, 101 compact queue nodes,
+  684675 queued bytes; at 18:24:57 it was 7195ms / 1.7MB. Over 77000 frames
+  were persisted. This is live throughput proof, not yet a clean rotation proof.
+- ChatGPT IAB showed 2323 FanDuel lines for ORL/DAL, both moneyline sides,
+  game/player contracts and exact quarter labels. Recorded moneyline history
+  rendered with original observations, not invented intermediate changes.
+  Mobile Light showed 671 Kalshi lines with fees, liquidity and local artwork.
+- Corrected shared-cache miss handling: wrap unavailable views in an object,
+  because the shared cache intentionally cannot treat a null payload as a hit.
+  This preserves honest unavailable responses instead of throwing generic 503s.
+- Control messages (resync/error/pong) are handled before data-sequence checks;
+  quote/snapshot/heartbeat validation remains strict. Resync without seq has a
+  SQL-backed regression. A bounded 45s read-only diagnostic had 219 valid
+  messages and closed normally; it did not reproduce the intermittent control
+  interruption. Added only an allowlisted message-type diagnostic.
+- Date/league transitions clear the previous request's loading indicator, and
+  aborted catalogs cannot overwrite the current scope. Empty slate remains
+  refreshable. Nine reader/stream and four theme/width component checks pass.

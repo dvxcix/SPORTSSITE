@@ -87,7 +87,9 @@ const time = (value: string) =>
     minute: '2-digit',
     second: '2-digit',
   });
-export function MarketsClient({primaryBook=null}:{primaryBook?:string|null}={}) {
+export function MarketsClient({
+  primaryBook = null,
+}: { primaryBook?: string | null } = {}) {
   const params = useSearchParams(),
     [date, setDate] = useState(
       () =>
@@ -99,7 +101,9 @@ export function MarketsClient({primaryBook=null}:{primaryBook?:string|null}={}) 
     [league, setLeague] = useState(() => params.get('league') ?? 'nba'),
     [events, setEvents] = useState<BestBookEvent[]>([]),
     [eventId, setEventId] = useState(() => params.get('event') ?? ''),
-    [book, setBook] = useState(() => params.get('book') ?? primaryBook ?? 'all'),
+    [book, setBook] = useState(
+      () => params.get('book') ?? primaryBook ?? 'all',
+    ),
     [type, setType] = useState('all'),
     [period, setPeriod] = useState('all'),
     [player, setPlayer] = useState(''),
@@ -120,6 +124,7 @@ export function MarketsClient({primaryBook=null}:{primaryBook?:string|null}={}) 
   const initialMatch = params.get('match') ?? '';
   const resetScope = () => {
     setLoading(true);
+    setRefreshing(false);
     setAccess(false);
     setError('');
     setData(null);
@@ -143,6 +148,8 @@ export function MarketsClient({primaryBook=null}:{primaryBook?:string|null}={}) 
           );
         }
         const next = (await response.json()) as Data;
+        if (controller.signal.aborted) return;
+        setRefreshing(false);
         setEvents(next.events ?? []);
         setEventId((current) =>
           next.events?.some((event) => event.id === current)
@@ -219,7 +226,10 @@ export function MarketsClient({primaryBook=null}:{primaryBook?:string|null}={}) 
     };
     void load();
     const timer = setInterval(() => void load(), 15000);
-    const stopUpdates = watchBookUpdates(league as typeof BESTBOOK_LEAGUES[number], load);
+    const stopUpdates = watchBookUpdates(
+      league as (typeof BESTBOOK_LEAGUES)[number],
+      load,
+    );
     const resume = () => void load();
     document.addEventListener('visibilitychange', resume);
     return () => {

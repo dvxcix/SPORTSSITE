@@ -486,17 +486,25 @@ export async function collectBestBookStream(
       });
       socket.on('message', (raw) => {
         if (stopping || failed) return;
+        let messageType = 'unknown';
         try {
           const message = JSON.parse(raw.toString()) as Message,
             at = new Date().toISOString();
-          if (!message || !Number.isSafeInteger(message.seq) || message.seq < 0)
-            throw new Error('Invalid BestBook stream sequence');
-          lastMessage = Date.now();
-          latestSeq = message.seq;
-          report.messages++;
-          if (message.type === 'error')
+          if (
+            [
+              'snapshot',
+              'update',
+              'heartbeat',
+              'resync',
+              'error',
+              'pong',
+              'unsubscribed',
+            ].includes(message?.type)
+          )
+            messageType = message.type;
+          if (message?.type === 'error')
             throw new Error('BestBook subscription refused');
-          if (message.type === 'resync') {
+          if (message?.type === 'resync') {
             // A resync may restart sequence numbering. Reconnect under a fresh
             // lease epoch rather than mixing old queued frames with the new state.
             failed = new Error('BestBook stream requested a fresh snapshot');
@@ -504,6 +512,14 @@ export async function collectBestBookStream(
             socket?.close();
             return;
           }
+          if (message?.type === 'pong') return;
+          if (!message || !Number.isSafeInteger(message.seq) || message.seq < 0)
+            throw new Error('Invalid BestBook stream sequence');
+          if (!['snapshot', 'update', 'heartbeat'].includes(message.type))
+            throw new Error('Invalid BestBook stream message');
+          lastMessage = Date.now();
+          latestSeq = message.seq;
+          report.messages++;
           if (message.type === 'heartbeat') {
             if (typeof message.live !== 'boolean')
               throw new Error('Invalid BestBook heartbeat');
@@ -562,6 +578,7 @@ export async function collectBestBookStream(
               : 'Invalid BestBook message';
           console.error('[bestbook-stream]', {
             stage: 'message',
+            type: messageType,
             reason,
             queuedFrames: jobs.length,
             queuedBytes,
