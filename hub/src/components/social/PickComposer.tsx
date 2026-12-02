@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
-import { BookLogo } from '@/components/BookLogo'
+import { BookLogo, bookName } from '@/components/BookLogo'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { getTeamLogoUrl } from '@slipsurge/core/mlbTeamColors'
 import { mlbHeadshot } from '@slipsurge/core/mlb-api'
@@ -165,7 +165,16 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
 
   const game = games.find(item => item.gameKey === gameKey) ?? null
   const players = useMemo(() => game?.players ?? [], [game])
-  const player = players.find(item => (item.player_id ?? `mlb:${item.mlb_id}`) === playerId) ?? null
+  const basePlayer = players.find(item => (item.player_id ?? `mlb:${item.mlb_id}`) === playerId) ?? null
+  const [playerMarkets,setPlayerMarkets]=useState<{game:string;player:string;markets:Market[]}|null>(null)
+  const player=basePlayer&&playerMarkets?.game===gameKey&&playerMarkets.player===playerId?{...basePlayer,markets:playerMarkets.markets}:basePlayer
+  useEffect(()=>{
+    if(!playerId||!gameKey||sport==='MLB')return
+    const controller=new AbortController()
+    const endpoint=sport==='NBA'?'/api/composer/nba-games':'/api/composer/nfl-games'
+    void fetch(endpoint+'?'+new URLSearchParams({date:gameDate,game:gameKey,player:playerId}),{signal:controller.signal,cache:'no-store'}).then(async response=>{if(!response.ok)return;const payload=await response.json();const selected=payload.games?.find((game:Game)=>game.gameKey===gameKey)?.players?.find((player:Player)=>player.player_id===playerId);if(!controller.signal.aborted&&selected)setPlayerMarkets({game:gameKey,player:playerId,markets:selected.markets})}).catch(()=>null)
+    return()=>controller.abort()
+  },[sport,playerId,gameKey,gameDate])
   const filteredPlayers = useMemo(() => {
     const query = playerQuery.trim().toLowerCase()
     return query ? players.filter(item => `${item.name} ${item.team} ${item.position}`.toLowerCase().includes(query)) : players
@@ -308,7 +317,7 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
         {player && <div className={styles.marketGrid}>
           <label className={styles.field}><span>Market</span><div className={styles.selectWrap}><select value={marketId} onChange={event => chooseMarket(event.target.value)}><option value="">Choose a market</option>{player.markets.map(item => <option key={selectionKey(item)} value={selectionKey(item)}>{item.label}{item.line == null ? '' : ` · ${item.line}`}</option>)}</select><ChevronDown size={15} /></div></label>
           {market && sides.length > 1 && <label className={styles.field}><span>Side</span><div className={styles.selectWrap}><select value={side} onChange={event => chooseSide(event.target.value as Offer['side'])}>{sides.map(item => <option value={item} key={item}>{item === 'over' ? 'Over' : item === 'under' ? 'Under' : 'To happen'}</option>)}</select><ChevronDown size={15} /></div></label>}
-          {market && <label className={styles.field}><span>Sportsbook</span><div className={styles.selectWrap}><select value={book} onChange={event => setBook(event.target.value)} disabled={!offers.length}><option value="">{offers.length ? 'Choose a book' : `Not available${lockedBook ? ` on ${lockedBook}` : ''}`}</option>{offers.map(offer => <option key={offer.vendor} value={offer.vendor}>{offer.vendor} · {offer.odds > 0 ? '+' : ''}{offer.odds}</option>)}</select><ChevronDown size={15} /></div></label>}
+          {market && <label className={styles.field}><span>Sportsbook</span><div className={styles.selectWrap}><select value={book} onChange={event => setBook(event.target.value)} disabled={!offers.length}><option value="">{offers.length ? 'Choose a book' : `Not available${lockedBook ? ` on ${lockedBook}` : ''}`}</option>{offers.map(offer => <option key={offer.vendor} value={offer.vendor}>{bookName(offer.vendor)} · {offer.odds > 0 ? '+' : ''}{offer.odds}</option>)}</select><ChevronDown size={15} /></div></label>}
         </div>}
       </div>
 

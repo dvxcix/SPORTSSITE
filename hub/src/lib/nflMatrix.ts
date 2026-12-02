@@ -1,3 +1,4 @@
+import { SPORTSBOOKS } from './sportsbooks'
 export type NflMatrixCategory = 'score' | 'usage' | 'tracking' | 'team' | 'market' | 'baseline' | 'picks'
 export type NflMatrixOperator = 'gte' | 'lte' | 'eq' | 'up' | 'down' | 'flat' | 'is_available'
 export type NflMatrixWindow = 'season' | 'l1' | 'l3' | 'l5' | 'l10'
@@ -129,7 +130,7 @@ export const NFL_MATRIX_PROP_TYPES = [
   ['defensive_td', 'Defensive touchdown'],
 ] as const
 
-export const NFL_MATRIX_BOOKS = ['fanduel', 'draftkings', 'betmgm', 'caesars', 'fanatics', 'betrivers'] as const
+export const NFL_MATRIX_BOOKS: readonly string[] = SPORTSBOOKS.map(book=>book.key)
 
 export type NflMatrixCandidate = {
   id: string

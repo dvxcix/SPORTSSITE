@@ -17,6 +17,8 @@ import { FavoritePicker } from "@/components/profile/FavoritePicker";
 import { normalizeFavoritePlayers, type FavoritePlayer } from "@/lib/sportFavorites";
 import { MLB_HIBERNATING } from "@/lib/mlbOffseason";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { SPORTSBOOKS, canonicalSportsbook } from "@/lib/sportsbooks";
+import { BookLogo } from "@/components/BookLogo";
 
 const STEPS = [
   "Welcome",
@@ -75,6 +77,7 @@ export function OnboardingFlow({
     initialProfile?.display_name ?? "",
   );
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
+  const [books,setBooks]=useState<string[]>(()=>[...new Set((initialProfile?.sportsbooks??[]).map(canonicalSportsbook) as string[])].filter(key=>SPORTSBOOKS.some(book=>book.key===key)));
   const [avatarUrl, setAvatarUrl] = useState(initialProfile?.avatar_url ?? "");
   const [bannerUrl, setBannerUrl] = useState(initialProfile?.banner_url ?? "");
   const [favoritePlayers, setFavoritePlayers] = useState<FavoritePlayer[]>(() => normalizeFavoritePlayers(initialProfile?.favorite_players));
@@ -133,6 +136,7 @@ export function OnboardingFlow({
           step?: number;
           displayName?: string;
           bio?: string;
+          books?: string[];
           avatarUrl?: string;
           bannerUrl?: string;
           favoritePlayers?: FavoritePlayer[];
@@ -152,6 +156,7 @@ export function OnboardingFlow({
           if (typeof draft.displayName === "string")
             setDisplayName(draft.displayName);
           if (typeof draft.bio === "string") setBio(draft.bio);
+          if(Array.isArray(draft.books))setBooks([...new Set(draft.books)].filter(key=>SPORTSBOOKS.some(book=>book.key===key)));
           if (typeof draft.avatarUrl === "string")
             setAvatarUrl(draft.avatarUrl);
           if (typeof draft.bannerUrl === "string")
@@ -217,6 +222,7 @@ export function OnboardingFlow({
           sports,
           contentMix,
           marketFocus,
+          books,
           isPrivate,
           hideWinRate,
           alerts,
@@ -230,6 +236,7 @@ export function OnboardingFlow({
     avatarUrl,
     bannerUrl,
     bio,
+    books,
     contentMix,
     destination,
     displayName,
@@ -311,6 +318,7 @@ export function OnboardingFlow({
           sports,
           contentMix,
           marketFocus,
+          books,
           isPrivate,
           hideWinRate,
           alerts,
@@ -582,6 +590,12 @@ export function OnboardingFlow({
                   ))}
                 </div>
                 <FavoritePicker teams={teams} players={favoritePlayers} sports={sports} allowNba={allowNba} onTeamsChange={setTeams} onPlayersChange={setFavoritePlayers}/>
+                <details className="ss-onboarding-book-picker">
+                  <summary>Sportsbooks you use <span>{books.length?`${books.length} selected`:'Choose your defaults'}</span></summary>
+                  <div className="ss-onboarding-sports" role="group" aria-label="Your sportsbooks">
+                    {SPORTSBOOKS.map(book=><button key={book.key} type="button" aria-pressed={books.includes(book.key)} className={books.includes(book.key)?'is-selected':''} onClick={()=>setBooks(current=>current.includes(book.key)?current.filter(key=>key!==book.key):[...current,book.key])}><BookLogo vendor={book.key} size={22}/>{book.label}{books.includes(book.key)&&<Check size={14}/>}</button>)}
+                  </div>
+                </details>
                 <div>
                   <p className="ss-onboarding-kicker">
                     What should lead your home?

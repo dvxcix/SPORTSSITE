@@ -1,4 +1,5 @@
 import { nbaOddsMode } from '@/lib/nbaOddsMode'
+import { withBestBookNbaDetails } from '@/lib/bestbookResearch'
 import { NextRequest, NextResponse } from 'next/server'
 import { requirePaintAccess } from '@/lib/paintAccess'
 import { getPaintBoard, getPaintGame } from '@/lib/nbaPaintData'
@@ -37,7 +38,11 @@ export async function GET(request: NextRequest) {
     // shared across instances and applies even when the board returns 304.
     const phasePromise=slateDate && !market?getNbaOddsBoardPhase(slateDate).catch(()=>null):Promise.resolve(null)
     const source = await getPaintBoard(await getPaintGame(Number(id)), mode)
-    const board=nbaSeasonDisplayBoard(source),phase=await phasePromise
+    const extraMarket=request.nextUrl.searchParams.get('extra_market')
+    const extraBook=request.nextUrl.searchParams.get('extra_book')??'all'
+    if(extraMarket&&(!PAINT_MARKETS.some(item=>item.key===extraMarket)||!/^[a-z0-9_]{1,30}$/.test(extraBook)))return NextResponse.json({error:'Choose a valid market and sportsbook'},{status:400})
+    const detailed=market||!extraMarket?source:await withBestBookNbaDetails(source,{market:extraMarket,book:extraBook})
+    const board=nbaSeasonDisplayBoard(detailed),phase=await phasePromise
     if(slateDate&&board.game.date!==slateDate)return NextResponse.json({error:'Choose a valid date'},{status:400})
     if (market) {
       // A reduced presentation board cannot replace the original ranking pool.

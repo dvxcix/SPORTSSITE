@@ -1,0 +1,371 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  applyBestBookUpdate,
+  bestbookEventMatches,
+  bestbookMarket,
+  bestbookPlayer,
+  bestbookPriceTime,
+  bestbookVendor,
+  validBestBookEvent,
+  validBestBookLine,
+  type BestBookEvent,
+  type BestBookLine,
+  type BestBookPrice,
+} from '../src/lib/bestbook';
+import {
+  bestbookGameLines,
+  mergeBestBookNfl,
+  bestbookNbaProps,
+  bestbookNflPlayers,
+  type BestBookView,
+} from '../src/lib/bestbookProjection';
+import { canonicalSportsbook, SPORTSBOOKS } from '../src/lib/sportsbooks';
+import type { PaintGame, PaintRoster } from '../src/lib/nbaPaint';
+import type { NflOddsPlayer } from '../src/lib/nflOddsTypes';
+
+const now = Date.parse('2026-12-02T18:00:00Z'),
+  at = new Date(now).toISOString(),
+  start = '2026-12-03T01:00:00Z';
+const event: BestBookEvent = {
+  id: 'opaque-event-id',
+  league: 'nba',
+  date: '2026-12-02',
+  start,
+  away: { id: 'BKN', name: 'Brooklyn Nets' },
+  home: { id: 'OKC', name: 'Oklahoma City Thunder' },
+};
+const price = (
+  side: 'yes' | 'no' = 'yes',
+  book = 'fd',
+  odds = -110,
+): BestBookPrice => ({
+  line: 'opaque-line',
+  book,
+  side,
+  american: odds,
+  decimal: 1.9091,
+  prob: 0.5238,
+  fee: null,
+  size: null,
+  book_ts: null,
+  since: now - 30000,
+});
+const line = (overrides: Partial<BestBookLine> = {}): BestBookLine => ({
+  id: 'opaque-line',
+  event: event.id,
+  type: 'player_points',
+  period: 'full',
+  team: null,
+  player: { id: 'source-person', name: 'Ajay Mitchell', team: 'OKC' },
+  line: 14.5,
+  outcomes: [
+    { side: 'yes', name: 'Over 14.5' },
+    { side: 'no', name: 'Under 14.5' },
+  ],
+  prices: [price(), price('no')],
+  ...overrides,
+});
+const view = (lines: BestBookLine[]): BestBookView => ({
+  event,
+  observedAt: at,
+  live: true,
+  frozen: false,
+  cutoff: start,
+  lines: lines.map((payload) => ({
+    payload,
+    observed_at: at,
+    changed_at: at,
+    first_observed_at: at,
+    opening_prices: payload.prices,
+  })),
+});
+const roster = [
+  {
+    id: 7,
+    first_name: 'Ajay',
+    last_name: 'Mitchell',
+    position: 'G',
+    team: {
+      id: 25,
+      abbreviation: 'OKC',
+      full_name: 'Oklahoma City Thunder',
+      name: 'Thunder',
+    },
+  },
+] as PaintRoster[];
+const game = {
+  id: 1,
+  visitor_team: { id: 2, abbreviation: 'BKN' },
+  home_team: roster[0].team,
+  date: event.date,
+  datetime: start,
+} as PaintGame;
+
+test('all 27 provider IDs resolve to distinct stable book IDs and local artwork', () => {
+  const offered = SPORTSBOOKS.filter((book) => book.bestbook);
+  assert.equal(offered.length, 27);
+  assert.equal(new Set(offered.map((book) => book.bestbook)).size, 27);
+  for (const book of offered) {
+    assert.equal(bestbookVendor(book.bestbook!), book.key);
+    assert.equal(canonicalSportsbook(book.bestbook!), book.key);
+    assert.match(book.logo, /^\/sportsbooks\//);
+  }
+  assert.equal(canonicalSportsbook('888sport'), '888sport');
+  assert.equal(canonicalSportsbook('b105'), 'bet105');
+  assert.equal(canonicalSportsbook('williamhill_us'), 'caesars');
+});
+test('event matching reads fields, accepts exact schedule aliases and rejects swapped teams or dates', () => {
+  assert.ok(validBestBookEvent(event));
+  assert.ok(
+    bestbookEventMatches(event, {
+      league: 'nba',
+      date: event.date,
+      away: 'BRK',
+      home: 'OKC',
+    }),
+  );
+  assert.equal(
+    bestbookEventMatches(event, {
+      league: 'nba',
+      date: event.date,
+      away: 'OKC',
+      home: 'BKN',
+    }),
+    false,
+  );
+  assert.equal(
+    bestbookEventMatches(event, {
+      league: 'nba',
+      date: '2026-12-03',
+      away: 'BKN',
+      home: 'OKC',
+    }),
+    false,
+  );
+  assert.equal(
+    bestbookEventMatches(event, {
+      league: 'nfl',
+      date: event.date,
+      away: 'BKN',
+      home: 'OKC',
+    }),
+    false,
+  );
+});
+test('malformed, duplicate, foreign and zero-filled source outcomes are rejected', () => {
+  assert.ok(validBestBookLine(line(), event.id));
+  for (const bad of [
+    line({ event: 'other' }),
+    line({ prices: [price(), price()] }),
+    line({ prices: [{ ...price(), american: 0 }] }),
+    line({ prices: [{ ...price(), line: 'other' }] }),
+    line({ outcomes: [{ side: 'no', name: 'Under' }], prices: [price()] }),
+  ])
+    assert.equal(validBestBookLine(bad, event.id), false);
+});
+test('stream applies removals, replacements, individual prices and side withdrawals in documented order', () => {
+  const state = new Map([['opaque-line', line()]]);
+  applyBestBookUpdate(state, {
+    removed: ['opaque-line'],
+    lines: [line()],
+    prices: [price('yes', 'fd', 120)],
+    removed_prices: [{ line: 'opaque-line', book: 'fd', side: 'no' }],
+  });
+  assert.deepEqual(
+    state.get('opaque-line')!.prices.map((p) => [p.side, p.american]),
+    [['yes', 120]],
+  );
+  applyBestBookUpdate(state, { removed: ['opaque-line'] });
+  assert.equal(state.size, 0);
+});
+test('exchange freshness uses book timestamp, never an approximate since value or a future clock', () => {
+  assert.equal(
+    bestbookPriceTime(
+      { ...price(), since: now - 999999, book_ts: now - 10 },
+      now,
+    ),
+    now - 10,
+  );
+  assert.equal(bestbookPriceTime({ ...price(), book_ts: now + 1 }, now), null);
+});
+test('player identity needs one exact game-roster match, never a first-name fragment or an ambiguous teammate', () => {
+  assert.equal(
+    bestbookPlayer(line(), [{ id: 1, name: 'Ajay Mitchell', team: 'OKC' }])?.id,
+    1,
+  );
+  assert.equal(bestbookPlayer(line(), [{ name: 'Ajay', team: 'OKC' }]), null);
+  assert.equal(
+    bestbookPlayer(line(), [{ name: 'Ajay Mitchell', team: 'BKN' }]),
+    null,
+  );
+  assert.equal(
+    bestbookPlayer(
+      line({ player: { id: 'ajay', name: 'Ajay Mitchell', team: null } }),
+      [
+        { name: 'Ajay Mitchell', team: 'OKC' },
+        { name: 'Ajay Mitchell', team: 'BKN' },
+      ],
+    ),
+    null,
+  );
+});
+test('NBA maps both exact O/U sides and equivalent N+ without turning integer O/U into a different contract', () => {
+  const quotes = bestbookNbaProps(
+    view([line()]),
+    game,
+    roster,
+    'pregame',
+    undefined,
+    now,
+  );
+  assert.equal(quotes.length, 3);
+  assert.equal(
+    quotes.find((q) => q.market.type === 'milestone')!.line_value,
+    '15',
+  );
+  assert.equal(
+    quotes.find((q) => q.market.under_odds != null)!.line_value,
+    '14.5',
+  );
+  const integer = bestbookNbaProps(
+    view([line({ line: 14 })]),
+    game,
+    roster,
+    'pregame',
+    undefined,
+    now,
+  );
+  assert.ok(integer.every((q) => q.market.type === 'over_under'));
+  for (const quote of quotes) {
+    assert.equal(
+      quote.quoteSource?.priceSince,
+      new Date(now - 30000).toISOString(),
+    );
+    assert.equal(quote.quoteSource?.observedAt, at);
+  }
+});
+test('NBA full, quarter and opening-minutes contracts remain separate', () => {
+  assert.equal(bestbookMarket(line({ period: '1q' }), 'nba'), 'points_1q');
+  assert.equal(
+    bestbookMarket(line({ period: 'm3' }), 'nba'),
+    'points_first3min',
+  );
+  assert.equal(
+    bestbookNbaProps(
+      view([line({ period: '2h' })]),
+      game,
+      roster,
+      'pregame',
+      undefined,
+      now,
+    ).length,
+    0,
+  );
+});
+test('live NBA never promotes an unchanged pregame quote into a live observation', () => {
+  const after = Date.parse(start) + 1000,
+    live = { ...view([line()]), observedAt: new Date(after).toISOString() };
+  assert.equal(
+    bestbookNbaProps(live, game, roster, 'live', undefined, after).length,
+    0,
+  );
+  live.lines[0].payload.prices = live.lines[0].payload.prices.map((p) => ({
+    ...p,
+    since: after - 100,
+  }));
+  assert.equal(
+    bestbookNbaProps(live, game, roster, 'live', undefined, after).length,
+    3,
+  );
+});
+test('quarterback passing TD markets stay separate from actual scorer TDs', () => {
+  const qb = {
+    id: 10,
+    name: 'Patrick Mahomes',
+    team: 'KC',
+    position: 'QB',
+    markets: [],
+  } as NflOddsPlayer;
+  const td = line({
+    type: 'player_tds',
+    line: 0.5,
+    player: { id: 'qb', name: qb.name, team: qb.team },
+  });
+  const pass = line({
+    id: 'passing',
+    type: 'player_pass_tds',
+    line: 1.5,
+    player: td.player,
+    prices: [],
+  });
+  assert.equal(bestbookMarket(pass, 'nfl'), 'passing_tds');
+  assert.equal(bestbookMarket(td, 'nfl'), 'anytime_td');
+  const players = bestbookNflPlayers(view([td]), [qb], undefined, now);
+  assert.equal(players[0].markets[0].propType, 'anytime_td');
+  assert.equal(players[0].markets[0].line, 0.5);
+  assert.equal(
+    bestbookMarket(line({ type: 'player_tds', line: 2.5 }), 'nfl'),
+    'three_plus_td',
+  );
+});
+test('moneyline is away/home, spread sign follows declared team, and total remains over/under', () => {
+  const money = line({
+    type: 'moneyline',
+    player: null,
+    line: null,
+    prices: [price('yes', 'fd', 150), price('no', 'fd', -180)],
+  });
+  const spread = line({
+    id: 'spread',
+    type: 'spread',
+    player: null,
+    team: 'OKC',
+    line: -3.5,
+    prices: [
+      { ...price('yes', 'fd', -115), line: 'spread' },
+      { ...price('no', 'fd', -105), line: 'spread' },
+    ],
+  });
+  const total = line({
+    id: 'total',
+    type: 'total',
+    player: null,
+    line: 224.5,
+    prices: [
+      { ...price('yes', 'fd', -112), line: 'total' },
+      { ...price('no', 'fd', -108), line: 'total' },
+    ],
+  });
+  const books = bestbookGameLines(
+    view([money, spread, total]),
+    'pregame',
+    undefined,
+    now,
+  );
+  assert.equal(books[0].moneylineAway, 150);
+  assert.equal(books[0].moneylineHome, -180);
+  assert.equal(books[0].spreadHome, -3.5);
+  assert.equal(books[0].spreadAway, 3.5);
+  assert.equal(books[0].spreadHomeOdds, -115);
+  assert.equal(books[0].totalOverOdds, -112);
+  assert.equal(books[0].totalUnderOdds, -108);
+});
+
+test('a healthy additional source recovers market readiness without inventing public picks', () => {
+  const frame = view([line({ type: 'moneyline', player: null, line: null })]);
+  const base = {
+    bdlGameId: 1,
+    status: 'unavailable' as const,
+    capturedAt: null,
+    source: 'none' as const,
+    players: [],
+    gameLines: [],
+    picksCapturedAt: null,
+  };
+  const merged = mergeBestBookNfl(base, frame, undefined, now);
+  assert.equal(merged.status, 'ready');
+  assert.equal(merged.source, 'live');
+  assert.equal(merged.gameLines.length, 1);
+  assert.equal(merged.picksCapturedAt, null);
+});

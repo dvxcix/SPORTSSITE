@@ -1,10 +1,6 @@
 /** Private member defaults. IDs are stable; destinations never come from stored URLs. */
-export const RESEARCH_BOOKS = [
-  ['fanduel', 'FanDuel'], ['draftkings', 'DraftKings'], ['betmgm', 'BetMGM'],
-  ['caesars', 'Caesars'], ['fanatics', 'Fanatics'], ['betrivers', 'BetRivers'],
-  ['betparx', 'betPARX'], ['ballybet', 'Bally Bet'], ['pinnacle', 'Pinnacle'],
-  ['kalshi', 'Kalshi'], ['polymarket', 'Polymarket'],
-] as const
+import { SPORTSBOOKS } from './sportsbooks'
+export const RESEARCH_BOOKS = SPORTSBOOKS.map(book => [book.key,book.label] as const)
 
 export const LAUNCH_PAGES = [
   { id: 'feed', label: 'Feed', group: 'Workspace', href: '/feed' },

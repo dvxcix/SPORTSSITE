@@ -389,6 +389,7 @@ test('date and artwork identity normalization reject invalid dates and fuzzy nam
 })
 
 async function compiled(file: string, imports: Record<string, unknown>, fetcher: typeof fetch = fetch, globals:Record<string,unknown> = {}) {
+  imports={'./bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},'@/lib/bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},'./nbaSupplementalProps':{nbaMergePropSources:(a:unknown[],b:unknown[])=>[...a,...b]},...imports}
   imports = { '@/lib/nbaFirstBookMarketData': { saveNbaFirstApiFrames: async()=>{throw Error('Unexpected First Basket scope write')} }, '@/lib/nbaAvailabilityCapture': { captureNbaAvailability: async (game: { id: number }, mode: string) => ({ gameId: game.id, mode, status: 'verified', pendingTeams: 2 }) }, ...imports }
   imports = { '@/lib/nbaScoreWorkload':scoreWorkload,'@/lib/nbaWorkload': workload, ...imports }
   imports = { './nbaMarketAvailability': marketAvailability, ...imports }

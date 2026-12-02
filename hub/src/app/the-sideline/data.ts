@@ -2,6 +2,7 @@ import 'server-only'
 
 import { unstable_cache } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { withBestBookNfl } from '@/lib/bestbookResearch'
 import { nbaSharedCache } from '@/lib/nbaSharedCache'
 import { attachNflTdBaselines, type NflTdBaselineRow } from '@/lib/nflMarketArchive'
 import { EMPTY_SIDELINE_ODDS, type SidelineOddsBoard } from '@/lib/nflOddsTypes'
@@ -277,7 +278,7 @@ const loadEnrichedPregameOdds = unstable_cache(async (game: SidelineGame) => {
 
 // The boundary check must run outside Next's cache: a cached pregame response
 // cannot substitute for another process's final snapshot after kickoff.
-export async function getSidelineOddsBundle(game: SidelineGame) {
+export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:{book?:string;market?:string;full?:boolean;players?:string[]}) {
   const beganOpen = nflPregameOpen(game)
   let odds: NflObservedOdds, cutoff = nflKickoffAt(game)?.getTime() ?? NaN
   try { const result = await nflPregameResearch(game, 'odds:v1', () => loadEnrichedPregameOdds(game)); odds = result.value; cutoff = Date.parse(result.cutoffAt) }
@@ -305,7 +306,8 @@ export async function getSidelineOddsBundle(game: SidelineGame) {
   const availabilityNow = Date.now()
   const availabilityOpen = nflAvailabilityWindowOpen({ scheduledOpen: nflPregameOpen(game), cutoffAt: cutoff, started }, availabilityNow)
   const pickCutoff = availabilityOpen && Number.isFinite(cutoff) ? cutoff : null
-  const eligible = { ...filterNflMarkets(visible, nflMarketExclusions(odds.players, game.season)),
+  const additional=Number.isFinite(cutoff)?await withBestBookNfl(game,visible,new Date(cutoff).toISOString(),bestbookScope).catch(()=>visible):visible
+  const eligible = { ...filterNflMarkets(additional, nflMarketExclusions([...(odds.availabilityPlayers??[]),...odds.players], game.season)),
     ...(Number.isFinite(cutoff) ? { availabilityCutoffAt: new Date(cutoff).toISOString() } : {}) }
   const stale = availabilityOpen && !nflAvailabilityIsFresh(odds, availabilityNow)
   return { odds: stale ? withoutNflCurrentMarkets(eligible) : eligible, gameState, pickCutoff: stale ? null : pickCutoff }

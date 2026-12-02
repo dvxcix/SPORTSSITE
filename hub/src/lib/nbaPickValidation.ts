@@ -1,3 +1,5 @@
+import { getBestBookNba } from './bestbookResearch'
+import { nbaMergePropSources } from './nbaSupplementalProps'
 import 'server-only'
 import { getPaintGame, getPaintProps, getPaintMarketRoster } from './nbaPaintData'
 import { nbaBinary, PAINT_MARKETS, type PaintProp } from './nbaPaint'
@@ -44,17 +46,18 @@ export async function validatePaintPickLegs(legs: PaintPickLeg[]): Promise<Paint
       if (unavailable) return { error: `${unavailable.player_name} is unavailable for this matchup. Refresh The Court.` }
       // Supplemental inputs retain their shared 120-second source policy.
       // Only source data is cached, and every leg checks its exact price.
-      const [regular, first] = await Promise.all([
+      const [regular, first, additional] = await Promise.all([
         gameLegs.some(leg => !nbaFirstMarket(leg.prop_key))
           ? nbaSharedCache(`pick-props:v2:${id}`, 15, 0, () => getPaintProps(Number(id), true), 55).then(result => result.value)
           : [],
         gameLegs.some(leg => nbaFirstMarket(leg.prop_key))
           ? nbaSharedCache(`pick-first:v2:${id}`, 15, 0, () => getNbaFirstOdds(game, true), 40).then(result => result.value)
           : { rows: [] },
+        getBestBookNba(game,roster.filter(player=>gameLegs.some(leg=>leg.player_id==='bdl:'+player.id)),'pregame',{book:gameLegs[0].book??undefined,full:true}).catch(()=>null),
       ])
       const now = Date.now()
       if (!nbaPickGameOpen(game, now)) return { error: 'An NBA game has already started or is unavailable.' }
-      const props = [...regular, ...first.rows.map(row => row.offer)].filter(quote =>
+      const props = nbaMergePropSources([...regular, ...first.rows.map(row => row.offer)],additional?.props??[]).filter(quote =>
         nbaQuoteInMode(quote, game, 'pregame', now) && (!nbaSupplementalQuote(quote) || now - Date.parse(quote.updated_at) <= 300_000))
       for (const leg of gameLegs) {
         if (!props.some(offer => paintOfferMatches(offer, leg))) return { error: `${leg.player_name}'s selected NBA price changed. Remove the old saved selection and save the current price from The Court.` }

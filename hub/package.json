@@ -115,6 +115,7 @@
     "swr": "2.5.1",
     "tailwind-merge": "^3.6.0",
     "web-push": "^3.6.7",
+    "ws": "8.23.1",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -123,6 +124,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "8.18.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "27.4.0",

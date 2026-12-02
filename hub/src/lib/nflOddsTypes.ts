@@ -5,6 +5,8 @@ export type NflOddsValue = {
 }
 
 export type NflMarketOffer = {
+  oddsProvider?: 'bestbook'
+  quoteSource?: import('./bestbookProjection').BestBookSource
   vendor: string
   line: number | null
   openingLine: number | null
@@ -77,6 +79,7 @@ export type NflOddsPlayer = {
 }
 
 export type NflGameLineBook = {
+  openingObservedAt?: Record<string,string>
   vendor: string
   spreadHome: number | null
   spreadHomeOdds: number | null

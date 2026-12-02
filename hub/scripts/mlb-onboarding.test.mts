@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
+import { SPORTSBOOKS } from '../src/lib/sportsbooks'
 import * as favorites from '../src/lib/sportFavorites.ts'
 
 const mlb = { mlb_id: 123, name: 'Saved Player', team: 'ATL' }
@@ -15,6 +16,7 @@ function fixture(profile: Record<string, unknown>, hibernating = true) {
   let saved: Record<string, unknown> | null = null
   const admin = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile, error: null }) }) }), update: (value: Record<string, unknown>) => ({ eq: async () => { saved = value; return { error: null } } }) }) }
   const imports: Record<string, unknown> = {
+    './sportsbooks':{SPORTSBOOKS}, './researchPreferencesServer':{readResearchPreferences:()=>assert.fail('No book save expected in legacy requests')},
     'server-only': {},
     'next/server': { NextResponse: { json: (body: unknown, options?: { status?: number }) => ({ body, status: options?.status ?? 200 }) } },
     '@/lib/supabase/server': { createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'owner' } } }) } }) },

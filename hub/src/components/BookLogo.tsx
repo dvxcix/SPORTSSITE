@@ -2,31 +2,16 @@
 import React, { useState } from 'react'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { normalizeVendor } from '@/lib/sportsbookSlip'
+import { SPORTSBOOKS, sportsbookName } from '@/lib/sportsbooks'
 
 export { normalizeVendor } from '@/lib/sportsbookSlip'
 
 // Vendor key → display info. Logos are served from our own /public/sportsbooks
 // (copied from mlb-party's asset set) — remote sportsbook favicons are
 // unreliable to hotlink (many block cross-origin fetches or 404 silently).
-const BOOKS: Record<string, { favicon: string; initials: string; bg: string; color: string }> = {
-  fanduel:    { favicon: '/sportsbooks/fanduel.ico',    initials: 'FD',  bg: '#1493FF', color: '#07111c' },
-  draftkings: { favicon: '/sportsbooks/draftkings.png', initials: 'DK',  bg: '#53A318', color: '#07111c' },
-  betmgm:     { favicon: '/sportsbooks/betmgm.png',     initials: 'MGM', bg: '#B8960C', color: '#07111c' },
-  caesars:    { favicon: '/sportsbooks/caesars.png',    initials: 'CZ',  bg: '#0B4032', color: '#B8960C' },
-  betrivers:  { favicon: '/sportsbooks/betrivers.ico',  initials: 'BR',  bg: '#003087', color: '#ffffff' },
-  pinnacle:   { favicon: '/sportsbooks/pinnacle.ico',   initials: 'PIN', bg: '#003087', color: '#ffffff' },
-  williamhill_us: { favicon: '/sportsbooks/caesars.png', initials: 'CZ', bg: '#0B4032', color: '#B8960C' },
-  fanatics:   { favicon: '/sportsbooks/fanatics.svg',   initials: 'FAN', bg: '#DA1927', color: '#ffffff' },
-  betparx:    { favicon: '/sportsbooks/betparx.png',    initials: 'BP', bg: '#a900ff', color: '#ffffff' },
-  ballybet:   { favicon: '/sportsbooks/ballybet.webp',  initials: 'BB', bg: '#e31837', color: '#ffffff' },
-  kalshi:     { favicon: 'https://kalshi.com/Kalshi_Favicon.png?v=20260807', initials: 'K', bg: '#014737', color: '#00DD94' },
-  polymarket: { favicon: 'https://polymarket.com/images/brand/icon-blue.png', initials: 'PM', bg: '#071633', color: '#8eacff' },
-}
+const BOOKS: Record<string, { favicon: string; initials: string; bg: string; color: string }> = Object.fromEntries(SPORTSBOOKS.map(book => [book.key, { favicon: book.logo, initials: book.label.split(/[^a-z0-9]+/i).map(word=>word[0]).join('').slice(0,3).toUpperCase(), bg:'var(--surface-2)', color:'var(--text-2)' }]))
 
-export function bookName(vendor: string): string {
-  const names: Record<string, string> = { fanduel: 'FanDuel', draftkings: 'DraftKings', betmgm: 'BetMGM', caesars: 'Caesars', betrivers: 'BetRivers', pinnacle: 'Pinnacle', fanatics: 'Fanatics', betparx: 'betPARX', ballybet: 'Bally Bet', kalshi: 'Kalshi', polymarket: 'Polymarket' }
-  return names[normalizeVendor(vendor)] ?? vendor.replaceAll('_', ' ')
-}
+export const bookName = sportsbookName
 
 export function BookLogo({ vendor, size = 16 }: { vendor: string; size?: number }) {
   const [failedVendor, setFailedVendor] = useState<string | null>(null)
@@ -58,15 +43,7 @@ export function BookLogo({ vendor, size = 16 }: { vendor: string; size?: number 
     )
   }
 
-  // Fallback: colored pill with initials — no real logo file for this book
-  // yet (Fanatics, confirmed: /public/sportsbooks/fanatics.ico doesn't
-  // exist), so this text pill is what actually renders next to FD/CZ/MGM's
-  // real image logos. Reported live: it sat visibly lower than the others
-  // despite being the same size box, flex-centered the same way — a
-  // monospace font's default line-height adds asymmetric leading above/
-  // below the glyphs, which flexbox centers along with the text, not the
-  // glyphs' own visual center. lineHeight: 1 removes that leading so the
-  // text itself, not an invisible line box around it, is what gets centered.
+  // Keep a compact, readable fallback if a local logo cannot load.
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',

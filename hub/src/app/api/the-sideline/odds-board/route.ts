@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireNflAccess } from '@/lib/nflAccess'
+import { readBestBookView } from '@/lib/bestbookServer'
+import { bestbookNflPlayers } from '@/lib/bestbookProjection'
+import { bestbookMarket, bestbookPlayer, BESTBOOK_MARKETS } from '@/lib/bestbook'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { nbaSharedCache } from '@/lib/nbaSharedCache'
 import { isNflOddsBoardLine, nflOddsBoardQuotes, nflOddsBoardTeam, type NflOddsBoardFrame, type NflOddsBoardQuote } from '@/lib/nflOddsBoard'
@@ -276,9 +280,11 @@ export async function GET(request:NextRequest){
     const availabilityUnavailable: string[] = []
     let availabilityObservedAt = new Date().toISOString()
     const unavailablePlayers: Array<{gameId:string;id:number;name:string;team:string;position:string;status:string;injury:string|null;headshot:string|null}> = []
+    const currentBoards=new Map<string,SidelineOddsBoard>()
     await Promise.all(games.filter(game => { const stop = clocks.find(item => item.id === game.id)?.cutoff; return stop && Date.parse(stop) > Date.now() }).map(async game => {
       try {
         const { odds } = await getSidelineOddsBundle(game)
+        currentBoards.set(game.id,odds)
         const evidence = [...odds.players, ...(odds.availabilityPlayers ?? [])]
         if (odds.status !== 'ready' || !nflAvailabilityIsFresh(odds) || !evidence.some(player => player.availability)) throw new Error('Availability unavailable')
         if (odds.availabilityObservedAt! < availabilityObservedAt) availabilityObservedAt = odds.availabilityObservedAt!
@@ -290,10 +296,33 @@ export async function GET(request:NextRequest){
         }
       } catch { availabilityUnavailable.push(game.id) }
     }))
-    const eligibleQuotes = pool.quotes.filter(q => !availabilityUnavailable.includes(q[0]) && !excluded.get(q[0])?.has(nflMarketPlayerKey({ name: q[2], team: q[3] })))
-    const markets=[...new Set(eligibleQuotes.map(q=>q[5]))].sort()
+    const extraQuotes:CompactQuote[]=[],extraIdentities:NflBoardIdentity[]=[],coveredGames=new Set<string>()
+    if(process.env.BESTBOOK_API_KEY)for(let offset=0;offset<games.length;offset+=3)await Promise.all(games.slice(offset,offset+3).map(async game=>{
+      if(availabilityUnavailable.includes(game.id))return
+      const cutoff=clocks.find(clock=>clock.id===game.id)?.cutoff;if(!cutoff)return
+      try {
+        const [view,board]=await Promise.all([
+          readBestBookView({league:'nfl',date:game.gameday,away:game.away.abbr,home:game.home.abbr,cutoff},{book:requestedBook}),
+          currentBoards.has(game.id)?Promise.resolve(currentBoards.get(game.id)!):getSidelineOddsBundle(game).then(bundle=>bundle.odds),
+        ])
+        if(!view)return
+        const selected={...view,lines:view.lines.filter(row=>bestbookMarket(row.payload,'nfl')===requestedMarket)}
+        const players=bestbookNflPlayers(selected,board.players,requestedBook)
+        const capturedAt=selected.frozen?selected.lines.map(row=>row.observed_at).sort().at(-1):selected.observedAt
+        if(!capturedAt)return
+        const source:SidelineOddsBoard={...board,players,capturedAt,gameLines:[]}
+        const frames=[{capturedAt,board:source,typedOpeningSource:true}]
+        const observations=nflOddsBoardQuotes(game.id,[game.away.abbr,game.home.abbr],cutoff,[frames],Date.now())
+        extraQuotes.push(...observations.map(tuple))
+        extraIdentities.push(...nflBoardIdentities(game.id,[game.away.abbr,game.home.abbr],frames,observations))
+        if(observations.length&&selected.lines.every(row=>!row.payload.player||bestbookPlayer(row.payload,board.players)))coveredGames.add(game.id)
+      }catch{/* This optional source cannot erase valid prices from another source. */}
+    }))
+    const combined=new Map(pool.quotes.map(q=>[quoteKey(q),q]));for(const q of extraQuotes)combined.set(quoteKey(q),q)
+    const eligibleQuotes = [...combined.values()].filter(q => !availabilityUnavailable.includes(q[0]) && !excluded.get(q[0])?.has(nflMarketPlayerKey({ name: q[2], team: q[3] })))
+    const markets=[...new Set([...eligibleQuotes.map(q=>q[5]),...(process.env.BESTBOOK_API_KEY?Object.values(BESTBOOK_MARKETS).flatMap(market=>market.nfl?[market.nfl]:[]):[])])].sort()
     const market=requestedMarket
-    const books=[...new Set(eligibleQuotes.filter(q=>q[5]===market).map(q=>q[6]))].sort()
+    const books=[...new Set([...eligibleQuotes.filter(q=>q[5]===market).map(q=>q[6]),...(process.env.BESTBOOK_API_KEY?SPORTSBOOKS.map(book=>book.key):[])])].sort()
     const book=requestedBook
     const quotes=eligibleQuotes.filter(q=>q[5]===market&&q[6]===book)
     const quoteKeys=new Set(quotes.map(q=>nflBoardPickKey(q[0],q[1],q[3],q[5],q[6],q[7])))
@@ -301,7 +330,7 @@ export async function GET(request:NextRequest){
     // An unavailable future game may acquire its first verified baseline;
     // its schedule is used only to decide when to poll, never to admit data.
     const wanted=new Set(quotes.map(q=>nflBoardIdentityKey(q[0],q[1],q[3],q[2])))
-    const identities=(Array.isArray(pool.identities)&&pool.identities.length<=3840?pool.identities:[]).filter(item=>Array.isArray(item)&&item.length===6&&typeof item[0]==='string'&&Number.isSafeInteger(item[1])&&typeof item[2]==='string'&&typeof item[3]==='string'&&Array.isArray(item[5])&&wanted.has(nflBoardIdentityKey(item[0],item[1],item[3],item[2])))
+    const identities=[...new Map([...(Array.isArray(pool.identities)&&pool.identities.length<=3840?pool.identities:[]),...extraIdentities].filter(item=>Array.isArray(item)&&item.length===6&&typeof item[0]==='string'&&Number.isSafeInteger(item[1])&&typeof item[2]==='string'&&typeof item[3]==='string'&&Array.isArray(item[5])&&wanted.has(nflBoardIdentityKey(item[0],item[1],item[3],item[2]))).map(item=>[nflBoardIdentityKey(item[0],item[1],item[3],item[2]),item])).values()]
     const color=(value:string|null|undefined,fallback:string)=>{const clean=typeof value==='string'?value.replace(/^#/,''):'';return /^[\da-f]{6}$/i.test(clean)?`#${clean}`:fallback}
     const teams=games.flatMap(game=>[game.away,game.home].map(team=>[game.id,team.abbr,color(team.color,'#1b2430'),color(team.color2,'#111820'),nflBoardImage(team.logo)]))
     const results=await readNflBoardFinals(games,quotes).catch(()=>({finals:[],finalGames:[],resultsUnavailable:games.filter(game=>game.awayScore!=null&&game.homeScore!=null).map(game=>game.id)}))
@@ -313,7 +342,7 @@ export async function GET(request:NextRequest){
     const future=starts.filter(item=>item.time>Date.now()).map(item=>item.time)
     const finished=new Set<string>(results.finalGames)
     const resultsPending=starts.some(item=>item.time<=Date.now()&&!finished.has(item.id)&&quotes.some(q=>q[0]===item.id))
-    const response=fitNflResponsePicks({date,games:pool.games,markets,books,market,book,quotes,picks,identities,teams,...results,resultsPending,unavailablePlayers,availabilityUnavailable,availabilityObservedAt,phaseToken:nflOddsBoardHash(phase),phaseObservedAt,nextStart:future.length?new Date(Math.min(...future)).toISOString():null})
+    const response=fitNflResponsePicks({date,games:pool.games.map(game=>coveredGames.has(game.id)?{...game,status:'ready' as const}:game),markets,books,market,book,quotes,picks,identities,teams,...results,resultsPending,unavailablePlayers,availabilityUnavailable,availabilityObservedAt,phaseToken:nflOddsBoardHash(phase),phaseObservedAt,nextStart:future.length?new Date(Math.min(...future)).toISOString():null})
     if(Buffer.byteLength(JSON.stringify(response))>1024*1024)throw new Error('Odds board selection exceeds limit')
     return NextResponse.json(response,{headers:{'Cache-Control':'private, no-store'}})
   }catch{return NextResponse.json({error:'Odds board unavailable'},{status:503,headers:{'Cache-Control':'private, no-store'}})}

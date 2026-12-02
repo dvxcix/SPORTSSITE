@@ -1,0 +1,81 @@
+BestBook integration work plan — 2026-12-02
+
+Authorized by owner: integrate entire BestBook API, source timestamps/history,
+all book logos/options across research/onboarding/profiles/social. Supplied key
+is stored only in gitignored hub/.env.local and must become a Vercel server secret.
+Never print it, commit it, or put it in browser code or source URLs returned to users.
+
+Isolated branch codex/bestbook-odds, based on verified production/main d778a9a5.
+Original root checkout has 21 unrelated dirty tracked files; preserve all of them.
+BestBook live API validated: 27 IDs (protected Novig separate), 5 leagues,
+46 market types. REST samples and 10-second stream diagnostic verified.
+Public book artwork located in BestBook /assets/js/app.js and /assets/books/.
+
+Implementation:
+1. Shared sportsbook catalog, stable member IDs/provider aliases, local logos;
+   profile/research/member/social menus must consume it, preserve existing IDs.
+2. Shared server-only stream collector on existing Vercel infrastructure, private
+   singleton lease, reconnect/resync/withdrawal/liveness guards and bounded writes.
+   REST catalog/event bootstrap; all leagues/types retained without ID parsing.
+3. Service-only storage: current event/line state, immutable changed-line history,
+   real receipt/source/change timestamps, first observations and removals. No
+   historical invention. Earliest-known cutoff gates archived pregame reads;
+   only explicit live mode may use post-start observations.
+4. Exact roster and matchup mapping into NBA/NFL existing boards, game lines,
+   ladders, comparison, drawers, history and pick composition; no passing TDs
+   counted as player TDs. Additional period/type contracts remain accessible
+   with their native outcomes/fees/liquidity, never mapped to the wrong stat.
+   Scope large quote reads by book/market, keep model/slate pools independent
+   of member display choices, never silently truncate an atomic source frame.
+5. Authenticated additional markets surface for all provider contracts; all book
+   choices/logos throughout existing member flows. Respect plan/guest boundaries.
+6. Meaningful parser/state/SQL/phase/identity/integration tests, local build and
+   desktop/mobile light/dark browser proof. Refresh main/live, publish one PR
+   and Git-backed deployment, enable verified collector, verify live receipts.
+
+Do not replace or disable existing collectors, change model formulas, replay
+historical migrations, backdate a fresh capture, or leak formulas in UI copy.
+Official docs: https://bestbook.app/api . Snapshot/update order and opaque IDs
+matter; exchange freshness uses book_ts because since is only approximate.
+
+2026-12-02 implementation and verification
+- Added one leased server WebSocket shared by all members. Five league subscriptions,
+  sequence epochs, multipart snapshots, ordered deltas, withdrawals, resync recovery,
+  bounded queues, explicit release, stale-feed health and automatic cloud rotation.
+- 27 provider IDs map to stable book IDs; Caesars remains available from existing
+  sources. Shared 28-book catalogs now drive member preferences, profile choices,
+  onboarding, matrices, research controls, pick posting and local logo rendering.
+- Private current lines plus normalized per-book/outcome economic revisions. Source
+  first-seen, exchange book clocks, our observations and original openings stay
+  distinct. Clock/liquidity-only confirmations do not invent price movement.
+- Applied only 20261202125201_bestbook_odds_history and
+  20261202125206_bestbook_member_book_preferences. RLS enabled on all five new
+  tables; anonymous/authenticated direct reads denied. No historical replay.
+- NBA/NFL game lines and supported player contracts attach to existing tools.
+  Full ladders are requested by book/market/player instead of sent to every row.
+  Both book sides, O/U vs N+ boundaries, passing vs scorer TDs and exact periods
+  remain distinct. Unsupported research periods remain exact in All markets.
+- All markets exposes every provider contract for NBA, NFL, CBB, CFB and NHL,
+  including periods, alternative lines, fee/liquidity fields and price history.
+  Dates and pregame/live modes are explicit; API reads keep existing access gates.
+- Existing collectors, availability gates, rankings and earliest kickoff/archive
+  rules remain in place. Missing history stays unavailable. New quotes cannot
+  rewrite old research. A fresh source clock cannot turn a pregame quote into Live.
+- Production Secret BESTBOOK_API_KEY configured on Vercel; no key in Git or public
+  configuration. Local private review is credential-free with illustrative data.
+- Focused release suite 98/98, new catalog/component checks 7/7, production source
+  smoke suite 135/135. Core stream tests persist snapshots/deltas through PGlite,
+  verify removals and stale resync state, and release the single connection lease.
+- Full 4,380-line source sample initial database write: 942ms in local PGlite.
+  Optimized production compilation, TypeScript and static generation passed using
+  public build placeholders. The initial long Windows path needed a short drive
+  alias; no production secrets were pulled for local builds.
+- ChatGPT browser access unavailable in this session (inventory and direct IAB
+  open both failed). Component flow checks cover desktop/mobile widths and both
+  theme states; these are not a claim of rendered visual/physical device review.
+- Live deployment and fresh production receipt verification remain pending until
+  the release commit is deployed. Update this note with the exact release result.
+- Broader legacy NBA suites retain four existing fixture failures, reproduced
+  against origin/main using original source read-through: missing mocked tracking,
+  StoreKit, native account and market-metric imports. New integration fixtures were
+  added explicitly; no business assertion or existing failure was hidden.

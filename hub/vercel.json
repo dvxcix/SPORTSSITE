@@ -115,6 +115,10 @@
     {
       "path": "/api/cron/creator-discord",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/bestbook-stream",
+      "schedule": "* * * * *"
     }
   ]
 }

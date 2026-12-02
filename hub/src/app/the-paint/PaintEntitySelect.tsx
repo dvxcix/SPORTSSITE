@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Check, ChevronDown, UsersRound } from 'lucide-react'
 import { bookName } from '@/components/BookLogo'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { SportsbookMark } from '@/components/SportsbookMark'
 import { TeamLogo } from './PaintVisuals'
 import styles from './PaintEntitySelect.module.css'
@@ -41,7 +42,7 @@ function PaintEntitySelect({ value, onChange, label, options, className, kind }:
 }
 
 export function PaintBookSelect({ value, onChange, books, label = 'Sportsbook', allowAll = true, className }: SelectProps & { books: readonly string[] }) {
-  const available = [...new Set([...(value !== 'all' ? [value] : []), ...books])].filter(book => book !== 'all')
+  const available = [...new Set([...(value !== 'all' ? [value] : []), ...books, ...SPORTSBOOKS.map(book=>book.key)])].filter(book => book !== 'all')
   const options: EntityOption[] = [
     ...(allowAll ? [{ value: 'all', label: 'All sportsbooks', icon: <SportsbookMark books={available}/> }] : []),
     ...available.map(book => ({ value: book, label: bookName(book), icon: <SportsbookMark vendor={book} size={28}/> })),

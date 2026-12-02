@@ -61,7 +61,7 @@ export async function nativeSavedMarket(raw: unknown) {
   const slate = await getSidelineGames(item.game_date, item.game_pk)
   const game = slate.games.find(candidate => candidate.id === item.game_pk)
   if (!game) return { error: 'Matchup unavailable', status: 404 } as const
-  const { odds, pickCutoff } = await getSidelineOddsBundle(game)
+  const { odds, pickCutoff } = await getSidelineOddsBundle(game,{players:[item.player_id??''],full:true})
   if (pickCutoff == null || pickCutoff <= Date.now()) return { error: 'This game has already started', status: 409 } as const
   const player = odds.players.find(candidate => (candidate.gsisId ?? `bdl:${candidate.id}`) === item.player_id)
   const found = player ? findNflPickOffer(player, item, game.season) : null
