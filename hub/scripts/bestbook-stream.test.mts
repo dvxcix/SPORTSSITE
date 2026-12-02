@@ -81,7 +81,8 @@ for (const scenario of ['normal', 'resync'])
             'utf8',
           ),
         );
-        if (scenario === 'normal') {
+        await db.exec(await readFile('supabase/migrations/20261202161801_bestbook_frame_receipt_order.sql','utf8'));
+    if (scenario === 'normal') {
           const receipt = await target.exports.collectBestBookStream(1000);
           assert.ok(receipt.frames >= 7);
           const rows = await db.query<{ payload: { prices: unknown[] } }>(
