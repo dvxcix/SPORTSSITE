@@ -5,6 +5,7 @@ import { createAdminClient } from './supabase/admin';
 import { bestbookEvents, bestbookGet } from './bestbookServer';
 import {
   applyBestBookUpdate,
+  bestbookLinePriceDelta,
   BESTBOOK_LEAGUES,
   validBestBookLine,
   type BestBookEvent,
@@ -39,7 +40,8 @@ type Job = {
 
 // Database error messages may include request details. Log only known classes.
 function bestbookWriteFailure(message?: string) {
-  if (message?.includes('Invalid BestBook batch receipt order')) return 'batch-receipts';
+  if (message?.includes('Invalid BestBook batch receipt order'))
+    return 'batch-receipts';
   if (message?.includes('BestBook frame out of order')) return 'receipt-order';
   if (message?.includes('BestBook lease unavailable')) return 'lease';
   if (message?.includes('Invalid BestBook price batch')) return 'batch-size';
@@ -291,6 +293,9 @@ export async function collectBestBookStream(
       });
     };
     const apply = (message: Message, at: string) => {
+      const previous = new Map(
+        (message.lines ?? []).map((line) => [line.id, lines.get(line.id)]),
+      );
       const dirty = applyBestBookUpdate(lines, message),
         byEvent = new Map<string, string[]>();
       for (const line of message.lines ?? [])
@@ -303,6 +308,21 @@ export async function collectBestBookStream(
         ...(message.removed ?? []),
         ...(message.lines ?? []).map((line) => line.id),
       ]);
+      let tickPrices = message.prices ?? [],
+        tickRemovals = message.removed_prices ?? [];
+      for (const [id, prior] of previous) {
+        // Explicit withdrawal/relisting retains the full-line history boundary.
+        if (message.removed?.includes(id)) continue;
+        const delta = bestbookLinePriceDelta(prior, lines.get(id));
+        if (!delta) continue;
+        fullIds.delete(id);
+        tickPrices = tickPrices
+          .filter((price) => price.line !== id)
+          .concat(delta.prices);
+        tickRemovals = tickRemovals
+          .filter((price) => price.line !== id)
+          .concat(delta.removedPrices);
+      }
       for (const [id, ids] of byEvent) {
         const event = eventMap.get(id);
         if (!event) continue;
@@ -313,10 +333,8 @@ export async function collectBestBookStream(
           at,
         );
         const priceIds = new Set(ids.filter((line) => !fullIds.has(line)));
-        const prices = (message.prices ?? []).filter((price) =>
-          priceIds.has(price.line),
-        );
-        const removedPrices = (message.removed_prices ?? []).filter((price) =>
+        const prices = tickPrices.filter((price) => priceIds.has(price.line));
+        const removedPrices = tickRemovals.filter((price) =>
           priceIds.has(price.line),
         );
         if (prices.length || removedPrices.length)
