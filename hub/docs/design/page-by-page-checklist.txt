@@ -304,6 +304,12 @@ Implemented: shared additional-source capture/history; common book choices and
 logos in onboarding, profiles, preferences, research, matrices and pick posting;
 full supported NBA/NFL player ladders on demand; All markets with dates, exact
 periods, quote clocks, fee/liquidity fields and history for all five offered leagues.
-Automated: 98 release checks + 7 catalog/component checks; 135 production source
-checks. Manual rendered browser review unavailable in this chat. Live rollout
-and receipts are recorded in docs/operations/bestbook-integration-work.txt.
+Automated: 36 current focused integration checks, four NBA archive/cron checks,
+and 135 production source checks pass. TypeScript and scoped ESLint pass.
+ChatGPT IAB review: All markets controls and populated NBA quote/history views
+at desktop/mobile sizes in Light/Dark; Kalshi fee/liquidity display on mobile;
+NFL KC/LAR markets, native Sideline and Mahomes Matchup/Sportsbooks drawer.
+Quote-source recovery and rotation verification remain in progress after two
+database connection outages. Do not treat the whole-site checklist as newly
+certified by this task. Exact evidence, releases and limits are recorded in
+docs/operations/bestbook-integration-work.txt.

@@ -19,7 +19,9 @@ test('normalized current state retains 8,192 economic revisions without rewritin
       '20261202172443_bestbook_normalized_quote_state',
       '20261202172709_bestbook_delta_entrypoint',
       '20261202173654_bestbook_metadata_only_markets',
-      '20261202174441_bestbook_stream_lease_renewal','20261202180012_bestbook_snapshot_key_sets',
+      '20261202174441_bestbook_stream_lease_renewal',
+      '20261202180012_bestbook_snapshot_key_sets',
+      '20261202185620_bestbook_snapshot_outcome_keys',
     ])
       await db.exec(
         await readFile('supabase/migrations/' + name + '.sql', 'utf8'),
@@ -70,9 +72,73 @@ test('normalized current state retains 8,192 economic revisions without rewritin
         Math.round(performance.now() - opened) +
         'ms',
     );
+    const repeat = performance.now();
+    await db.query(
+      "select record_bestbook_frame($1,$2,2,$3,true,$4,'[]',true)",
+      [owner, event, stamp(100), JSON.stringify(lines)],
+    );
+    t.diagnostic(
+      'Unchanged reconnect snapshot: ' +
+        Math.round(performance.now() - repeat) +
+        'ms',
+    );
+    assert.equal(
+      (
+        await db.query<{ n: number }>(
+          'select count(*)::integer n from bestbook_price_history',
+        )
+      ).rows[0].n,
+      16000,
+    );
+    // A complete line replaces its outcomes, but must not withdraw other lines.
+    const partial = lines
+      .slice(0, 1000)
+      .map((line) => ({ ...line, prices: line.prices.slice(0, 4) }));
+    await db.query(
+      "select record_bestbook_frame($1,$2,3,$3,true,$4,'[]',false)",
+      [owner, event, stamp(200), JSON.stringify(partial)],
+    );
+    assert.equal(
+      (
+        await db.query<{ n: number }>(
+          'select count(*)::integer n from bestbook_current_prices where payload is null',
+        )
+      ).rows[0].n,
+      4000,
+    );
+    assert.equal(
+      (
+        await db.query<{ n: number }>(
+          'select count(*)::integer n from bestbook_price_history where payload is null',
+        )
+      ).rows[0].n,
+      4000,
+    );
+    await db.query(
+      "select record_bestbook_frame($1,$2,4,$3,true,$4,'[]',true)",
+      [owner, event, stamp(300), JSON.stringify(lines)],
+    );
+    assert.equal(
+      (
+        await db.query<{ n: number }>(
+          'select count(*)::integer n from bestbook_current_prices where payload is null',
+        )
+      ).rows[0].n,
+      0,
+    );
+    assert.equal(
+      (
+        await db.query<{ n: number }>(
+          "select count(*)::integer n from bestbook_current_prices where (opening_price->>'observed_at')::timestamptz=$1",
+          [stamp(0)],
+        )
+      ).rows[0].n,
+      16000,
+      'relisting keeps original openings',
+    );
     const frames = Array.from({ length: 64 }, (_, n) => ({
       event,
-      seq: n + 2,
+      seq: n + 5,
       at: stamp(1000 + n * 100),
       live: true,
       prices: Array.from({ length: 128 }, (_, k) =>
@@ -96,7 +162,7 @@ test('normalized current state retains 8,192 economic revisions without rewritin
           'select count(*)::integer n from bestbook_price_history',
         )
       ).rows[0].n,
-      16000 + 8192,
+      16000 + 4000 + 4000 + 8192,
     );
     assert.equal(
       (
