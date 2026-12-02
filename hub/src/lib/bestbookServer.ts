@@ -1,6 +1,6 @@
 import 'server-only';
 import { createAdminClient } from './supabase/admin';
-import { nbaSharedCache } from './nbaSharedCache';
+import { bestbookViewCache } from './bestbookViewCache';
 import { SPORTSBOOKS } from './sportsbooks';
 import {
   bestbookEventMatches,
@@ -101,7 +101,7 @@ export async function readBestBookView(
     : null;
   if (options.book && !rawBook) return null;
   const key = [
-    'bestbook-view:v2',
+    'bestbook-view:v3',
     scope.league,
     scope.date,
     scope.away,
@@ -112,10 +112,9 @@ export async function readBestBookView(
     rawBook ?? 'all',
     options.type ?? 'all',
   ].join(':');
-  const cached = await nbaSharedCache<{ view: BestBookView | null }>(
+  const cached = await bestbookViewCache<{ view: BestBookView | null }>(
     key,
     closed && mode === 'pregame' ? 3600 : 5,
-    0,
     async () => {
       const admin = createAdminClient();
       const events = await admin
@@ -191,7 +190,6 @@ export async function readBestBookView(
         },
       };
     },
-    20,
   );
   const view = cached.value.view;
   if (

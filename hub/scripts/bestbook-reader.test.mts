@@ -17,8 +17,8 @@ const fixture = {
 ).bestbookReaderFixture = fixture;
 const stubs: Record<string, string> = {
   'server-only': '',
-  './nbaSharedCache':
-    'export const nbaSharedCache=async(k,t,s,load)=>{const value=await load();if(value==null)throw new Error("Null is not a shared cache hit");return{value}}',
+  './bestbookViewCache':
+    'export const bestbookViewCache=async(k,t,load)=>{const value=await load();if(value==null)throw new Error("Null is not a shared cache hit");return{value}}',
   './supabase/admin': `const f=()=>globalThis.bestbookReaderFixture;
     const event=()=>({id:'game',league:'nba',date:'2026-12-02',start:new Date(f().cutoff).toISOString(),away:{id:'BKN',name:'Brooklyn'},home:{id:'OKC',name:'Oklahoma'}});
     export const createAdminClient=()=>({from:()=>{const q={select:()=>q,eq:()=>q,limit:()=>q,abortSignal:async()=>({data:[{id:'game',payload:event(),start_at:event().start,received_at:new Date(f().clock-1000).toISOString(),live:!f().stale}]})};return q},rpc:(name,args)=>({abortSignal:async()=>{const x=f();x.before=args.p_before;x.clock+=x.delay;const observed=new Date(args.p_before?Date.parse(args.p_before)-1:x.clock+(x.future?10000:0)).toISOString();return{data:{lines:[{payload:{id:'line',event:'game',type:'total',period:'full',team:null,player:null,line:200.5,outcomes:[{side:'yes',name:'Over'}],prices:[{line:'line',book:'fd',side:'yes',american:-110,decimal:1.9091,prob:.5238,fee:null,size:null,since:x.clock-1000,book_ts:null}]},observed_at:observed,changed_at:observed,first_observed_at:observed,opening_prices:[]}]}}}})})`,
