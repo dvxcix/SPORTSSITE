@@ -6,6 +6,7 @@ import {
   bestbookMarket,
   bestbookPlayer,
   bestbookPriceTime,
+  bestbookLinePriceDelta,
   bestbookVendor,
   validBestBookEvent,
   validBestBookLine,
@@ -65,6 +66,35 @@ const line = (overrides: Partial<BestBookLine> = {}): BestBookLine => ({
   ],
   prices: [price(), price('no')],
   ...overrides,
+});
+
+test('repeated full lines retain economic, clock and liquidity changes as exact deltas', () => {
+  const before = line();
+  const after = line({
+    prices: [
+      { ...price(), american: 130, book_ts: now, size: 400 },
+      price('yes', 'dk', 140),
+    ],
+  });
+  const delta = bestbookLinePriceDelta(before, after);
+  assert.ok(delta);
+  assert.deepEqual(delta.prices, after.prices);
+  assert.deepEqual(delta.removedPrices, [
+    { line: before.id, book: 'fd', side: 'no' },
+  ]);
+  const state = new Map([[before.id, before]]);
+  applyBestBookUpdate(state, {
+    prices: delta.prices,
+    removed_prices: delta.removedPrices,
+  });
+  assert.deepEqual(state.get(before.id), after);
+  assert.deepEqual(bestbookLinePriceDelta(after, after), {
+    prices: [],
+    removedPrices: [],
+  });
+  assert.equal(bestbookLinePriceDelta(before, line({ line: 15.5 })), null);
+  assert.equal(bestbookLinePriceDelta(undefined, after), null);
+  assert.equal(bestbookLinePriceDelta(before, undefined), null);
 });
 const view = (lines: BestBookLine[]): BestBookView => ({
   event,

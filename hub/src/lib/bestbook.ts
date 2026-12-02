@@ -314,6 +314,32 @@ export function bestbookPriceKey(price: Pick<BestBookPrice, 'book' | 'side'>) {
   return price.book + ':' + price.side;
 }
 
+/** A repeated whole line can carry only quote changes. Keep every changed
+ * field, including liquidity and source clocks, without rewriting its metadata. */
+export function bestbookLinePriceDelta(
+  previous: BestBookLine | undefined,
+  current: BestBookLine | undefined,
+) {
+  if (!previous || !current) return null;
+  const { prices: oldPrices, ...oldMetadata } = previous;
+  const { prices: newPrices, ...newMetadata } = current;
+  if (JSON.stringify(oldMetadata) !== JSON.stringify(newMetadata)) return null;
+  const old = new Map(
+    oldPrices.map((price) => [bestbookPriceKey(price), price]),
+  );
+  const next = new Set(newPrices.map(bestbookPriceKey));
+  return {
+    prices: newPrices.filter(
+      (price) =>
+        JSON.stringify(old.get(bestbookPriceKey(price))) !==
+        JSON.stringify(price),
+    ),
+    removedPrices: oldPrices
+      .filter((price) => !next.has(bestbookPriceKey(price)))
+      .map(({ line, book, side }) => ({ line, book, side })),
+  };
+}
+
 /** Four ordered parts of a delta. An absent side is a withdrawal, never zero odds. */
 export function applyBestBookUpdate(
   lines: Map<string, BestBookLine>,

@@ -202,3 +202,20 @@ Snapshot/read corrections (2 December, 18:04 UTC)
   pregame leakage remain blocked. Four asynchronous reader regressions pass.
 - Live collector verification is still in progress; no successful all-slate
   rotation or final completion is claimed by this source release.
+
+Full-line transport correction (2 December, 18:13 UTC)
+- Same-metadata whole-line messages now become exact outcome deltas. Price,
+  source-clock and liquidity changes plus withdrawn sides are preserved; new
+  lines, metadata revisions and explicit withdrawal/relisting stay full frames.
+  This removes repeated metadata SQL and enables the existing ordered batching.
+- Twenty-one parser/projection/reader/stream regressions pass, including a real
+  SQL-backed whole-line replacement followed by a side withdrawal. Catalog
+  generation boundaries and private failure logging remain in place.
+- Previous live run 50a41ebf still accumulated backlog and disconnected at
+  18:12 UTC. This is an observed failure, not successful rotation evidence.
+- Production receiver window is now 775000ms; short debug override removed.
+  Current live source is 50a41ebf / dpl_CQ6W1thGa4UirVwzGJDd62srEXJP until
+  this follow-up is deployed. Database restart remains 17:15:20 UTC.
+- ChatGPT browser access recovered. All markets controls/empty/error states
+  visually inspected at 1440x1000 and 390x844, Light/Dark. Restored original
+  Dark preference and reset viewport. Populated quote/history review is pending.

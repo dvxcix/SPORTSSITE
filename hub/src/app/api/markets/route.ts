@@ -291,7 +291,19 @@ export async function GET(request: NextRequest) {
       },
       { headers },
     );
-  } catch {
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : '';
+    const reason =
+      message === 'BestBook prices unavailable'
+        ? 'quote-read'
+        : message === 'BestBook event state unavailable'
+          ? 'event-read'
+          : message === 'Market catalog unavailable'
+            ? 'catalog-read'
+            : message === 'Price history unavailable'
+              ? 'history-read'
+              : 'schedule-or-cache';
+    console.warn('[markets]', { reason });
     return NextResponse.json(
       { error: 'Markets could not refresh. Try again.' },
       { status: 503, headers },
