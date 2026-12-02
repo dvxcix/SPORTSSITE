@@ -473,13 +473,15 @@ export function mergeBestBookNfl(
   base: SidelineOddsBoard,
   view: BestBookView,
   book?: string,
+  now = Date.now(),
 ): SidelineOddsBoard {
-  const projected = bestbookNflPlayers(view, base.players, book),
+  const projected = bestbookNflPlayers(view, base.players, book, now),
     byId = new Map(projected.map((player) => [player.id, player]));
+  const gameLines = bestbookGameLines(view, 'pregame', book, now);
   const hasQuotes =
     projected.some((player) =>
       player.markets.some((market) => market.offers.length),
-    ) || bestbookGameLines(view, 'pregame', book).length > 0;
+    ) || gameLines.length > 0;
   return {
     ...base,
     ...(hasQuotes
@@ -496,11 +498,9 @@ export function mergeBestBookNfl(
     gameLines: [
       ...base.gameLines.filter(
         (line) =>
-          !bestbookGameLines(view, 'pregame', book).some(
-            (other) => other.vendor === line.vendor,
-          ),
+          !gameLines.some((other) => other.vendor === line.vendor),
       ),
-      ...bestbookGameLines(view, 'pregame', book),
+      ...gameLines,
     ],
     players: base.players.map((player) => {
       const extra = byId.get(player.id);

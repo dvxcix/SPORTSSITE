@@ -363,7 +363,7 @@ test('a healthy additional source recovers market readiness without inventing pu
     gameLines: [],
     picksCapturedAt: null,
   };
-  const merged = mergeBestBookNfl(base, frame);
+  const merged = mergeBestBookNfl(base, frame, undefined, now);
   assert.equal(merged.status, 'ready');
   assert.equal(merged.source, 'live');
   assert.equal(merged.gameLines.length, 1);
