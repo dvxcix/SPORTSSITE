@@ -176,45 +176,70 @@ export async function collectBestBookStream(
         active++;
         void track(
           (async () => {
-            const result = await admin
-              .rpc('record_bestbook_event_batches', {
-                p_owner: owner,
-                p_batches: batch.map((job) =>
-                  job.prices
-                    ? {
-                        frames: (job.ticks ?? [job]).map((frame) => ({
-                          event: frame.event,
-                          seq: frame.seq,
-                          at: frame.at,
+            const writeBegan = Date.now();
+            // Large startup snapshots have a single atomic recorder already.
+            // Avoid wrapping/copying their JSON through a second SQL function.
+            // The request budget also covers uploading the snapshot; the SQL
+            // recorder retains its independent 18-second execution limit.
+            const snapshot =
+              batch.length === 1 && !batch[0].prices ? batch[0] : null;
+            const request = snapshot
+              ? admin.rpc('record_bestbook_frame', {
+                  p_owner: owner,
+                  p_event: snapshot.event,
+                  p_seq: snapshot.seq,
+                  p_received_at: snapshot.at,
+                  p_live:
+                    snapshot.live &&
+                    feedLive &&
+                    Date.now() - Date.parse(snapshot.at) < 15000,
+                  p_lines: snapshot.lines,
+                  p_removed: snapshot.removed,
+                  p_complete: snapshot.complete,
+                })
+              : admin.rpc('record_bestbook_event_batches', {
+                  p_owner: owner,
+                  p_batches: batch.map((job) =>
+                    job.prices
+                      ? {
+                          frames: (job.ticks ?? [job]).map((frame) => ({
+                            event: frame.event,
+                            seq: frame.seq,
+                            at: frame.at,
+                            live:
+                              frame.live &&
+                              feedLive &&
+                              Date.now() - Date.parse(frame.at) < 15000,
+                            prices: frame.prices,
+                            removedPrices: frame.removedPrices,
+                          })),
+                        }
+                      : {
+                          event: job.event,
+                          seq: job.seq,
+                          at: job.at,
                           live:
-                            frame.live &&
+                            job.live &&
                             feedLive &&
-                            Date.now() - Date.parse(frame.at) < 15000,
-                          prices: frame.prices,
-                          removedPrices: frame.removedPrices,
-                        })),
-                      }
-                    : {
-                        event: job.event,
-                        seq: job.seq,
-                        at: job.at,
-                        live:
-                          job.live &&
-                          feedLive &&
-                          Date.now() - Date.parse(job.at) < 15000,
-                        lines: job.lines,
-                        removed: job.removed,
-                        complete: job.complete,
-                      },
-                ),
-              })
-              .abortSignal(AbortSignal.timeout(20000));
+                            Date.now() - Date.parse(job.at) < 15000,
+                          lines: job.lines,
+                          removed: job.removed,
+                          complete: job.complete,
+                        },
+                  ),
+                });
+            const result = await request.abortSignal(
+              AbortSignal.timeout(snapshot ? 40000 : 20000),
+            );
             if (result.error) {
               console.error('[bestbook-stream]', {
                 stage: 'frame-write',
                 code: result.error.code,
                 reason: bestbookWriteFailure(result.error.message),
                 events: batch.length,
+                bytes,
+                elapsedMs: Date.now() - writeBegan,
+                snapshot: !!snapshot,
               });
               throw new Error('BestBook frame persistence failed');
             }
