@@ -59,6 +59,8 @@ test('format selection, line labels and final grading retain contract semantics'
   assert.deepEqual(oddsContract('auto',false),{contract:'over_under',side:'over'})
   assert.deepEqual(oddsContract('under',true),{contract:'over_under',side:'under'})
   assert.equal(oddsFormat('invented'),null)
+  assert.equal(oddsFormat(null),'milestone','older clients cannot receive O/U columns they would label N+')
+  assert.equal(oddsFormat('auto'),'auto')
   assert.equal(oddsLineLabel(4.5,{contract:'over_under',side:'under'}),'U 4.5')
   assert.equal(oddsContractResult(5,5,{contract:'milestone',side:'over'}),'Hit')
   assert.equal(oddsContractResult(5,5,{contract:'over_under',side:'over'}),'Push')
