@@ -1,0 +1,56 @@
+{
+  "width": 1040,
+  "height": 440,
+  "duration_seconds": 12,
+  "books": [
+    "FanDuel",
+    "DraftKings",
+    "BetMGM",
+    "Caesars",
+    "Fanatics",
+    "BetRivers",
+    "Pinnacle",
+    "Hard Rock",
+    "Bally Bet",
+    "betPARX",
+    "DK Predictions",
+    "Unibet",
+    "Rebet",
+    "Stake",
+    "Bet105",
+    "Bovada",
+    "theScore",
+    "Betway",
+    "Onyx",
+    "BetOnline",
+    "Fliff",
+    "PointsBet",
+    "888sport",
+    "Kalshi",
+    "Polymarket",
+    "Novig",
+    "ProphetX"
+  ],
+  "files": [
+    {
+      "path": "/images/changelog/sportsbooks-25-20261203.mp4",
+      "bytes": 851433,
+      "sha256": "6ec35adde9e92de5b019f919fa598d80a2b482a5ee584802cf62051383c889e9"
+    },
+    {
+      "path": "/images/changelog/sportsbooks-25-20261203.webp",
+      "bytes": 3792852,
+      "sha256": "337838a83148a2170bf7996b77f47576b07d179070c25ae60d85ebe5350d4f47"
+    },
+    {
+      "path": "/images/changelog/sportsbooks-25-20261203.png",
+      "bytes": 338056,
+      "sha256": "b56a458220a202b8be7781084d17dd5fa882fb8fe8c562fac5136a321ac1f573"
+    },
+    {
+      "path": "/images/changelog/sportsbooks-25-20261203.gif",
+      "bytes": 5719708,
+      "sha256": "4dc9c3b66109087a55552ea9912d12bf1c0bb500f39032e5b600b78480951436"
+    }
+  ]
+}

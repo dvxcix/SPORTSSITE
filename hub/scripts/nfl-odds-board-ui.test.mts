@@ -84,7 +84,7 @@ test('the board distinguishes partial source coverage from missing selected pric
     assert.doesNotMatch(status(), /BUF @ NE/)
     await select(ui.host, 'Odds board game', 'three')
     assert.equal(ui.host.querySelector('tbody'), null)
-    assert.match(status(), /No milestone prices posted for this book and these filters/)
+    assert.match(status(), /No players match these filters/)
   } finally {
     await ui.close()
   }
@@ -107,8 +107,8 @@ test('O/U prices retain their side, line labels and final result when switching 
   assert.equal(ui.host.querySelector('[data-result="hit"]')?.textContent?.trim(),'Hit')
  }finally{await ui.close()}
 })
-test('missing opening or earlier observations do not appear as zero movement',async()=>{const value={...payload,quotes:[quote('one',1,'Alpha','SEA',25,150,null)]};const ui=await mount(value);try{assert.match(ui.host.textContent??'',/Open —/);assert.doesNotMatch(ui.host.textContent??'',/Unchanged/);await select(ui.host,'Compare odds to','earlier');assert.match(ui.host.textContent??'',/Earlier —/);assert.doesNotMatch(ui.host.textContent??'',/Unchanged/)}finally{await ui.close()}})
-test('opening and earlier compare different recorded baselines without inventing zeroes',async()=>{const value={...payload,quotes:[quote('one',1,'Alpha','SEA',25,-870,-870,-940)]};const ui=await mount(value);try{assert.match(ui.host.textContent??'',/Open -940/);assert.ok(ui.host.querySelector('[aria-label^="Lengthened:"]'));assert.doesNotMatch(ui.host.textContent??'',/Unchanged/);await select(ui.host,'Compare odds to','earlier');assert.match(ui.host.textContent??'',/Earlier -870/);assert.ok(ui.host.querySelector('[aria-label="Unchanged: 0.00 probability points"]'))}finally{await ui.close()}})
+test('missing opening or earlier observations do not appear as zero movement',async()=>{const value={...payload,quotes:[quote('one',1,'Alpha','SEA',25,150,null)]};const ui=await mount(value);try{assert.match(ui.host.textContent??'',/Open —/);assert.doesNotMatch(ui.host.querySelector('tbody')?.textContent??'',/Unchanged/);await select(ui.host,'Compare odds to','earlier');assert.match(ui.host.textContent??'',/Earlier —/);assert.doesNotMatch(ui.host.querySelector('tbody')?.textContent??'',/Unchanged/)}finally{await ui.close()}})
+test('opening and earlier compare different recorded baselines without inventing zeroes',async()=>{const value={...payload,quotes:[quote('one',1,'Alpha','SEA',25,-870,-870,-940)]};const ui=await mount(value);try{assert.match(ui.host.textContent??'',/Open -940/);assert.ok(ui.host.querySelector('[aria-label^="Lengthened:"]'));assert.doesNotMatch(ui.host.querySelector('tbody')?.textContent??'',/Unchanged/);await select(ui.host,'Compare odds to','earlier');assert.match(ui.host.textContent??'',/Earlier -870/);assert.ok(ui.host.querySelector('[aria-label="Unchanged: 0.00 probability points"]'))}finally{await ui.close()}})
 test('a changed phase hides old prices while loading and restores filters and scroll',async()=>{
   let count=0,finish:((r:Response)=>void)|null=null
   const fetcher=async()=>{count++;if(count===1)return Response.json({...payload,phaseObservedAt:new Date().toISOString()});return await new Promise<Response>(resolve=>{finish=resolve})}

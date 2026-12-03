@@ -48,7 +48,7 @@ const request = (path: string, authorization?: string, method = 'GET', body?: un
 
 test('guest sees only the active banner and a member does not get dismissed or inaccessible releases', async () => {
   const banner = {message: 'Announcement', is_active: true}
-  const published = [{id: activeID}, {id: otherID}]
+  const published = [{id: activeID}, {id: otherID,screenshot_urls:['/images/changelog/sportsbooks-25-20261203.mp4','/images/changelog/existing.png']}]
   const fixture = {
     anon: { from(table: string) {
       assert.equal(table, 'site_banner')
@@ -79,7 +79,7 @@ test('guest sees only the active banner and a member does not get dismissed or i
   assert.equal(guest.headers.get('cache-control'), 'private, no-store')
   assert.deepEqual(await guest.json(), {banner, entries: []})
   const member = await GET(request(publicPath, 'Bearer current'))
-  assert.deepEqual(await member.json(), {banner, entries: [published[1]]})
+  assert.deepEqual(await member.json(), {banner, entries: [{...published[1],screenshot_urls:['/images/changelog/sportsbooks-25-20261203.png','/images/changelog/existing.png']}]})
 })
 
 test('dismissal uses the signed account, checks the real active release and permits harmless retries', async () => {

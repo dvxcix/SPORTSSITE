@@ -1,0 +1,86 @@
+Owner approved the preview and requested automatic looping GIF playback.
+GIF revision and Odds Board loading repair are in release verification.
+
+Entry: f87a245a-0d6d-4848-b721-80438da010fe
+Title: 25+ sportsbooks. One board.
+Audience: all authenticated members, through existing tier-aware RLS.
+Branch: codex/odds-board-latency-and-gif-20261203
+Base: current main53aea5cdc33ad253066c0159c575243bd4323406,
+production dpl_CZKqjq5yQsrk4MVWhaL3pSGNYRMq READY at preflight.
+
+Source artwork supplied by the owner at
+C:/Users/devvi/OneDrive/Desktop/VOLT/brand/kit/whats-new/sportsbooks-25/.
+Copied MP4(851433bytes), WebP(3792852bytes) and PNG(338056bytes) without
+changing their contents. Asset manifest records SHA256,1040x440 and12s duration.
+The original16px Pinnacle icon remains in the supplied render; no new logo
+was substituted and no renderer/browser other than the in-app browser was run.
+No generated visual assets, new dependency or changed sports identity catalog.
+
+Shared ChangelogMedia renders the MP4 directly with muted inline looping video,
+PNG poster, pause/play button and native reduced-motion media query. The video
+is not mounted for a reduced-motion visitor; preference changes are subscribed.
+Video failure falls back to the poster. Existing images still use SafeImage,
+which renders a plain img with the original URL and no image optimizer.
+The supplied animated WebP also has an explicit PNG motion fallback. Native
+image-only announcement consumers receive the PNG; existing screenshots retain
+their URLs and active/dismissal/audience filtering is unchanged. Admin thumbnails
+also use the poster while its real popup preview shares the media component.
+
+Availability verified read-only on December3: all27 streamed provider IDs have
+non-null current prices across NBA/NFL. Protected Novig is one brand with Novig,
+so this is26 streamed brands. Caesars is the27th artwork brand:43232 archived/
+current NBA capture observations, latest2026-12-03T12:25:27Z. Availability varies
+by game and market; NBA BetMGM has no current streamed rows in this inspection,
+but is present in NFL and the existing NBA book capture infrastructure. No
+per-game/per-market guarantee is inferred from global coverage.
+
+Actual signed-in NBA and NFL Odds Boards expose28 menu entries including
+Novig(protected), matching27 distinct artwork brands. Both show Market and
+Sportsbook controls and a game selection. Copy was corrected to describe
+switching books, not universal side-by-side columns. The existing maintenance
+banner remains owner-controlled and was not changed; recheck source health
+before eventual publication.
+
+Local review: real Modal/ChangelogPopupBody and UpdateCenter components,
+with credential-free read-only local HTTP fixture. Both views at1440x960 and
+390x844 in Light/Dark. Popup dismissal closes locally and the entry remains
+visible when opening UpdateCenter. Media actual videoWidth1040/videoHeight440,
+duration12s, currentTime advancing; pause returned paused=true and play resumed.
+Simulated OS reduced motion returned0 videos and the exact PNG source. No
+image optimization URL. Document/dialog horizontal overflow0; normal console
+errors empty. Default viewport restored. Screenshots in
+previews/sportsbooks-25-20261203/, including a separate reduced-motion image.
+Live component preview: http://localhost:4195 (temporary local helper).
+
+Checks:15 focused media/payload/publication/native/admin tests;135 production
+source checks; TypeScript and scoped ESLint pass. Publication tested only in
+PGlite: rejects missing approval marker, rejects conflicting title/payload,
+inserts exact JSON once, permits identical retry and preserves all previous
+entries/dismissals. React review: stable hooks/subscriptions, no server secret
+imports, accessible native controls, reserved media dimensions, no extra data
+request or state changes in the real member announcement queues.
+
+Publication procedure AFTER explicit owner approval:
+1. Reconcile this branch with fresh origin/main and production state.
+2. Push reviewed code/assets to main and wait for production READY.
+3. Fetch all four production asset URLs; require exact manifest byte hashes.
+4. Read-only preflight title/UUID/audience policies and source availability.
+5. In ONE approved SQL request, set_config('slipsurge.approved_announcement',
+   'f87a245a-0d6d-4848-b721-80438da010fe',false), then execute only the guarded
+   publish-sportsbooks-25-20261203.sql transaction. Never replay migrations.
+6. Verify exact inserted row/all-member alert eligibility and the still-present
+   history entry after a real owner dismissal. Do not reset prior dismissals.
+7. Record source/deployment/asset hashes/publication receipt in this note.
+
+At preview completion, production SELECT found0 matching title/UUID entries.
+No announcement row, dismissal, prior release, credential, provider job or
+research data was changed. Do not treat this prepared SQL as approval to publish.
+
+Approved revision, December3:
+The owner replied "Looks good" and requested GIF autoplay. screenshot_urls now
+uses the exact supplied 5719708-byte GIF (640x270), copied without conversion.
+Browser verified the direct .gif URL loads automatically, Pause swaps to the
+PNG and Play restores GIF. Reduced motion mounts PNG with no motion control.
+Image failures also fall back to PNG. Existing MP4/WebP remain available assets.
+The original preview-only status above is historical; release still follows
+main deployment, asset hash verification, then this single guarded publication.

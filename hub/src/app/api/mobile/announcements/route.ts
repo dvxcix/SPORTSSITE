@@ -5,6 +5,7 @@ import { activeUltimateCampaign, decodeUltimateCampaign, nativeUltimateCampaignT
 import { offersStoreKit } from '@/lib/storeKitEntitlements'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireNativeAccount } from '@/lib/supabase/nativeAccount'
+import { changelogStillUrl } from '@/lib/changelogMedia'
 
 const headers = { 'Cache-Control': 'private, no-store' }
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers })
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
     ])
     if (banner.error || entries.error || dismissals.error) return reply({ error: 'Site announcements are unavailable' }, 503)
     const dismissed = new Set((dismissals.data ?? []).map(item => item.entry_id))
-    return reply({ banner: banner.data, entries: (entries.data ?? []).filter(entry => !dismissed.has(entry.id)),
+    return reply({ banner: banner.data, entries: (entries.data ?? []).filter(entry => !dismissed.has(entry.id)).map(entry=>({...entry,...(entry.screenshot_urls?{screenshot_urls:entry.screenshot_urls.map(changelogStillUrl)}:{})})),
       ...(campaign ? { ultimateCampaign: campaign } : {}) })
   } catch {
     return reply({ error: 'Site announcements are unavailable' }, 503)

@@ -289,7 +289,9 @@ export async function GET(request:NextRequest){
     const currentBoards=new Map<string,SidelineOddsBoard>()
     await Promise.all(games.filter(game => { const stop = clocks.find(item => item.id === game.id)?.cutoff; return stop && Date.parse(stop) > Date.now() }).map(async game => {
       try {
-        const { odds } = await getSidelineOddsBundle(game)
+        // Eligibility and identity come from the verified research roster.
+        // The selected book/market is read once below, not all books here.
+        const { odds } = await getSidelineOddsBundle(game, [])
         currentBoards.set(game.id,odds)
         const evidence = [...odds.players, ...(odds.availabilityPlayers ?? [])]
         if (odds.status !== 'ready' || !nflAvailabilityIsFresh(odds) || !evidence.some(player => player.availability)) throw new Error('Availability unavailable')
@@ -310,7 +312,7 @@ export async function GET(request:NextRequest){
       try {
         const [view,board]=await Promise.all([
           readBestBookView({league:'nfl',date:game.gameday,away:game.away.abbr,home:game.home.abbr,cutoff},{book:requestedBook,type:sourceType}),
-          currentBoards.has(game.id)?Promise.resolve(currentBoards.get(game.id)!):getSidelineOddsBundle(game).then(bundle=>bundle.odds),
+          currentBoards.has(game.id)?Promise.resolve(currentBoards.get(game.id)!):getSidelineOddsBundle(game, []).then(bundle=>bundle.odds),
         ])
         if(!view)return
         const selected={...view,lines:view.lines.filter(row=>bestbookMarket(row.payload,'nfl')===requestedMarket)}
