@@ -30,8 +30,17 @@ category coverage and unknown values never become invented zeroes or changes.
 One-game public previews admit only their exact scoped game. No source capture,
 database mutation, migration, collector replay, score/odds formula or secret change.
 
+Live-source follow-up: the22:01:02.604Z KC/LA snapshot contains byte-identical
+Rush+Rec player arrays under receiving:rushing_receiving_yards and
+rushing:rushing_receiving_yards. Those two proven mirrors now count once in
+public-share research. Different counts, incomplete lists and duplicate entries
+within one origin still fail closed. Original stored snapshots are unchanged.
+Regression verifies mirrored order changes, exact team/category totals and
+conflicting/same-origin rejection. NBA loading also rechecks the pregame
+boundary after asynchronous roster reads, avoiding a tip-off race.
+
 Verification before release:
--73 focused tests: new source/route/hook/cell tests, public-share math/adapters,
+-74 focused tests: new source/route/hook/cell tests, public-share math/adapters,
  guest-scope policy, NBA navigation, player grouping, NFL context and Sideline
  functional UI. Corrected the old context fixture's vendor-only offers to valid
  O/U quote objects; actual market/book switching assertions remain intact.

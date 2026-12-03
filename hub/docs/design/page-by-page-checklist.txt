@@ -381,7 +381,7 @@ Public Share tab selects each recorded category, with existing All/Custom and
 sorting retained. NBA actual player table/phone cards gain separately labelled
 shares and a Public Share tab plus current/movement sorting. Full source pools,
 original source clocks, pregame freeze, replay and guest scopes preserved.
-73 focused/135 source checks, TypeScript pass; no new production lint errors.
+74 focused/135 source checks, TypeScript pass; no new production lint errors.
 Actual desktop/phone Light/Dark flows,320/768px NBA checks, share evidence and
 player drawers exercised. No observed document overflow or console errors.
 Phone timestamp clipping fixed. Antislop audit007. Release/live receipt:

@@ -29,13 +29,25 @@ export function nflBoardPublicShares(captures:NflShareCapture[], game:{id:string
   const frames:PublicPickFrame[]=captures.flatMap(({snapshot,captured_at:at,opening})=>{
     const actual=[snapshot?.awayTeam,snapshot?.homeTeam].map(team=>typeof team==='string'?nflMatchupTeam(team):'').sort()
     if(snapshot?.gameId!==game.id||snapshot.gameDate!==game.gameday||actual.some((team,index)=>team!==expected[index])||!Array.isArray(snapshot.markets)||snapshot.markets.length>200)return []
+    const mirrors=new Map<string,{signature:string;origins:Set<string>}>()
     return [{game:game.id,at,opening,complete:true,rows:snapshot.markets.flatMap(category=>{
       const prop=nflPublicShareMarket(category)
       if(!prop||snapshot.invalidMarkets?.includes(prop)||snapshot.invalidMarkets?.includes(category.propType)||!Array.isArray(category.players)||category.players.length>160)return []
-      return category.players.map(player=>{
+      const rows=category.players.map(player=>{
         const team=player.team?nflMatchupTeam(player.team):null
         return {player:nflPublicSharePlayer(player.playerName||player.playerKey,team??''),team:team&&expected.includes(team)?team:null,market:prop,picks:player.picks,at}
       })
+      // The source lists this same combo under both Rushing and Receiving.
+      // Collapse only matching complete lists from those two known origins.
+      // Conflicting counts or duplicates within one origin still fail closed.
+      const mirror=/^(receiving|rushing):rushing_receiving_yards(?:_(1q|2q|3q|4q|1h|2h))?$/.exec(category.rawKey)
+      if(mirror&&prop===category.rawKey.slice(category.rawKey.indexOf(':')+1)){
+        const signature=JSON.stringify(rows.map(row=>[row.player,row.team,row.picks]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))))
+        const previous=mirrors.get(prop)
+        if(previous&&previous.signature===signature&&!previous.origins.has(mirror[1])){previous.origins.add(mirror[1]);return []}
+        if(!previous)mirrors.set(prop,{signature,origins:new Set([mirror[1]])})
+      }
+      return rows
     })}]
   })
   return publicPickShares(frames,market,{game:game.id,end:cutoff,asOf:now})
