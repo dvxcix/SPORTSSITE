@@ -107,10 +107,14 @@ function playerInjury(rows: NbaInjuryReportRow[], id: number): PaintPlayer['inju
   return row ? { status: row.status, description: row.description, ...(row.return_date ? { return_date: row.return_date } : {}) } : null
 }
 
-export async function getPaintMarketRoster(game: PaintGame) {
+export async function getPaintResearchRoster(game: PaintGame) {
   const [roster, injuries] = await Promise.all([getPaintRoster(game), getPaintInjuries(game)])
   if (!roster.length || !injuries.complete || injuries.rows.some(row => !Number.isSafeInteger(row?.player?.id) || typeof row.status !== 'string')) throw new Error('NBA market availability is unverified')
-  return nbaMarketRoster(game, roster.map(player => ({ ...player, injury: playerInjury(injuries.rows, player.id) })), injuries.rows)
+  return roster.map(player => ({ ...player, injury: playerInjury(injuries.rows, player.id) }))
+}
+
+export async function getPaintMarketRoster(game: PaintGame) {
+  return nbaMarketRoster(game, await getPaintResearchRoster(game))
 }
 
 export async function getPaintSavedMarketRoster(game: PaintGame) {

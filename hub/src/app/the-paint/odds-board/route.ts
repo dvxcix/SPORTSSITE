@@ -2,7 +2,7 @@ import { nbaStreamedOddsBoard } from '@/lib/nbaStreamedOddsBoard'
 import { NextRequest, NextResponse } from 'next/server'
 import { requirePaintAccess } from '@/lib/paintAccess'
 import { getBestBookNba } from '@/lib/bestbookResearch'
-import { artwork, getPaintMarketIds, getPaintMarketRoster, getPaintSchedule } from '@/lib/nbaPaintData'
+import { artwork, getPaintMarketIds, getPaintResearchRoster, getPaintSchedule } from '@/lib/nbaPaintData'
 import { nbaMarketRoster } from '@/lib/nbaMarketAvailability'
 import { nbaFullBoardCutoffs } from '@/lib/nbaFullBoardCutoffsData'
 import { getNbaOddsBoardPhase } from '@/lib/nbaOddsBoardPhaseData'
@@ -138,7 +138,7 @@ async function readActiveCachedPrices(game:PaintGame,mode:NbaOddsMode,market:str
 }
 
 async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintGame[],scheduleComplete:boolean):Promise<NbaFullOddsBoard> {
-  const results:PromiseSettledResult<{game:PaintGame;players:NbaFullOddsBoard['players'];cells:NbaFullOddsBoard['cells'];missing:boolean;firstUnavailable:boolean;firstFailed:boolean;fallbackUsed:boolean;capturedAt:string|null;fingerprint:string|null}>[]=[]
+  const results:PromiseSettledResult<{game:PaintGame;players:NbaFullOddsBoard['players'];publicRoster:{id:number;team:{id:number}}[];cells:NbaFullOddsBoard['cells'];missing:boolean;firstUnavailable:boolean;firstFailed:boolean;fallbackUsed:boolean;capturedAt:string|null;fingerprint:string|null}>[]=[]
   const deadline=Date.now()+100_000
   // Bounded concurrency: at most three games, two scoped frames per game; no
   // 96-frame history scan and no request per cell or subscriber.
@@ -146,13 +146,14 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
     if(Date.now()+26_000>=deadline)throw new Error('NBA slate deadline')
     results.push(...await Promise.allSettled(games.slice(offset,offset+3).map(async game=>{
     const open=nbaPregameOpen(game)
-    const [frames,openingResult,roster,confidenceResult,liveEligible]=await Promise.all([
+    const [frames,openingResult,fullRoster,confidenceResult,liveEligible]=await Promise.all([
       getNbaPhaseFrames(game,mode,'props',{market,selection:'latest'}).catch(()=>null),
       getNbaQuoteOpenings(game.id,mode).then(value=>({value,ok:true as const}),()=>({value:[],ok:false as const})),
-      open?getPaintMarketRoster(game):readNbaPregameResearch<PaintBoard>(game,'board:v1').then(snapshot=>{if(!snapshot)throw new Error('Saved roster unavailable');return nbaMarketRoster(game,snapshot.value.players)}),
+      open?getPaintResearchRoster(game):readNbaPregameResearch<PaintBoard>(game,'board:v1').then(snapshot=>{if(!snapshot)throw new Error('Saved roster unavailable');return snapshot.value.players}),
       mode==='live'?nbaLiveFirstSeenConfident(game).then(value=>({value,ok:true as const}),()=>({value:false,ok:false as const})):Promise.resolve({value:true,ok:true as const}),
       mode==='live'&&nbaLiveOpen(game)?getPaintMarketIds(game,mode):null,
     ])
+    const roster=nbaMarketRoster(game,fullRoster)
     const openings=openingResult.value,firstSeenConfident=confidenceResult.value
     const tape=frames?.at(-1)
     const cachedPrices=tape?.quotes.some(quote=>'prop_type' in quote&&quote.market?.type==='milestone')?null:await readActiveCachedPrices(game,mode,market)
@@ -192,7 +193,7 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
     const extra=await getBestBookNba(game,eligibleRoster,mode,{market}).catch(()=>null)
     // Streamed prices are layered after this heavy shared cache.
     if(!latest&&!extra?.available)throw new Error('NBA current odds unavailable')
-    return {game,players,cells,missing:!latest&&!extra?.props.length,firstUnavailable:!openingResult.ok||!confidenceResult.ok||!firstSeenConfident,firstFailed:!openingResult.ok||!confidenceResult.ok,fallbackUsed:!!fallback,capturedAt:latest?.captured_at??extra?.props[0]?.updated_at??null,fingerprint:fallback?null:tape?.fingerprint??null}
+    return {game,players,publicRoster:fullRoster.map(player=>({id:player.id,team:{id:player.team.id}})),cells,missing:!latest&&!extra?.props.length,firstUnavailable:!openingResult.ok||!confidenceResult.ok||!firstSeenConfident,firstFailed:!openingResult.ok||!confidenceResult.ok,fallbackUsed:!!fallback,capturedAt:latest?.captured_at??extra?.props[0]?.updated_at??null,fingerprint:fallback?null:tape?.fingerprint??null}
     })))
   }
   const good=results.flatMap(result=>result.status==='fulfilled'?[result.value]:[])
@@ -218,7 +219,7 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
       try{
         const captures=await getNbaBoardPublicCaptures(value.game,mode)
         const totals=nbaBoardPublicTotals(captures,value.game.id,market,mode,nbaGameStart(value.game)??NaN)
-        const shares=nbaBoardPublicShares(captures,value.players,value.game.id,market,mode,nbaGameStart(value.game)??NaN)
+        const shares=nbaBoardPublicShares(captures,value.publicRoster,value.game.id,market,mode,nbaGameStart(value.game)??NaN)
         value.players=value.players.map(player=>({...player,publicPicks:totals.get(player.id)??null,publicShares:shares.get(String(player.id))??null}))
       }catch{/* Prices remain available if public counts cannot load. */}
     }))

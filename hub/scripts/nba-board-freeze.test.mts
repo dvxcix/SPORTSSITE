@@ -39,6 +39,8 @@ async function harness() {
     './nbaOddsClockData': { getNbaOddsGame: async (g: paint.PaintGame) => ({ ...g, ...(now >= tip ? { status: 'Final', status_state: 'final', period: 4, home_team_score: 110 } : {}) }) },
     './nbaPlayerPortraits': portraits, './nbaOddsHistory': { nbaAttachOpenings }, './nbaOddsHistoryData': { getNbaQuoteOpenings: async () => [] }, './nbaPrimaryProps': primary,
     './nbaFirstBasketOddsData': {}, './nbaBookPropsData': {}, './nbaSupplementalProps': { nbaSupplementalQuote: () => false },
+    './bestbookResearch': { getBestBookNba: async () => null },
+    './bestbookProjection': { bestbookNativeNbaMilestones: () => [], nbaIndependentMilestones: () => [] },
     './nbaOddsPhaseData': { getNbaPhaseSnapshot: async () => { phaseReads++; return { props: quotes, gameOdds: [], firstBasket: [], capturedAt: { props: new Date(tip - 60000).toISOString() } } } },
     './nbaSharedCache': { nbaSharedCache: async (key: string, _ttl: number, _stale: number, load: () => Promise<unknown>) => {
       if (key.startsWith('board:')) { researchReads++; return { value: structuredClone(research), fetchedAt: research.fetchedAt, stale: false } }
