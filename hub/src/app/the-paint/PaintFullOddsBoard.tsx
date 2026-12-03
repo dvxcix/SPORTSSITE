@@ -21,6 +21,9 @@ import { canShowLastSeenOdds, ODDS_BOARD_LAST_SEEN_MS } from '@/lib/oddsBoardCon
 import { PaintBookSelect } from './PaintEntitySelect'
 import { PlayerAvatar } from './PaintVisuals'
 import { MarketMovement, OddsBoardGuide, PickCount } from '@/components/research/ResearchMetrics'
+import { PublicShareMovement } from '@/components/research/PublicShareMovement'
+import { OddsResearchFilters, PublicShareSortOptions } from '@/components/research/OddsResearchFilters'
+import { EMPTY_ODDS_RESEARCH_FILTERS, compareOddsResearch, oddsResearchMatches, publicShareChange, shareDirectionMatches, type OddsResearchSort } from '@/lib/publicPickShares'
 import styles from './full-odds-board.module.css'
 
 type Comparison='opening'|'previous'
@@ -33,7 +36,8 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   const market=selectedMarket??localMarket, parentBook=selectedBook??localBook, book=parentBook==='all'?defaultBook:parentBook
   const setMarket=(value:PaintMarket)=>{setLocalMarket(value);onMarketChange?.(value)}, setBook=(value:string)=>{setLocalBook(value);onBookChange?.(value)}
   const supported=!nbaBinary(market)
-  const [game,setGame]=useState('all'),[team,setTeam]=useState('all'),[sort,setSort]=useState('name'),[target,setTarget]=useState('all'),[query,setQuery]=useState(''),[comparison,setComparison]=useState<Comparison>('opening')
+  const [game,setGame]=useState('all'),[team,setTeam]=useState('all'),[sort,setSort]=useState<OddsResearchSort>('name'),[target,setTarget]=useState('all'),[query,setQuery]=useState(''),[comparison,setComparison]=useState<Comparison>('opening')
+  const [shareFilters,setShareFilters]=useState(EMPTY_ODDS_RESEARCH_FILTERS)
   const activeComparison:Comparison=comparison
   const [format,setFormat]=useState<OddsFormat>('auto')
   const [clock,setClock]=useState(()=>Date.now()),[data,setData]=useState<{key:string;value:NbaFullOddsBoard}|null>(null),[errorKey,setErrorKey]=useState<string|null>(null)
@@ -140,27 +144,27 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   const rows=useMemo(()=>{
     const groups=new Map<string,typeof filtered>()
     for(const cell of filtered){const id=`${cell.gameId}:${cell.playerId}`,player=playerIndex.get(id);if(!player||(team!=='all'&&String(player.team.id)!==team)||!`${player.first_name} ${player.last_name} ${player.team.full_name}`.toLowerCase().includes(query.toLowerCase()))continue;const group=groups.get(id)??[];group.push(cell);groups.set(id,group)}
-    return [...groups].map(([id,cells])=>({id,player:playerIndex.get(id)!,cells})).sort((a,b)=>{
-      if(sort!=='name'){
-        const values=(row:typeof a)=>row.cells.filter(cell=>target==='all'||cell.line===Number(target)).map(cell=>nbaBoardMove(cell,activeComparison)).filter((value):value is number=>value!=null)
-        const av=values(a),bv=values(b),x=av.length?(sort==='lengthened'?Math.min(...av):Math.max(...av)):null,y=bv.length?(sort==='lengthened'?Math.min(...bv):Math.max(...bv)):null
-        if(x==null||y==null){if(x!==y)return x==null?1:-1}else if(x!==y)return sort==='lengthened'?x-y:y-x
-      }
-      return `${a.player.last_name} ${a.player.first_name}`.localeCompare(`${b.player.last_name} ${b.player.first_name}`)||a.player.gameId-b.player.gameId
-    })
-  },[filtered,playerIndex,team,query,sort,target,activeComparison])
+    return [...groups].map(([id,cells])=>{
+      const player=playerIndex.get(id)!,values=cells.filter(cell=>target==='all'||cell.line===Number(target)).map(cell=>nbaBoardMove(cell,activeComparison)).filter((value):value is number=>value!=null)
+      const metrics={name:`${player.last_name} ${player.first_name}`,movementGain:values.length?Math.max(...values):null,movementLoss:values.length?Math.min(...values):null,
+        team:publicShareChange(player.publicShares,'team',activeComparison),category:publicShareChange(player.publicShares,'category',activeComparison)}
+      const movement=values.find(value=>shareDirectionMatches(value,shareFilters.movement))??null
+      return {id,player,cells,metrics,movement}
+    }).filter(row=>oddsResearchMatches({...row.metrics,movement:row.movement},shareFilters))
+      .sort((a,b)=>compareOddsResearch(a.metrics,b.metrics,sort,shareFilters.secondary)||a.id.localeCompare(b.id))
+  },[filtered,playerIndex,team,query,sort,target,activeComparison,shareFilters])
   const columns=useMemo(()=>[...new Set(rows.flatMap(row=>row.cells.map(cell=>cell.line)))].sort((a,b)=>a-b),[rows])
   const unavailable=slate?.games.filter(item=>slate.failed.includes(item.id)||slate.unavailable.includes(item.id)).map(item=>`${item.visitor_team.abbreviation} @ ${item.home_team.abbreviation}`)??[]
   const firstUnavailable=slate?.games.filter(item=>slate.firstUnavailable?.includes(item.id)).map(item=>`${item.visitor_team.abbreviation} @ ${item.home_team.abbreviation}`)??[]
   const captureWarning=slate?.games.filter(item=>slate.captureWarning?.includes(item.id)).map(item=>`${item.visitor_team.abbreviation} @ ${item.home_team.abbreviation}`)??[]
-  const filterCount=Number(game!=='all')+Number(team!=='all')+Number(comparison!=='opening')+Number(target!=='all')
+  const filterCount=Number(game!=='all')+Number(team!=='all')+Number(comparison!=='opening')+Number(target!=='all')+Number(shareFilters.movement!=='any')+Number(shareFilters.team!=='any')+Number(shareFilters.category!=='any')+Number(shareFilters.secondary!=='none')
   return <section className={styles.board}>
     <h3 className="sr-only">Odds Board</h3>
     <div className={styles.controlPanel}>
     <div className={`${styles.controls} ${styles.primaryControls}`}>
       <label><span className={styles.controlLabel}>Market</span><select aria-label="Odds board market" value={market} onChange={event=>{setMarket(event.target.value as PaintMarket);setTarget('all')}}>{nbaBinary(market)&&<option value={market}>{PAINT_MARKETS.find(item=>item.key===market)?.label??market} · unavailable</option>}{PAINT_MARKETS.filter(item=>!nbaBinary(item.key)).map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
       <div className={styles.control}><span>Sportsbook</span><div className={styles.bookSelect}><PaintBookSelect label="Odds board sportsbook" value={actualBook} onChange={setBook} books={books.length?books:[actualBook]} allowAll={false}/><span>{bookName(actualBook)}</span></div></div>
-      <label><span className={styles.controlLabel}>Sort</span><select aria-label="Sort odds board" value={sort} onChange={event=>setSort(event.target.value)}><option value="name">Player A–Z</option><option value="lengthened">Most lengthened</option><option value="shortened">Most shortened</option></select></label>
+      <label><span className={styles.controlLabel}>Sort</span><select aria-label="Sort odds board" value={sort} onChange={event=>setSort(event.target.value as OddsResearchSort)}><option value="name">Player A–Z</option><option value="lengthened">Most lengthened</option><option value="shortened">Most shortened</option><PublicShareSortOptions/></select></label>
       <label><span className={styles.controlLabel}>Player</span><input aria-label="Find player on odds board" placeholder="Player or team" value={query} onChange={event=>setQuery(event.target.value)}/></label>
     </div>
     <details className={styles.options}>
@@ -171,6 +175,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
       <label>Team<select aria-label="Odds board team" value={team} onChange={event=>setTeam(event.target.value)}><option value="all">All teams</option>{teams.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}</select></label>
       <label>Compare<select aria-label="Compare odds to" value={comparison} onChange={event=>setComparison(event.target.value as Comparison)}><option value="opening">{mode==='live'?'First seen':'Opening'}</option><option value="previous">Earlier</option></select></label>
       <label>Sort line<select aria-label="Sort by milestone" value={target} onChange={event=>setTarget(event.target.value)}><option value="all">All lines</option>{target!=='all'&&!columns.includes(Number(target))&&<option value={target}>{lineLabel(Number(target))} · not posted</option>}{columns.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</select></label>
+      <OddsResearchFilters value={shareFilters} onChange={setShareFilters}/>
       </div>
     </details>
     </div>
@@ -189,12 +194,13 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
             <div className={styles.priceLine}><small className="sr-only">Last seen</small>{lastSeen?<strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong>:<Link prefetch={false} aria-label={`Analyze ${row.player.first_name} ${row.player.last_name} ${lineLabel(line)} ${PAINT_MARKETS.find(item=>item.key===market)?.label ?? market}, ${bookName(cell.vendor)}, last seen ${nbaOdds(cell.current.odds)}`} href={nbaModeHref(`/the-paint?${new URLSearchParams({date,game:String(cell.gameId),player:String(cell.playerId),market,book:cell.vendor,side,view:'research',panel:'ladder',line:String(line),type:contract,contract,target:String(line)})}`,mode)}><strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong></Link>}</div>
             <div className={styles.priceLine}><small>{activeComparison==='opening'?(mode==='live'?'First seen':'Open'):'Earlier'}</small><b>{base?nbaOdds(base.odds):'—'}</b></div>
             <div className={styles.quoteMeta}><MarketMovement value={change}/><PickCount value={estimate} estimated/></div>
+            <PublicShareMovement series={row.player.publicShares} baseline={activeComparison}/>
             {actual!=null&&<div className={styles.picksLine}><small>Result</small><b>{nbaFinalContractResult(actual,market,line,contract,side)}</b></div>}
 
           </div>:<span className={styles.muted}>—</span>}</td>
         })}</tr>
       })}</tbody></table></div>
-      {!rows.length&&<p>No {contract==='milestone'?'milestone':side} prices posted for this book and these filters.</p>}
+      {!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Missing public comparisons cannot match a share-movement filter.':`No ${contract==='milestone'?'milestone':side} prices posted for this book and these filters.`}</p>}
     </>}
   </section>
 }

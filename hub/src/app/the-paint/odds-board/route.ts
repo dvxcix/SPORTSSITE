@@ -12,6 +12,7 @@ import { getNbaPhaseFrames, nbaPhaseBoundary, type NbaPhaseFrame } from '@/lib/n
 import { getNbaQuoteOpenings } from '@/lib/nbaOddsHistoryData'
 import { getNbaBoardPublicCaptures } from '@/lib/nbaBoardPublicData'
 import { nbaBoardPublicTotals } from '@/lib/nbaBoardEstimatedPicks'
+import { nbaBoardPublicShares } from '@/lib/nbaBoardPublicShares'
 import { nbaLiveFirstSeenConfident } from '@/lib/nbaLiveFirstSeenData'
 import { readNbaPregameResearch } from '@/lib/nbaPregameResearchData'
 import { nbaSharedCache } from '@/lib/nbaSharedCache'
@@ -209,15 +210,16 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
     } catch { captureWarning=nbaBoardCaptureWarnings(openScopes,mode,null,Date.now()) }
   }
   // Optional public counts never delay the critical quote/roster work. Reads
-  // run only in the shared slate fill, at most four at once and within the
-  // remaining route budget; each database request aborts after 1.5 seconds.
+  // run only in the shared slate fill, at most four games/eight bounded reads
+  // at once within the remaining budget; requests abort after 1.5 seconds.
   const publicGames=good.filter(value=>value.cells.length>0),publicDeadline=Math.min(Date.now()+3_500,deadline-2_000)
   for(let offset=0;offset<publicGames.length&&Date.now()+1_750<publicDeadline;offset+=4){
     await Promise.all(publicGames.slice(offset,offset+4).map(async value=>{
       try{
         const captures=await getNbaBoardPublicCaptures(value.game,mode)
         const totals=nbaBoardPublicTotals(captures,value.game.id,market,mode,nbaGameStart(value.game)??NaN)
-        value.players=value.players.map(player=>({...player,publicPicks:totals.get(player.id)??null}))
+        const shares=nbaBoardPublicShares(captures,value.players,value.game.id,market,mode,nbaGameStart(value.game)??NaN)
+        value.players=value.players.map(player=>({...player,publicPicks:totals.get(player.id)??null,publicShares:shares.get(String(player.id))??null}))
       }catch{/* Prices remain available if public counts cannot load. */}
     }))
   }

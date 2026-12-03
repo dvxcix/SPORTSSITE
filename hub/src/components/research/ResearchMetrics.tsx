@@ -19,11 +19,11 @@ export function PickCount({ value, estimated = false, observed = false }: { valu
   </span>
 }
 
-export function MarketMovement({ value, precision = 1 }: { value: number | null; precision?: number }) {
+export function MarketMovement({ value, precision = 1, metric = 'odds' }: { value: number | null; precision?: number; metric?: 'odds'|'share' }) {
   const direction = value == null ? 'unknown' : value > 0 ? 'shortened' : value < 0 ? 'lengthened' : 'unchanged'
   const rounded = value == null ? null : Math.abs(value).toFixed(precision)
   const display = value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${rounded}`
-  const label = value == null ? 'Market movement unavailable: no comparable observation' : `${direction[0].toUpperCase()+direction.slice(1)}: ${display} probability points`
+  const label = value == null ? `${metric==='share'?'Public share':'Market'} movement unavailable: no comparable observation` : metric==='share'?`${value>0?'Gained':value<0?'Lost':'Unchanged'} public share: ${display} percentage points`:`${direction[0].toUpperCase()+direction.slice(1)}: ${display} probability points`
   const Icon = value == null ? ChartNoAxesCombined : value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus
   return <span className={styles.movement} data-direction={direction} role="img" aria-label={label} title={label}>
     <Icon size={14} aria-hidden="true"/><span aria-hidden="true">{display}{value != null && <small> pp</small>}</span>
@@ -38,6 +38,8 @@ export function OddsBoardGuide({ players, className='' }: { players: number; cla
       <div className={styles.guideBody}>
         <p><PicksMark/> Counts show recorded market activity. <b>≈</b> marks an estimate; <b>—</b> means unavailable, not zero.</p>
         <p><ChartNoAxesCombined size={16} aria-hidden="true"/> Signed changes are probability points: up is shortened, down is lengthened. Open or Earlier is the comparison price; the large number is last observed.</p>
+        <p>Team share compares a player’s recorded market picks with teammates in the same market. Category share compares that market with the player’s recorded categories. These are market-wide public picks, shared across books and rungs; they are not exact-rung, Over/Under or money percentages.</p>
+        <p>Public Open means the first recorded public snapshot, independently of the sportsbook opening. Public timestamps are source observations. Missing comparisons and changed category coverage remain unavailable. Movement and share filters combine; Then by adds a second sort priority.</p>
       </div>
     </details>
   </div>
