@@ -63,5 +63,13 @@ without changing their CSS viewport (read back1270px), so those captures are
 not counted as production phone certification. Existing responsive board
 components/CSS are unchanged and focused mobile/scroll source tests pass.
 
-GIF, WebP and poster production URLs already match exact source hashes. Final
-MP4 asset/publication/dismissal receipt will follow verified final deployment.
+Final release: PR143/main2490d4bef342f64cb64dc3d2c7798a3416f7ce4c,
+production dpl_rQZmETeQehTZ34KecGdkCx84KsxL READY. TypeScript/scoped lint passed
+again,135 production checks rerun,3 entry/failure tests and7 actual Next proxy
+matcher checks passed. All four assets200 with exact source SHA256/bytes.
+
+Announcement published once at2026-12-03T16:54:00.701523Z via reviewed guard.
+Active all-member row and direct GIF verified. Actual next-visit popup appeared;
+owner dismissal suppressed it on reload and permanent What's new history still
+contained the entry/animation. Existing5 entries and2084 dismissals unchanged.
+No provider jobs, financial operations, secret changes or migration replays.

@@ -1,5 +1,10 @@
 # Sportsbook What's new preview, awaiting owner approval
 
+Status update: owner subsequently approved this preview, requested GIF autoplay,
+and the release is now live. The original preview instructions below are kept
+as history. See odds-board-loading-and-gif-2026-12-03.md and the announcement
+operations note for the guarded publication receipt. Do not republish/reset it.
+
 Branch: codex/sportsbooks-whats-new-preview-20261203, from main53aea5cd.
 DO NOT PUBLISH until the owner approves the captured preview. This is explicitly
 required by their current handoff. No main merge or production SQL is authorized

@@ -1,5 +1,5 @@
 Owner approved the preview and requested automatic looping GIF playback.
-GIF revision and Odds Board loading repair are in release verification.
+Published and verified live on December3, 2026 at16:54:00Z.
 
 Entry: f87a245a-0d6d-4848-b721-80438da010fe
 Title: 25+ sportsbooks. One board.
@@ -84,3 +84,18 @@ PNG and Play restores GIF. Reduced motion mounts PNG with no motion control.
 Image failures also fall back to PNG. Existing MP4/WebP remain available assets.
 The original preview-only status above is historical; release still follows
 main deployment, asset hash verification, then this single guarded publication.
+
+Final publication receipt:
+PR142/e16d3593 plus PR143/2490d4be; final functional production deployment
+dpl_rQZmETeQehTZ34KecGdkCx84KsxL READY with source2490d4be. All four production
+asset URLs returned200 with exact manifest byte lengths and SHA256 hashes.
+The guarded publication ran once after these checks; no migration replay.
+Entry f87a245a-0d6d-4848-b721-80438da010fe is active, audience all, created
+2026-12-03T16:54:00.701523Z, screenshot_urls the direct supplied GIF.
+Previous5 entries and2084 dismissals remain unchanged. No dismissal reset.
+Real signed-in next visit showed the alert with GIF640x270 loaded and Pause
+control. Owner test dismissal persisted through reload (no repeated alert).
+Opening What's new still showed the same entry/GIF in permanent history.
+Actual Light and Dark rendering verified; original Dark preference restored.
+Four new-entry dismissals existed at final read, including the owner test.
+Local helper was stopped; the live What's new panel is the final deliverable.

@@ -23,3 +23,14 @@ checks, withdrawn quotes, supported-rung rules or public share semantics loosene
 Baseline actual in-app browser reload: NBA4977ms, NFL5054ms to quote readiness.
 These are individual warm samples including navigation/hydration, not an SLA.
 Production follow-up and release receipts belong in the operations note.
+
+Completed: PR142/e16d3593 and PR143/2490d4be, functional deployment
+dpl_rQZmETeQehTZ34KecGdkCx84KsxL READY. Individual warm follow-up loads:
+NBA 2513 ms, NFL 3089 ms; DraftKings switch 1553 ms. Research navigation works.
+All four artwork asset hashes match. Announcement published once at
+2026-12-03T16:54:00.701523Z for all members. Real next-visit GIF alert appeared;
+owner dismissal persisted and permanent What's new history retained the entry.
+Earlier five entries and 2084 dismissals unchanged. No collector replay or
+unrelated production mutation. The helper is stopped and live history is open.
+See hub/docs/operations/odds-board-loading-and-gif-2026-12-03.txt for test evidence
+and the explicit production phone-viewport verification limitation.
