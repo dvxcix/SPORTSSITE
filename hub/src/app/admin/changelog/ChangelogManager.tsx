@@ -11,6 +11,7 @@ import { X } from 'lucide-react'
 import type { ChangelogAudience, ChangelogEntry } from '@/lib/changelog'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
 import { SafeImage } from '@/components/ui/SafeImage'
+import { changelogStillUrl } from '@/lib/changelogMedia'
 
 const EMPTY_DRAFT = { id: null as string | null, title: '', description: '', how_to_use: '', screenshot_urls: [] as string[], audience_tier: 'all' as ChangelogAudience, is_active: false }
 type Draft = typeof EMPTY_DRAFT
@@ -162,7 +163,7 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
             <div className="flex flex-wrap gap-2 mb-2">
               {draft.screenshot_urls.map(url => (
                 <div key={url} className="relative">
-                  <SafeImage src={url} alt="" className="w-20 h-20 object-cover rounded-lg border border-[var(--border-2)]" />
+                  <SafeImage src={changelogStillUrl(url)} alt="" className="w-20 h-20 object-cover rounded-lg border border-[var(--border-2)]" />
                   <button type="button" onClick={() => removeScreenshot(url)} aria-label="Remove screenshot" className="absolute -top-1.5 -right-1.5 bg-[var(--surface)] border border-[var(--border-2)] rounded-full p-0.5 text-[var(--text-2)] hover:text-[var(--text-1)]">
                     <X size={10} />
                   </button>

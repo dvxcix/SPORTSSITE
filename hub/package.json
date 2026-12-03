@@ -58,6 +58,7 @@
     "test:pregame-freeze": "npm run test:nba-pregame-freeze && node --import tsx --test scripts/nfl-pregame-freeze.test.mts scripts/nfl-baseline-cache.test.mts scripts/mlb-pregame-freeze.test.mts scripts/mlb-pitcher-window-freeze.test.mts",
     "test:nba-price-audit": "node --import tsx --test scripts/nba-price-audit.test.mts",
     "test:whop-elements": "node --test scripts/whop-elements.test.mjs",
+    "test:announcements": "node --import tsx --test scripts/sportsbooks-announcement.test.mts scripts/native-announcements.test.mts scripts/unified-changelog-publisher.test.mts",
     "test:whop-access": "node --experimental-strip-types --test scripts/whop-membership-access.test.mts",
     "audit:hr-intelligence:selectors": "tsx scripts/hr-intelligence-game-selectors.mts",
     "audit:market-dna": "tsx scripts/audit-market-dna-date.mts",
