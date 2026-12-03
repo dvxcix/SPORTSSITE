@@ -17,3 +17,12 @@ replay historical migrations. No new role grants, financial or secret changes.
 
 See hub/docs/operations/nfl-hourly-public-picks-2026-12-03.txt for live receipt,
 focused tests, explicit baseline test-fixture failures and release completion.
+
+Completed: PR144/main c5b631c7, dpl_BXxnTHn5K25QPonBoVz5kSeL86ET READY.
+Guarded compatibility repair recorded as20261203171802; production owned-hour
+admission/wrong-owner denial tested in a rolled-back transaction. Privileges
+unchanged. Real scheduled17:20:50Z and admin17:20:39Z runs on the new source
+passed200/due0 because this hour's17:06 capture was already present. Twenty-three
+focused tests,135 source checks, TypeScript and scoped lint pass. The member
+card's real opening/latest shares are populated. Do not replay old snapshots
+or the recorded migration. No additional unrelated job/secret/financial changes.

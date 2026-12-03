@@ -45,4 +45,20 @@ The standalone legacy NFL sportsbook admission test also has a pre-existing
 missing recovery-module fixture. New hourly end-to-end dispatcher tests use
 the real new policy and cover batching/dedup/no-create/uncertainty explicitly.
 
-Production repair, deployment and next scheduled receipt: pending verification.
+Completed live release:
+- Private compatibility repair applied once as20261203171802,
+  nfl_public_hourly_capture_admission_20261203. New function MD5
+  4f6c0843d0baad75795c8ba57b258d39. Member/anonymous EXECUTE remains false.
+- Production PostgreSQL verification admitted an exact owned hourly batch and
+  rejected a wrong owner. All verification marker/batch rows were rolled back;
+  no provider session or pick history was created by this test.
+- PR144/main c5b631c7eb1d3437a976b76092a92b9aae983d68;
+  production dpl_BXxnTHn5K25QPonBoVz5kSeL86ET READY on www.slipsurge.com.
+- The real admin shows the hourly-per-game cadence and five-minute checks.
+  Deployed manual verification17:20:39.400Z and actual scheduled run
+  17:20:50.237Z both succeeded200 on gitc5b631c7eb1d. No capture was due because
+  today's current-hour source observation was already17:06:34.877Z. This
+  verifies the new scheduled check is active without buying duplicate captures.
+- Original snapshot02:26:02.593Z and fresh17:06:34.877Z remain real separate
+  history records. Actual member card shows opening/latest shares and movement.
+  Archive/kickoff protections, source clocks and FanDuel controls preserved.
