@@ -15,7 +15,7 @@ new Function('require','exports','module',compiled)((key:string)=>{assert.ok(key
 
 function fixture() {
   const rows=new Map<string,{key:string;fetched_at:string;payload:unknown}>()
-  let failed=false,clock:string|null=null,history:{captured_at:string;raw_tabs?:unknown}|null=null
+  let failed=false,clock:string|null=null,history:{captured_at:string;raw_tabs?:unknown;invalid_markets?:unknown}|null=null
   const admin={
     rpc:()=>({abortSignal:async()=>clock===null?{data:null,error:{code:'offline'}}:{data:clock,error:null}}),
     from(table:string){
@@ -74,13 +74,27 @@ test('a denied attempt can retry; stale or ambiguous cleanup cannot erase a newe
 test('failed or ambiguous database checks never authorize a launch',async()=>{
   const f=fixture(),now=Date.parse('2026-11-07T18:00:00Z'),scope={gameId:'2026_09_KC_SEA',kickoff:now+24*3_600_000,observed:null}
   f.setFailure(true);await assert.rejects(mod.exports.reserveNflBrowserAttempt(f.admin,'public',scope,now));assert.equal(f.rows.size,0)
-  f.setFailure(false);f.rows.set(policy.nflBrowserReservationKey('public',scope.gameId,'day-before',0),{key:policy.nflBrowserReservationKey('public',scope.gameId,'day-before',0),fetched_at:'invalid',payload:{version:1}})
+  const key=policy.nflBrowserReservationKey('public',scope.gameId,policy.nflPublicBrowserSlot(now),0)
+  f.setFailure(false);f.rows.set(key,{key,fetched_at:'invalid',payload:{version:1}})
   await assert.rejects(mod.exports.reserveNflBrowserAttempt(f.admin,'public',scope,now))
+})
+
+test('public captures deduplicate each hour and a previous hour cannot exhaust the next real capture',async()=>{
+  const f=fixture(),now=Date.parse('2026-12-03T17:10:00Z'),scope={gameId:'2026_13_KC_LA',kickoff:Date.parse('2026-12-04T01:15:00Z'),observed:now-2*3_600_000}
+  const claims=await Promise.all([mod.exports.reserveNflBrowserAttempt(f.admin,'public',scope,now),mod.exports.reserveNflBrowserAttempt(f.admin,'public',scope,now)])
+  assert.equal(claims.filter(Boolean).length,1)
+  assert.equal(await mod.exports.reserveNflBrowserAttempt(f.admin,'public',{...scope,observed:now},now+5*60_000),null)
+  const next=await mod.exports.reserveNflBrowserAttempt(f.admin,'public',{...scope,observed:now},now+3_600_000)
+  assert.ok(next);assert.notEqual(next.key,claims.find(Boolean)!.key)
+  assert.equal(f.rows.size,2,'Previous reservations are retained, never rewritten as history')
+  assert.equal(await mod.exports.reserveNflBrowserAttempt(f.admin,'public',scope,scope.kickoff),null)
 })
 test('canonical earlier kickoff controls the guard and incomplete frames do not claim freshness',async()=>{
   const f=fixture(),game={gameId:'2026_09_KC_SEA',gameDate:'2026-11-08',gameTime:'13:00'}
   f.setClock('2026-11-08T17:00:00Z');f.setHistory({captured_at:'2026-11-07T17:00:00Z',raw_tabs:[{incomplete:true}]})
   const scope=await mod.exports.getNflBrowserScope(f.admin,'fanduel',game)
   assert.equal(scope.kickoff,Date.parse('2026-11-08T17:00:00Z'));assert.equal(scope.observed,null)
+  f.setHistory({captured_at:'2026-11-07T17:00:00Z',invalid_markets:['receiving_yards']})
+  assert.equal((await mod.exports.getNflBrowserScope(f.admin,'public',game)).observed,null,'An explicitly partial public frame cannot suppress its bounded retry')
   f.setClock('2026-11-08T19:00:00Z');await assert.rejects(mod.exports.getNflBrowserScope(f.admin,'fanduel',game))
 })

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { easternKickoff } from './browserbaseRefresh'
 import { nflCaptureIsIncomplete } from './nflCaptureDispatch'
-import { nflBrowserDecision, nflBrowserReservationKey, type NflBrowserAttempt, type NflBrowserSource } from './nflBrowserCapturePolicy'
+import { nflBrowserDecision, nflPublicBrowserDecision, nflPublicBrowserSlot, nflBrowserReservationKey, type NflBrowserSlot, type NflBrowserAttempt, type NflBrowserSource } from './nflBrowserCapturePolicy'
 
 export type NflBrowserScope = { gameId: string; kickoff: number; observed: number | null }
 type Scope = NflBrowserScope
@@ -13,7 +13,7 @@ export type NflBrowserReservation = {
   key: string
   fetchedAt: string
   reservationId: string
-  payload: { version: 1; source: NflBrowserSource; gameId: string; slot: 'day-before' | 'two-hours'; attempt: 0 | 1; reservationId: string }
+  payload: { version: 1; source: NflBrowserSource; gameId: string; slot: NflBrowserSlot; attempt: 0 | 1; reservationId: string }
 }
 
 /** Resolve the same monotonic cutoff used by NFL research before any paid
@@ -29,12 +29,13 @@ export async function getNflBrowserScope(admin:SupabaseClient,source:NflBrowserS
     admin.rpc('nfl_research_kickoff',{p_game_id:game.gameId,p_kickoff:new Date(scheduled).toISOString()}).abortSignal(AbortSignal.timeout(12_000)),
     source==='fanduel'
       ? admin.from('nfl_fanduel_capture_history').select('captured_at,raw_tabs').eq('game_id',game.gameId).order('captured_at',{ascending:false}).limit(1).abortSignal(AbortSignal.timeout(12_000)).maybeSingle()
-      : admin.from('nfl_pikkit_picks_current').select('captured_at').eq('game_id',game.gameId).abortSignal(AbortSignal.timeout(12_000)).maybeSingle(),
+      : admin.from('nfl_pikkit_picks_current').select('captured_at,invalid_markets:snapshot->invalidMarkets').eq('game_id',game.gameId).abortSignal(AbortSignal.timeout(12_000)).maybeSingle(),
   ])
   const kickoff=typeof clock.data==='string'?Date.parse(clock.data):NaN
   if(clock.error || !Number.isFinite(kickoff) || kickoff>scheduled || result.error) throw new Error('NFL capture state unavailable')
-  const entry=result.data as {captured_at?:unknown;raw_tabs?:unknown}|null
-  const value=entry && (source!=='fanduel'||!nflCaptureIsIncomplete(entry.raw_tabs)) ? entry.captured_at : null
+  const entry=result.data as {captured_at?:unknown;raw_tabs?:unknown;invalid_markets?:unknown}|null
+  const partialPublic=source==='public'&&entry?.invalid_markets!=null&&(!Array.isArray(entry.invalid_markets)||entry.invalid_markets.length>0)
+  const value=entry && !partialPublic && (source!=='fanduel'||!nflCaptureIsIncomplete(entry.raw_tabs)) ? entry.captured_at : null
   const observed=value===null||value===undefined?null:typeof value==='string'?Date.parse(value):NaN
   if(observed!==null && !Number.isFinite(observed)) throw new Error('NFL capture observation unavailable')
   return {gameId:game.gameId,kickoff,observed}
@@ -47,7 +48,8 @@ export async function getNflBrowserScope(admin:SupabaseClient,source:NflBrowserS
  * cleanup can eventually remove markers, so this is not a lifetime game cap. */
 export async function readNflBrowserAttempts(admin: SupabaseClient, source: NflBrowserSource, scopes: readonly Scope[], now: number) {
   if (!Number.isFinite(now) || scopes.length > 40 || new Set(scopes.map(scope=>scope.gameId)).size !== scopes.length) throw new Error('Invalid NFL capture scope')
-  const requested = scopes.flatMap(scope => (['day-before','two-hours'] as const).flatMap(slot => ([0,1] as const).map(attempt => nflBrowserReservationKey(source,scope.gameId,slot,attempt))))
+  const slots: NflBrowserSlot[] = source === 'public' ? [nflPublicBrowserSlot(now)] : ['day-before','two-hours']
+  const requested = scopes.flatMap(scope => slots.flatMap(slot => ([0,1] as const).map(attempt => nflBrowserReservationKey(source,scope.gameId,slot,attempt))))
   if (!requested.length) return new Map<string, NflBrowserAttempt[]>()
   const {data,error}=await admin.from('nba_source_cache').select('key,fetched_at,payload').in('key',requested).limit(requested.length).abortSignal(AbortSignal.timeout(12_000))
   if(error || !Array.isArray(data) || data.length>requested.length) throw new Error('NFL browser reservation history unavailable')
@@ -57,8 +59,8 @@ export async function readNflBrowserAttempts(admin: SupabaseClient, source: NflB
     unique.add(raw.key)
     const payload=raw.payload as {version?:unknown;slot?:unknown;attempt?:unknown;gameId?:unknown;source?:unknown;sourceEmpty?:unknown}|null
     if(!payload || payload.version!==1 || payload.source!==source || typeof payload.gameId!=='string'
-      || !['day-before','two-hours'].includes(String(payload.slot)) || ![0,1].includes(Number(payload.attempt))
-      || raw.key!==nflBrowserReservationKey(source,payload.gameId,payload.slot as 'day-before'|'two-hours',payload.attempt as 0|1)) throw new Error('Invalid NFL browser reservation')
+      || !slots.includes(payload.slot as NflBrowserSlot) || ![0,1].includes(Number(payload.attempt))
+      || raw.key!==nflBrowserReservationKey(source,payload.gameId,payload.slot as NflBrowserSlot,payload.attempt as 0|1)) throw new Error('Invalid NFL browser reservation')
     const at=Date.parse(raw.fetched_at)
     if(!Number.isFinite(at)||at>now) throw new Error('Invalid NFL browser reservation time')
     const key=`${payload.gameId}:${payload.slot}`, items=rows.get(key)??[]
@@ -68,20 +70,20 @@ export async function readNflBrowserAttempts(admin: SupabaseClient, source: NflB
 }
 
 export async function reserveNflBrowserAttempt(admin: SupabaseClient, source: NflBrowserSource, scope: Scope, now: number): Promise<NflBrowserReservation | null> {
-  const priorDecision=nflBrowserDecision(scope.kickoff,scope.observed,[],now)
+  const decide = source === 'public' ? nflPublicBrowserDecision : nflBrowserDecision
+  const priorDecision=decide(scope.kickoff,scope.observed,[],now)
   if (!priorDecision.slot) return null
   const rows=await readNflBrowserAttempts(admin,source,[scope],now)
-  const decision=nflBrowserDecision(scope.kickoff,scope.observed,rows.get(`${scope.gameId}:${priorDecision.slot}`)??[],now)
+  const decision=decide(scope.kickoff,scope.observed,rows.get(`${scope.gameId}:${priorDecision.slot}`)??[],now)
   if(!decision.due || decision.slot===null || decision.attempt===null) return null
   return insertNflBrowserAttempt(admin, source, scope.gameId, decision.slot, decision.attempt, now)
 }
 
-/** An admin can use the first late attempt early. Keep the same unique
- * attempt marker and let the normal scheduler handle any remaining retry. */
+/** Admin and scheduler share the same hourly launch ledger. */
 export async function reserveNflPublicLateRefresh(admin: SupabaseClient, scope: Scope, now: number) {
   const remaining = scope.kickoff - now
   if (!Number.isFinite(remaining) || remaining <= 330_000 || remaining > 86_400_000) return null
-  return insertNflBrowserAttempt(admin, 'public', scope.gameId, 'two-hours', 0, now)
+  return reserveNflBrowserAttempt(admin, 'public', scope, now)
 }
 
 async function insertNflBrowserAttempt(
@@ -102,7 +104,7 @@ async function insertNflBrowserAttempt(
  * denial. A stale cleanup cannot delete a newer writer's reservation. An
  * unknown delete result is never itself a reason to dispatch a browser. */
 export async function releaseNflBrowserAttempt(admin: SupabaseClient, reservation: NflBrowserReservation): Promise<boolean> {
-  if (!/^nfl:browser:v1:(?:public|fanduel):[A-Za-z0-9_-]{1,80}:(?:day-before|two-hours):[01]$/.test(reservation.key)
+  if (reservation.key !== nflBrowserReservationKey(reservation.payload.source, reservation.payload.gameId, reservation.payload.slot, reservation.payload.attempt)
     || !Number.isFinite(Date.parse(reservation.fetchedAt))
     || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(reservation.reservationId)) throw new Error('Invalid NFL browser reservation')
   const {data,error}=await admin.from('nba_source_cache').delete().eq('key',reservation.key).eq('fetched_at',reservation.fetchedAt)
