@@ -30,7 +30,7 @@ function restoration(options={}){
 }
 test('new products inherit Whop fees without adding a second application fee',()=>{
  for(const recurring of [true,false])for(const days of [7,30,90,365]){
-  const value=commerce.creatorOfferPayload({accountId:'biz_creator',productId:ids.product,creatorId:ids.creator,title:'Club',description:'Research',price:24,recurring,billingDays:days,returnUrl:'https://www.slipsurge.com'})
+  const value=commerce.creatorOfferPayload({accountId:'biz_creator',productId:ids.product,whopProductId:'prod_fixture',creatorId:ids.creator,title:'Club',description:'Research',price:24,recurring,billingDays:days,returnUrl:'https://www.slipsurge.com'})
   assert.equal(Object.hasOwn(value.variant,'application_fee_amount'),false)
   assert.equal(recurring?value.variant.billing_period:value.variant.expiration_days,days)
   assert.equal(value.variant.stock,0);assert.equal(value.variant.unlimited_stock,false)
@@ -96,6 +96,7 @@ test('product API saves zero extra fee and carries the selected billing period t
   '@/lib/supabase/admin':{createAdminClient:()=>admin},'@/lib/whopPlatform':{PLATFORM_URL:'https://www.slipsurge.com'},
   '@/lib/creatorWhop':{getCreatorPaymentState:async()=>({canCharge:true}),creatorWhop:async(path,body)=>{provider={path,body};return {id:'ch_fixture',variant:{id:'plan_fixture',product_id:'prod_fixture'}}}},
   '@/lib/creatorCommerce':commerce,'@/lib/serverRateLimit':{consumeServerRateLimit:async()=>({allowed:true,available:true})},
+  '@/lib/creatorOfferProduct':{creatorOfferProduct:async()=> 'prod_fixture'},
   '@/lib/creatorWebhookConfig':{creatorDeliveryReady:async()=>true},'@/lib/safeApiError':{safeApiError:()=>Response.json({error:'Failed'},{status:502})},'@/lib/creatorOfferStatus':{},
  })
  const request=new Request('https://www.slipsurge.com/api/creator/products',{method:'POST',body:JSON.stringify({requestId:ids.product,title:'Research club',description:'Weekly research',price:29,productType:'membership',billingDays:7,fee:10})})

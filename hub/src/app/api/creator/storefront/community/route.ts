@@ -29,9 +29,11 @@ export async function POST(request: NextRequest) {
  const explicit=body.communityId&&body.communityId!=='new'?body.communityId:null
  if(explicit&&!compatible.some(group=>group.id===explicit))return NextResponse.json({error:'Choose one of your communities with the same membership access.'},{status:403,headers})
  if(store.status==='published'&&explicit&&explicit!==store.community_id)return NextResponse.json({error:'Manage your published community in Studio.'},{status:409,headers})
- const groupSlug='club-'+userId.replaceAll('-','')
+ // A free space and a paid membership must not compete for the same slug.
+ // Compatible existing spaces above keep their original URL and members.
+ const groupSlug='club-'+(productId||userId).replaceAll('-','')
  let group=compatible.find(group=>group.id===(explicit||store.community_id))
- if(!group&&body.communityId==='new')group=compatible.find(group=>group.slug===groupSlug)
+ if(!group&&body.communityId==='new')group=compatible.find(group=>group.slug===groupSlug||group.slug==='club-'+userId.replaceAll('-',''))
  if(!group&&!body.communityId){if(compatible.length>1)return NextResponse.json({error:'Choose which existing community belongs to your store.'},{status:409,headers});group=compatible[0]}
  let createdNew=false
  if(store.status==='published'&&!group)return NextResponse.json({error:'Your published community could not be verified.'},{status:409,headers})

@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import ts from 'typescript'
+import { creatorBrowserRouteImport } from './creator-route-fixture.mjs'
 import {NextRequest,NextResponse} from 'next/server.js'
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
-function compile(path,imports={}){const module={exports:{}};new Function('require','module','exports',ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>{assert.ok(name in imports,'Unexpected import '+name);return imports[name]},module,module.exports);return module.exports}
+function compile(path,imports={}){const module={exports:{}};new Function('require','module','exports',ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>{if(name==='server-only')return {};if(name in imports)return imports[name];const value=creatorBrowserRouteImport(name,compile,imports);assert.ok(value,'Unexpected import '+name);return value},module,module.exports);return module.exports}
 const {communityCollections,communityMatches}=compile('src/lib/communityCollections.ts')
 const owner='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000201',id2='00000000-0000-4000-8000-000000000202',product='00000000-0000-4000-8000-000000000301'
 const group=(extra={})=>({id,name:'Film Room',slug:'film-room',owner_id:owner,creator_product_id:null,access_type:'free',is_public:true,description:'NBA film research',sport:'NBA',member_count:2,avatar_url:null,emoji:null,...extra})
@@ -28,5 +29,18 @@ test('ambiguous communities require a choice rather than silently adding another
 test('cross-owner IDs and different access levels cannot be linked',async()=>{for(const communityId of [id2,id]){const f=fixture({groups:[group({access_type:'paid',creator_product_id:product})]});assert.equal((await f.run({communityId})).status,403);assert.equal(f.rpc.length,0)}})
 test('paid reuse requires the exact verified owned membership',async()=>{const options={store:{access_mode:'paid',product_id:product},groups:[group({access_type:'paid',creator_product_id:product})]};const good=fixture(options);assert.equal((await good.run({communityId:id})).status,200);assert.equal(good.rpc.length,0);const bad=fixture({...options,badProduct:true});assert.equal((await bad.run({communityId:id})).status,409)})
 test('explicit new creates a private space only when no recovered setup space exists',async()=>{const f=fixture();assert.equal((await f.run({communityId:'new'})).status,200);assert.equal(f.rpc[0].name,'create_community_group');assert.equal(f.rpc[0].args.p_is_public,false);const recovered=fixture({groups:[group({slug:'club-'+owner.replaceAll('-','')})]});assert.equal((await recovered.run({communityId:'new'})).status,200);assert.equal(recovered.rpc.length,0)})
+
+test('a paid membership gets a distinct resumable URL without changing an existing free space',async()=>{
+ const free=group({slug:'club-'+owner.replaceAll('-','')}),slug='club-'+product.replaceAll('-','')
+ const f=fixture({store:{access_mode:'paid',product_id:product},groups:[free]})
+ assert.equal((await f.run({communityId:'new'})).status,200)
+ assert.equal(f.rpc[0].args.p_slug,slug);assert.equal(f.rpc[0].args.p_creator_product_id,product)
+ assert.equal(f.calls.some(call=>call.table==='groups'&&call.operation),false)
+ const retry=fixture({store:{access_mode:'paid',product_id:product},groups:[free,group({id:id2,slug,access_type:'paid',creator_product_id:product})]})
+ assert.equal((await retry.run({communityId:'new'})).status,200);assert.equal(retry.rpc.length,0)
+ assert.equal(retry.calls.find(call=>call.operation).values.community_id,id2)
+ const legacy=fixture({store:{access_mode:'paid',product_id:product},groups:[group({slug:'club-'+owner.replaceAll('-',''),access_type:'paid',creator_product_id:product})]})
+ assert.equal((await legacy.run({communityId:'new'})).status,200);assert.equal(legacy.rpc.length,0)
+})
 test('published stores cannot relink to a different community during draft editing',async()=>{const f=fixture({store:{status:'published',community_id:id},groups:[group(),group({id:id2})]});assert.equal((await f.run({communityId:id2})).status,409);assert.equal(f.calls.some(call=>call.operation),false)})
 test('bad origin, anonymous access, malformed choices and lookup failures cause no mutations',async()=>{for(const [options,body,origin]of [[{}, {},'https://other.test'],[{anonymous:true},{},undefined],[{},{communityId:'not-an-id'},undefined],[{},{owner_id:owner},undefined],[{queryError:true},{},undefined]]){const f=fixture(options),response=await f.run(body,origin);assert.ok(response.status>=400);assert.equal(f.rpc.length,0);assert.equal(f.calls.some(call=>call.operation),false)}})

@@ -32,11 +32,12 @@ export function hasCurrentCreatorAccess(record: { status: string; current_period
     && (record.current_period_end == null || Date.parse(record.current_period_end) > now)
 }
 
-export function creatorOfferPayload(input: { accountId: string; productId: string; creatorId: string; title: string; description: string | null; price: number; recurring: boolean; billingDays?: number; returnUrl: string }) {
+export function creatorOfferPayload(input: { accountId: string; productId: string; whopProductId: string; creatorId: string; title: string; description: string | null; price: number; recurring: boolean; billingDays?: number; returnUrl: string }) {
   const metadata = { slipsurge_product_id: input.productId, slipsurge_creator_id: input.creatorId }
   return {
     account_id: input.accountId, redirect_url: input.returnUrl, metadata,
     variant: {
+      product_id: input.whopProductId,
       title: input.title, description: input.description, initial_price: input.price,
       billing_type: input.recurring ? 'renewal' : 'one_time',
       ...(input.recurring ? { billing_period: input.billingDays ?? 30, renewal_price: input.price } : { expiration_days: input.billingDays ?? 30 }),

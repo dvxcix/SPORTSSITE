@@ -8,6 +8,7 @@ import { consumeServerRateLimit } from '@/lib/serverRateLimit'
 import { creatorDeliveryReady } from '@/lib/creatorWebhookConfig'
 import { safeApiError } from '@/lib/safeApiError'
 import { CreatorOfferError, setCreatorOfferStatus } from '@/lib/creatorOfferStatus'
+import { creatorOfferProduct } from '@/lib/creatorOfferProduct'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -32,6 +33,7 @@ export async function POST(request: NextRequest) {
     const { data: previous, error: lookupError } = await admin.from('creator_products').select('*').eq('id', body.requestId).maybeSingle()
     if (lookupError) throw new Error('Offer lookup failed')
     if (previous && previous.creator_id !== userId) return NextResponse.json({ error: 'Offer not found.' }, { status: 404 })
+    if (previous?.status === 'archived') return NextResponse.json({ error: 'This offer is archived. Create a new membership to continue.' }, { status: 409 })
     let product = previous
     if (!product) {
       const { data: inserted, error } = await admin.from('creator_products').insert({
@@ -44,15 +46,21 @@ export async function POST(request: NextRequest) {
       product = inserted
     }
     if (!product.whop_plan_id) {
+      const whopProductId=await creatorOfferProduct(product,profile.whop_connected_company_id)
+      if(product.whop_product_id!==whopProductId){
+        const {error}=await admin.from('creator_products').update({whop_product_id:whopProductId,updated_at:new Date().toISOString()}).eq('id',product.id).eq('creator_id',userId)
+        if(error)throw new Error('Creator product could not be linked')
+      }
       // Keep the draft and immutable provider request after any timeout. A retry resumes the same offer.
       const checkout = await creatorWhop<{ id: string; variant?: { id: string; product_id?: string | null } | null }>('/checkout_configurations', creatorOfferPayload({
-        accountId: profile.whop_connected_company_id, productId: product.id, creatorId: userId, title: product.title, description: product.description,
+        accountId: profile.whop_connected_company_id, productId: product.id, whopProductId, creatorId: userId, title: product.title, description: product.description,
         price: Number(product.price), recurring: product.product_type === 'membership', billingDays: product.billing_period_days ?? 30,
         returnUrl: `${PLATFORM_URL}/creators/access/complete?product=${product.id}`,
-      }), `slipsurge-offer-${product.id}`)
-      if (!checkout.id || !checkout.variant?.id?.startsWith('plan_')) throw new Error('Provider offer identity unavailable')
+      }), `slipsurge-offer-product-v2-${product.id}`)
+      if (!/^ch_[A-Za-z0-9]+$/.test(checkout.id) || !/^plan_[A-Za-z0-9]+$/.test(checkout.variant?.id??'')) throw new Error('Provider offer identity unavailable')
+      if(checkout.variant?.product_id&&checkout.variant.product_id!==whopProductId)throw new Error('Provider product mismatch')
       const { error } = await admin.from('creator_products').update({
-        whop_checkout_configuration_id: checkout.id, whop_plan_id: checkout.variant.id, whop_product_id: checkout.variant.product_id || null,
+        whop_checkout_configuration_id: checkout.id, whop_plan_id: checkout.variant!.id, whop_product_id: whopProductId,
         purchase_url: `${PLATFORM_URL}/creators/offers/${product.id}`, updated_at: new Date().toISOString(),
       }).eq('id', product.id).eq('creator_id', userId)
       if (error) throw new Error('Provider offer could not be linked')

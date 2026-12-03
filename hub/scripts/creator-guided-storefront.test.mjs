@@ -9,6 +9,14 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
 function compile(path,imports={}){const module={exports:{}};new Function('require','module','exports',ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>{if(name==='server-only')return {};const creatorImport=creatorBrowserRouteImport(name,compile,imports);if(creatorImport)return creatorImport;assert.ok(name in imports,'Unexpected import '+name);return imports[name]},module,module.exports);return module.exports}
 const domain=compile('src/lib/creatorStorefront.ts'),owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002',groupId='00000000-0000-4000-8000-000000000201',productId='00000000-0000-4000-8000-000000000301'
 const draft={name:'Court Notes',bio:'Basketball research and original film analysis.',logo_url:null,cover_url:null,sports:['NBA'],tags:['Film study'],access_mode:'free',setup_step:2,product_id:null}
+
+test('unfinished membership pricing survives private draft normalization and rejects invalid money or billing',()=>{
+ const input={...draft,access_mode:'paid',setup_step:3,membership:{price:'15.25',billingDays:90}}
+ const saved=domain.storeDraft(input)
+ assert.deepEqual(saved.membership,input.membership)
+ assert.deepEqual(domain.ownerStore({...draft,draft:saved}).membership,input.membership)
+ for(const membership of [{price:'15.123',billingDays:30},{price:'',billingDays:30},{price:'15',billingDays:31},{price:'15',billingDays:30,fee:10},null])assert.throws(()=>domain.storeDraft({...input,membership}))
+})
 const req=(body,origin='https://www.slipsurge.com')=>new NextRequest('https://www.slipsurge.com/api/creator/storefront',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)})
 function db(resolve){const calls=[];return{calls,from(table){const call={table,filters:[]};calls.push(call);const query=new Proxy({},{get:(_,key)=>key==='then'?(yes,no)=>Promise.resolve(resolve(call)).then(yes,no):(...args)=>{if(['insert','update','upsert'].includes(key)){call.operation=key;call.values=args[0]}else if(key==='select')call.columns=args[0];else call.filters.push([key,...args]);return query}});return query}}}
 function setup(options={}){
@@ -30,6 +38,20 @@ test('publishing requires a real name, bio, coverage, owned community and paid p
 test('creator draft saves resolve ownership on the server and preserve promotion columns',async()=>{
  const f=setup(),response=await f.run({...draft,action:'save'});assert.equal(response.status,200)
  const writes=f.admin.calls.filter(call=>call.operation);assert.equal(writes.length,1);assert.equal(writes[0].values.creator_id,owner);assert.equal('featured'in writes[0].values,false);assert.deepEqual(writes[0].filters,[['eq','creator_id',owner],['single']]);assert.equal(f.provider.length,0)
+})
+
+test('price and period persist only in private setup JSON and are omitted from published columns',async()=>{
+ const membership={price:'15.25',billingDays:90},f=setup()
+ const response=await f.run({...draft,access_mode:'paid',setup_step:3,membership,action:'save'})
+ assert.equal(response.status,200)
+ const write=f.admin.calls.find(call=>call.operation)
+ assert.equal(Object.hasOwn(write.values,'membership'),false)
+ assert.deepEqual(write.values.draft.membership,membership)
+ assert.deepEqual((await response.json()).store.membership,membership)
+ const published=setup({paid:true,store:{access_mode:'paid',product_id:productId}})
+ assert.equal((await published.run({...draft,access_mode:'paid',product_id:productId,membership,action:'publish'})).status,200)
+ const publicWrite=published.admin.calls.find(call=>call.operation).values
+ assert.equal(Object.hasOwn(publicWrite,'membership'),false);assert.equal(publicWrite.draft,null)
 })
 test('editing a published store saves a private draft without changing its public identity',async()=>{
  const f=setup({store:{status:'published'}}),response=await f.run({...draft,name:'New name',action:'save'});assert.equal(response.status,200)
