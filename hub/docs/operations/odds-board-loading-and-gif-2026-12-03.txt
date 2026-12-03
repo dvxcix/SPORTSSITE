@@ -43,4 +43,25 @@ All NBA/NFL tools remain in the shared searchable picker. GIF control44px and
 reduced-motion behavior retained. Publication uses the existing all-member
 queue and permanent What's new history, preserving earlier entries/dismissals.
 
-Release, live timings, asset and publication receipts: pending verification.
+Release: PR142, main e16d3593ee71276248bc5d08acd63a53c9df850b,
+production dpl_GBEbNDiF2LVVjKYXaabWhjrkrZsb READY. Individual warm IAB follow-up:
+NBA2513ms, NFL3089ms reload-to-quotes; NFL DraftKings switch1553ms. Not a load
+test or cold-cache percentile. Actual Court tool switch loads the full player
+research table and returns to Odds Board with the game/market/book preserved.
+NFL still shows original public timestamps and Last seen quote labels.
+
+Final isolation: optional NFL game summary errors remain local to the summary,
+not an outer page error. New regression passes along with existing entry/access
+checks (3/3). Supplied unused MP4 initially reached session middleware when read
+anonymously; the exact published static file is now excluded, while unknown
+MP4s, APIs and dynamic player/research routes retain session handling.
+
+Actual local GIF popup in Light and update history in Dark at390x844 verified,
+with no horizontal overflow. Production desktop Light/Dark quote tables and
+book switching verified. Browser viewport control cropped production pages
+without changing their CSS viewport (read back1270px), so those captures are
+not counted as production phone certification. Existing responsive board
+components/CSS are unchanged and focused mobile/scroll source tests pass.
+
+GIF, WebP and poster production URLs already match exact source hashes. Final
+MP4 asset/publication/dismissal receipt will follow verified final deployment.

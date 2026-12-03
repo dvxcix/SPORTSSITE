@@ -47,8 +47,9 @@ function PregameResearchNotice({ lens }: { lens: { status: string; headline: str
 }
 
 async function OddsBoardGameSummary({ game, preferences }: { game: SidelineGame; preferences: ResearchPreferences }) {
-  const { odds } = await getSidelineOddsBundle(game)
-  return <NflGameSummary game={game} board={odds} preferredBooks={preferences.books} />
+  const bundle = await getSidelineOddsBundle(game).catch(() => null)
+  return bundle ? <NflGameSummary game={game} board={bundle.odds} preferredBooks={preferences.books} />
+    : <p role="status">Game markets are temporarily unavailable.</p>
 }
 
 export default async function SidelinePage({ searchParams }: {

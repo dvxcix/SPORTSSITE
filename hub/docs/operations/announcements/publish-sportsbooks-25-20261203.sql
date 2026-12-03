@@ -1,5 +1,5 @@
--- PREVIEW ONLY: owner approval has not been received. Do not execute yet.
--- After approval, deploy the exact reviewed assets/source to main and verify
+-- Owner approved the preview and requested GIF autoplay on December3.
+-- Deploy the exact reviewed assets/source to main and verify
 -- production hashes. Set slipsurge.approved_announcement to the ID below in
 -- the same session, then execute this one data publication transaction.
 -- No migration replay, earlier entry update or dismissal reset.
