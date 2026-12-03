@@ -15,7 +15,14 @@ source checks; TypeScript and scoped lint. Actual dialog in the in-app browser:
 synthetic paid failure/retry/link failure/resume/publication, free publication
 without payment calls, reload preserving $15.25/90days, desktop/mobile Light/Dark.
 
-No production data, credentials, prices, fees, publication, charges, payouts,
-roles or jobs mutated for QA. No customer impersonation. A real KYC submission
-or card transaction was not performed. Failed customer drafts stay saved for
-their owners to resume. See the focused operations receipt for evidence/limits.
+No credentials, prices, fees, publication, charges, payouts, roles or jobs changed
+for QA. No customer impersonation. A real KYC submission or card transaction
+was not performed. Failed customer drafts stay saved for their owners to resume.
+
+Released PR141, canonical main93032a2483ed323709bfdf603e5dd949244c33d7,
+production dpl_GW1yESGmFx3LaEFye9e4mqT9X4Tg READY and domain aliases assigned.
+The owner's existing $20/30-day draft was resumed successfully in live Studio;
+Whop confirms real product/checkout creation200 at Dec3 09:30:42UTC. It remains
+a draft with checkout disabled and no new member community, publication or charge.
+Actual community editor selects that exact membership. Other customer drafts
+were left unchanged. See the operations receipt for the complete evidence/limits.
