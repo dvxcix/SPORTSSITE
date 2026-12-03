@@ -39,6 +39,8 @@ test('a paid membership gets a distinct resumable URL without changing an existi
  const retry=fixture({store:{access_mode:'paid',product_id:product},groups:[free,group({id:id2,slug,access_type:'paid',creator_product_id:product})]})
  assert.equal((await retry.run({communityId:'new'})).status,200);assert.equal(retry.rpc.length,0)
  assert.equal(retry.calls.find(call=>call.operation).values.community_id,id2)
+ const legacy=fixture({store:{access_mode:'paid',product_id:product},groups:[group({slug:'club-'+owner.replaceAll('-',''),access_type:'paid',creator_product_id:product})]})
+ assert.equal((await legacy.run({communityId:'new'})).status,200);assert.equal(legacy.rpc.length,0)
 })
 test('published stores cannot relink to a different community during draft editing',async()=>{const f=fixture({store:{status:'published',community_id:id},groups:[group(),group({id:id2})]});assert.equal((await f.run({communityId:id2})).status,409);assert.equal(f.calls.some(call=>call.operation),false)})
 test('bad origin, anonymous access, malformed choices and lookup failures cause no mutations',async()=>{for(const [options,body,origin]of [[{}, {},'https://other.test'],[{anonymous:true},{},undefined],[{},{communityId:'not-an-id'},undefined],[{},{owner_id:owner},undefined],[{queryError:true},{},undefined]]){const f=fixture(options),response=await f.run(body,origin);assert.ok(response.status>=400);assert.equal(f.rpc.length,0);assert.equal(f.calls.some(call=>call.operation),false)}})

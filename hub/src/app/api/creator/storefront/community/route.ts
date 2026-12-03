@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
  // Compatible existing spaces above keep their original URL and members.
  const groupSlug='club-'+(productId||userId).replaceAll('-','')
  let group=compatible.find(group=>group.id===(explicit||store.community_id))
- if(!group&&body.communityId==='new')group=compatible.find(group=>group.slug===groupSlug)
+ if(!group&&body.communityId==='new')group=compatible.find(group=>group.slug===groupSlug||group.slug==='club-'+userId.replaceAll('-',''))
  if(!group&&!body.communityId){if(compatible.length>1)return NextResponse.json({error:'Choose which existing community belongs to your store.'},{status:409,headers});group=compatible[0]}
  let createdNew=false
  if(store.status==='published'&&!group)return NextResponse.json({error:'Your published community could not be verified.'},{status:409,headers})
