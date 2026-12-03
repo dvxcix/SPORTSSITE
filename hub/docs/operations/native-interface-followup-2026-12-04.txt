@@ -1,0 +1,58 @@
+Native-reference research interface follow-up, December4,2026
+
+Preflight: verified origin/main84a3dc3e83e881776ac06629b10c6f4aa1875d26
+and www.slipsurge.com READY dpl_D4bHjrGwD5GXy6kkgBK9tUJwWoHn in the
+correct hub project/team. Refreshed again immediately before release, unchanged.
+Required recovered NFL ancestry retained. Isolated task branch
+codex/native-interface-followup-20261204. Original checkout's21 unrelated
+tracked edits preserved, no blanket staging or source upload.
+
+Reference/direction: actual native ResearchToolDesign/CourtPlayerView source
+from origin/codex/ios-parity-20261125, existing build29 records. The native
+inline player name and labelled research rails guide this continuation.
+Inspected Premier League player-name bar and theScore player-section screens
+on Mobbin. Exact anchors, take/leave decisions and source limits are in
+docs/design/native-interface-followup-2026-12-04.txt. Windows has no connected
+iOS runtime; native scanning/build behavior is not claimed tested or changed.
+
+Changes: pinned NBA player name above the existing team link; real-overflow
+44px scroll controls on NBA/NFL player rails; shared normalized tool search
+including DvP/cheat sheets and existing route names in picker/sidebar; keyboard
+search focus, pointer phone-keyboard avoidance, clear-focus recovery and one
+clear icon; primary board icons over names below360px to prevent squeezing.
+All17 NBA/six NFL tools and actual player sections remain. Working NFL player
+identity, full-profile links, quote/save/compare/book filters are preserved.
+No price/scoring/entitlement/freeze/collector/API/schema change in this pass.
+
+Local verification: actual app components served without service credentials
+in an isolated loopback review checkout, used through ChatGPT IAB only.
+NBA/NFL drawers measured320/390/768/1024/1440px, Light/Dark: all20 combinations,
+no document horizontal overflow. All six NBA/three NFL section actions used.
+NFL rail has no extra arrow where all sections fit; narrow overflow scrolls to
+Sportsbooks. NBA long-name Karl-Anthony Towns and log scrolling retain name and
+team. Pinned header top0 measured. Primary board labels fit at320px in both
+sports;44px minimum controls retained. Keyboard Enter focuses search, Escape
+restores opener, pointer sheet does not auto-focus search, clear retains typing
+focus. DvP and cheat sheets return real choices, no-result/reset recover the
+complete catalog. Sidebar DvP finds NBA Defense x position and NFL Matchup Lab.
+Phone Light/Dark screenshots inspected in-tool; no screenshot files fabricated.
+Local console error read empty. Existing imagery/source clocks remain visible.
+
+Tests:86/86 focused,135/135 production source checks, TypeScript and scoped
+production/new-test lint pass. Includes navigation completeness/context,
+controlled picker selection/focus, measured-geometry rail overflow/resize and
+observer cleanup, equivalent-array refresh stability, sidebar disclosure,
+drawer market/research/failure controls, finals/injury/rookie/eligibility and
+mobile viewport. Existing ThePublic assertion expected capital Blocks while
+the unchanged UI uses lower-case blocks; baseline failure reproduced, exact
+assertion corrected and full86 checks passed. Existing picker harness now waits
+for ModalSurface's real autofocus animation frame before testing focus trapping.
+
+React review: no extra network waterfall or provider requests; no new dependency
+or state subscription; immutable static alias map; primitive effect identity;
+passive scroll and cleaned ResizeObserver/window listeners; no-op edge state
+updates avoid redraw churn. Existing modal semantics/focus return retained.
+Antislop AFTER audit008: scoped delivery gate passes; no new visual asset.
+
+Release status: candidate tested; GitHub merge, READY build and actual-member
+live checks to be recorded here after release. No database or job replay.

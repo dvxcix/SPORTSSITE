@@ -95,7 +95,7 @@ test('ThePublic renders exact carried deltas, captured time, zero and First Bask
     assert.equal(zero.querySelector('time')?.getAttribute('datetime'),priorAt)
     assert.equal(first.querySelector('time')?.getAttribute('datetime'),capturedAt)
     assert.equal(rows.find(row=>row.textContent?.includes('First field goal'))?.querySelectorAll('td')[2]?.textContent,'+65')
-    assert.equal(rows.find(row=>row.textContent?.includes('Steals + Blocks'))?.querySelectorAll('td')[2]?.textContent,'+9')
+    assert.equal(rows.find(row=>row.textContent?.includes('Steals + blocks'))?.querySelectorAll('td')[2]?.textContent,'+9')
     assert.ok(ui.host.querySelector('option[value="first_field_goal"]'))
     assert.ok(ui.host.querySelector('option[value="steals_blocks"]'))
     assert.equal(zero.querySelector('[role="img"]')?.getAttribute('aria-label'),'Observed market picks: 0')

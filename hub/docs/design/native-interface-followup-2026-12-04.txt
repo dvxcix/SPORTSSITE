@@ -1,0 +1,71 @@
+Native-reference interface follow-up, December 4, 2026
+
+Scope: targeted continuation of the owner's approved NBA/NFL menu and player
+drawer overhaul, actual web source, desktop/mobile and Light/Dark. A member
+chooses a research tool, opens a player, switches sections and returns with the
+same game/book/market. Keep all tools, live prices, source clocks, imagery,
+entitlements, save/compare actions and earliest-start/archive behavior.
+
+Native reference: origin/codex/ios-parity-20261125, ResearchToolDesign.swift,
+ResearchArtworkPicker.swift and CourtPlayerView.swift. Native player screen
+keeps its name in an inline navigation title with a separate portrait card and
+scrollable section rail. No connected iOS runtime on this Windows computer;
+this pass does not build, change or certify the native app or bet scanner.
+
+Domain: slate, player, team, sportsbook, research section, opening/current quote,
+matchup, saved research. Color world: existing lime selection, neutral research
+surfaces, team primary/secondary artwork, positive green and loss red. Signature:
+team-backed player identity paired with real quote and research navigation.
+Reject a new dashboard, a new icon/palette, and another navigation hierarchy.
+Energy2/rhythm1/motion1. Retain the current typeface, density and token system.
+
+Baseline observations in actual390px app components:
+1. After scrolling NBA logs, the pinned bar identifies only Boston Celtics;
+   the player name is outside the visible scroll area.
+2. NBA rail initially shows only Overview/Game tracking/Ladders. Other three
+   tools have no visible overflow affordance. NFL narrower widths share it.
+3. Searching DvP returns no tool, although Defense x position is present.
+   Sidebar search uses a separate label-only predicate.
+Preserve working NFL fixed player identity and the real All books footer action,
+which clears the book filter correctly. No speculative repairs to those parts.
+
+Side chosen: player title remains in the navigation header; sections stay in a
+single persistent tab rail; existing search stays above the grouped tools.
+Own SwiftUI source is the primary reference. Inspected Mobbin anchors:
+-Premier League, afae1892-113c-4a31-8dca-f50a10100971: name in navigation bar
+ plus player identity and Overview/Stats. Take title context, leave colors,
+ jersey/shirt promotion, typography and example data.
+ https://mobbin.com/screens/afae1892-113c-4a31-8dca-f50a10100971
+-theScore, c8a54068-3452-4dbf-9b9c-767826615327: player sections remain visible
+ under identity. Take labelled section access, leave dark palette and content.
+ https://mobbin.com/screens/c8a54068-3452-4dbf-9b9c-767826615327
+Pool: MLS and FotMob player screens, same persistent-section side; no additional
+move taken. Second sports-search pull returned fitness/activity screens, which
+are not evidence for sports research. Do not copy or cite their appearance.
+
+Move table:
+1. Lost player context -> persistent name above existing team link in NBA bar.
+   Roll call: native CourtPlayerView, Premier League. No action removed/moved.
+2. Off-screen sections -> retain native-style rail; add actual-overflow-only,
+   labelled44px scroll controls and keyboard/focus reveal. Roll call: native
+   ResearchToolRail and theScore section access. Chevron placement is web
+   implementation judgement, not a feature claimed from a reference screen.
+3. Unfindable known tools -> reuse one normalized label/route/alias predicate
+   for existing picker/sidebar. Keep groups and search. Keyboard-open focuses
+   search; pointer-open does not summon a phone keyboard. Internal search
+   correction, not a new referenced screen or navigation destination.
+
+No new assets or library. Minimize new controls: scroll affordances appear only
+where sections overflow. Keep arrows/touch/keyboard meaningful, selected state
+and user scroll steady. ResizeObserver and listeners must clean up. One stable
+primitive item identity avoids re-running effects on every quote refresh.
+
+Phone audit follow-up: at320px the primary board names squeeze beside the
+All tools control. Below360px only, put each existing board icon over its label.
+Keep the same two choices, order, visible names and44px minimum touch targets.
+At360px and above the existing horizontal label layout remains.
+
+Verify all NBA/NFL tools, every player section, empty search, aliases, keyboard
+opening/Escape/focus return, long names, narrow/intermediate widths and both
+themes. Browser measurements and functional regression tests, then antislop
+after-audit008 and checklist/release receipt. No new full-site certification.

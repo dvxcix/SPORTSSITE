@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){.picker{animation:none}.tabs button,.tool{transition:none;transform:none}}
 
 .search>button{width:44px;height:44px;min-width:44px}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+@media(max-width:359px){.primary button{flex-direction:column;gap:3px;padding:6px 5px;line-height:1.2}}

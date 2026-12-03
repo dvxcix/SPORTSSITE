@@ -25,7 +25,7 @@ import { nbaResearchNavigation } from './navigationConfig'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { UpdateCenter } from './UpdateCenter'
 import { ResearchNavGroup, researchToolGroup } from './ResearchNavGroup'
-import { researchToolGroupOrder } from './researchToolCatalog'
+import { researchToolGroupOrder, researchToolMatches } from './researchToolCatalog'
 import { AccountMenu } from './AccountMenu'
 import navigationStyles from './researchNavigation.module.css'
 
@@ -208,7 +208,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const orderedGroups = [...groups.filter(group => group.heading.section === selectedSport.toUpperCase() + ' Research'), ...groups.filter(group => group.heading.section !== selectedSport.toUpperCase() + ' Research')]
   const visibleNav: NavItem[] = orderedGroups.flatMap(group => {
     if (!query && group.heading.logo && group.heading.section !== selectedSport.toUpperCase() + ' Research') return []
-    const links = query ? group.links.filter(link => (link.label + ' ' + group.heading.section).toLowerCase().includes(query)) : group.links.filter(link => !socialShortcuts.some(shortcut => shortcut.href === link.href))
+    const links = query ? group.links.filter(link => researchToolMatches(link,query,group.heading.section)) : group.links.filter(link => !socialShortcuts.some(shortcut => shortcut.href === link.href))
     return links.length ? [group.heading, ...links] : []
   })
 
