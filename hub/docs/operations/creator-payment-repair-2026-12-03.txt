@@ -59,6 +59,28 @@ https://docs.whop.com/developer/api/idempotency
 https://api.whop.com/api/v1/openapi.json
 
 No production migration, secret change, job replay, Discord role replay,
-historical repair or research data change. Live source/deployment and browser
-verification are appended after release. Original failed drafts remain available
-for their owners to resume; do not impersonate customers or publish their offer.
+historical repair or research data change. Original failed customer drafts remain
+available for their owners to resume; do not impersonate customers or publish
+their offer.
+
+Release: PR141 https://github.com/dvxcix/SPORTSSITE/pull/141 merged to main as
+93032a2483ed323709bfdf603e5dd949244c33d7. Production deployment
+dpl_GW1yESGmFx3LaEFye9e4mqT9X4Tg READY with www.slipsurge.com/slipsurge.com aliases.
+
+Live verification went beyond the synthetic fixture: the existing ParlayParty
+owner draft's Resume setup succeeded without altering its $20/30-day price.
+Whop API logs at December3 09:30:42UTC confirm List products200, Create product200
+(190ms), and Create checkout configuration200 (170ms). The actual request includes
+the new product identity, unchanged renewal price/period, hidden visibility,
+stock0 and unlimited_stock false, with no additional application fee.
+The real Studio shows Draft, Connect community and Publish disabled. Opening
+Connect community selects that exact $20 membership; its empty-name Create
+group stays disabled. Closed the editor without creating a group or publishing.
+This live test linked only the owner's existing unfinished offer to a real hidden
+product/checkout; no customer offer was retried or changed, no new financial
+account, charge, payout, subscription purchase or role grant was performed.
+Live Products390px Light and community editor1440px Dark have no horizontal
+document overflow; no console errors. Dark preference/default viewport restored.
+Read-only database verification at09:30:42.617UTC confirms the same local draft
+has product, plan and checkout identities linked, price20.00, period30days,
+status draft and0 entitlements.
