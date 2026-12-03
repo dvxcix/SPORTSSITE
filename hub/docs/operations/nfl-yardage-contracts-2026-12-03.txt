@@ -57,4 +57,15 @@ Standalone old browser ladder test cannot launch its absent Chromium binary.
 The legacy standalone public-capture fixture lacks its existing admission
 module stub. These are not claimed green or full NFL certification.
 
-Release and member-browser verification: pending below.
+Release and member-browser verification:
+- PR145 merged to main637377e8d620e6eee99ade9308c35ce2327a07f8.
+- dpl_5BimPbFGQrzreL1RcB4s8XBqnqP8 READY, source GitHub main637377e8,
+  aliases include www.slipsurge.com. No CLI-only source upload.
+- Actual authenticated ChatGPT in-app browser, NFL Odds Board/KC–Rams/
+  receiving/FanDuel/Kyren:25+ +122 displays approximately511 picks;70+ +1260
+  displays approximately3. Visible11-rung counts sum851. Original price
+  observation/Last seen labels and public4:01PM ET clock remain visible.
+- Production v16 candidate verified by read-only SQL:851 total, all inferred
+  flags true, max511 at25+,70+3. This confirms shared cached member responses,
+  not only a local fixture. No new mobile/theme certification is claimed for
+  this data repair; no layout or visual controls changed.
