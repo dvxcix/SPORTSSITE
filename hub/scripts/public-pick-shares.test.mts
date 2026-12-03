@@ -32,6 +32,12 @@ test('a failed opening read never relabels an earlier capture as opening',()=>{
   const series=view([{...opening,opening:false},{...current,opening:false}]).get('a')!
   assert.equal(series.opening,null);assert.equal(series.previous?.team?.value,.2)
 })
+test('opening uses the first recorded usable denominator, never an all-zero capture',()=>{
+  const empty=frame('2026-12-02T08:00:00Z',opening.rows.map(row=>({...row,picks:0,at:'2026-12-02T08:00:00Z'})))
+  const series=view([{...empty,opening:true},{...opening,opening:true},{...current,opening:false}]).get('a')!
+  assert.equal(series.opening?.team?.at,oldAt);assert.equal(series.opening?.category?.at,oldAt)
+  assert.equal(publicShareChange(series,'team'),-10);assert.equal(publicShareChange(series,'category'),30)
+})
 test('ambiguous counts or unknown teams cannot silently shrink a denominator',()=>{
   const duplicate=view([frame(at,[...current.rows,row('unpriced','A','points',10,at)])]).get('a')!
   assert.equal(duplicate.current.team,null)

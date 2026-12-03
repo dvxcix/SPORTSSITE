@@ -66,10 +66,14 @@ export function publicPickShares(frames: PublicPickFrame[], market: string, wind
   const ordered = [...unique].sort(([a], [b]) => a - b).map(([, frame]) => frame)
   if (!ordered.length) return new Map()
   const latest = sharesInFrame(ordered.at(-1)!, market)
-  const first = frames.some(frame=>frame.opening!==undefined) ? ordered.find(frame=>frame.opening===true) : ordered[0]
-  const opening = first && first !== ordered.at(-1) ? sharesInFrame(first, market) : null
+  const declared=frames.some(frame=>frame.opening!==undefined)
+  const firstFrames=ordered.slice(0,-1).filter(frame=>!declared||frame.opening===true).map(frame=>sharesInFrame(frame,market))
   const previous = ordered.length > 1 ? sharesInFrame(ordered.at(-2)!, market) : null
-  return new Map([...latest].map(([player, current]) => [player, { current, opening: opening?.get(player) ?? null, previous: previous?.get(player) ?? null }]))
+  return new Map([...latest].map(([player, current]) => {
+    const team=firstFrames.map(frame=>frame.get(player)?.team).find(point=>point!=null)??null
+    const category=firstFrames.map(frame=>frame.get(player)?.category).find(point=>point!=null)??null
+    return [player,{current,opening:team||category?{team,category}:null,previous:previous?.get(player)??null}]
+  }))
 }
 
 /** Percentage-point movement. A new category's arrival is coverage change,

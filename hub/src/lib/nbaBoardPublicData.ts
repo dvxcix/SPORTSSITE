@@ -16,7 +16,7 @@ export async function getNbaBoardPublicCaptures(game:PaintGame,mode:NbaOddsMode)
     if(mode==='live')query=query.gte('captured_at',new Date(tip).toISOString())
     return query.order('captured_at',{ascending}).order('id',{ascending}).limit(limit).abortSignal(AbortSignal.timeout(1500))
   }
-  const [recent,first]=await Promise.all([read(false,2),read(true,1)])
+  const [recent,first]=await Promise.all([read(false,2),read(true,4)])
   if(recent.error)throw new Error('Public activity unavailable')
   const frames=(recent.data??[]) as NbaPublicStoredFrame[],latest=frames[0]
   // A single read cannot safely reconstruct older sparse or partial frames.
@@ -25,5 +25,5 @@ export async function getNbaBoardPublicCaptures(game:PaintGame,mode:NbaOddsMode)
   const candidates=[...frames,...(!first.error?(first.data??[]) as NbaPublicStoredFrame[]:[])]
   return [...new Map(candidates.filter(frame=>frame.snapshot?.continuityVersion===NBA_PUBLIC_CONTINUITY_VERSION&&frame.snapshot.complete===true&&frame.snapshot.unmatched===0).map(frame=>[frame.captured_at,frame])).values()]
     .sort((a,b)=>Date.parse(a.captured_at)-Date.parse(b.captured_at))
-    .flatMap(frame=>nbaPublicHistory([frame],game.id,mode,tip,phaseEnd).map(view=>({...view,opening:!first.error&&frame.captured_at===(first.data?.[0] as NbaPublicStoredFrame|undefined)?.captured_at})))
+    .flatMap(frame=>nbaPublicHistory([frame],game.id,mode,tip,phaseEnd).map(view=>({...view,opening:!first.error&&((first.data??[]) as NbaPublicStoredFrame[]).some(row=>row.captured_at===frame.captured_at)})))
 }
