@@ -54,5 +54,32 @@ passive scroll and cleaned ResizeObserver/window listeners; no-op edge state
 updates avoid redraw churn. Existing modal semantics/focus return retained.
 Antislop AFTER audit008: scoped delivery gate passes; no new visual asset.
 
-Release status: candidate tested; GitHub merge, READY build and actual-member
-live checks to be recorded here after release. No database or job replay.
+Release: PR147, reviewed head1e0391c276553e743856ffe449f232c88919e5ec;
+preview dpl_2ywGyNtK168HKKuQzisQ1zC4mwpJ READY with successful GitHub status.
+Merged main dda37099fc538a2d5fa5817ff014794a5c08e17d. Production
+dpl_A55LPMNSzALdzF1s1YYKkRmcjfuh READY and aliased to www.slipsurge.com;
+production GitHub status successful. Canonical source retained on GitHub.
+
+Actual-member IAB verification on production: Giannis Antetokounmpo Court
+drawer keeps full name and Miami Heat link after scrolling Date/game log.
+All six sections selected, phone390px Dark; Light390/desktop1280px measured,
+initial desktop Dark also exercised. Real FanDuel30+ PTS/current/opening/source
+time rendered; current price changed in place during this review. DvP and
+cheat sheets return exact existing tools. All17 choices survive clear. Enter
+focuses search and Escape restores opener.320px Light primary names fit.
+
+NFL Emmett Johnson: existing headshot/rookie ribbon, report time and fixed
+identity preserved. All three sections selected; all six tools remain, DvP
+finds Matchup Lab. Actual1280/390/320px Light/Dark measured, no document
+horizontal overflow.320px primary labels fit. Narrow rail scroll control and
+Sportsbooks selection work. Dark desktop screenshot inspected. Theme restored
+to Dark, viewport override reset. Both sports' final console error read empty.
+Scoped production runtime query for /the- error/fatal records over10minutes
+returned none. This is scoped interface verification, not new certification of
+every provider, a physical device or unrelated site flows.
+
+Private loopback helper4191 stopped and no listener remains. Initial navigation
+after stopping its HMR helper reached the expected local connection error;
+verification continued in a fresh IAB production tab. No browser/source bypass.
+No database, secret, collector or job replay. All original21 unrelated tracked
+edits remain in the original checkout. Final receipt/checklist saved to main.

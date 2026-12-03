@@ -393,7 +393,7 @@ phone390 Light/Dark, no document overflow or observed console errors. Proven
 identical NFL combo mirrors count once; conflicting observations stay blocked.
 
 2026-12-04 Native-reference navigation and drawer continuation
-[Tested candidate] Persistent NBA player name with existing team/profile links;
+[Live] Persistent NBA player name with existing team/profile links;
 overflow-only44px section scroll controls for both sports; common sidebar/tool
 search aliases; keyboard and clear-focus recovery; one clear icon; primary
 board names fit320px with icons over labels below360px. All17 NBA/six NFL tools
@@ -402,3 +402,7 @@ retained. Actual20 sport/width/theme drawer layouts checked at320/390/768/1024/
 86 focused/135 source checks, TypeScript/scoped lint pass. Antislop audit008.
 Build/live completion: docs/operations/native-interface-followup-2026-12-04.txt.
 This continues the existing web overhaul; no native build/scanner certification.
+PR147/maindda37099,dpl_A55LPMNSzALdzF1s1YYKkRmcjfuh READY.
+Actual member NBA/NFL1280/390px Light/Dark,320px label/rail follow-up checked;
+all player sections, tool aliases/counts and keyboard return verified live.
+No observed document overflow or console errors. Review helper stopped.

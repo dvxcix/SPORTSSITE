@@ -22,3 +22,9 @@ Local86 focused/135 production source checks, types and scoped lint pass.
 Actual IAB shared-component review covers five widths and both themes; all
 player sections, keyboard/search/clear/empty recovery and long names used.
 No native runtime was available on Windows; do not claim a new iOS build.
+
+Released PR147/main`dda37099fc538a2d5fa5817ff014794a5c08e17d`, READY production
+`dpl_A55LPMNSzALdzF1s1YYKkRmcjfuh` on www.slipsurge.com. Actual member
+Court/Sideline1280/390px Light/Dark and320px follow-ups pass; all player sections,
+tool counts, aliases/focus verified, no observed overflow/console error. Private
+helper4191 stopped. Final operation receipt/checklist includes exact limits.
