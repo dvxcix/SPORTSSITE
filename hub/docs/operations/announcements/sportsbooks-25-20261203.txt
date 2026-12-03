@@ -1,9 +1,10 @@
-PREVIEW ONLY. Owner approval is pending. No main push or production publication.
+Owner approved the preview and requested automatic looping GIF playback.
+GIF revision and Odds Board loading repair are in release verification.
 
 Entry: f87a245a-0d6d-4848-b721-80438da010fe
 Title: 25+ sportsbooks. One board.
 Audience: all authenticated members, through existing tier-aware RLS.
-Branch: codex/sportsbooks-whats-new-preview-20261203
+Branch: codex/odds-board-latency-and-gif-20261203
 Base: current main53aea5cdc33ad253066c0159c575243bd4323406,
 production dpl_CZKqjq5yQsrk4MVWhaL3pSGNYRMq READY at preflight.
 
@@ -62,7 +63,7 @@ request or state changes in the real member announcement queues.
 Publication procedure AFTER explicit owner approval:
 1. Reconcile this branch with fresh origin/main and production state.
 2. Push reviewed code/assets to main and wait for production READY.
-3. Fetch all three production asset URLs; require exact manifest byte hashes.
+3. Fetch all four production asset URLs; require exact manifest byte hashes.
 4. Read-only preflight title/UUID/audience policies and source availability.
 5. In ONE approved SQL request, set_config('slipsurge.approved_announcement',
    'f87a245a-0d6d-4848-b721-80438da010fe',false), then execute only the guarded
@@ -74,3 +75,12 @@ Publication procedure AFTER explicit owner approval:
 At preview completion, production SELECT found0 matching title/UUID entries.
 No announcement row, dismissal, prior release, credential, provider job or
 research data was changed. Do not treat this prepared SQL as approval to publish.
+
+Approved revision, December3:
+The owner replied "Looks good" and requested GIF autoplay. screenshot_urls now
+uses the exact supplied 5719708-byte GIF (640x270), copied without conversion.
+Browser verified the direct .gif URL loads automatically, Pause swaps to the
+PNG and Play restores GIF. Reduced motion mounts PNG with no motion control.
+Image failures also fall back to PNG. Existing MP4/WebP remain available assets.
+The original preview-only status above is historical; release still follows
+main deployment, asset hash verification, then this single guarded publication.

@@ -190,7 +190,9 @@ async function loadSlate(date:string,market:string,mode:NbaOddsMode,games:PaintG
       return at!=null && currentAt!=null && at<=currentAt && (mode==='live'?at>=cutoffAt:at<cutoffAt)
     }):[]
     const cells=nbaFullBoardCells(game.id,market,current.filter(quote=>quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook'),previous.filter(quote=>quote.oddsProvider!=='bestbook'&&quote.quoteSource?.provider!=='bestbook'),eligibleOpenings,latest?.captured_at).filter(cell=>known.has(cell.playerId))
-    const extra=await getBestBookNba(game,eligibleRoster,mode,{market}).catch(()=>null)
+    // Only establish missing-source availability here. The selected book is
+    // projected below the shared fill; an all-book read adds no visible cells.
+    const extra=!latest?await getBestBookNba(game,eligibleRoster,mode,{market}).catch(()=>null):null
     // Streamed prices are layered after this heavy shared cache.
     if(!latest&&!extra?.available)throw new Error('NBA current odds unavailable')
     return {game,players,publicRoster:fullRoster.map(player=>({id:player.id,team:{id:player.team.id}})),cells,missing:!latest&&!extra?.props.length,firstUnavailable:!openingResult.ok||!confidenceResult.ok||!firstSeenConfident,firstFailed:!openingResult.ok||!confidenceResult.ok,fallbackUsed:!!fallback,capturedAt:latest?.captured_at??extra?.props[0]?.updated_at??null,fingerprint:fallback?null:tape?.fingerprint??null}

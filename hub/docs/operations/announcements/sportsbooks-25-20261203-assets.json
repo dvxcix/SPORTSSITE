@@ -46,6 +46,11 @@
       "path": "/images/changelog/sportsbooks-25-20261203.png",
       "bytes": 338056,
       "sha256": "b56a458220a202b8be7781084d17dd5fa882fb8fe8c562fac5136a321ac1f573"
+    },
+    {
+      "path": "/images/changelog/sportsbooks-25-20261203.gif",
+      "bytes": 5719708,
+      "sha256": "4dc9c3b66109087a55552ea9912d12bf1c0bb500f39032e5b600b78480951436"
     }
   ]
 }

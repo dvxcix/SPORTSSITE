@@ -16,10 +16,10 @@ test('all27 artwork brands have existing member-facing book identities, with pro
  assert.equal(manifest.books.filter((book:string)=>book.startsWith('Novig')).length,1)
  assert.ok(manifest.books.includes('Caesars'))
 })
-test('copied MP4, WebP and poster match the reviewed artwork hashes and dimensions',()=>{
+test('copied GIF, MP4, WebP and poster match the reviewed artwork hashes and dimensions',()=>{
  for(const file of manifest.files){const bytes=readFileSync('public'+file.path);assert.equal(bytes.length,file.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),file.sha256)}
  assert.equal(manifest.width,1040);assert.equal(manifest.height,440);assert.equal(manifest.duration_seconds,12)
- assert.deepEqual(entry.screenshot_urls,['/images/changelog/sportsbooks-25-20261203.mp4'])
+ assert.deepEqual(entry.screenshot_urls,['/images/changelog/sportsbooks-25-20261203.gif'])
 })
 test('native/reduced-motion fallback retains prior screenshots and maps only known animation formats',()=>{
  assert.equal(changelogStillUrl(entry.screenshot_urls[0]),'/images/changelog/sportsbooks-25-20261203.png')

@@ -7,6 +7,8 @@ import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
 
 const entry=JSON.parse(readFileSync('docs/operations/announcements/sportsbooks-25-20261203.json','utf8'))
+// Keep this independent preview usable while another task switches branches.
+const artwork=new Map(['gif','mp4','png','webp'].map(ext=>{const name='/images/changelog/sportsbooks-25-20261203.'+ext;return [name,readFileSync('public'+name)]}))
 const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
  import React,{useState} from 'react';import {createRoot} from 'react-dom/client';
  import {Modal} from './src/components/ui/Modal';import {ChangelogPopupBody} from './src/components/layout/ChangelogPopupBody';import {UpdateCenter} from './src/components/layout/UpdateCenter';
@@ -36,8 +38,8 @@ createServer((req,res)=>{
  if(url.pathname==='/app.js'){res.setHeader('content-type','text/javascript');return res.end(js)}
  if(url.pathname==='/app.css'){res.setHeader('content-type','text/css');return res.end(css)}
  const root=resolve('public'),asset=resolve(root,'.'+url.pathname)
- if(asset.startsWith(root+sep)&&existsSync(asset)&&statSync(asset).isFile()){
-  const bytes=readFileSync(asset);res.setHeader('content-type',asset.endsWith('.mp4')?'video/mp4':asset.endsWith('.png')?'image/png':asset.endsWith('.webp')?'image/webp':'application/octet-stream')
+ if(artwork.has(url.pathname)||asset.startsWith(root+sep)&&existsSync(asset)&&statSync(asset).isFile()){
+  const bytes=artwork.get(url.pathname)??readFileSync(asset);res.setHeader('content-type',asset.endsWith('.mp4')?'video/mp4':asset.endsWith('.gif')?'image/gif':asset.endsWith('.png')?'image/png':asset.endsWith('.webp')?'image/webp':'application/octet-stream')
   const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/)
   if(range){const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;res.statusCode=206;res.setHeader('content-range',`bytes ${start}-${end}/${bytes.length}`);res.setHeader('content-length',end-start+1);return res.end(bytes.subarray(start,end+1))}
   return res.end(bytes)

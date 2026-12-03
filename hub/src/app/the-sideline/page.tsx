@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { packSidelineBoard } from '@/lib/sidelineWire'
 import { notFound } from 'next/navigation'
 import { defaultNflSample, parseNflSample, nflSampleReference } from '@/lib/nflSample'
@@ -24,6 +25,10 @@ import { readResearchPreferences } from '@/lib/researchPreferencesServer'
 import { DEFAULT_RESEARCH_PREFERENCES } from '@/lib/researchPreferences'
 import { publicWorkspaceGames, publicWorkspaceScope } from '@/lib/publicWorkspaceScope'
 import { readNflVerifiedPlayerResults } from '@/lib/nflSidelineFinalsServer'
+import { NflOddsBoardWorkspace } from './NflOddsBoardWorkspace'
+import { NflGameSummary } from './NflGameSummary'
+import type { SidelineGame } from './types'
+import type { ResearchPreferences } from '@/lib/researchPreferences'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,6 +44,11 @@ function PregameResearchNotice({ lens }: { lens: { status: string; headline: str
     <strong>{lens.headline}</strong>
     <p className="mt-1 text-[var(--text-2)]">{lens.headlineDetail}</p>
   </section>
+}
+
+async function OddsBoardGameSummary({ game, preferences }: { game: SidelineGame; preferences: ResearchPreferences }) {
+  const { odds } = await getSidelineOddsBundle(game)
+  return <NflGameSummary game={game} board={odds} preferredBooks={preferences.books} />
 }
 
 export default async function SidelinePage({ searchParams }: {
@@ -74,6 +84,16 @@ export default async function SidelinePage({ searchParams }: {
     ? parseNflSample(requestedSample)
     : defaultNflSample(selected)
   const navigation = <><NflPregameBoundary game={selected} wasOpen={beganOpen} /><SidelineNavigation games={games} days={days} selected={selected} sample={sample} mode={mode} /></>
+
+  // Start slate quotes without waiting for one matchup's statistics, weather,
+  // touchdown feed or full all-book bundle. The existing game summary streams
+  // independently; each reader retains its kickoff and access checks.
+  if (mode === '' && params.view === 'odds-board' && !preview) {
+    const { preferences } = await preferencesPromise
+    return <>{navigation}<NflOddsBoardWorkspace key={selected.id} game={selected} preferences={preferences} initialBook={typeof params.book === 'string' ? params.book : undefined}>
+      <Suspense fallback={<p role="status">Loading game markets…</p>}><OddsBoardGameSummary game={selected} preferences={preferences} /></Suspense>
+    </NflOddsBoardWorkspace></>
+  }
 
   // Only the board needs Market Story. Its lightweight timestamp index is
   // fetched by the client after the useful first screen has rendered. The

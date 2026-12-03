@@ -37,3 +37,11 @@ test('single scopes and a failed additional detail preserve existing board data'
   const result=await applyNflQuoteScopes({players:17},[{market:'receiving_yards'},{players:['p']}],async(base,scope)=>{if(scope?.players)throw Error('detail unavailable');return{players:base.players+1}})
   assert.equal(result.players,18)
 })
+
+test('an explicit empty scope keeps verified availability without an all-book quote read',async()=>{
+  const board={players:roster,availabilityObservedAt:at}
+  let reads=0
+  const result=await applyNflQuoteScopes(board,[],async()=>{reads++;throw Error('All-book read must not run')})
+  assert.equal(result,board)
+  assert.equal(reads,0)
+})

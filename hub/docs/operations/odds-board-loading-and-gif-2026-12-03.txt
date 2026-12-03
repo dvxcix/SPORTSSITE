@@ -1,0 +1,46 @@
+Odds Board loading repair and GIF announcement, December3
+
+Verified base: main53aea5cdc33ad253066c0159c575243bd4323406,
+production dpl_CZKqjq5yQsrk4MVWhaL3pSGNYRMq READY. Required NFL ancestry retained.
+Branch codex/odds-board-latency-and-gif-20261203 includes approved c5467081.
+
+Critical path corrections:
+- NBA Odds Board does not await getPaintBoard; selected game/schedule/preferences
+  still load under the existing access gate. Opening research without a seed
+  performs server navigation, rather than showing a permanently empty board.
+- NFL Odds Board mounts independently of full matchup research. Existing game
+  markets stream through Suspense; shared navigation exposes all research tools.
+- NFL quote API avoids unscoped all-book enrichment during eligibility/identity
+  reads, retaining the same fresh verified research roster. Exact selected book
+  and market projection remains unchanged. NBA avoids a redundant all-book
+  availability read when a valid existing tape already proves source presence.
+- Original quote observations, phase/cutoff proofs, redaction, injury exclusions,
+  unsupported-rung checks, last-seen labelling and websocket refresh stay intact.
+
+Baseline IAB measurements: NBA4977ms and NFL5054ms reload-to-quotes; single warm
+samples. No claim about cold-cache percentiles or universal load time.
+Read-only database stats: read_bestbook_event mean323.6ms, max7993.4ms across
+40716 calls; nba_source_cache row read mean3.5ms across1198913 calls. This supports
+removing repeated broad loads, not increasing freshness windows or timeouts.
+
+Tests before release:41 focused entry/UI/scope tests,69 route/phase/native/safety
+checks,15 announcement tests and135 production source checks pass. TypeScript
+and scoped lint run separately. Three prior NFL UI assertions were stale after
+public-share filters added an Unchanged option and revised empty-state copy:
+movement assertions now inspect table data, and the empty state uses current
+copy. Source rules were not weakened. Entry tests prove unresolved heavy
+loaders cannot block Odds Board and unauthorized members still fail closed.
+
+GIF: exact supplied image640x270,5719708bytes, SHA256 recorded in asset manifest.
+Autoplay, Pause/Play poster swap and reduced-motion still confirmed in the actual
+popup. Failure fallback retains poster. No optimizer or video autoplay policy.
+Only the selected announcement mounts media; Odds Boards do not load this asset
+until the member alert/update panel is opened.
+
+Antislop after review (session override): existing app tokens/layout and supplied
+artwork retained. No added marketing cards/gradients or duplicate navigation.
+All NBA/NFL tools remain in the shared searchable picker. GIF control44px and
+reduced-motion behavior retained. Publication uses the existing all-member
+queue and permanent What's new history, preserving earlier entries/dismissals.
+
+Release, live timings, asset and publication receipts: pending verification.

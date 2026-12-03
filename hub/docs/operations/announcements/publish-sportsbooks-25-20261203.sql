@@ -22,7 +22,7 @@ values(
  '25+ sportsbooks. One board.',
  E'SlipSurge now tracks lines from more than 25 books and exchanges.\nFanDuel and DraftKings to Pinnacle, Kalshi and Polymarket.\nMore are on the way.',
  E'Open an Odds Board\nFrom The Court (NBA) or The Sideline (NFL), choose Odds Board, then pick your game and market.\n\nChoose your sportsbook\nUse Sportsbook to switch books and see their available prices and milestones. Availability varies by game and market.',
- array['/images/changelog/sportsbooks-25-20261203.mp4'],'all',true,null
+ array['/images/changelog/sportsbooks-25-20261203.gif'],'all',true,null
 ) on conflict(id) do nothing;
 do $verify$
 begin
@@ -31,7 +31,7 @@ begin
    and title='25+ sportsbooks. One board.'
    and description=E'SlipSurge now tracks lines from more than 25 books and exchanges.\nFanDuel and DraftKings to Pinnacle, Kalshi and Polymarket.\nMore are on the way.'
    and how_to_use=E'Open an Odds Board\nFrom The Court (NBA) or The Sideline (NFL), choose Odds Board, then pick your game and market.\n\nChoose your sportsbook\nUse Sportsbook to switch books and see their available prices and milestones. Availability varies by game and market.'
-   and screenshot_urls=array['/images/changelog/sportsbooks-25-20261203.mp4']
+   and screenshot_urls=array['/images/changelog/sportsbooks-25-20261203.gif']
    and audience_tier='all' and is_active and created_by is null) then
    raise exception 'Existing announcement does not match the reviewed release.';
  end if;

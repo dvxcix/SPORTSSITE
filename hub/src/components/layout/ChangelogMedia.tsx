@@ -21,7 +21,7 @@ export function ChangelogMedia({src,alt='',className,style}:{src:string;alt?:str
   else{video.current?.pause();setPaused(true)}
  }
  return <figure className={[styles.frame,className].filter(Boolean).join(' ')} style={style}>
-  {reduce||failed||!isChangelogVideo(src)?<SafeImage src={reduce||failed||paused?poster:src} alt={alt} width={1040} height={440}/>:<video ref={video} src={src} poster={poster} width={1040} height={440} autoPlay={!paused} muted loop playsInline preload="metadata" aria-label={alt||'Sportsbook update animation'} onError={()=>setFailed(true)} onPlay={()=>setPaused(false)} onPause={()=>setPaused(true)}/>}
+  {reduce||failed||!isChangelogVideo(src)?<SafeImage src={reduce||failed||paused?poster:src} alt={alt} width={1040} height={440} onFailure={failed?undefined:()=>setFailed(true)}/>:<video ref={video} src={src} poster={poster} width={1040} height={440} autoPlay={!paused} muted loop playsInline preload="metadata" aria-label={alt||'Sportsbook update animation'} onError={()=>setFailed(true)} onPlay={()=>setPaused(false)} onPause={()=>setPaused(true)}/>}
   {!reduce&&!failed&&<button type="button" className={styles.toggle} aria-label={paused?'Play update animation':'Pause update animation'} onClick={()=>void toggle()}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>}
  </figure>
 }
