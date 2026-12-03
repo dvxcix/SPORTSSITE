@@ -15,3 +15,4 @@
 @media(max-width:767px){.root .rail{display:none}.mobile{display:block}.root .mobile select{width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--control-border);border-radius:8px;background:var(--input-bg);color:var(--text-1);font-size:16px;text-transform:none}}
 
 .root .rail{position:relative}
+.root[data-presentation=rail]{display:flex;align-items:center;gap:4px;min-width:0}.root[data-presentation=rail] .rail{flex:1;min-width:0}.root .scrollControl{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;border:1px solid var(--control-border);border-radius:13px;background:var(--surface-2);color:var(--text-2);cursor:pointer}.root .scrollControl:hover{color:var(--text-1);background:var(--surface-3)}.root .scrollControl:active{background:var(--selected-bg);color:var(--accent)}

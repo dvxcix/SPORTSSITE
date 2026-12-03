@@ -12,7 +12,7 @@ Object.defineProperty(dom.window.HTMLElement.prototype, 'offsetParent', { get() 
 dom.window.matchMedia = () => ({ matches: true })
 const { createRoot } = await import('react-dom/client')
 const built = await build({ stdin: { contents: `export {ResearchBoardTabs} from './src/components/layout/ResearchBoardTabs';export {ResearchSectionNav} from './src/components/research/ResearchSectionNav';export {ResearchNavGroup} from './src/components/layout/ResearchNavGroup'`, resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'native-research.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' } })
-const mod = { exports: {} as Record<string, React.ComponentType<any>> }
+const mod = { exports: {} as Record<string, React.ComponentType<Record<string, unknown>>> }
 new Function('module', 'exports', 'require', built.outputFiles[0].text)(mod, mod.exports, require)
 const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('button')]
 const button = (name: string) => buttons().find(node => node.textContent === name || node.getAttribute('aria-label') === name)!
@@ -27,7 +27,9 @@ for (const sport of ['NBA', 'NFL']) test(`${sport} picker exposes every tool, tr
   const selections: string[] = []
   await mounted('ResearchBoardTabs', { sport, value: sport === 'NBA' ? 'research' : '', onSelect: (value: string) => selections.push(value) }, async () => {
     const trigger = button(`${sport} tools: All tools`); trigger.focus()
-    await act(async () => trigger.click()); const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+    await act(async () => trigger.click())
+    await act(async () => { await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve())) })
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
     assert.equal(dialog.getAttribute('aria-label'), `${sport} research tools`)
     assert.equal(dialog.querySelectorAll('section button').length, sport === 'NBA' ? 17 : 6)
     assert.equal(new Set([...dialog.querySelectorAll('section button')].map(node => node.textContent)).size, sport === 'NBA' ? 17 : 6)

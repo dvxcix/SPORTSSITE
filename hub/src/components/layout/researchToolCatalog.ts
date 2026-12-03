@@ -35,3 +35,13 @@ export function researchWorkspaceValue(item: Pick<ProductNavItem, 'href'>) {
   const params = new URLSearchParams(query)
   return path === '/the-paint' ? params.get('view') ?? 'research' : params.get('mode') ?? params.get('view') ?? ''
 }
+
+const searchable = (value:string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+const searchAliases:Record<string,string>={dvp:'dvp defence defense versus vs x position',cheatsheets:'cheat sheets',movement:'line movement odds movement opening odds',ladders:'alternate lines milestones',availability:'injuries injury lineups',public:'public picks',score:'slipsurge ratings',divergence:'cross market', 'first-basket':'first basket first bucket',markets:'sportsbooks books'}
+/** Common member names and canonical route keys share one search everywhere. */
+export function researchToolMatches(item:Pick<ProductNavItem,'href'|'label'|'shortLabel'>,query:string,group='') {
+  const key=researchWorkspaceValue(item)
+  const extra=item.href.startsWith('/the-sideline')&&key==='research'?'dvp defence defense versus vs x position matchups':''
+  const text=searchable([item.label,item.shortLabel,group,key,searchAliases[key],extra].filter(Boolean).join(' '))
+  return searchable(query).split(' ').filter(Boolean).every(term=>text.includes(term))
+}
