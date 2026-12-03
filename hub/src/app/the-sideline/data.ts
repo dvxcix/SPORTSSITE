@@ -10,6 +10,7 @@ import { EMPTY_SIDELINE_ODDS, type SidelineOddsBoard } from '@/lib/nflOddsTypes'
 import { attachNflPikkitSnapshot, type NflPikkitSnapshot } from '@/lib/nflPikkit'
 import { sidelinePublicBoard } from '@/lib/sidelinePublicBoard'
 import { attachNflFanduel, loadNflFanduel } from '@/lib/nflFanduel'
+import { consistentNflYardageBoard } from '@/lib/nflYardageContracts'
 import { BROWSERBASE_SPENDING_PAUSED, NFL_PAUSED_PROJECTION_WRITES_ENABLED, NFL_PAUSED_PROJECTION_ENFORCE_ENABLED, nflLegacyPauseNeedsLastSeen } from '@/lib/browserbaseSpendingPause'
 import { createNflPausedProjection, packNflPausedProjection, separateNflOpenings, visibleNflObservedOdds, type NflObservedOdds } from '@/lib/nflPausedProjection'
 import { getSidelineLens } from './analysis'
@@ -308,7 +309,7 @@ export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:N
   const availabilityOpen = nflAvailabilityWindowOpen({ scheduledOpen: nflPregameOpen(game), cutoffAt: cutoff, started }, availabilityNow)
   const pickCutoff = availabilityOpen && Number.isFinite(cutoff) ? cutoff : null
   const additional=Number.isFinite(cutoff)?await applyNflQuoteScopes(visible,bestbookScope,(base,scope)=>withBestBookNfl(game,base,new Date(cutoff).toISOString(),scope)):visible
-  const eligible = { ...filterNflMarkets(additional, nflMarketExclusions([...(odds.availabilityPlayers??[]),...odds.players], game.season)),
+  const eligible = { ...filterNflMarkets(consistentNflYardageBoard(additional), nflMarketExclusions([...(odds.availabilityPlayers??[]),...odds.players], game.season)),
     ...(Number.isFinite(cutoff) ? { availabilityCutoffAt: new Date(cutoff).toISOString() } : {}) }
   const stale = availabilityOpen && !nflAvailabilityIsFresh(odds, availabilityNow)
   return { odds: stale ? withoutNflCurrentMarkets(eligible) : eligible, gameState, pickCutoff: stale ? null : pickCutoff }
@@ -345,7 +346,7 @@ export async function getSidelineMarketCapture(game: SidelineGame, requestedCapt
   ])
   if (!frame) return null
   const evidence = research?.value ?? frame.board
-  return { ...frame, board: filterNflMarkets(frame.board, nflMarketExclusions(evidence.players, game.season)) }
+  return { ...frame, board: filterNflMarkets(consistentNflYardageBoard(frame.board), nflMarketExclusions(evidence.players, game.season)) }
 }
 
 const loadPregameBoardLens = unstable_cache(

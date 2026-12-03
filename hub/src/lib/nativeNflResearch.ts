@@ -76,7 +76,7 @@ export function nativeNflLadders(game: SidelineGame, board: SidelineOddsBoard, r
   const rows = board.players.flatMap(player => {
     const ranked = ranking.get(player.id)
     const status = nflAvailability({ availability: player.availability, rosterStatus: player.rosterStatus }, game.gameday)
-    const estimated = side === 'over' ? estimateLadderPicks(player, prop, book) : new Map<string, number>()
+    const estimated = side === 'over' ? estimateLadderPicks(player, prop, book, kind) : new Map<string, number>()
     const anytime = nflPrimaryMarket(player, 'anytime_td', book)?.offers.find(offer => offer.vendor === book && !offer.isOpeningOnly)
     const seen = new Set<number>()
     const contracts = ladderOffers(player, prop, book, side).flatMap(({ market, offer, line }) => {

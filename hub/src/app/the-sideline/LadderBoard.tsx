@@ -41,7 +41,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
         .map(player => ({
           player,
           entries: ladderOffers(player, prop, vendor, side).filter(e => e.offer.type === kind),
-          estimated: estimateLadderPicks(player, prop, vendor),
+          estimated: estimateLadderPicks(player, prop, vendor, kind),
         }))
         .filter(r => r.entries.length),
     [board, prop, vendor, side, kind],

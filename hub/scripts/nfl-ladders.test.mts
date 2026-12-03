@@ -15,18 +15,19 @@ test('wire format preserves every contract and null through JSON transport',()=>
  assert.equal(unpackSidelineBoard(board),board)
 })
 const player=():NflOddsPlayer=>({id:1,name:'Receiver',team:'SEA',position:'WR',publicPicks:[{propType:'receptions',label:'Receptions',rawMarket:'Receptions',picks:1000,capturedAt:'2026-09-09'}],markets:[2,3,4,5,6,7,8].map(line=>({key:'receptions:'+line,propType:'receptions',category:'receiving',label:'Receptions',line,offers:[{vendor:'fanduel',line,openingLine:line,type:line===4?'over_under':'milestone',current:line===4?{over:-110,under:-110}:{odds:line*100},opening:line===4?{over:-120,under:100}:{odds:line*100+50},updatedAt:'2026-09-09'}]}))})
-test('estimated distribution conserves observed total and decreases above primary',()=>{
- const p=player(),estimated=estimateLadderPicks(p,'receptions','fanduel')
+test('milestone distribution conserves its total without allocating to the O/U family',()=>{
+ const p=player(),estimated=estimateLadderPicks(p,'receptions','fanduel','milestone')
  assert.equal([...estimated.values()].reduce((a,b)=>a+b,0),1000)
- assert.equal(estimated.get('receptions:4'),600)
+ assert.equal(estimated.has('receptions:4'),false)
+ assert.equal(estimateLadderPicks(p,'receptions','fanduel','over_under').get('receptions:4'),1000)
  assert.ok(estimated.get('receptions:5')!>=estimated.get('receptions:6')!)
  assert.ok(estimated.get('receptions:6')!>=estimated.get('receptions:7')!)
- assert.deepEqual(estimateLadderPicks(p,'receptions','fanduel'),estimated)
+ assert.deepEqual(estimateLadderPicks(p,'receptions','fanduel','milestone'),estimated)
  assert.equal(estimateLadderPicks({...p,publicPicks:[]},'receptions','fanduel').size,0)
 })
 test('observed rung counts are not overwritten or counted twice',()=>{
  const p=player();p.publicPicks!.push({propType:'receptions',label:'5+',rawMarket:'5+',picks:80,capturedAt:'today',line:5,side:'over',kind:'milestone'})
- const estimated=estimateLadderPicks(p,'receptions','fanduel')
+ const estimated=estimateLadderPicks(p,'receptions','fanduel','milestone')
  assert.equal(estimated.has('receptions:5'),false)
  assert.equal([...estimated.values()].reduce((a,b)=>a+b,0)+80,1000)
  assert.equal(contractPicks(p,'receptions',5,'under','milestone'),null)
@@ -37,7 +38,7 @@ test('matrix preserves exact contract, side and estimate opt-in through validati
  assert.equal(ladderMatrixValue(player(),validated),-110)
  assert.equal(ladderMatrixValue(player(),{...factor,marketLine:99}),null)
  assert.equal(ladderMatrixValue(player(),{...factor,marketValue:'estimated_picks'}),null)
- assert.equal(ladderMatrixValue(player(),{...factor,marketSide:'over',marketValue:'estimated_picks'}),600)
+ assert.equal(ladderMatrixValue(player(),{...factor,marketSide:'over',marketValue:'estimated_picks'}),1000)
  const p=player();p.markets[2].offers[0].openingLine=3.5
  assert.equal(ladderMatrixValue(p,{...factor,marketValue:'move'}),null)
  assert.equal(ladderMatrixValue(p,{...factor,marketValue:'probability_move'}),null)

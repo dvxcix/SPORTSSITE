@@ -4,6 +4,7 @@ import { createAdminClient } from './supabase/admin'
 import { mergeNflOddsBoards } from './nflOddsLogic'
 import { normalizeNflSinglePlayContracts, parseNflFanduel, type FdTab } from './scrapers/nflFanduelMarkets'
 import type { SidelineOddsBoard } from './nflOddsTypes'
+import { consistentNflYardageBoard } from './nflYardageContracts'
 
 export async function loadNflFanduel(gameId: string, at?: string): Promise<SidelineOddsBoard | null> {
   let query = createAdminClient().from('nfl_fanduel_capture_history').select('board,captured_at').eq('game_id', gameId)
@@ -31,12 +32,12 @@ const loadRepairedCapture = unstable_cache(async (gameId: string, capturedAt: st
 /** Supplement missing offers, but never replace a newer observation with an older scrape. */
 export function attachNflFanduel(base: SidelineOddsBoard, supplement: SidelineOddsBoard | null): SidelineOddsBoard {
   base = normalizeNflSinglePlayContracts(base)
-  if (!supplement) return base
+  if (!supplement) return consistentNflYardageBoard(base)
   supplement = normalizeNflSinglePlayContracts(supplement)
   const filtered = { ...supplement, players: supplement.players.map(player => ({ ...player, markets: player.markets.map(market => ({ ...market, offers: market.offers.filter(offer => {
     const prior = base.players.find(p => p.id === player.id)?.markets.find(m => m.key === market.key)?.offers.find(o => o.vendor === offer.vendor)
     return !prior || Date.parse(offer.updatedAt ?? supplement.capturedAt ?? '') >= Date.parse(prior.updatedAt ?? base.capturedAt ?? '')
   }) })).filter(m => m.offers.length) })) }
   const merged = mergeNflOddsBoards(base, filtered)
-  return { ...merged, capturedAt: [base.capturedAt, supplement.capturedAt].filter(Boolean).sort().at(-1) ?? null }
+  return consistentNflYardageBoard({ ...merged, capturedAt: [base.capturedAt, supplement.capturedAt].filter(Boolean).sort().at(-1) ?? null })
 }

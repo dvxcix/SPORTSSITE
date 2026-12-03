@@ -111,7 +111,10 @@ function slug(value: string) {
 export function canonicalizeNflPikkitMarket(rawKey: string, rawLabel = '') {
   // A bare TD total is not an Anytime/First scorer contract.
   if (/^tds$/i.test((rawLabel || rawKey).trim())) return 'tds'
-  const source = `${rawKey} ${rawLabel}`.toLowerCase().replace(/[_-]+/g, ' ').replace(/\btds?\b/g, 'touchdown').replace(/\b1st\b/g, 'first').replace(/\s+/g, ' ').trim()
+  // The prefix names a broad source tab, not another leg of a combo market.
+  const marketKey = rawKey.includes(':') ? rawKey.slice(rawKey.indexOf(':') + 1) : rawKey
+  const key = /^(receiving|rushing|passing)$/i.test(marketKey) && rawLabel ? '' : marketKey
+  const source = `${key} ${rawLabel}`.toLowerCase().replace(/[_-]+/g, ' ').replace(/\brec\.?\b/g, 'reception').replace(/\byds\b/g, 'yards').replace(/\btds?\b/g, 'touchdown').replace(/\b1st\b/g, 'first').replace(/\s+/g, ' ').trim()
   const has = (...words: string[]) => words.every(word => source.includes(word))
 
   if ((has('first half') || has('1st half')) && has('touchdown')) return 'anytime_td_1h'
@@ -122,7 +125,7 @@ export function canonicalizeNflPikkitMarket(rawKey: string, rawLabel = '') {
   if ((has('2+') || has('two plus') || has('2 or more')) && has('touchdown')) return 'two_plus_td'
   if ((has('3+') || has('three plus') || has('3 or more')) && has('touchdown')) return 'three_plus_td'
   if (has('anytime', 'touchdown') || has('touchdown scorer') || source === 'touchdowns' || source === 'touchdown') return 'anytime_td'
-  if ((has('rush') || has('rushing')) && has('receiv') && has('yard')) return 'rushing_receiving_yards'
+  if ((has('rush') || has('rushing')) && (has('receiv') || has('reception')) && has('yard')) return 'rushing_receiving_yards'
   if (has('passing', 'yard')) return 'passing_yards'
   if (has('pass', 'yard')) return 'passing_yards'
   if (has('passing', 'touchdown') || has('pass', 'touchdown') || has('pass', 'td')) return 'passing_tds'
@@ -132,7 +135,7 @@ export function canonicalizeNflPikkitMarket(rawKey: string, rawLabel = '') {
   if ((has('longest', 'rush') || has('long', 'rush'))) return 'longest_rush'
   if (has('rushing', 'attempt') || has('rush', 'attempt') || has('rush', 'att') || has('carries')) return 'rushing_attempts'
   if (has('rushing', 'yard') || has('rush', 'yard')) return 'rushing_yards'
-  if ((has('longest', 'reception') || has('long', 'reception') || /\blong\s+rec\b/.test(source))) return 'longest_reception'
+  if ((has('longest', 'reception') || has('long', 'reception') || has('long', 'receiv') || /\blong\s+rec\b/.test(source))) return 'longest_reception'
   if (has('receiving', 'yard') || has('receiver', 'yard')) return 'receiving_yards'
   if (has('rec', 'yard')) return 'receiving_yards'
   if (has('reception') || has('catches') || source === 'rec' || has('rec', 'total')) return 'receptions'

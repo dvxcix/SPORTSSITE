@@ -4,7 +4,7 @@ export type FdTab = { scraped_at: string; event: { title: string; url?: string }
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 
 export function nflFdMarket(label: string): { prop: string; category: NflPlayerMarket['category']; line: number | null } | null {
-  const s = label.toLowerCase().replace(/\byds\b/g, 'yards').replace(/\btds?\b/g, 'touchdown')
+  const s = label.toLowerCase().replace(/\brec\.?\b/g, 'reception').replace(/\byds\b/g, 'yards').replace(/\btds?\b/g, 'touchdown')
   // Do not silently import period/team/combo markets as full-game individual props.
   if (/quarter|\bqtr\b|\b[1-4]q\b|\bteam\b|\bdrive\b|\bmost\b|\beither\b|special|each|both|combined|next touchdown|last touchdown/.test(s)) return null
   if (/half/.test(s) && !/(first|1st) half.*touchdown|touchdown.*(first|1st) half/.test(s)) return null
@@ -17,15 +17,15 @@ export function nflFdMarket(label: string): { prop: string; category: NflPlayerM
     return { prop: count > 1 ? `${names[count] ?? count}_plus_td` : 'anytime_td', category: 'touchdowns', line: count > 1 ? count : 0.5 }
   }
   const rules: [RegExp, string, NflPlayerMarket['category']][] = [
-    [/pass.*rush.*yard/, 'passing_rushing_yards', 'passing'],
-    [/rush.*receiv.*yard/, 'rushing_receiving_yards', 'rushing'],
+    [/(?=.*pass)(?=.*rush).*yard/, 'passing_rushing_yards', 'passing'],
+    [/(?=.*rush)(?=.*(?:receiv|reception)).*yard/, 'rushing_receiving_yards', 'rushing'],
     [/\byard\s+reception\b/, 'longest_reception', 'receiving'],
     [/\byard\s+(?:rush|run)\b/, 'longest_rush', 'rushing'],
     [/\byard\s+(?:pass|completion)\b/, 'longest_pass', 'passing'],
     [/longest.*(?:reception|receiving)/, 'longest_reception', 'receiving'],
     [/longest.*rush/, 'longest_rush', 'rushing'],
     [/longest.*(?:pass|completion)/, 'longest_pass', 'passing'],
-    [/receiv.*yard/, 'receiving_yards', 'receiving'], [/rush.*yard/, 'rushing_yards', 'rushing'],
+    [/(?:receiv|reception).*yard/, 'receiving_yards', 'receiving'], [/rush.*yard/, 'rushing_yards', 'rushing'],
     [/pass.*yard/, 'passing_yards', 'passing'], [/pass.*touchdown/, 'passing_tds', 'passing'],
     [/pass.*attempt/, 'passing_attempts', 'passing'], [/completion/, 'passing_completions', 'passing'],
     [/rush.*attempt/, 'rushing_attempts', 'rushing'], [/reception/, 'receptions', 'receiving'],
@@ -35,13 +35,15 @@ export function nflFdMarket(label: string): { prop: string; category: NflPlayerM
   return rule ? { prop: rule[1], category: rule[2], line: null } : null
 }
 
-/** Repair explicitly labelled single-play milestones in old captures without
+/** Repair explicitly labelled single-play and combined-yardage contracts without
  * inferring a contract from its numeric threshold or changing source history. */
 export function normalizeNflSinglePlayContracts(board: SidelineOddsBoard): SidelineOddsBoard {
   return { ...board, players: board.players.map(player => ({ ...player, markets: player.markets.map(market => {
-    if (!/\byard\s+(?:reception|rush|run|pass|completion)\b/i.test(market.label)) return market
+    const singlePlay = /\byard\s+(?:reception|rush|run|pass|completion)\b/i.test(market.label)
+    const combined = /rush/i.test(market.label) && /receiv|\brec\b|pass/i.test(market.label) && /yard|\byds\b/i.test(market.label)
+    if (!singlePlay && !combined) return market
     const spec = nflFdMarket(market.label)
-    if (!spec || !spec.prop.startsWith('longest_') || spec.prop === market.propType) return market
+    if (!spec || !(spec.prop.startsWith('longest_') || spec.prop === 'rushing_receiving_yards' || spec.prop === 'passing_rushing_yards') || spec.prop === market.propType) return market
     return { ...market, propType: spec.prop, category: spec.category, key: `${spec.prop}:${market.line}` }
   }) })) }
 }

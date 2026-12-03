@@ -76,7 +76,7 @@ export function nflOddsBoardPicks(game: string, teams: string[], board: Sideline
         item.propType === prop && item.line == null && item.side == null && item.kind == null
         && typeof item.rawMarket === 'string' && scorerPattern.test(item.rawMarket.trim())) : []
       const namedCount = namedCounts.length === 1 ? namedCounts[0].picks : null
-      const estimated = scorerLabel ? null : estimateLadderPicks(clean, prop, book)
+      const estimated = scorerLabel ? null : estimateLadderPicks(clean, prop, book, 'milestone')
       for (const market of clean.markets.filter(item => item.propType === prop)) for (const offer of market.offers) {
         const line = nflOddsBoardOfferLine(market, offer)
         if (offer.vendor !== book || line == null) continue
