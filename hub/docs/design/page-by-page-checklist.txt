@@ -376,7 +376,7 @@ Actual SwiftUI app/build29 source used.89 focused and135 source checks, TypeScri
 [Live] Fixed hourly cron being suppressed by a two-checkpoint launch policy. KC–Rams refreshed26 markets at12:06PM ET; member card now shows real opening/latest team and category shares. Public-only hourly reservations, bounded retries and five-minute checks drain Sunday slates without duplicate paid launches. Monotonic kickoff/archive safeguards retained. PR144/mainc5b631c7, dpl_BXxnTHn5K25QPonBoVz5kSeL86ET READY. Guarded private admission repair20261203171802, no role changes; production rollback verification passed. Actual scheduled17:20:50Z and manual17:20:39Z checks on the new source passed.23 focused/135 source checks, types/lint pass; legacy fixture failures are explicitly recorded. Evidence: docs/operations/nfl-hourly-public-picks-2026-12-03.txt.
 
 2026-12-03 Main-board Public Share research
-[Verified candidate] NFL Game Day/TDs gain FTD/ATD team/category research columns;
+[Live] NFL Game Day/TDs gain FTD/ATD team/category research columns;
 Public Share tab selects each recorded category, with existing All/Custom and
 sorting retained. NBA actual player table/phone cards gain separately labelled
 shares and a Public Share tab plus current/movement sorting. Full source pools,
@@ -386,3 +386,8 @@ Actual desktop/phone Light/Dark flows,320/768px NBA checks, share evidence and
 player drawers exercised. No observed document overflow or console errors.
 Phone timestamp clipping fixed. Antislop audit007. Release/live receipt:
 docs/operations/main-board-public-shares-2026-12-03.txt.
+PR146/main771d4825,dpl_66zQ63sinKqCYXDA51QJr2SNquUw READY. Actual NFL
+Kyren ATD19.2% team/17.4% category matches raw source; NBA KyShawn25.0%
+team/+10.81pp and separate category clock verified. Actual live desktop1280/
+phone390 Light/Dark, no document overflow or observed console errors. Proven
+identical NFL combo mirrors count once; conflicting observations stay blocked.

@@ -68,5 +68,27 @@ Verification before release:
  separate phase keys, semantic button labels and unchanged authenticated gates.
 
 Antislop after-audit and delivery gate: anti-slop/audit-007-2026-12-03.md.
-Release status: candidate verified; append exact GitHub/Vercel/live evidence
-after deployment. Do not mark unrelated pages or native builds newly certified.
+Release and member verification:
+-PR146 merged to canonical main771d4825c5ed5f8dcbb1bc8d14ddf8afc1bec9b1.
+ Both preview commits passed Vercel. Production deployment
+ dpl_66zQ63sinKqCYXDA51QJr2SNquUw is READY, with www.slipsurge.com aliased
+ to that exact GitHub main source. No source exists only in a CLI upload.
+-Actual authenticated in-app browser, NFL KC/LA: Public Share tab, Game Day
+ four share headings and real Kyren first/latest values verified. ATD team
+ 25.3%→19.2%, category22.0%→17.4%. Tooltip latest1,451/7,541 team picks and
+ 1,451/8,347 own category picks, observed Dec3 at5:01:02PM ET. Read-only
+ source SQL independently confirms19.2415%/17.3835%, with identical original
+ Rush+Rec mirror arrays. Receiving15.1688%/15.9339% also verified in source.
+-Actual NBA WAS/MIA Public Share: movement sort puts KyShawn George first,
+ team14.2%→25.0%,+10.81pp. Tooltip347/1,389, original8:06:53AM→4:06:55PM
+ ET. Category32.1%→30.4%,−1.76pp with its own4:07PM original clock. Existing
+ current/book-opening quote, compare/save/open actions remain in the card.
+-Live NFL and NBA phone390px document380px, no document overflow. Real paired
+ NBA share targets100px tall. Live desktop1280 and phone390, Light/Dark
+ inspected; both final console-error reads empty. Viewport override reset.
+-Private local helper stopped. Original checkout's21 unrelated tracked edits
+ remain preserved. No new certification of unrelated pages, physical devices
+ or native app builds is claimed.
+-Anonymous direct requests to both new API paths return307 to /auth/login
+ through the existing proxy; no research payload is returned. The scoped
+ production error/fatal log query for public-shares returned no records.
