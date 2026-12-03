@@ -1,0 +1,48 @@
+NFL game-day public picks and share comparisons — December 3, 2026
+
+Base main/live c565441e, dpl_A1nVDwLKqhvgNs4TQW9Q3xnAkw2F READY.
+Owner authorized restoring today's NFL public picks and hourly updates through
+kickoff. No unrelated collector, account, financial or secret changes.
+
+Root cause: cron ran each hour at minute25 but the dispatcher-only policy
+allowed only day-before and three-hours-before checkpoints, each with a single
+retry. Tonight's2026_13_KC_LA had one history observation,02:26:02.593Z, so no
+comparison existed. Recent cron runs were200/due0 without collecting new data.
+
+Immediate recovery: used the existing admin Pipeline health "Refresh one NFL
+game" action, scoped only to2026_13_KC_LA. Cloud collector confirmed26 markets
+at2026-12-03T17:06:34.877Z (12:06 PM ET). Both original25-market history and new
+26-market history remain unchanged and retain real timestamps. Actual member
+Odds Board: Kyren team11.3%→12.8%,+1.47pp; category9.5%→12.2%,+2.66pp. This is
+real observed pick movement, not an invented opening or zero-fill.
+
+Permanent repair: public-source-only UTC hour slots for the existing final24h
+window. One initial attempt and one delayed bounded retry per game/hour;
+duplicate/admin/cron races share the same unique durable marker. Checks run
+every5minutes to drain up to4games per session across a Sunday slate. Only due
+games start a cloud browser. Explicitly invalid public-market frames cannot
+suppress their retry. Missed past hours are not backfilled. FanDuel's existing
+checkpoint/runtime policy stays unchanged. Canonical earliest kickoff, shared
+context lease, atomic browser admission, owned release after verified no-create
+and original observations remain mandatory. Stale cooldown/attempt-limit runs
+are425/deferred rather than a false successful refresh.
+
+Private database compatibility repair:
+docs/operations/repair-nfl-public-hourly-admission-20261203.sql accepts only a
+matching hour derived from its freshly owned marker time. Same1–4 unique game
+batch,3/4minute receipt/marker windows,original ownership and kickoff bounds.
+Legacy in-flight marker names remain valid; no role grants/security-definer
+change. Production preflight function MD5 c1c44494d68d37ff365610800c02fe2c.
+Reviewed in local PostgreSQL/PGlite for valid hour boundary, malformed hour,
+wrong owner/source, stale receipt, duplicate/oversized games, exact/earlier
+kickoff, legacy compatibility, unchanged revoked EXECUTE and baseline guard.
+
+Validation:23 focused policy/control/dispatcher/admission/share-adapter/cadence
+tests and135 production source tests pass. TypeScript/scoped ESLint pass.
+The legacy operations-readiness suite has10 fixture failures on both baseline
+main and this candidate, identical failing test names; no new failures hidden.
+The standalone legacy NFL sportsbook admission test also has a pre-existing
+missing recovery-module fixture. New hourly end-to-end dispatcher tests use
+the real new policy and cover batching/dedup/no-create/uncertainty explicitly.
+
+Production repair, deployment and next scheduled receipt: pending verification.

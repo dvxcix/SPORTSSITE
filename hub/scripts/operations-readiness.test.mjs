@@ -9,7 +9,9 @@ function load(file, mocks) {
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const module = { exports: {} }
   new Function('require', 'module', 'exports', code)(id => id === '@/lib/nflBrowserCapturePolicy' && mocks[id]
-    ? { nflVerifiedNoCreateDenial: realNflPolicy.nflVerifiedNoCreateDenial, ...mocks[id] }
+    ? { nflVerifiedNoCreateDenial: realNflPolicy.nflVerifiedNoCreateDenial,
+        nflPublicBrowserDecision: mocks[id].nflPublicBrowserDecision ?? mocks[id].nflBrowserDecision ?? realNflPolicy.nflPublicBrowserDecision,
+        ...mocks[id] }
     : mocks[id] ?? (id === '@/lib/mlbOffseason' ? { MLB_HIBERNATING: false, isMlbCronPaused: () => false } : new Proxy({}, { get: (_, key) => () => { throw Error(`Unexpected dependency ${id}.${String(key)}`) } })), module, module.exports)
   return module.exports
 }

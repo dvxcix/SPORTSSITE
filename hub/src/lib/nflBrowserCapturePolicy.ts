@@ -5,7 +5,7 @@ const HOUR = 3_600_000
 // time; the resulting late captures are normally around 3h to 1h before tip.
 export const NFL_LATE_CAPTURE_HOURS = 3
 export type NflBrowserSource = 'public' | 'fanduel'
-export type NflBrowserSlot = 'day-before' | 'two-hours'
+export type NflBrowserSlot = 'day-before' | 'two-hours' | `hourly-${number}`
 export type NflBrowserAttempt = { attempt: 0 | 1; at: number; sourceEmpty?: boolean }
 export type NflBrowserDecision = { due: boolean; slot: NflBrowserSlot | null; attempt: 0 | 1 | null; reason: string }
 
@@ -22,8 +22,27 @@ export function nflVerifiedNoCreateDenial(status: number, body: unknown, source:
 
 export function nflBrowserReservationKey(source: NflBrowserSource, gameId: string, slot: NflBrowserSlot, attempt: 0 | 1) {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(gameId)) throw new Error('Invalid NFL capture game')
-  if (!['public', 'fanduel'].includes(source) || !['day-before', 'two-hours'].includes(slot) || ![0, 1].includes(attempt)) throw new Error('Invalid NFL capture reservation')
+  if (!['public', 'fanduel'].includes(source) || !(['day-before', 'two-hours'].includes(slot) || source === 'public' && /^hourly-\d{1,8}$/.test(slot)) || ![0, 1].includes(attempt)) throw new Error('Invalid NFL capture reservation')
   return `nfl:browser:v1:${source}:${gameId}:${slot}:${attempt}`
+}
+
+/** Public picks need a real observation each hour, not two daily checkpoints.
+ * UTC buckets deduplicate cron/admin races. No missed bucket is backfilled. */
+export function nflPublicBrowserSlot(now: number): NflBrowserSlot {
+  if (!Number.isFinite(now) || now < 0) throw new Error('Invalid NFL capture time')
+  return `hourly-${Math.floor(now / HOUR)}`
+}
+export function nflPublicBrowserDecision(kickoff: number, observed: number | null, attempts: readonly NflBrowserAttempt[], now: number): NflBrowserDecision {
+  const validation = nflBrowserDecision(kickoff, observed, attempts, now)
+  if (['started-or-invalid','invalid-observation','invalid-attempts','before-day-before'].includes(validation.reason)) return validation
+  const slot = nflPublicBrowserSlot(now), hour = Math.floor(now / HOUR) * HOUR
+  const no = (reason: string): NflBrowserDecision => ({due:false,slot,attempt:null,reason})
+  if (observed !== null && observed >= hour) return no('hour-complete')
+  const first = attempts.find(row => row.attempt === 0)
+  if (!first) return {due:true,slot,attempt:0,reason:'hourly-initial'}
+  if (attempts.some(row => row.attempt === 1)) return no('attempt-limit')
+  if (now - first.at < (first.sourceEmpty ? 10 : 15) * 60_000) return no('retry-cooldown')
+  return {due:true,slot,attempt:1,reason:'hourly-retry'}
 }
 
 /** At most one initial and one delayed retry for each game/checkpoint/source.

@@ -6,7 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { getUpcomingNflPikkitGames } from '@/lib/nflPikkitSchedule'
 import { easternKickoff } from '@/lib/browserbaseRefresh'
 import { nextNflRecoveryBatch } from '@/lib/nflNov8BrowserRecovery'
-import { nflBrowserDecision, nflVerifiedNoCreateDenial } from '@/lib/nflBrowserCapturePolicy'
+import { nflPublicBrowserDecision, nflVerifiedNoCreateDenial } from '@/lib/nflBrowserCapturePolicy'
 import { getNflBrowserScope, readNflBrowserAttempts, reserveNflBrowserAttempt, releaseNflBrowserAttempt, registerNflBrowserBatch, recordNflPublicSourceEmpty, type NflBrowserReservation } from '@/lib/nflBrowserCaptureControls'
 
 export const revalidate = 0
@@ -27,9 +27,9 @@ async function run(req: Request) {
   const scopes=(await Promise.all(window.map(game=>getNflBrowserScope(admin,'public',game))))
   const attempts=await readNflBrowserAttempts(admin,'public',scopes,now.getTime())
   const decisions=window.map((game,index)=>{
-    const scope = { ...scopes[index], observed: null }
-    const initial = nflBrowserDecision(scope.kickoff, null, [], now.getTime())
-    const decision=initial.slot?nflBrowserDecision(scope.kickoff,scope.observed,attempts.get(`${game.gameId}:${initial.slot}`)??[],now.getTime()):initial
+    const scope = scopes[index]
+    const initial = nflPublicBrowserDecision(scope.kickoff, scope.observed, [], now.getTime())
+    const decision=initial.slot?nflPublicBrowserDecision(scope.kickoff,scope.observed,attempts.get(`${game.gameId}:${initial.slot}`)??[],now.getTime()):initial
     return { game, scope, decision, missing: scopes[index].observed === null }
   })
   // The existing scraper opens at most four pages together. Reserve only one
@@ -62,11 +62,13 @@ async function run(req: Request) {
     selected.length = 0
   }
   if (!selected.length) {
+    const pending = decisions.filter(({ decision }) => decision.slot?.startsWith('hourly-') && decision.reason !== 'hour-complete')
     return NextResponse.json({
       games: games.length, due: 0, attempted: 0, browserSessions: 0, reservationFailures,
+      ...(pending.length ? { deferred: pending.length, reason: 'NFL public picks are awaiting a verified current-hour capture' } : {}),
       decisions: decisions.map(({ game, decision }) => ({ gameId: game.gameId, gameDate: game.gameDate, ...decision })),
       results: [],
-    }, { status: reservationFailures ? 502 : 200 })
+    }, { status: reservationFailures ? 502 : pending.length ? 425 : 200 })
   }
 
   let batchId: string | undefined
