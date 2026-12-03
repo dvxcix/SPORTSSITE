@@ -11,7 +11,7 @@ function fixture(options={}){
  const module={exports:{}}
  const source=fs.readFileSync(new URL('../src/app/channels/[slug]/page.tsx',import.meta.url),'utf8')
  const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText
- new Function('require','module','exports',js)(name=>{assert.ok(name in imports,name);return imports[name]},module,module.exports)
+ new Function('require','module','exports',js)(name=>{if(name==='@/components/brand/SlipSurgeLogo')return {SlipSurgeLogo:()=>null};assert.ok(name in imports,name);return imports[name]},module,module.exports)
  return{run:()=>module.exports.default({params:Promise.resolve({slug:channel.slug})}),reads:()=>({history,list}),Gate}
 }
 test('legacy group-channel links enter the member workspace before reading chat history',async()=>{const f=fixture();await assert.rejects(f.run(),/REDIRECT \/groups\/film-room\?view=chat&channel=member-room/);assert.deepEqual(f.reads(),{history:0,list:0})})

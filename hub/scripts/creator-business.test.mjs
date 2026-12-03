@@ -32,7 +32,7 @@ test('admin service client is unavailable until real role and configured MFA pas
   let services=0
   const client=db(()=>({data:{account_type:scenario==='member'?'user':'admin'}}))
   client.auth={getUser:async()=>({data:{user:scenario==='guest'?null:{id:userId}}}),mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:scenario==='mfa'?'aal1':'aal2',nextLevel:'aal2'},error:null})}}
-  const auth=compile('src/lib/creatorAdminAuth.ts',{'./supabase/server':{createClient:async()=>client},'./supabase/admin':{createAdminClient:()=>{services++;return {}}}})
+  const auth=compile('src/lib/creatorAdminAuth.ts',{'./supabase/server':{createClient:async()=>client},'./supabase/admin':{createAdminClient:()=>{services++;return {}}},'./supabase/adminDecisionActor':{adminDecisionActor:async()=>{throw Error('Cookie fixture called bearer authentication')}}})
   const result=await auth.creatorAdminAuth();assert.equal(services,scenario==='ready'?1:0);assert.equal('user' in result,scenario==='ready')
  }
 })

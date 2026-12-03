@@ -46,7 +46,10 @@ export async function POST(request: NextRequest) {
     const {error:brandError}=await client.rpc('update_community_group',{p_group_id:group.id,...storeCommunityBrand(draft),p_sport:draft.sports[0]||null,p_avatar_url:draft.logo_url,p_banner_url:draft.cover_url,p_is_public:publicFree})
     if(brandError)return NextResponse.json({error:'Your community branding could not be published. Refresh its status before retrying.'},{status:503,headers})
   }
-  const row:Partial<CreatorStore>&{creator_id:string;draft:CreatorStoreDraft|null}=existing?.status==='published'&&!publishing?{creator_id:userId,draft,updated_at:new Date().toISOString()}:{...draft,community_id:combined.community_id,creator_id:userId,status:publishing?'published':existing?.status||'draft',draft:null,setup_step:publishing?4:draft.setup_step,updated_at:new Date().toISOString()}
+  // Pricing intent belongs only to the existing private JSON draft. It is
+  // never a public column or a substitute for the owned product's real price.
+  const {membership,...publicDraft}=draft
+  const row:Partial<CreatorStore>&{creator_id:string;draft:CreatorStoreDraft|null}=existing?.status==='published'&&!publishing?{creator_id:userId,draft,updated_at:new Date().toISOString()}:{...publicDraft,community_id:combined.community_id,creator_id:userId,status:publishing?'published':existing?.status||'draft',draft:!publishing&&membership?draft:null,setup_step:publishing?4:draft.setup_step,updated_at:new Date().toISOString()}
   const write=existing?admin.from('creator_storefronts').update(row).eq('creator_id',userId):admin.from('creator_storefronts').insert(row)
   const {data:store,error}=await write.select(STORE_OWNER_COLUMNS).single()
   if(error)return NextResponse.json({error:publishing?'Your store could not be saved. Refresh its status before retrying.':'Your draft could not be saved. Try again.'},{status:503,headers})

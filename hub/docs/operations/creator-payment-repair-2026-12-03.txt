@@ -1,0 +1,64 @@
+Creator community payment setup repair, 3 December 2026
+
+Preflight: canonical main105f021cb3ffb1804f47cdee655ffca5ba910aa3,
+production dpl_CKg9dYiwhk6cxBSX7o5Wk4XhyuRJ READY. Dedicated branch
+codex/creator-payment-repair-20261203; unrelated original checkout preserved.
+Required recovered NFL ancestor retained. Primary Supabase only.
+
+Read-only production diagnosis: three connected creator accounts report ready;
+one paid store remains at setup step3 with an incomplete saved membership.
+Vercel recorded POST /api/creator/products provider HTTP400. The signed-in
+Whop developer API log exposes the exact response: "Failed to create dynamic
+plan: In order to create a renewal plan, you must pass in product details."
+The request created a recurring variant without product identity. This is
+offer creation after verification, rather than a disconnected platform account.
+The current official CLI was inspected but has no local authenticated profile;
+the existing Whop dashboard provided the diagnostic request/response evidence.
+No credential was exposed, created or changed.
+
+Correction: resolve/create the hidden Whop product under the exact creator
+subaccount, verify account and immutable ownership metadata, durably save its
+identity, then create the disabled checkout with variant.product_id. Recover
+an orphan product by ownership metadata, never title alone. Bounded pagination
+fails closed on incomplete or ambiguous identity. The corrected checkout uses
+a versioned idempotency key because Whop caches failed requests for24hours.
+Timeout/save retries retain the original local draft, price and billing period.
+Existing successful memberships and configured Whop fees stay unchanged.
+No new application fee, account, charge, payout or entitlement was created.
+
+Wizard: automatically read existing payment readiness, preserve step3 until
+the community link succeeds, retain failed offer identity for reload/retry,
+validate cents before payments and bound generated membership titles. Save
+unfinished pricing/period only inside the existing private JSON draft so a
+reload before provider creation cannot silently reset the price. Strip this
+intent from public SQL columns and publication; real product pricing remains
+authoritative. No schema migration. Existing free spaces retain privacy,
+members/content/URLs. A new paid space uses its product-specific stable URL,
+avoiding collisions with the creator's free space and remaining retryable.
+
+Validation:133 creator/payment/wallet/storefront/community/native-account/
+Elements checks pass, including strict reproduction of the provider rejection,
+uncertain transport/save recovery, original pricing, owned product identity,
+published access, expiry/revocation and private draft behavior. Three older
+fixture imports were brought up to date without relaxing access assertions.
+TypeScript and scoped ESLint pass. Production source suite135/135.
+
+ChatGPT in-app browser used real CreatorStoreSetup and CreatorDialog components
+with explicitly synthetic loopback HTTP responses. Paid journey exercised
+price validation, initial provider failure, same-draft retry, community-link
+failure, save/exit/resume, preview and synthetic publication. Two offer attempts
+used one UUID and the same $15 price. A separate full reload preserved $15.25
+and90days before provider creation. Free journey published with zero payment
+requests. Observed320/390/1440px, Light/Dark; measured document/dialog overflow0.
+Console errors empty. Temporary viewport reset. No real financial submission,
+customer KYC, checkout payment or customer publication performed for QA.
+
+Provider references:
+https://docs.whop.com/api-reference/checkout-configurations/create-a-checkout-configuration
+https://docs.whop.com/developer/api/idempotency
+https://api.whop.com/api/v1/openapi.json
+
+No production migration, secret change, job replay, Discord role replay,
+historical repair or research data change. Live source/deployment and browser
+verification are appended after release. Original failed drafts remain available
+for their owners to resume; do not impersonate customers or publish their offer.
