@@ -1,0 +1,60 @@
+NFL receiving/rushing/combined-yardage correction — December 3, 2026
+
+Base main/live:4b889f4f88528edc2af5b9253e484c530d7aeac2,
+dpl_BET8kM7h4ETPoRdzxW8Cj2s99NU8 READY. Task branch:
+codex/nfl-market-ladder-anchor-20261203. Unrelated original checkout preserved.
+
+Confirmed source fault: the actual NFL provider returned Kyren FanDuel
+receiving_yards20.5(-113/-113) and receiving_yards63.5(-115/-111) in the same
+response at20:41:04.825Z. The native ladder had20+ -130,25+ +122,60+ +850,
+70+ +1260. Several prior high balanced O/U lines were also retained. Original
+public observations correctly separated receiving, rushing and combined yards.
+
+Confirmed allocation fault: the old model mixed O/U and N+ contracts, preferred
+the balanced O/U regardless of the displayed family, and allocated its primary
+mass to an invisible O/U contract. The visible high-rung tail then looked like
+the largest milestone allocation. Counts were already marked estimates; raw
+public feed does not supply observed per-rung counts for these yardage totals.
+
+Repair: allocate separately within exact prop/book/contract family. Each
+displayed family anchors at its own valid near-even offer; exclude opening-only
+and invalid quotes, deduplicate contracts and fail closed on conflicting
+same-time duplicate prices. Preserve exact contract observations and conserve
+each parent count. Shared web/native ladders, Odds Board and custom matrix
+use the same family. No inferred under counts or unsupported rungs.
+
+Reader quarantine: withhold an O/U when at least two distinct native thresholds
+from the same book and exact yardage market, observed at or after that O/U,
+contradict its implied probability by more than10pp. Do not infer the intended
+replacement market or alter source history. The guard applies to primary
+selection, current/frozen comparison inputs, ladders and custom matrix values.
+Only explicit retained combined labels repair a contract classification.
+Abbreviated/reversed Rush+Rec/Pass labels normalize before individual markets;
+broad source-tab prefixes cannot add a nonexistent leg to a market.
+
+Cache rollout: candidate v16 / partial-view v14. Existing saved quotes retain
+original timestamps/previous/opening values through v13-and-older continuity.
+The new candidate supplies counts; legacy inferred allocations are not carried.
+No database migration, collector replay, archive rewrite or secret change.
+
+Actual current-source verification:21:01:06.777Z public observation supplies
+Kyren851 receiving picks and1071 rushing picks. New milestone outputs conserve
+851/1071 independently; largest receiving25+ estimates511, rushing40+643.
+Primary individual lines20.5 receiving/38.5 rushing. Combined native N+ offers
+are absent from the base feed and remain absent; the separately captured
+combined64.5 O/U is never reclassified into receiving or invented as an N+.
+Across tonight's19 yardage players/1324 stored offers,26 contradictory O/U
+observations were withheld, on four FanDuel RB receiving ladders. Stored
+observations and quote clocks remain unchanged.
+
+Validation before release:78 focused market/route/native/primary/scorer checks,
+five targeted public-label/attachment checks,135 production source checks;
+TypeScript and scoped ESLint pass. New regression covers Kyren, family/book/
+market separation, exact totals, duplicates, opening-only and archived inputs.
+Legacy freeze suite has24 identical failures on main and candidate (older
+transpiler fixture imports/assertions); baseline git-show comparison confirmed.
+Standalone old browser ladder test cannot launch its absent Chromium binary.
+The legacy standalone public-capture fixture lacks its existing admission
+module stub. These are not claimed green or full NFL certification.
+
+Release and member-browser verification: pending below.
