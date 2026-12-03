@@ -30,3 +30,26 @@ test('NFL adapter uses canonical team/name identity and all raw public players, 
   const wrong={...capture(last,40),snapshot:{...capture(last,40).snapshot,gameId:'other'}}
   assert.equal(nflBoardPublicShares([wrong] as never,game,'receiving_yards',tip,tip-1).size,0)
 })
+
+test('NFL identical Rush+Rec mirrors count once; conflicts and same-origin duplicates remain unavailable',()=>{
+  const game={id:'game',gameday:'2026-11-30',away:{abbr:'LAR'},home:{abbr:'SEA'}}
+  const player=(name:string,picks:number)=>({playerName:name,playerKey:name,team:'LA',position:'RB',picks})
+  const market=(propType:string,rawKey:string,label:string,players:ReturnType<typeof player>[])=>({propType,rawKey,label,rawLabel:label,players})
+  const combo=[player('Kyren Williams',80),player('Other Player',120)]
+  const capture={captured_at:last,snapshot:{gameId:game.id,gameDate:game.gameday,awayTeam:'LA',homeTeam:'SEA',markets:[
+    market('receiving_yards','receiving:receiving_yards','Rec. Yards',[player('Kyren Williams',20),player('Other Player',80)]),
+    market('rushing_yards','rushing:rushing_yards','Rush Yards',[player('Kyren Williams',60)]),
+    market('rushing_receiving_yards','receiving:rushing_receiving_yards','Rush + Rec. Yards',combo),
+    market('rushing_receiving_yards','rushing:rushing_receiving_yards','Rush + Rec. Yards',[...combo].reverse()),
+  ]}}
+  const read=(source:typeof capture,prop='receiving_yards')=>nflBoardPublicShares([source] as never,game,prop,tip,tip-1).get(nflPublicSharePlayer('Kyren Williams','LA'))!
+  assert.equal(read(capture).current.category?.total,160)
+  assert.equal(read(capture).current.category?.value,.125)
+  assert.equal(read(capture).current.team?.value,.2)
+  assert.equal(read(capture,'rushing_receiving_yards').current.team?.value,.4)
+  const conflict=structuredClone(capture);conflict.snapshot.markets[3].players[1]={...conflict.snapshot.markets[3].players[1],picks:81}
+  assert.equal(read(conflict).current.category,null)
+  assert.equal(read(conflict,'rushing_receiving_yards').current.team,null)
+  const duplicate=structuredClone(capture);duplicate.snapshot.markets[3].rawKey=duplicate.snapshot.markets[2].rawKey
+  assert.equal(read(duplicate).current.category,null)
+})

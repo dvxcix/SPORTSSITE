@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
       return response
     }
     const path=request.nextUrl.pathname
-    if (path.startsWith('/api/') || /^\/the-paint\/(?!.*page).+/.test(path) || path==='/the-sideline/market') {
+    if (path.startsWith('/api/') || /^\/the-paint\/(?!.*page).+/.test(path) || path==='/the-sideline/market' || path==='/the-sideline/public-shares') {
       return (await import('../review/http')).reviewHttp(request)
     }
     return NextResponse.next()

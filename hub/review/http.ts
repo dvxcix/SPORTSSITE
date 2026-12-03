@@ -1,4 +1,6 @@
 import { reviewMarkets } from './markets'
+import { reviewPublicShares } from './public-shares'
+import { nflPublicSharePlayer } from '../src/lib/nflBoardPublicShares'
 import {NextRequest,NextResponse} from 'next/server'
 import {authUser,reviewProfile,table,REVIEW_DATE,type ReviewRole} from './database'
 import {makeBoard,games,getPaintScouting,getPaintProfile,observedAt} from './nba'
@@ -21,6 +23,14 @@ export async function reviewHttp(request:NextRequest){
  if(path==='/api/markets')return reviewMarkets(request)
  const role=(request.cookies.get('ss_ui_review_role')?.value??'member') as ReviewRole
  const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-SlipSurge-Review':'local-fixtures-only'}})
+ if(path==='/the-paint/public-shares'){
+  const board=makeBoard(games.find(game=>String(game.id)===q.get('game'))??games[0]),markets=(q.get('markets')??'points').split(',')
+  return json({gameId:String(board.game.id),mode:q.get('mode')??'pregame',series:reviewPublicShares(String(board.game.id),board.players.map(player=>({key:String(player.id),team:String(player.team.id)})),markets,observedAt)})
+ }
+ if(path==='/the-sideline/public-shares'){
+  const game=nflGames.find(game=>game.id===q.get('game'))??nflGames[0],board=makeNflOdds(game),markets=(q.get('markets')??'anytime_td').split(',')
+  return json({gameId:game.id,mode:'pregame',series:reviewPublicShares(game.id,board.players.map(player=>({key:nflPublicSharePlayer(player.name,player.team),team:player.team})),markets,q.get('at')??observedAt)})
+ }
  const creatorResponse=await creatorJourneyHttp(request,role);if(creatorResponse)return creatorResponse
  if(path==='/api/review/community'&&request.method==='POST'){
   const input=await request.json(),user=authUser(role)
