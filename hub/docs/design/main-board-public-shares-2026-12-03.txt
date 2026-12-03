@@ -1,0 +1,42 @@
+Main NBA/NFL board public-share research — December 3, 2026
+
+Intent: a member scans a game, compares player opportunity and public attention,
+then opens a player or saves a quote. Shares belong beside the existing research
+lines, with a focused Public Share tab, not on another detached page.
+Domain: game day, opening/current observations, public picks, teammate pool,
+market categories, sportsbook prices, player identity, research columns.
+Color world: existing lime accent, gain green, loss red, neutral slate ink,
+team primary/secondary artwork and light/dark board surfaces. No new palette.
+Signature: original player/team/book imagery plus paired Open→Latest shares and
+the same percentage-point movement marks as existing odds research.
+Defaults avoided: duplicate page→existing tabs; unlabeled percentage→separate
+Team/Category labels; large explanatory cards→compact research cells with
+tap/focus source details. No score/model or internal-operation descriptions.
+
+Hierarchy: player and actual quote remain first; current share is prominent,
+opening smaller, movement adjacent. Source clock is secondary, details on demand.
+Palette/depth/surfaces: semantic board tokens, existing cell borders and quiet
+surface shifts; no new gradients/shadows or containers around every statistic.
+Typography/spacing: existing board face, tabular figures,12px cell content,
+10–11px source details,4px rhythm, compact desktop cells and two-column phone
+share groups. Existing44px control targets and contained table scroll retained.
+
+NFL: Public Share group/tab and selectable market; FTD/ATD team/category research
+columns on Game Day and TDs, full/custom column availability with persistent
+preferences and multi-sort. Public percentages use original full-team data,
+independent of sportsbook/quote/status/search/position filters.
+NBA: Public Share research subtab; selected market's Team/Category columns and
+phone groups on the main player board. Preserve real quote/selection actions,
+availability groups and player drawers. Add current-share/movement sort choices.
+
+Data: reuse existing opening/latest public-share adapters and bounded source
+history readers. Read one game through authenticated/scope-limited routes,
+shared source caches and one client refresh per board, not per cell. Loading or
+missing evidence stays unavailable, never0. Default pregame freezes at earliest
+start; NBA Live only uses live public frames. NFL replay respects selected at.
+No migrations, collector replays, secrets, or changes to odds/score formulas.
+
+Verification: source/cutoff/denominator/race/visibility tests; both boards, all
+new controls, sorting/custom columns, player actions and unavailable/current-only
+states. Browser desktop/phone/intermediate Light/Dark. Audit antislop afterward
+per the owner's session choice. Keep checklist and release/handoff evidence.

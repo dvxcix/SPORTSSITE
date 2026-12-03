@@ -51,10 +51,16 @@ import { SidelineFinalLine } from './SidelineFinalLine'
 import { useSidelineFinals } from './useSidelineFinals'
 import { MATCHUP_METRICS, TRACKING_METRICS, playerMetricValue } from './playerMetrics'
 import { NflGameSummary } from './NflGameSummary'
+import { PublicShareCell } from '@/components/research/PublicShareCell'
+import { useBoardPublicShares } from '@/components/research/useBoardPublicShares'
+import { publicShareChange,type PublicShareKind } from '@/lib/publicPickShares'
+import { nflPublicSharePlayer } from '@/lib/nflBoardPublicShares'
+import type { MainBoardPublicShares } from '@/lib/mainBoardPublicShares'
+import shareStyles from '@/components/research/PublicShareCell.module.css'
 
 const NflSlateEdgeOverlay = dynamic(() => import('./NflSlateEdgeOverlay').then(module => module.NflSlateEdgeOverlay), { ssr: false })
 
-type BoardView = 'core' | 'touchdowns' | 'props' | 'odds-board' | 'usage' | 'tracking' | 'team' | 'all' | 'custom'
+type BoardView = 'core' | 'touchdowns' | 'props' | 'odds-board' | 'public-share' | 'usage' | 'tracking' | 'team' | 'all' | 'custom'
 type RoleFilter = 'all' | 'passing' | 'receiving' | 'rushing' | 'kicking' | 'defense'
 type ColumnGroup = Exclude<BoardView, 'all' | 'custom' | 'odds-board'>
 type SortEntry = { id: string; direction: 'asc' | 'desc' }
@@ -103,6 +109,8 @@ type ColumnDefinition = {
   sticky?: boolean
   vendor?: string
   propType?: string
+  publicShareKind?: PublicShareKind
+  available?: (row: PlayerRow) => boolean
   brand?: boolean
   aggregate?: boolean
   heat?: 'high' | 'low' | 'none'
@@ -122,6 +130,7 @@ const WINDOW_OPTIONS: { id: SidelineWindow; label: string }[] = [
 const VIEW_OPTIONS: { id: BoardView; label: string }[] = [
   { id: 'core', label: 'Game Day' },
   { id: 'touchdowns', label: 'TDs' },
+  { id: 'public-share', label: 'Public Share' },
   { id: 'props', label: 'Props' },
   { id: 'odds-board', label: 'Odds Board' },
   { id: 'usage', label: 'Usage' },
@@ -251,9 +260,11 @@ const FIXED_PICK_MARKETS: PublicPickSpec[] = FEATURED_MARKETS.filter(market => G
   width: Math.max(96, market.width),
 }))
 const GAME_DAY_FOUNDATIONS = new Set(['player', 'index', 'mm'])
-const COMPACT_GAME_DAY = new Set(['player', 'index', 'mm', 'picks:first_td', 'fanduel:primary:first_td', 'ftdPct', 'picks:anytime_td', 'fanduel:primary:anytime_td', 'atdPct', 'ftdAtdRatio', 'atdTeamMlRatio', 'roleMarket', 'atdRoleRatio', 'roleOpps', 'roleShare', 'roleYards', 'touchdowns', 'redZoneLooks', 'breakaway'])
+const GAME_DAY_SHARE_COLUMNS = new Set(['share:first_td:team','share:first_td:category','share:anytime_td:team','share:anytime_td:category'])
+const COMPACT_GAME_DAY = new Set(['player', 'index', 'mm', 'picks:first_td', 'fanduel:primary:first_td', 'ftdPct', 'picks:anytime_td', 'fanduel:primary:anytime_td', 'atdPct', 'ftdAtdRatio', 'atdTeamMlRatio', 'roleMarket', 'atdRoleRatio', 'roleOpps', 'roleShare', 'roleYards', 'touchdowns', 'redZoneLooks', 'breakaway',...GAME_DAY_SHARE_COLUMNS])
 const GAME_DAY_ALWAYS_VISIBLE = new Set([
   ...GAME_DAY_FOUNDATIONS,
+  ...GAME_DAY_SHARE_COLUMNS,
   'ftdPct',
   'atdPct',
   'ftdAtdRatio',
@@ -636,7 +647,7 @@ function mergePlayerIdentity(player: SidelinePlayer, market: NflOddsPlayer | nul
   }
 }
 
-function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedKeys, onToggleSaved }: { markets: MarketSpec[]; pickMarkets: PublicPickSpec[]; books: BookSpec[]; board: SidelineOddsBoard; game: SidelineGame; savedKeys: Set<string>; onToggleSaved: (player: PlayerRow, marketKey: string, vendor: string) => void }) {
+function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedKeys, onToggleSaved,publicShares,shareLoading }: { markets: MarketSpec[]; pickMarkets: PublicPickSpec[]; books: BookSpec[]; board: SidelineOddsBoard; game: SidelineGame; savedKeys: Set<string>; onToggleSaved: (player: PlayerRow, marketKey: string, vendor: string) => void; publicShares:MainBoardPublicShares;shareLoading:boolean }) {
   return useMemo<ColumnDefinition[]>(() => {
     const metric = (id: string, label: string, title: string, group: ColumnGroup, width: number, get: (row: PlayerRow) => number | null, suffix = '', decimals = 0): ColumnDefinition => ({
       id,
@@ -872,6 +883,17 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
       teamMetric('oppExplosiveAllowed', 'OPP EXP%', 'Opponent defensive explosive-play rate allowed', row => row.opponentProfile?.defenseExplosiveAllowed ?? null),
     ]
     for (const market of pickMarkets) {
+      for (const kind of ['team','category'] as const) {
+        const series=(row:PlayerRow)=>publicShares[market.propType]?.[nflPublicSharePlayer(row.name,row.team)]
+        columns.push({
+          id:`share:${market.propType}:${kind}`,label:`${market.label} ${kind==='team'?'team':'category'} share`,
+          title:`${market.label} public ${kind} share, first recorded to latest; sort by percentage-point change`,
+          group:'public-share',width:164,propType:market.propType,publicShareKind:kind,
+          available:row=>series(row)?.current[kind]!=null,
+          value:row=>publicShareChange(series(row),kind),
+          render:row=><PublicShareCell series={series(row)} kind={kind} loading={shareLoading} label={`${market.label} ${kind==='team'?'team':'category'} share`}/>,
+        })
+      }
       columns.push({
         id: `picks:${market.propType}`,
         label: `${market.label} PICKS`,
@@ -943,6 +965,8 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
       ['lane', 3],
       ['ftdPct', 80],
       ['atdPct', 180],
+      ['share:first_td:team',81],['share:first_td:category',82],
+      ['share:anytime_td:team',181],['share:anytime_td:category',182],
       ['ftdAtdRatio', 190],
       ['atdTeamMlRatio', 195],
       ['atdRecRatio', 196],
@@ -970,11 +994,13 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
         if (column.id === 'bestFtd' || column.id === 'bestAtd') return section + 10
         if (column.aggregate) return section + 11
         if (column.vendor) return section + 20 + (bookRank.get(column.vendor) ?? 20)
+        if (column.publicShareKind) return section + (column.publicShareKind==='team'?80:81)
       }
       const groupRank: Record<ColumnGroup, number> = {
         core: 900,
         touchdowns: 1000,
         props: 2000,
+        'public-share':2500,
         usage: 3000,
         tracking: 4000,
         team: 5000,
@@ -982,7 +1008,7 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
       return groupRank[column.group] + columns.indexOf(column)
     }
     return [...columns].sort((a, b) => rank(a) - rank(b))
-  }, [board, books, game.home.abbr, markets, onToggleSaved, pickMarkets, savedKeys])
+  }, [board, books, game.home.abbr, markets, onToggleSaved, pickMarkets, savedKeys,publicShares,shareLoading])
 }
 
 function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedCount, collapsed, onToggle, onSelectWindow, onSelectPlayer }: { team: SidelineTeam; opponent: SidelineTeam; rows: PlayerRow[]; board: SidelineOddsBoard; selectedWindow: SidelineWindow; side: 'away' | 'home'; savedCount: number; collapsed: boolean; onToggle: () => void; onSelectWindow: (window: SidelineWindow) => void; onSelectPlayer: (player: PlayerRow) => void }) {
@@ -1357,6 +1383,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const [view, setView] = useState<BoardView>(initialPreview ? 'props' : VIEW_OPTIONS.find(option=>option.id===initialView)?.id ?? 'core')
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all')
   const [activeProp, setActiveProp] = useState('receiving_yards')
+  const [shareProp,setShareProp]=useState('anytime_td')
   const [activeBook, setActiveBook] = useState(()=>initialResearchBook(initialBook,initialPreferences,'fanduel'))
   const [expanded, setExpanded] = useState<PlayerRow | null>(null)
   const [compareIds, setCompareIds] = useState<string[]>([])
@@ -1392,6 +1419,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const sourceBoards = useMemo(() => (currentBoard === board ? [board] : [currentBoard, board]), [currentBoard, board])
   const availableMarkets = useMemo(() => marketCatalog(sourceBoards), [sourceBoards])
   const availablePickMarkets = useMemo(() => publicPickCatalog(sourceBoards), [sourceBoards])
+  const publicShares=useBoardPublicShares({sport:'nfl',gameId:selectedId,markets:view==='all'||view==='custom'?availablePickMarkets.map(market=>market.propType):['first_td','anytime_td',shareProp],at:marketStory.selectedCapture,enabled:view!=='odds-board'&&view!=='props',revision:board.picksCapturedAt})
   const availableBooks = useMemo(() => sportsbookCatalog(sourceBoards), [sourceBoards])
   const bookFilter = useResearchBooks(availableBooks.map(book=>book.id),initialBook ? [] : initialPreferences.books)
   const savedItems = useMemo(() => watchlistItems.filter(item => item.status === 'pending' && item.sport.toLowerCase() === 'nfl' && item.game_pk === selected.id), [selected.id, watchlistItems])
@@ -1430,6 +1458,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
     game: selected,
     savedKeys,
     onToggleSaved: toggleSavedMarket,
+    publicShares:publicShares.series,shareLoading:publicShares.loading,
   })
   const columnSignature = columns.map(column => column.id).join('|')
   const defaultOrder = useMemo(() => columnSignature.split('|'), [columnSignature])
@@ -1611,7 +1640,9 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
     if (view === 'custom') return ordered.filter(column => visibleIds.has(column.id))
     const positions = ROLE_OPTIONS.find(option => option.id === roleFilter)?.positions ?? []
     const activeRows = rows.filter(row => !erased.has(row.id) && (!positions.length || positions.includes(row.position)))
-    const hasValue = (column: ColumnDefinition) => GAME_DAY_FOUNDATIONS.has(column.id) || activeRows.some(row => column.value(row) != null)
+    const hasValue = (column: ColumnDefinition) => GAME_DAY_FOUNDATIONS.has(column.id) || GAME_DAY_SHARE_COLUMNS.has(column.id) || activeRows.some(row => column.available?.(row) || column.value(row) != null)
+    if(view==='public-share')return ordered.filter(column=>column.id==='player'||column.propType===shareProp&&(column.publicShareKind||column.aggregate||column.id.startsWith('picks:')))
+    if(view==='touchdowns')return ordered.filter(column=>GAME_DAY_FOUNDATIONS.has(column.id)||(column.group==='touchdowns'||column.publicShareKind&&['first_td','anytime_td'].includes(column.propType??''))&&hasValue(column))
     if (view === 'all') return ordered.filter(hasValue)
     if (view === 'core') {
       if (roleFilter === 'kicking' || roleFilter === 'defense') return ordered.filter(hasValue)
@@ -1624,7 +1655,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         }))
     }
     return ordered.filter(column => GAME_DAY_FOUNDATIONS.has(column.id) || (column.group === view && hasValue(column)))
-  }, [columnOrder, columns, erased, roleFilter, rows, view, visibleIds, bookFilter.books])
+  }, [columnOrder, columns, erased, roleFilter, rows, view, visibleIds, bookFilter.books,shareProp])
 
   const scoreContextLabel = useMemo(() => {
     const labels = Array.from(new Set(rows.map(row => row.contextLabel).filter(Boolean)))
@@ -1897,6 +1928,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
 
       {!['core','props','odds-board'].includes(view) && <ResearchBookFilter available={availableBooks.map(book=>book.id)} selected={bookFilter.books} onChange={bookFilter.setBooks}/>}
       {view !== 'odds-board' && <ResearchSectionNav className={styles.boardSections} label="NFL board column groups" value={view} onChange={setView} items={VIEW_OPTIONS.filter(option=>option.id!=='odds-board').map(option=>({value:option.id,label:option.label}))}/>}
+      {view==='public-share'&&<div className={shareStyles.controls}><label>Public market<select aria-label="NFL public share market" value={shareProp} onChange={event=>setShareProp(event.target.value)}>{availablePickMarkets.map(market=><option key={market.propType} value={market.propType}>{market.label}</option>)}</select></label><p>First recorded → latest public activity. Click a share for its observations.</p></div>}
+      {publicShares.error&&view!=='odds-board'&&view!=='props'&&<p className={shareStyles.note} role="status">Public shares could not update. Displayed observations retain their recorded times.</p>}
       {view !== 'odds-board' && <nav className={styles.roleTabs} aria-label="NFL position lanes">
         {ROLE_OPTIONS.map(option => (
           <button key={option.id} type="button" aria-pressed={roleFilter===option.id} className={roleFilter === option.id ? styles.roleActive : ''} onClick={() => setRoleFilter(option.id)}>
