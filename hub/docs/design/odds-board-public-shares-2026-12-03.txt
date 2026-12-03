@@ -1,0 +1,15 @@
+Opening/latest public share on existing NBA/NFL Odds Boards
+
+Owner requested and confirmed both measures, separately labelled:
+- Team share: player's recorded public picks / all recorded teammate picks in the same game and market. Include source players without quotes; book/rung/search/availability filters never change the denominator.
+- Category share: selected category's public picks / that player's recorded public picks across captured categories. These are public-pick shares, not probability, handle or exact-rung/side ticket percentages. This extends the analysis thread's core-market category comparison across available recorded categories; label the scope explicitly.
+
+Use actual first/latest/previous public captures with original source clocks and game identity. First public capture is independent of sportsbook opening. Missing baseline/current/denominator is unavailable, never0. Preserve per-game earliest-start freeze; explicit NBA Live uses only Live captures. Incomparable category coverage does not create a misleading gain/loss.
+
+Place two compact labelled rows inside existing odds quote cards. Keep existing movement colors/icons, real odds priority and light/dark semantic palette. Timestamp/details on demand; no new page, refresh action or formula exposure. Energy2/rhythm1/motion1, same native reference as the preceding release.
+
+Independent AND filters: odds movement, team-share direction and category-share direction. Sort options include largest gains/losses for both shares. Add ordered secondary sort so movement and share ordering can be combined; never let a new control silently clear another. Keep selected opening/earlier odds comparison and actual posted sort-line identity.
+
+Read through existing shared server caches, bounded queries/concurrency and response-size guards. No provider jobs, migrations or secrets required. NFL future games currently have no raw public history (verified KC/LA upcoming); display unavailable until an actual capture exists. Verify historical NFL public frames and current NBA frames, plus unavailable/current-only cases.
+
+Verification: pure source/phase/denominator/duplicate/coverage tests, shared AND-filter/multi-sort tests, component/card interaction tests; current quote/freeze/stream/source suites. Browser actual Odds Boards on desktop/phone Light/Dark, stable state/live updates, source timestamps, filters/sorts compose and no unsupported rungs. Update checklist/audit/receipt, GitHub main and production.

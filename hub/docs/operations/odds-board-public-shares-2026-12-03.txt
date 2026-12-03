@@ -1,0 +1,15 @@
+Public team/category share on NBA/NFL Odds Boards, 3 December2026
+
+Preflight: main131d4c9587802f6f2f3f61de25799f0b7c741deb / dpl_96jmAMHhBfpgUUMtBHuABSozbMPJ READY; correct hub project/team. Clean task branch codex/odds-board-public-shares-20261203, required NFL ancestor retained, unrelated original local work preserved.
+
+Owner confirmed both separate shares. Team denominator uses all recorded teammate picks in the same game/market, including unpriced players. Category denominator uses the player's recorded categories; unlike the earlier analysis's core-four experiment, this display covers available recorded categories and labels that scope. Public Open means the first actual public snapshot, independently of sportsbook opening. Earlier uses the actual prior public frame. Missing/ambiguous counts, zero denominators, missing baselines and changed category coverage never become invented movement.
+
+Existing NBA/NFL Odds Board cards, book/market/line/game/team/search selections and real quote identities retained. Added two labelled public rows, source clock, matching red/green arrows, independent AND direction filters and secondary sort. Prices and their movement remain primary. No new page, refresh action or internal score/formula changes.
+
+Source-only bounded reads: NBA latest2/first1 complete composite captures within the existing shared slate fill; NFL shared per-game latest2/first1 history reads with30s cache. Each read has1.5s abort. Existing NBA price-cache version retained because optional share fields are backward compatible; no forced cold full-slate rebuild on release. Optional failures/budget overflow preserve prices. Cutoffs retain earliest start and explicit NBA Live separation. Rechecked original NFL raw category keys/labels to separate personal/passing TDs, periods and thrown/defensive interceptions.
+
+Read-only live source checks: MEM/DET game21718234 has4 complete NBA frames, first Dec2 00:07:27.751Z and latest23:07:06.081Z at inspection. NFL KC/LA upcoming2026_13_KC_LA has0 raw public frames; do not substitute another game's counts. Historical CAR/TB public frames available for verification. No database migrations/mutations, source jobs, provider captures or secrets changed.
+
+Local IAB: actual board components, explicitly synthetic QA data. Both boards compose Lengthened+Team loss+Category gain and preserve controls on shared update (+120→+140; team10%→8%). Measured320/390/768/1024/1440px Light/Dark; no overflow/outside controls or visible select/input targets below44px. Console errors empty.109 focused and135 production source tests pass; TypeScript/lint checks recorded locally.
+
+Release/live source verification: pending. See antislop audit004 and the shared design brief.

@@ -3,10 +3,11 @@ import { nbaPrice } from './nbaPaint'
 import { impliedProbability } from './nbaMarketMetrics'
 import { nbaValidOdds, type NbaQuoteOpeningRow } from './nbaOddsHistory'
 import type { OddsContract } from './oddsContractFormat'
+import type { PublicShareSeries } from './publicPickShares'
 
 export type NbaBoardObservation = { odds:number; at:string }
 export type NbaBoardCell = { gameId:number; playerId:number; vendor:string; market:string; line:number; current:NbaBoardObservation; opening:NbaBoardObservation|null; previous:NbaBoardObservation|null }
-export type NbaBoardPlayer = Pick<PaintRoster,'id'|'first_name'|'last_name'|'position'|'team'> & { gameId:number; headshot?:string|null; publicPicks?:number|null; injuryStatus?:string|null }
+export type NbaBoardPlayer = Pick<PaintRoster,'id'|'first_name'|'last_name'|'position'|'team'> & { gameId:number; headshot?:string|null; publicPicks?:number|null; publicShares?:PublicShareSeries|null; injuryStatus?:string|null }
 export type NbaFullOddsBoard = { date:string; games:PaintGame[]; players:NbaBoardPlayer[]; cells:NbaBoardCell[]; failed:number[]; unavailable:number[]; firstUnavailable?:number[]; captureWarning?:number[]; complete:boolean; stale?:boolean; books?:string[]; selectedBook?:string; phaseCheckedAt?:number; contract?:OddsContract['contract']; side?:OddsContract['side'] }
 /** Preserve sub-millisecond quote order; Date.parse alone truncates it. */
 export function nbaTimestampNanoseconds(value:string):bigint|null {
@@ -50,7 +51,7 @@ export function nbaPackFullBoard(board:NbaFullOddsBoard):NbaPackedBoard {
 export function nbaPackFullBoardWithinLimit(board:NbaFullOddsBoard,maxBytes=1_048_576):NbaPackedBoard {
   const packed=nbaPackFullBoard(board)
   if(new TextEncoder().encode(JSON.stringify(packed)).byteLength<=maxBytes)return packed
-  const players=board.players.map(player=>({...player,publicPicks:undefined}))
+  const players=board.players.map(player=>({...player,publicPicks:undefined,publicShares:undefined}))
   return nbaPackFullBoard({...board,players})
 }
 /** Return one book without duplicating the cached slate or unrelated times. */

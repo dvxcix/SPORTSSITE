@@ -23,6 +23,9 @@ import { nflBoardIdentities,nflBoardIdentityKey,nflBoardImage,type NflBoardIdent
 import { readNflBoardFinals } from '@/lib/nflOddsBoardResultsServer'
 import { publicWorkspaceGames } from '@/lib/publicWorkspaceScope'
 import { oddsContract, oddsFormat } from '@/lib/oddsContractFormat'
+import { getNflBoardPublicShares } from '@/lib/nflBoardPublicSharesData'
+import { nflPublicSharePlayer } from '@/lib/nflBoardPublicShares'
+import { publicSharePlayerKey, type PublicShareSeries } from '@/lib/publicPickShares'
   
 export const dynamic='force-dynamic'
 export const maxDuration=120
@@ -333,6 +336,19 @@ export async function GET(request:NextRequest){
     const books=[...new Set([...eligibleQuotes.filter(q=>q[5]===market).map(q=>q[6]),...(process.env.BESTBOOK_API_KEY?SPORTSBOOKS.map(book=>book.key):[])])].sort()
     const book=requestedBook
     const quotes=eligibleQuotes.filter(q=>q[5]===market&&q[6]===book)
+    const publicShares:Record<string,PublicShareSeries>={}
+    const publicGames=games.filter(game=>quotes.some(q=>q[0]===game.id))
+    for(let offset=0;offset<publicGames.length;offset+=4)await Promise.all(publicGames.slice(offset,offset+4).map(async game=>{
+      const cutoff=clocks.find(clock=>clock.id===game.id)?.cutoff
+      if(!cutoff)return
+      try{
+        const shares=await getNflBoardPublicShares(game,market,cutoff)
+        for(const q of quotes.filter(q=>q[0]===game.id)){
+          const series=shares.get(nflPublicSharePlayer(q[2],q[3]))
+          if(series)publicShares[publicSharePlayerKey(q[0],q[1],q[3])]=series
+        }
+      }catch{/* Optional public history never blocks real prices. */}
+    }))
     const quoteKeys=new Set(quotes.map(q=>nflBoardPickKey(q[0],q[1],q[3],q[5],q[6],q[7])))
     const picks=selection.contract==='milestone'?unpackNflBoardPicks(pool.quotes,pool.pickCounts).filter(row=>quoteKeys.has(nflBoardPickKey(row[0],row[1],row[2],row[3],row[4],row[5]))):[]
     // An unavailable future game may acquire its first verified baseline;
@@ -350,7 +366,8 @@ export async function GET(request:NextRequest){
     const future=starts.filter(item=>item.time>Date.now()).map(item=>item.time)
     const finished=new Set<string>(results.finalGames)
     const resultsPending=starts.some(item=>item.time<=Date.now()&&!finished.has(item.id)&&quotes.some(q=>q[0]===item.id))
-    const response=fitNflResponsePicks({date,...selection,games:pool.games.map(game=>coveredGames.has(game.id)?{...game,status:'ready' as const}:game),markets,books,market,book,quotes,picks,identities,teams,...results,resultsPending,unavailablePlayers,availabilityUnavailable,availabilityObservedAt,phaseToken:nflOddsBoardHash(phase),phaseObservedAt,nextStart:future.length?new Date(Math.min(...future)).toISOString():null})
+    let response=fitNflResponsePicks({date,...selection,games:pool.games.map(game=>coveredGames.has(game.id)?{...game,status:'ready' as const}:game),markets,books,market,book,quotes,picks,identities,teams,publicShares,...results,resultsPending,unavailablePlayers,availabilityUnavailable,availabilityObservedAt,phaseToken:nflOddsBoardHash(phase),phaseObservedAt,nextStart:future.length?new Date(Math.min(...future)).toISOString():null})
+    if(Buffer.byteLength(JSON.stringify(response))>1024*1024)response={...response,publicShares:{}}
     if(Buffer.byteLength(JSON.stringify(response))>1024*1024)throw new Error('Odds board selection exceeds limit')
     return NextResponse.json(response,{headers:{'Cache-Control':'private, no-store'}})
   }catch{return NextResponse.json({error:'Odds board unavailable'},{status:503,headers:{'Cache-Control':'private, no-store'}})}

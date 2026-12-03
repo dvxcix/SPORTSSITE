@@ -352,3 +352,7 @@ Actual First Basket and final NFL drawer:320/390/768/1024/1440px, Light/Dark; no
 2026-12-03 Native-reference navigation and drawers
 [Live] NBA/NFL complete searchable tools picker, native-style visible drawer rails, shared team-tinted player identity, readable sportsbook and sidebar category affordances.
 Actual SwiftUI app/build29 source used.89 focused and135 source checks, TypeScript/lint pass. PR139 plus rookie sizing correction e9b4c2c0 / dpl_Hv19mnzGHCvgNGVQtfzv5cA71Cd2 READY. Actual NBA/NFL drawers: all six/three sections at320/390/768/1024/1440px Light/Dark,90 states, document overflow0. Tool search/empty/focus return checked. Antislop audit003; full evidence: docs/operations/native-research-interface-2026-12-03.txt.
+
+2026-12-03 Public share movement on existing Odds Boards
+[Local verified; release pending] Separately labelled Open/Earlier→Latest team/category shares with original clocks. Independent AND movement/share filters and secondary sort; no denominator changes from book/rung/display filters. Full source and freeze safeguards, honest unavailable states and NFL category separation.
+109 focused/135 source checks; local actual board components at320/390/768/1024/1440px Light/Dark. Live evidence pending in docs/operations/odds-board-public-shares-2026-12-03.txt; antislop audit004.
