@@ -534,7 +534,7 @@ test('external notification and media fallbacks remain resilient', async () => {
   assert.ok(!watchlistImage.includes("favicon: '/sportsbook-logos/betrivers.ico'"))
   assert.ok(webPushPatch.includes('new URL(subscription.endpoint)'))
   assert.ok(webPushPatch.includes('urlParts.pathname + urlParts.search'))
-  assert.equal(packageJson.scripts?.postinstall, 'patch-package')
+  assert.match(packageJson.scripts?.postinstall, /^patch-package(?: &&|$)/)
   assert.equal(packageJson.scripts?.['audit:production'], 'node scripts/audit-production.mjs')
   assert.ok(imageSizePatch.includes('Invalid ICNS entry length'))
   assert.ok(imageSizePatch.includes('Invalid JXL box size'))

@@ -53,5 +53,6 @@ next-env.d.ts
 /review/optimized-server.log
 /review/framework-runtime/
 /docs/design/evidence/
+/public/ocr/
 /.next-ui-build-check/
 /.next-private-ui-review/

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Plus, ScanLine, Search, X } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
 import { BookLogo, bookName } from '@/components/BookLogo'
 import { SafeImage } from '@/components/ui/SafeImage'
@@ -12,54 +13,12 @@ import { PROP_META } from '@/lib/watchlist'
 import { sportLogoUrl } from '@/lib/sportLogos'
 import { sportTeamLogoUrl } from '@/lib/sportTeamArtwork'
 import styles from './PickComposer.module.css'
+import { composeListedPick,pickRecordKey,pickMilestoneNeighbors,pickMarketLabel as labelFor,type PickSport as Sport,type PickOffer as Offer,type PickMarket as Market,type PickPlayer as Player,type PickGame as Game,type ComposedPick } from '@/lib/pickComposerTypes'
+export type { ComposedPick } from '@/lib/pickComposerTypes'
+const PickScreenshotImport=dynamic(()=>import('./PickScreenshotImport').then(module=>module.PickScreenshotImport),{ssr:false})
 
-type Sport = 'MLB' | 'NFL' | 'NBA'
-type Offer = { vendor: string; side: 'milestone' | 'over' | 'under'; odds: number }
-type Market = { key: string; prop_type: string; label: string; line: number | null; offers: Offer[] }
-type Player = {
-  player_id: string | null
-  mlb_id: number | null
-  name: string
-  team: string
-  position: string
-  headshot_url: string | null
-  team_logo_url?: string | null
-  markets: Market[]
-}
-type Game = {
-  gameKey: string
-  gamePk: string
-  gameDate: string
-  gameTime?: string | null
-  homeAbbr: string
-  awayAbbr: string
-  homeTeam: string
-  awayTeam: string
-  homeLogo?: string | null
-  awayLogo?: string | null
-  status: string
-  players: Player[]
-}
 type RawMlbPlayer = { mlb_id?: number; name: string; team: string; position: string; props?: Record<string, Record<string, unknown>> }
 type RawMlbGame = Omit<Game, 'gamePk' | 'gameDate' | 'players'> & { gamePk: string | number; homeLineup?: RawMlbPlayer[]; awayLineup?: RawMlbPlayer[] }
-
-export type ComposedPick = {
-  sport: Sport
-  player_id: string | null
-  mlb_id: number | null
-  player_name: string
-  team: string | null
-  headshot_url: string | null
-  game_pk: string | null
-  game_date: string | null
-  prop_key: string
-  prop_label: string
-  line: string
-  numeric_line: number | null
-  market_side: 'milestone' | 'over' | 'under'
-  book: string | null
-  odds: number | null
-}
 
 function TeamLogo({ src, abbr }: { src?: string | null; abbr: string }) {
   return src ? <Image src={src} alt="" width={24} height={24} unoptimized className={styles.teamLogo} /> : <span className={styles.teamFallback}>{abbr}</span>
@@ -101,25 +60,24 @@ function selectionKey(market: Market) {
   return `${market.key}::${market.line ?? ''}`
 }
 
-function labelFor(market: Market, side: Offer['side']) {
-  if (market.prop_type === 'double_double' || market.prop_type === 'triple_double') return `${side === 'under' ? 'No' : 'Yes'} ${market.label}`
-  if (market.key.endsWith(':milestone') && market.line != null) return `${market.line}+ ${market.label}`
-  if (side === 'milestone' || market.line == null) return market.label
-  return `${side === 'over' ? 'Over' : 'Under'} ${market.line} ${market.label}`
-}
-
-export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSport = 'NFL', initialGameId, mlbAccess = false }: {
+export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose, initialSport = 'NFL', initialGameId, initialPick, mlbAccess = false, allowImport = true, hideLegs = false, requiredBook, lockSport = false }: {
   initialSport?: Sport
   initialGameId?: string
+  initialPick?: ComposedPick
   mlbAccess?: boolean
+  allowImport?: boolean
+  hideLegs?: boolean
+  requiredBook?: string
+  lockSport?: boolean
   legs: ComposedPick[]
   onAddLeg: (pick: ComposedPick) => void
   onRemoveLeg: (index: number) => void
+  onUpdateLeg?: (index:number,pick:ComposedPick)=>void
   onClose: () => void
 }) {
   const easternToday = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
-  const lockedSport = legs[0]?.sport ?? null
-  const lockedBook = legs[0]?.book ?? null
+  const lockedSport = legs[0]?.sport ?? (lockSport?initialSport:null)
+  const lockedBook = legs[0]?.book ?? requiredBook ?? null
   const [selectedSport, setSelectedSport] = useState<Sport>(initialSport)
   const sport = !mlbAccess && (lockedSport ?? selectedSport) === 'MLB' ? 'NFL' : (lockedSport ?? selectedSport)
   const [gameDate, setGameDate] = useState(easternToday)
@@ -134,6 +92,9 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
   const [side, setSide] = useState<Offer['side']>('milestone')
   const [book, setBook] = useState('')
   const playerRef = useRef<HTMLDivElement>(null)
+  const [importOpen,setImportOpen]=useState(false)
+  const initialPickRef=useRef(initialPick)
+  const initialApplied=useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -148,7 +109,16 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
         const date = payload.date ?? easternToday
         setGameDate(date)
         if (initialGameId && sport === initialSport) setGameKey(initialGameId)
-        setGames(sport === 'MLB' ? normalizeMlbGames((payload.games ?? []) as RawMlbGame[], date) : (payload.games ?? []))
+        const nextGames:Game[]=sport === 'MLB' ? normalizeMlbGames((payload.games ?? []) as RawMlbGame[], date) : (payload.games ?? [])
+        setGames(nextGames)
+        const initial=initialPickRef.current
+        if(initial&&!initialApplied.current){
+          const game=nextGames.find(game=>game.gamePk===initial.game_pk),player=game?.players.find(player=>initial.player_id?player.player_id===initial.player_id:player.mlb_id===initial.mlb_id)
+          if(game&&player){setGameKey(game.gameKey);setPlayerId(player.player_id??`mlb:${player.mlb_id}`)
+            const market=player.markets.find(market=>market.prop_type===initial.prop_key&&market.line===initial.numeric_line&&market.offers.some(offer=>offer.side===initial.market_side&&offer.vendor===initial.book))
+            if(market){initialApplied.current=true;setMarketId(selectionKey(market));setSide(initial.market_side);setBook(initial.book??'')}
+          }
+        }
       })
       .catch(caught => { if (!cancelled) setError(caught instanceof Error ? caught.message : 'Games are unavailable.') })
       .finally(() => { if (!cancelled) setLoading(false) })
@@ -172,7 +142,7 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
     if(!playerId||!gameKey||sport==='MLB')return
     const controller=new AbortController()
     const endpoint=sport==='NBA'?'/api/composer/nba-games':'/api/composer/nfl-games'
-    void fetch(endpoint+'?'+new URLSearchParams({date:gameDate,game:gameKey,player:playerId}),{signal:controller.signal,cache:'no-store'}).then(async response=>{if(!response.ok)return;const payload=await response.json();const selected=payload.games?.find((game:Game)=>game.gameKey===gameKey)?.players?.find((player:Player)=>player.player_id===playerId);if(!controller.signal.aborted&&selected)setPlayerMarkets({game:gameKey,player:playerId,markets:selected.markets})}).catch(()=>null)
+    void fetch(endpoint+'?'+new URLSearchParams({date:gameDate,game:gameKey,player:playerId}),{signal:controller.signal,cache:'no-store'}).then(async response=>{if(!response.ok)return;const payload=await response.json();const selected=payload.games?.find((game:Game)=>game.gameKey===gameKey)?.players?.find((player:Player)=>player.player_id===playerId);if(!controller.signal.aborted&&selected){setPlayerMarkets({game:gameKey,player:playerId,markets:selected.markets});setGames(previous=>previous.map(game=>game.gameKey===gameKey?{...game,players:game.players.map(player=>player.player_id===playerId?selected:player)}:game))}}).catch(()=>null)
     return()=>controller.abort()
   },[sport,playerId,gameKey,gameDate])
   const filteredPlayers = useMemo(() => {
@@ -224,24 +194,10 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
   }
 
   function addLeg() {
-    if (!game || !player || !market || !selectedOffer) return
-    onAddLeg({
-      sport,
-      player_id: player.player_id,
-      mlb_id: player.mlb_id,
-      player_name: player.name,
-      team: player.team,
-      headshot_url: player.headshot_url,
-      game_pk: game.gamePk,
-      game_date: game.gameDate,
-      prop_key: market.prop_type,
-      prop_label: market.label,
-      line: labelFor(market, side),
-      numeric_line: market.line,
-      market_side: side,
-      book: selectedOffer.vendor,
-      odds: selectedOffer.odds,
-    })
+    if (!game || game.status!=='Preview' || !player || !market || !selectedOffer || legs.length>=30) return
+    const next=composeListedPick(sport,game,player,market,selectedOffer)
+    if(legs.some(leg=>pickRecordKey(leg)===pickRecordKey(next))){setError('That selection is already in this draft.');return}
+    onAddLeg(next)
     setPlayerId('')
     setPlayerQuery('')
     setMarketId('')
@@ -255,7 +211,7 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
           <strong>Pick builder</strong>
           {legs.length > 1 && <span className={styles.eyebrow}>{legs.length}-leg parlay</span>}
         </div>
-        <button type="button" onClick={onClose} className={styles.iconButton} aria-label="Close pick builder"><X size={16} /></button>
+        <div className={styles.headerActions}>{allowImport&&<button type="button" className={styles.importButton} onClick={()=>setImportOpen(true)} disabled={loading||legs.length>=30}><ScanLine size={17} aria-hidden="true"/>Import screenshot</button>}<button type="button" onClick={onClose} className={styles.iconButton} aria-label="Close pick builder"><X size={16} /></button></div>
       </header>
 
       <div className={styles.sportTabs} aria-label="Sport">
@@ -266,11 +222,11 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
         ))}
       </div>
 
-      {legs.length > 0 && <div className={styles.legs}>
+      {!hideLegs&&legs.length > 0 && <div className={styles.legs}>
         {legs.map((leg, index) => <article className={styles.leg} key={`${leg.player_name}:${leg.prop_key}:${index}`}>
           <span className={styles.legIndex}>{index + 1}</span>
           <BookLogo vendor={leg.book ?? ''} size={17} />
-          <div><strong>{leg.player_name}</strong><small>{leg.line}</small></div>
+          <div><strong>{leg.player_name}</strong><small>{leg.line}</small>{onUpdateLeg&&(()=>{const scoped=games.map(game=>({...game,players:game.players.map(player=>playerMarkets?.game===game.gameKey&&playerMarkets.player===(player.player_id??`mlb:${player.mlb_id}`)?{...player,markets:playerMarkets.markets}:player)})),neighbors=pickMilestoneNeighbors(leg,scoped,legs.filter((_,i)=>i!==index));return(neighbors.lower||neighbors.higher)&&<span className={styles.rungControls}><button type="button" disabled={!neighbors.lower} onClick={()=>neighbors.lower&&onUpdateLeg(index,neighbors.lower)} aria-label={`Lower milestone for ${leg.player_name}`}><ChevronLeft size={15} aria-hidden="true"/>{neighbors.lower?`${neighbors.lower.numeric_line}+`:'Lower'}</button><button type="button" disabled={!neighbors.higher} onClick={()=>neighbors.higher&&onUpdateLeg(index,neighbors.higher)} aria-label={`Higher milestone for ${leg.player_name}`}>{neighbors.higher?`${neighbors.higher.numeric_line}+`:'Higher'}<ChevronRight size={15} aria-hidden="true"/></button></span>})()}</div>
           <b>{leg.odds != null && leg.odds > 0 ? `+${leg.odds}` : leg.odds}</b>
           <button type="button" onClick={() => onRemoveLeg(index)} aria-label={`Remove ${leg.player_name}`}><X size={13} /></button>
         </article>)}
@@ -327,6 +283,7 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onClose, initialSpor
         <b>{selectedOffer.odds > 0 ? '+' : ''}{selectedOffer.odds}</b>
         <button type="button" onClick={addLeg}><Plus size={15} /> Add leg</button>
       </footer>}
+      {importOpen&&<PickScreenshotImport sport={sport} games={games} existing={legs} mlbAccess={mlbAccess} onSportChange={chooseSport} onAdd={(picks,catalog)=>{setGames(catalog);picks.forEach(onAddLeg);setImportOpen(false)}} onClose={()=>setImportOpen(false)}/>}
     </section>
   )
 }
