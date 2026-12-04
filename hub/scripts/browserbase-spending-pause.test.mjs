@@ -63,10 +63,10 @@ test('every allowed NBA and NFL launch still fails closed before session creatio
   }
 })
 
-test('manual authentication stays paused before provider or lease access', async () => {
+test('manual authentication reaches its shared lease independently of scheduled capture admission', async () => {
   for (const fresh of [true, false]) {
     const { api, calls } = fixture()
-    await assert.rejects(api.createPersistentContext(undefined, { fresh }), /paused for the spending limit/)
-    assert.deepEqual(calls, [])
+    await assert.rejects(api.createPersistentContext(undefined, { fresh }), /Shared browser setup is busy/)
+    assert.deepEqual(calls, ['context-lease'])
   }
 })

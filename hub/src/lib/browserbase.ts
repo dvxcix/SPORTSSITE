@@ -12,14 +12,6 @@ import { browserbaseScheduledScopeAllowed } from '@/lib/browserbaseSpendingPause
 // creation/teardown and context persistence (Pikkit's login) only exist in
 // one place.
 
-// Manual authentication uses keep-alive sessions outside the automated
-// reservation lifecycle. Keep it independently disabled even if guarded
-// automated captures are resumed; its reuse/create paths need their own
-// bounded admission, monitoring and verified release before they can run.
-function assertBrowserbaseManualAuthPaused(): void {
-  throw new Error('Cloud browser sessions are paused for the spending limit')
-}
-
 function client(requestTimeoutMs?: number): Browserbase {
   const apiKey = process.env.BROWSERBASE_API_KEY
   if (!apiKey) throw new Error('BROWSERBASE_API_KEY is not configured')
@@ -44,7 +36,9 @@ const BROWSERBASE_REGION = 'us-east-1' as const
 // baseline; an absent or expired ledger denies every browser launch.
 const BROWSERBASE_BUDGET_PERIOD = '6391f791-c131-436b-9858-6e0de67a2af1'
 const AUTOMATED_SESSION_TIMEOUT_SECONDS = 5 * 60
-const PIKKIT_MANUAL_AUTH_TIMEOUT_SECONDS = 60 * 60
+// Admin-initiated sign-in is bounded by the provider even after this request
+// disconnects. Scheduled captures retain their separate admission lifecycle.
+const PIKKIT_MANUAL_AUTH_TIMEOUT_SECONDS = 15 * 60
 const PIKKIT_CONTEXT_REUSE_MS = 12 * 60 * 60 * 1000
 const RELEASE_REQUEST_TIMEOUT_MS = 4000
 export const FANDUEL_PROXY_DOMAIN_PATTERN = '^([a-zA-Z0-9-]+\\.)*fanduel\\.com$'
@@ -414,7 +408,6 @@ export async function createPersistentContext(
   navigateUrl = 'https://app.pikkit.com/leagues/mlb',
   options: { fresh?: boolean } = {},
 ): Promise<PersistentContextSetup> {
-  assertBrowserbaseManualAuthPaused()
   const lease = await acquirePikkitBrowserLease()
   if (!lease) throw new Error('Shared browser setup is busy; retry after the current session finishes')
   let safeToReleaseLease = true

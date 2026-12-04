@@ -5,12 +5,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(new URL('../package.json', import.meta.url))
 const ts = require('typescript')
 const source = fs.readFileSync(new URL('../src/lib/browserbase.ts', import.meta.url), 'utf8')
-const productionCompiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
-// This isolated fixture tests SDK/cleanup internals. The separate admission
-// suite tests the real automated scope and independent manual pause.
-const manualPauseFunction = /function assertBrowserbaseManualAuthPaused\(\) \{\s*throw new Error\('Cloud browser sessions are paused for the spending limit'\);\s*\}/g
-assert.equal([...productionCompiled.matchAll(manualPauseFunction)].length, 1, 'expected exactly one independent manual pause')
-const compiled = productionCompiled.replace(manualPauseFunction, 'function assertBrowserbaseManualAuthPaused() {}')
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
 
 async function fixture(options, work) {
   const old = Object.fromEntries(['BROWSERBASE_API_KEY', 'BROWSERBASE_PROJECT_ID', 'PIKKIT_CONTEXT_ID'].map(key => [key, process.env[key]]))
@@ -415,6 +410,26 @@ test('manual reconnect always selects configured context even beyond twelve hour
     assert.equal(calls.release.length, 0)
     assert.equal(calls.leaseAcquire, 1)
     assert.equal(calls.leaseRelease, 1)
+  })
+})
+
+test('manual sign-in has a provider timeout and preserves the collector identity settings', async () => {
+  await fixture({}, async (api, calls) => {
+    const setup = await api.createPersistentContext('https://app.pikkit.com/leagues/nba', { fresh: true })
+    const params = calls.create[0]
+    assert.equal(params.timeout, 900)
+    assert.equal(params.region, 'us-east-1')
+    assert.equal(params.keepAlive, true)
+    assert.deepEqual(params.browserSettings.context, { id: 'new-context', persist: true })
+    assert.equal(params.browserSettings.solveCaptchas, false)
+    assert.deepEqual(params.proxies[0].geolocation, { country: 'US', state: 'NC' })
+    assert.match(params.proxies[0].domainPattern, /pikkit/)
+    assert.deepEqual(params.proxies[1], { type: 'none' })
+    assert.equal(setup.continuity, 'new-context')
+    assert.equal(calls.disconnect, 1)
+    assert.deepEqual(calls.retrieve, ['new-session'])
+    assert.equal(calls.release.length, 0)
+    assert.ok(calls.sdkOptions.every(options => options.maxRetries === 0))
   })
 })
 
