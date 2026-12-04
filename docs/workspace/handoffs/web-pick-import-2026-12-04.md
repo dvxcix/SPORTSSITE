@@ -30,3 +30,9 @@ review for lack of current task-specific production authorization. Do not retry
 through CLI or another route; await owner approval to merge/deploy this PR.
 Production remains `ea38743d`, this feature is not live. Helper4192 is stopped
 and no listener remains. Final receipt is saved on the PR branch.
+
+Superseding release state: owner explicitly approved PR148. Merged fef95a49,
+production dpl_Ad4r4CfaW94tt8nZA1fG2aa6UNPq READY. Continue from current main.
+Circa companion release fixes reader static routes and importer overlay layer;
+see hub/docs/operations/circa-integration-2026-12-04.txt. Circa's documented API
+ID is ready in the central catalog but live provider requests still reject it.

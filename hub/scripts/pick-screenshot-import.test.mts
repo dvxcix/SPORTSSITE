@@ -22,6 +22,16 @@ test('screenshot odds are original text, current price comes only from the actua
  assert.equal(resolveScreenshotSelection(source(),[changed],'NBA','fanduel')?.odds,125)
  assert.equal(source().price,110)
 })
+
+test('Circa wordmark and full name identify the same book and still require its actual listing',()=>{
+ for(const label of ['Circa','Circa Sports']) {
+  const parsed=parsePickScreenshot(text.replace('FanDuel',label))
+  assert.equal(parsed.book,'circa')
+  assert.equal(resolveScreenshotSelection(parsed.selections[0],[game],'NBA','circa'),null)
+  const listed={...game,players:[{...game.players[0],markets:[market(25,'milestone','circa')]}]}
+  assert.equal(resolveScreenshotSelection(parsed.selections[0],[listed],'NBA','circa')?.book,'circa')
+ }
+})
 test('unsupported milestones, a different book, a started game and a mismatched matchup never auto-match',()=>{
  for(const [selection,games,book] of [[{...source(),line:26},[game],'fanduel'],[source(),[game],'betmgm'],[source(),[{...game,status:'Started'}],'fanduel'],[{...source(),matchup:'LAL @ BOS'},[game],'fanduel']] as const)
   assert.equal(resolveScreenshotSelection(selection,[...games],'NBA',book),null)
