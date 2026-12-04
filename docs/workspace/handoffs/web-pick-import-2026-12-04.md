@@ -23,3 +23,10 @@ After-audit: `anti-slop/audit-009-2026-12-04.md`.
 recognition, NBA two-leg and NFL single-leg draft, manual correction, nested
 editor,10 fresh width/theme states and keyboard return verified. Temporary
 review helper4192 must be stopped at completion. No native build performed.
+
+PR148 pushed and Vercel preview `dpl_5jfvsqs4ZU4yQj7nyt1PmbgaFsTS` completed
+with successful GitHub status. Main merge was rejected by automatic approval
+review for lack of current task-specific production authorization. Do not retry
+through CLI or another route; await owner approval to merge/deploy this PR.
+Production remains `ea38743d`, this feature is not live. Helper4192 is stopped
+and no listener remains. Final receipt is saved on the PR branch.

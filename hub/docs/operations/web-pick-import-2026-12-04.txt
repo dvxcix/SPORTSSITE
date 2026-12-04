@@ -62,6 +62,15 @@ Local console error read empty. A development CSS hot-reload artifact was found;
 fresh-page checks restored the stylesheet before the final10-state certification.
 No alternate browser or external Playwright process used.
 
-Release status: tested candidate; PR/build/main/live verification to follow.
+Release status: PR148, head ca0ffbcbb13396c8d42119739bf3779a1d76d1f0,
+preview dpl_5jfvsqs4ZU4yQj7nyt1PmbgaFsTS completed successfully with successful
+GitHub/Vercel status. Automatic approval review rejected merging into protected
+main because the current message authorizes building the web flow but does not
+explicitly authorize this production merge/deployment. No merge or workaround
+attempt followed. Await specific owner release approval for PR148.
+Production remains ea38743d / dpl_9TDHTLVwg5evRw6NipN6vPa9vE8w; do not claim
+this feature live or production image import newly verified.
+Private helper4192 stopped, no listener remains. Original21 unrelated tracked
+edits preserved. All implementation and evidence are reviewable in the PR.
 No database, secret, collector, financial action or production post for QA.
 Design brief: docs/design/web-pick-import-2026-12-04.txt. Antislop audit009.
