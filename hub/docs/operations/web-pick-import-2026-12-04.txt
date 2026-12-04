@@ -74,3 +74,9 @@ Private helper4192 stopped, no listener remains. Original21 unrelated tracked
 edits preserved. All implementation and evidence are reviewable in the PR.
 No database, secret, collector, financial action or production post for QA.
 Design brief: docs/design/web-pick-import-2026-12-04.txt. Antislop audit009.
+
+Subsequent owner authorization: Yes, do that. PR148 merged fef95a49f2f63e9897bf024d27077536c2dbbe7e;
+production dpl_Ad4r4CfaW94tt8nZA1fG2aa6UNPq READY. Live Feed importer exercised
+on desktop and phone, light/dark. Follow-up found resume prompt above the modal
+and anonymous worker asset login redirects; fixed in the Circa companion release.
+See docs/operations/circa-integration-2026-12-04.txt for final verification.

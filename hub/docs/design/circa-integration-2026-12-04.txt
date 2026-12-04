@@ -1,0 +1,17 @@
+Circa Sports catalog integration, December 4, 2026
+
+Intent: the existing research, onboarding, member preferences and social pick
+surfaces recognize the same Circa identity. Official black tile and white
+wordmark from circasports.com; neutral slip tint follows that brand. Keep all
+existing density, typography, team/player imagery and controls. No new page,
+navigation item, hero, animation or extra card. Energy2/rhythm1/motion0 retained.
+
+The provider's documented identifier is circa. Catalog support is separate from
+actual quote availability. Do not invent prices, new rungs, First Basket rules,
+source observations, historical openings or provider coverage claims. Existing
+projection, exact-contract matching and shared live collector remain canonical.
+
+Live review found the new importer used a local250 layer below the300 resume
+prompt. Use the existing modal500 token and nested510; no global layering change.
+Public OCR worker/core/language binaries are exact static filenames. They must
+load without a session; every member API and dynamic path keeps proxy coverage.

@@ -50,6 +50,13 @@ export const SPORTSBOOKS = [
     kind: 'sportsbook',
   },
   {
+    key: 'circa',
+    label: 'Circa Sports',
+    bestbook: 'circa',
+    logo: '/sportsbooks/circa.png',
+    kind: 'sportsbook',
+  },
+  {
     key: 'hardrock',
     label: 'Hard Rock',
     bestbook: 'hr',
@@ -210,6 +217,7 @@ const aliases: Record<string, string> = {
   pm: 'polymarket',
   hardrockbet: 'hardrock',
   novigp: 'novigprotected',
+  circasports: 'circa',
   ...Object.fromEntries(
     SPORTSBOOKS.filter((book) => book.bestbook).map((book) => [
       book.bestbook,

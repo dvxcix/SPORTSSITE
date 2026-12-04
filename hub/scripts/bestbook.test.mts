@@ -136,10 +136,10 @@ const game = {
   datetime: start,
 } as PaintGame;
 
-test('all 27 provider IDs resolve to distinct stable book IDs and local artwork', () => {
+test('all 28 documented provider IDs resolve to distinct stable book IDs and local artwork', () => {
   const offered = SPORTSBOOKS.filter((book) => book.bestbook);
-  assert.equal(offered.length, 27);
-  assert.equal(new Set(offered.map((book) => book.bestbook)).size, 27);
+  assert.equal(offered.length, 28);
+  assert.equal(new Set(offered.map((book) => book.bestbook)).size, 28);
   for (const book of offered) {
     assert.equal(bestbookVendor(book.bestbook!), book.key);
     assert.equal(canonicalSportsbook(book.bestbook!), book.key);
@@ -275,6 +275,31 @@ test('NBA retains source O/U sides without inventing native N+ markets', () => {
     );
     assert.equal(quote.quoteSource?.observedAt, at);
   }
+});
+
+test('Circa quotes retain their own clocks, exact sides and withdrawals without inventing rungs', () => {
+  const payload = line({ prices: [price('yes', 'circa', 126), price('no', 'circa', -148)] });
+  const frame = view([payload]);
+  const quotes = bestbookNbaProps(frame, game, roster, 'pregame', 'circa', now);
+  assert.equal(quotes.length, 2);
+  assert.ok(quotes.every(quote => quote.vendor === 'circa' && quote.line_value === '14.5'));
+  assert.equal(quotes.find(quote => quote.market.over_odds != null)?.market.over_odds, 126);
+  assert.equal(quotes[0].quoteSource?.observedAt, at);
+  assert.equal(quotes[0].quoteSource?.priceSince, new Date(now - 30000).toISOString());
+  assert.deepEqual(bestbookNativeNbaMilestones(quotes, []), []);
+  assert.deepEqual(bestbookNbaProps(frame, game, roster, 'pregame', 'fanduel', now), []);
+  const state = new Map([[payload.id, payload]]);
+  applyBestBookUpdate(state, { removed_prices: payload.prices.map(({ line, book, side }) => ({ line, book, side })) });
+  assert.deepEqual(bestbookNbaProps(view([...state.values()]), game, roster, 'pregame', 'circa', now), []);
+  const player = { id: 10, name: 'Patrick Mahomes', team: 'KC', position: 'QB', markets: [] } as NflOddsPlayer;
+  const td = line({ type: 'player_tds', line: 0.5, player: { id: 'qb', name: player.name, team: player.team }, prices: [price('yes', 'circa', 500)] });
+  const nfl = bestbookNflPlayers(view([td]), [player], 'circa', now);
+  assert.equal(nfl[0].markets[0].propType, 'anytime_td');
+  assert.equal(nfl[0].markets[0].offers[0].vendor, 'circa');
+  const money = line({ type: 'moneyline', player: null, line: null, prices: payload.prices });
+  const books = bestbookGameLines(view([money]), 'pregame', 'circa', now);
+  assert.equal(books[0].moneylineAway, 126);
+  assert.equal(books[0].moneylineHome, -148);
 });
 test('NBA full, quarter and opening-minutes contracts remain separate', () => {
   assert.equal(bestbookMarket(line({ period: '1q' }), 'nba'), 'points_1q');

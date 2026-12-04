@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { SPORTSBOOKS } from '../src/lib/sportsbooks';
+import { SPORTSBOOKS, canonicalSportsbook, sportsbookName } from '../src/lib/sportsbooks';
+import { sportsbookSlipPalette } from '../src/lib/sportsbookSlip';
+import { sportMatrixFactorLabel } from '../src/lib/sportMatrixPresentation';
 import { PROFILE_SPORTSBOOKS } from '../src/lib/profileSportsbooks';
 import { RESEARCH_BOOKS } from '../src/lib/researchPreferences';
 import { NBA_MATRIX_BOOKS } from '../src/lib/nbaMatrix';
@@ -13,6 +15,16 @@ test('all user-facing catalogs use exactly the same stable sportsbook IDs', () =
   assert.deepEqual(RESEARCH_BOOKS.map((book) => book[0]).sort(), keys);
   assert.deepEqual([...NBA_MATRIX_BOOKS].sort(), keys);
   assert.deepEqual([...NFL_MATRIX_BOOKS].sort(), keys);
+});
+
+test('Circa identity works across provider, display and member preferences', () => {
+  for (const alias of ['circa', 'Circa Sports', 'circa_sports']) {
+    assert.equal(canonicalSportsbook(alias), 'circa');
+    assert.equal(sportsbookName(alias), 'Circa Sports');
+    assert.deepEqual(sportsbookSlipPalette(alias), ['#222222', '#555555']);
+  }
+  assert.ok(PROFILE_SPORTSBOOKS.some(book => book.key === 'circa'));
+  assert.match(sportMatrixFactorLabel({ category: 'market', vendor: 'circa', propType: 'points' }), /Circa Sports/);
 });
 test('all catalog logos are local, exist, and SVG files contain no active content', async () => {
   for (const book of SPORTSBOOKS) {

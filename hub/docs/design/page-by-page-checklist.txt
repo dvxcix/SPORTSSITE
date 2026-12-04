@@ -408,7 +408,7 @@ all player sections, tool aliases/counts and keyboard return verified live.
 No observed document overflow or console errors. Review helper stopped.
 
 2026-12-04 Web screenshot import and editable pick records
-[Awaiting production approval] Pick builder Import screenshot; lazy device-local OCR and
+[Live, follow-up verification below] Pick builder Import screenshot; lazy device-local OCR and
 review/edit before Add to draft. Actual supported milestone/side/book/period
 matching, current-price confirmation, duplicate/mixed-context/unsupported guards.
 Adjacent listed milestones in review/draft; existing manual picker/publication
@@ -417,6 +417,16 @@ and cutoff rules retained. External prebuilt sportsbook wagers not included.
 NBA two-leg/NFL single-leg draft and manual correction;320/390/768/1024/1440px
 Light/Dark fresh styled views, overflow0. Antislop audit009.
 Release evidence: docs/operations/web-pick-import-2026-12-04.txt.
-PR148, successful preview dpl_5jfvsqs4ZU4yQj7nyt1PmbgaFsTS. Automatic approval
-review rejected the main/production merge without current task-specific release
-authorization. No production change; helper4192 stopped. Ready for owner approval.
+PR148 approved in the next owner message, merged fef95a49; production
+dpl_Ad4r4CfaW94tt8nZA1fG2aa6UNPq READY. Real live IAB sheet checked on desktop
+and phone in light/dark. Follow-up fixes: modal token above resume prompt and
+exact public reader asset filenames. See Circa release receipt for final checks.
+
+2026-12-04 Circa Sports identity and screenshot reader follow-up
+[Release in progress] Official Circa logo, stable provider/member identity,
+shared preference/menu coverage, screenshot wordmark recognition and pick tint.
+Real-offer driven book/market availability retained; provider currently rejects
+Circa requests despite listing it in documentation. Do not certify live prices.
+58 focused/135 source checks pass; exact static reader asset matcher protected
+member APIs. Import sheet follows existing modal500/nested510 layers.
+Evidence: docs/operations/circa-integration-2026-12-04.txt; antislop audit010.

@@ -1,4 +1,5 @@
 import { NBA_FIRST_MARKETS } from './nbaFirstBasketMarkets'
+import { sportsbookName } from './sportsbooks'
 export type SportMatrixFactor = {
   id?: string; category?: string; field?: string; propType?: string | null; marketValue?: string | null
   marketLine?: number | null; marketSide?: string; marketKind?: string; operator?: string
@@ -8,7 +9,6 @@ export type SportMatrixFactor = {
 const words = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 const fieldNames: Record<string, string> = { index: 'SlipSurge Score', mm: 'MM', fg3a: 'Three-point attempts', fga: 'Field-goal attempts', fgm: 'Field goals', fta: 'Free-throw attempts', ftm: 'Free throws' }
 const marketValues: Record<string, string> = { current: 'Current odds', opening: 'Opening odds', move: 'American odds change', probability: 'Implied probability %', probability_move: 'Movement · pp', hit_rate: 'Hit rate %', line: 'Target' }
-const books: Record<string, string> = { fanduel: 'FanDuel', draftkings: 'DraftKings', betmgm: 'BetMGM', caesars: 'Caesars', fanatics: 'Fanatics', betrivers: 'BetRivers', betparx: 'betPARX' }
 
 export function sportMatrixFactorLabel(factor: SportMatrixFactor) {
   if (factor.kind === 'group') return `Group by ${factor.scope === 'game' ? 'game' : 'team'}`
@@ -22,7 +22,7 @@ export function sportMatrixFactorLabel(factor: SportMatrixFactor) {
       : factor.marketLine == null ? 'Balanced target'
       : factor.marketKind === 'over_under' ? `${factor.marketSide === 'under' ? 'U' : 'O'} ${factor.marketLine}` : `${factor.marketLine}+`
     field = isPicks ? `${name} · Public picks` : `${name} · ${target} · ${isMarket ? marketValues[factor.marketValue ?? 'current'] ?? words(factor.marketValue ?? 'current') : field}`
-    if (!isPicks) field += ` · ${factor.vendor ? books[factor.vendor] ?? words(factor.vendor) : 'Best available'}`
+    if (!isPicks) field += ` · ${factor.vendor ? sportsbookName(factor.vendor) : 'Best available'}`
   }
   if (['stats', 'tracking', 'usage'].includes(factor.category ?? '') || factor.marketValue === 'hit_rate') field += ` · ${factor.window === 'season' ? 'Season' : (factor.window ?? 'season').toUpperCase()}${factor.location && factor.location !== 'all' ? ` · ${words(factor.location)}` : ''}`
   if (factor.kind === 'rank') return `${field} · ${factor.direction === 'lowest' ? 'Lowest' : 'Highest'} ${factor.keep ?? 1} · ${factor.scope === 'game' ? 'In game' : 'Per team'}`

@@ -49,7 +49,7 @@ function named(text:string) {
 /** Treat recognized text as untrusted text, never instructions, URLs or identifiers. */
 export function parsePickScreenshot(text:string):ScreenshotDraft {
  const rows=text.slice(0,30_000).split(/\r?\n/).map(row=>row.trim()).filter(Boolean),all=scanWords(text)
- const compact=all.replace(/ /g,''),books=[...new Set(SPORTSBOOKS.filter(book=>book.key==='stake'?/\bstake[.\s]+(?:us|com)\b/i.test(text):compact.includes(scanWords(book.label).replace(/ /g,''))).map(book=>canonicalSportsbook(book.key)))]
+ const compact=all.replace(/ /g,''),books=[...new Set(SPORTSBOOKS.filter(book=>book.key==='stake'?/\bstake[.\s]+(?:us|com)\b/i.test(text):book.key==='circa'?/\bcirca(?:\s+sports)?\b/i.test(text):compact.includes(scanWords(book.label).replace(/ /g,''))).map(book=>canonicalSportsbook(book.key)))]
  const sport:PickSport|null=/\bnfl\b|touchdown|rushing yards|receiving yards|passing yards/.test(all)?'NFL':/\bnba\b|rebounds|three pointers|threes/.test(all)?'NBA':/\bmlb\b|strikeouts|home run/.test(all)?'MLB':null
  const selections:ScreenshotSelection[]=[],occupied=new Set<number>();let game:string|null=null
  for(let i=0;i<rows.length;i++) {

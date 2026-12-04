@@ -1,0 +1,39 @@
+Circa Sports and screenshot reader release, December 4, 2026
+
+Owner explicitly approved publishing PR148 and requested BestBook Circa identity
+and official logo throughout existing tools. PR148 merged as
+fef95a49f2f63e9897bf024d27077536c2dbbe7e. Production deployment
+dpl_Ad4r4CfaW94tt8nZA1fG2aa6UNPq READY, current main retained.
+
+Read-only provider preflight: https://bestbook.app/api explicitly lists Circa
+Sports as circa. Authenticated /v1/books still returns27 entries, omitting Circa.
+NBA PHI@ATL December4 and NFL CIN@CLE December6 /lines?books=circa both return400,
+books: no such value circa. No live Circa prices can be certified yet. No manual
+job replay, database change, second collector or fake quote was introduced.
+Shared collector already subscribes to each league without a books restriction;
+stored observations/deltas are generic and Circa projects when genuine quotes
+arrive. Ordinary menu/row availability remains based on actual offered markets.
+
+Official artwork: https://www.circasports.com/wp-content/uploads/2020/06/cropped-Circa-Sports-icon-270x270.png
+Downloaded unchanged as public/sportsbooks/circa.png,9485 bytes, visually checked.
+Central identity key/label/provider mapping, Circa Sports alias, neutral pick
+styling, bare/full screenshot wordmark recognition and matrix labels included.
+Onboarding/profile/research preference/NBA-NFL matrix menus inherit the shared
+catalog. Drawers/comparisons/ladders retain real-offer driven selectors. No Circa
+First Basket settlement rule is fabricated while provider data is unavailable.
+
+Live PR148 review: real IAB Feed Pick -> Import screenshot; paste NFL selection
+correctly stayed Needs review without a supported game. Desktop1280 light and
+phone390 light/dark sheet fit with overflow0, local reviewed flow already tested
+all10 size/theme states. No production post. Resume prompt could cover the phone
+sheet; changed importer to existing500 modal layer, nested510. Anonymous asset
+probe found OCR binaries redirected to login; exact worker/language/core static
+filenames now excluded from proxy. Actual Next matcher test verifies member APIs,
+dynamic image-like player paths and unknown OCR files remain protected.
+One React418 hydration error was observed on Feed; attribution not established,
+so no clean whole-feed console or whole-site certification is claimed.
+
+Validation:48 catalog/projection/native-live/screenshot/palette tests plus10
+reader/matcher/keyboard tests,135 production source checks pass. TypeScript and
+scoped lint pass before final build. Re-run affected checks after final changes.
+Final preview/main deployment and live evidence to append after release.
