@@ -312,6 +312,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
                 legs={legs}
                 onAddLeg={l => setLegs(prev => [...prev, l])}
                 onRemoveLeg={i => setLegs(prev => prev.filter((_, j) => j !== i))}
+                onUpdateLeg={(index,pick)=>setLegs(previous=>previous.map((leg,i)=>i===index?pick:leg))}
                 onClose={() => activateMode('take')}
               />
               {legs.length > 0 && (

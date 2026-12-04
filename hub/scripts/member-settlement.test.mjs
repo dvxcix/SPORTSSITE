@@ -96,7 +96,10 @@ test('new pick API rejects unsupported/ambiguous MLB and NFL contracts before po
   const contracts=load('lib/memberPickContract.ts',{})
   const mlb=load('lib/pickGrading.ts',{'./memberPickContract':contracts}),nfl=load('lib/nflPickGrading.ts',{'@/lib/nflPlayerName':{normalizeNflPlayerName:s=>s},'./nflPeriodResults':{},'./memberPickContract':contracts})
   let writes=0
-  const route=load('app/api/posts/pick/route.ts',{'next/server':{NextResponse:{json:Response.json}},'@/lib/supabase/server':{createClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'u'}}})}})},'@/lib/supabase/admin':{createAdminClient:()=>{writes++;throw Error('unexpected')}},'@slipsurge/core/mlbSchedule':{},'@slipsurge/core/parlayCalc':{},'@/lib/watchlist':{PROP_META:{}},'@/lib/mentions':{},'@/lib/notify':{},'@/app/the-sideline/data':{},'@/app/the-sideline/kickoff':{},'@/lib/nflPickOffer':{},'@/lib/nbaPickValidation':{},'@/lib/paintAccess':{},'@/lib/pickGrading':mlb,'@/lib/nflPickGrading':nfl,'@/lib/mlbCaptureWindow':{}})
+  const route=load('app/api/posts/pick/route.ts',{
+    'node:crypto':require('node:crypto'),'@/lib/supabase/nativeAccount':{},'@/lib/nativeMedia':{},'@/lib/blocks':{},
+    '@/lib/nativeMlbPickMarkets':{},'@/lib/nativeCommunityPublishing':{},'@/lib/nativePagePublishing':{},
+    'next/server':{NextResponse:{json:Response.json}},'@/lib/supabase/server':{createClient:async()=>({auth:{getUser:async()=>({data:{user:{id:'u'}}})}})},'@/lib/supabase/admin':{createAdminClient:()=>{writes++;throw Error('unexpected')}},'@slipsurge/core/mlbSchedule':{},'@slipsurge/core/parlayCalc':{},'@/lib/watchlist':{PROP_META:{}},'@/lib/mentions':{},'@/lib/notify':{},'@/app/the-sideline/data':{},'@/app/the-sideline/kickoff':{},'@/lib/nflPickOffer':{},'@/lib/nbaPickValidation':{},'@/lib/paintAccess':{},'@/lib/pickGrading':mlb,'@/lib/nflPickGrading':nfl,'@/lib/mlbCaptureWindow':{}})
   for(const[sport,prop_key,numeric_line]of[['MLB','moonshot',null],['MLB','pitcher_strikeouts',null],['MLB','unknown',null],['NFL','rushing_yards',null],['NFL','unknown',10]]){
     const res=await route.POST(new Request('https://test',{method:'POST',body:JSON.stringify({sport,legs:[{sport,game_pk:'1',mlb_id:1,player_id:'p',prop_key,numeric_line,odds:100}]})}));assert.equal(res.status,400)
   }

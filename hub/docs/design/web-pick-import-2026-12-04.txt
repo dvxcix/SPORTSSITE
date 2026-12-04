@@ -1,0 +1,41 @@
+Web screenshot import and editable pick records, December4,2026
+
+Member task: bring an existing screenshot into the web feed composer, review
+recognized selections, resolve against the exact supported sport/player/market/
+side/book/line, then deliberately add to a draft. Publishing remains a separate
+existing action. Source image stays on the device unless separately attached
+through the existing Photo flow. No sportsbook wager assembly or placement.
+
+Reference: actual native ScanSlipReviewView, SlipScanRecognition, SlipScanText
+and SlipScanCatalog from origin/codex/ios-parity-20261125. Native Vision OCR is
+not a browser API; use one lazy-loaded local worker with self-hosted pinned
+reader assets. Same review-first workflow, native existing artwork/labels and
+exact matching boundaries. Current web composer only supports manual selection.
+
+Domain: screenshot, recognized text, player identity, slate, market family,
+period, side, supported rung, draft and recorded selection. Colors: existing
+neutral light/dark surfaces, lime confirmation, team portrait colors, sportsbook
+brand mark and red errors. Signature: original text beside exact existing
+player/market/book identity, then an explicit add-to-draft action. Reject generic
+upload dashboard, AI confidence claims and silently selecting a similar line.
+Retain typography, density and named semantic tokens. Energy2/rhythm1/motion0.
+
+Flow: Import screenshot in existing Pick builder opens existing shared modal;
+choose image or paste recognized text, show progress/cancel/error; review
+matched and unmatched rows; edit via the existing picker; duplicates, mixed
+sport/book, started games, ambiguous player/period and unsupported rungs stay
+blocked. A screenshot's price must never become a fabricated current quote.
+Original text remains visible. Lower/higher milestone adjustments use only
+actual adjacent listed rungs at the same book, sport, player, market and game.
+
+Preserve all manual entry, existing post visibility/community destinations,
+grading/current-offer validation, pregame cutoff and archived observations.
+No database, secret, collector or provider-link change. No auto-publication.
+No new generated visual asset. Existing Lucide document/image controls are
+functional and labelled; team/book/player assets remain unchanged.
+
+Verify parser ambiguity/market separation/exact side and line, supported rung
+selection, worker bounds/cancel/cleanup, original image not transmitted, no
+automatic post, mixed-draft/duplicates, manual editing and safe recovery.
+Actual web flow at phone/tablet/desktop, Light/Dark, keyboard/focus. Native
+source inspected, no claim of an iOS build on this Windows environment.

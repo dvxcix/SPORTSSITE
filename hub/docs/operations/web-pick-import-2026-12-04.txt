@@ -1,0 +1,76 @@
+Web screenshot import and editable pick records, December4,2026
+
+Preflight: origin/main ea38743daba7bf9cc4eabfd49d6ca0e8b7a73811 and live
+dpl_9TDHTLVwg5evRw6NipN6vPa9vE8w READY on the correct hub project/team.
+Task branch codex/web-pick-import-20261204. Original checkout's21 unrelated
+tracked edits preserved. Required recovered NFL ancestor remains retained.
+
+Scope delivered: Feed/community/profile Pick composer gains Import screenshot,
+local browser OCR and an editable review sheet, explicit Add to draft, common
+book detection and supported milestone/Over/Under matching. Manual correction
+uses the existing picker with league/book scope locked. Current price changes,
+duplicate records, unsupported lines, ambiguous players/periods, mixed contexts,
+started games and draft capacity are checked. Milestone adjustment follows only
+actual adjacent same-player/game/market/book listings, including in the draft.
+Server-side current-quote validation, visibility, grading and cutoff code remain
+unchanged. External prebuilt sportsbook wager links are not included.
+
+Native reference: inspected ScanSlipReviewView.swift, SlipScanRecognition.swift,
+SlipScanText.swift and SlipScanCatalog.swift from the actual iOS source branch.
+Native Vision recognition is unavailable in browsers. Web reader uses pinned
+Tesseract7.0.0 / English1.0.0 packages, dynamically loaded when reading begins.
+Worker/core/language assets are generated on install/build and served from our
+own static origin. Three LSTM CPU/WASM variants support device capabilities.
+No image/server OCR/provider key or remote image URL is sent by this path.
+Only recognized text/current catalog selections enter the client review state.
+Existing Photo attachment remains a separate explicit upload action.
+
+Bounds: PNG/JPEG/WebP,12MB,24MP,3600px longest processing edge, one worker,
+90-second deadline, cancellation during initialization/recognition, late-worker
+cleanup, bitmap/canvas disposal and30000-character limit. Oversized recognized
+output fails rather than silently dropping selections. Changed screenshot prices
+require explicit current-listing confirmation. A stake amount is not identified
+as the Stake sportsbook. First Field Goal / First Basket / Incl FT and NFL
+individual/combo yardage and passing/own touchdowns retain separate families.
+
+Local verification:20 new parser/UI/reader-lifecycle checks plus40 existing
+pick/privacy/grading/modal checks,60/60 pass. Production source135/135 pass.
+TypeScript and scoped lint pass. An old settlement harness lacked the current
+route's native/crypto imports; mocks updated so its five unsupported-contract
+requests execute against the unchanged real handler and confirm zero writes.
+Postinstall source guard now requires patch-package first and allows the
+reviewed OCR asset preparation after it. No actual settlement or post replay.
+
+Actual ChatGPT IAB on credential-free isolated review checkout, port4192:
+synthetic labelled PNG read by the real local OCR worker into Jayson Tatum25+
+points and Jalen Brunson25+ points. Both matched fixture listings and only the
+explicit Add2 selections to draft click created the two local draft legs. No
+post submitted. Actual manual correction26+ -> available25+ uses original text
+and the existing scoped picker. NFL Josh Allen Over249.5 passing yards matched
+after choosing NFL and added as a single draft record. Removed all test legs.
+Mocked lifecycle tests cover cancellation; actual first reader initialized and
+recognized successfully. No OCR timing claim: filechooser adapter latency is
+not recognition latency.
+
+Fresh rendered sheet checked320/390/768/1024/1440px Light/Dark, all10 size/theme
+states display flex with expected680px desktop / full phone width; document
+overflow0. Nested editor fits320px. Final portrait38px, adjoining text flexible,
+remove44px, no stretched avatar/team badge. Raw text starts collapsed for images;
+league/book remain paired on phones. Source/native book/player imagery retained.
+Keyboard Escape restores Import screenshot focus; close/manual/draft/reset used.
+Local console error read empty. A development CSS hot-reload artifact was found;
+fresh-page checks restored the stylesheet before the final10-state certification.
+No alternate browser or external Playwright process used.
+
+Release status: PR148, head ca0ffbcbb13396c8d42119739bf3779a1d76d1f0,
+preview dpl_5jfvsqs4ZU4yQj7nyt1PmbgaFsTS completed successfully with successful
+GitHub/Vercel status. Automatic approval review rejected merging into protected
+main because the current message authorizes building the web flow but does not
+explicitly authorize this production merge/deployment. No merge or workaround
+attempt followed. Await specific owner release approval for PR148.
+Production remains ea38743d / dpl_9TDHTLVwg5evRw6NipN6vPa9vE8w; do not claim
+this feature live or production image import newly verified.
+Private helper4192 stopped, no listener remains. Original21 unrelated tracked
+edits preserved. All implementation and evidence are reviewable in the PR.
+No database, secret, collector, financial action or production post for QA.
+Design brief: docs/design/web-pick-import-2026-12-04.txt. Antislop audit009.
