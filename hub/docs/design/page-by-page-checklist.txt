@@ -423,10 +423,16 @@ and phone in light/dark. Follow-up fixes: modal token above resume prompt and
 exact public reader asset filenames. See Circa release receipt for final checks.
 
 2026-12-04 Circa Sports identity and screenshot reader follow-up
-[Release in progress] Official Circa logo, stable provider/member identity,
+[Live] Official Circa logo, stable provider/member identity,
 shared preference/menu coverage, screenshot wordmark recognition and pick tint.
 Real-offer driven book/market availability retained; provider currently rejects
 Circa requests despite listing it in documentation. Do not certify live prices.
 58 focused/135 source checks pass; exact static reader asset matcher protected
 member APIs. Import sheet follows existing modal500/nested510 layers.
 Evidence: docs/operations/circa-integration-2026-12-04.txt; antislop audit010.
+PR149/main733f3979, production dpl_6iFtp691hrKJUEN1cDTz96e9184H READY.
+All nine live OCR/logo files matched reviewed SHA256. Actual updated-price
+confirmation and one-leg draft addition/removal verified live; no post.
+Circa logo/unsupported-price state checked in light/dark, phone/desktop.
+Production real-image picker bridge stalled; retain local real-OCR evidence
+and the explicit live-test limitation in the receipt. No blanket full-site pass.

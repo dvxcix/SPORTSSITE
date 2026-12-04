@@ -36,4 +36,35 @@ so no clean whole-feed console or whole-site certification is claimed.
 Validation:48 catalog/projection/native-live/screenshot/palette tests plus10
 reader/matcher/keyboard tests,135 production source checks pass. TypeScript and
 scoped lint pass before final build. Re-run affected checks after final changes.
-Final preview/main deployment and live evidence to append after release.
+Final preview dpl_FEkbDMnuEyBXkTMHWei6UFwwyTeY READY, GitHub Vercel success.
+PR149 merged733f3979b6322bac0c51d4b0cc4c14458a982067; main production
+dpl_6iFtp691hrKJUEN1cDTz96e9184H READY.58 focused/135 source checks, TypeScript
+and scoped lint passed after all source changes. Original21 unrelated tracked
+edits remained preserved on codex/research-data-performance.
+
+Live production verification after PR149:
+- Anonymous fetches of worker, language and all six core files return200 with
+  correct JS/gzip/WASM types; SHA256 matches every reviewed local generated file.
+  Circa PNG200,image/png,9485 bytes also matches exactly.
+- Fresh IAB44: actual PHI@ATL Tyrese Maxey Over24.5 Points listing selected.
+  Pasted original-132, fresh server quote-130. Add was blocked until Use current
+  listing; explicit Add1 created exactly one local draft at-130. Removed it.
+  No production Post or external wager action.
+- Circa Sports selected by recognized text; official270px image loaded and
+  unsupported quote stayed Needs review with Add disabled. No substitute book.
+- Final390px Light/Dark and1280px Dark sheet checked, overflow0. Prior1280px
+  Light layout also passed. Shared modal computed500; no resume prompt obscures
+  actions. Phone close/remove/confirmation controls retained44px targets.
+- Final fresh Feed console read empty. Earlier React418 remains an observation
+  without attribution; do not turn this into a whole-site clean-console claim.
+- Production filechooser/setFiles bridge stalled then expired; image never
+  reached the page, so no new production real-image recognition is certified.
+  Previously completed credential-free local real-PNG OCR proof remains valid.
+  Live asset bytes and current-listing/draft path separately verified above.
+- Viewport reset, original Dark theme restored; test draft removed. No helper
+  server launched, no database/job/secret changes or production post.
+
+Provider recheck19:32UTC: unfiltered PHI@ATL4337 lines and CIN@CLE4179 lines
+both live=true with27 book IDs and zero Circa prices. This confirms the absence
+is not merely a filter issue. BestBook must expose actual circa feed data before
+members can see genuine Circa quotes. No invented availability claim.

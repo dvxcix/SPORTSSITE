@@ -36,3 +36,11 @@ production dpl_Ad4r4CfaW94tt8nZA1fG2aa6UNPq READY. Continue from current main.
 Circa companion release fixes reader static routes and importer overlay layer;
 see hub/docs/operations/circa-integration-2026-12-04.txt. Circa's documented API
 ID is ready in the central catalog but live provider requests still reject it.
+
+PR149 merged733f3979, production dpl_6iFtp691hrKJUEN1cDTz96e9184H READY.
+Live asset byte hashes and actual changed-price review/draft path verified.
+Circa logo visible; actual Circa data still absent from filtered and unfiltered
+provider responses.58 focused/135 source checks plus types/lint passed.
+Production real-image picker bridge stalled before image arrival; do not claim
+that test passed. Local actual image OCR passed previously. No test post or
+production data mutation. Viewport and original Dark theme restored.
