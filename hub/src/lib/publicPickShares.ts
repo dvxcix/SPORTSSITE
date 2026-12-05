@@ -5,7 +5,7 @@ export type PublicSharePoint = { value: number; count: number; total: number; po
 export type PublicShareSnapshot = { team: PublicSharePoint | null; category: PublicSharePoint | null }
 export type PublicShareSeries = { opening: PublicShareSnapshot | null; previous: PublicShareSnapshot | null; current: PublicShareSnapshot }
 export type PublicShareKind = 'team' | 'category'
-export type ShareDirection = 'any' | 'gain' | 'loss' | 'flat'
+export type ShareDirection = 'any' | 'gain' | 'loss' | 'flat' | 'unavailable'
 export type OddsResearchSort = 'name' | 'player' | 'shortened' | 'lengthened' | 'team_gain' | 'team_loss' | 'category_gain' | 'category_loss'
 export type OddsResearchFilters = { movement: ShareDirection; team: ShareDirection; category: ShareDirection; secondary: OddsResearchSort | 'none' }
 export const EMPTY_ODDS_RESEARCH_FILTERS: OddsResearchFilters = { movement: 'any', team: 'any', category: 'any', secondary: 'none' }
@@ -76,16 +76,20 @@ export function publicPickShares(frames: PublicPickFrame[], market: string, wind
   }))
 }
 
-/** Percentage-point movement. A new category's arrival is coverage change,
- * not evidence that existing categories lost their share of the same pool. */
+/** Change in the displayed, recorded shares. Category coverage can expand
+ * between observations; disclose that separately, never silently discard
+ * a visible change from every direction filter. Missing history stays null. */
 export function publicShareChange(series: PublicShareSeries | null | undefined, kind: PublicShareKind, baseline: 'opening' | 'previous' = 'opening'): number | null {
   const current = series?.current[kind], before = series?.[baseline]?.[kind]
-  if (!current || !before || !Number.isFinite(current.value) || !Number.isFinite(before.value) || Date.parse(before.at) >= Date.parse(current.at) || kind === 'category' && current.coverage !== before.coverage) return null
-  return (current.value - before.value) * 100
+  if (!current || !before || !Number.isFinite(current.value) || !Number.isFinite(before.value)
+    || !Number.isFinite(Date.parse(before.at)) || !Number.isFinite(Date.parse(current.at)) || Date.parse(before.at) >= Date.parse(current.at)) return null
+  const delta=(current.value - before.value) * 100
+  return Math.abs(delta)<=0.000001?0:delta
 }
 
 export function shareDirectionMatches(value: number | null | undefined, direction: ShareDirection): boolean {
   if (direction === 'any') return true
+  if (direction === 'unavailable') return value == null || !Number.isFinite(value)
   if (value == null || !Number.isFinite(value)) return false
   return direction === 'gain' ? value > 0.000001 : direction === 'loss' ? value < -0.000001 : Math.abs(value) <= 0.000001
 }

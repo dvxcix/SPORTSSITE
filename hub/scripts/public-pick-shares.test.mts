@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { publicPickShares, publicShareChange, oddsResearchMatches, compareOddsResearch, EMPTY_ODDS_RESEARCH_FILTERS, type PublicPickFrame } from '../src/lib/publicPickShares'
+import { publicPickShares, publicShareChange, shareDirectionMatches, oddsResearchMatches, compareOddsResearch, EMPTY_ODDS_RESEARCH_FILTERS, type PublicPickFrame } from '../src/lib/publicPickShares'
 
 const oldAt='2026-12-02T10:00:00Z', at='2026-12-02T16:00:00Z', tip=Date.parse('2026-12-02T19:00:00Z')
 const row=(player:string,team:string|null,market:string,picks:number,time=oldAt)=>({player,team,market,picks,at:time})
@@ -11,6 +11,8 @@ const view=(frames:PublicPickFrame[])=>publicPickShares(frames,'points',{game:'g
 
 test('team and category share have different full-source denominators; increasing counts can lose team share',()=>{
   const series=view([opening,current]).get('a')!
+  const unchanged=structuredClone(series);unchanged.current.category!.value=unchanged.opening!.category!.value+1e-10
+  assert.equal(publicShareChange(unchanged,'category'),0)
   assert.equal(series.opening?.team?.value,.2);assert.equal(series.current.team?.value,.1)
   assert.equal(series.opening?.category?.value,.2);assert.equal(series.current.category?.value,.5)
   assert.equal(publicShareChange(series,'team'),-10);assert.equal(publicShareChange(series,'category'),30)
@@ -45,11 +47,35 @@ test('ambiguous counts or unknown teams cannot silently shrink a denominator',()
   const bad=view([frame(at,[...current.rows,row('unpriced','A','points',-1,at)])]).get('a')!
   assert.equal(bad.current.team,null)
 })
-test('category coverage changes do not masquerade as public decline; teammate updates retain their source time',()=>{
+test('category movement follows recorded percentages even when the mix changes; original times remain',()=>{
   const coverage=view([opening,frame(at,[...current.rows,row('a','A','rebounds',200,at)])]).get('a')!
-  assert.equal(publicShareChange(coverage,'category'),null);assert.equal(publicShareChange(coverage,'team'),-10)
+  assert.equal(publicShareChange(coverage,'category'),(40/280-20/100)*100);assert.equal(publicShareChange(coverage,'team'),-10)
+  assert.notEqual(coverage.opening!.category!.coverage,coverage.current.category!.coverage)
   const teammate=view([opening,frame(at,[row('a','A','points',20),row('unpriced','A','points',180,at),row('a','A','assists',80)])]).get('a')!
   assert.equal(publicShareChange(teammate,'team'),-10);assert.equal(teammate.current.team?.at,at)
+})
+
+test('LeBron 7/83 -> 254/3157 (8.4% -> 8.0%) is a category loss and cannot disappear from every direction',()=>{
+  const before=frame(oldAt,[row('237','PHI','threes',7),row('237','PHI','points',76)])
+  const after=frame(at,[row('237','PHI','threes',254,at),row('237','PHI','points',2872,at),row('237','PHI','steals',31,at)])
+  const series=publicPickShares([before,after],'threes',{game:'game',end:tip,asOf:tip-1}).get('237')!
+  assert.equal((series.opening!.category!.value*100).toFixed(1),'8.4');assert.equal((series.current.category!.value*100).toFixed(1),'8.0')
+  const delta=publicShareChange(series,'category');assert.equal(delta!.toFixed(2),'-0.39')
+  assert.deepEqual((['gain','loss','flat','unavailable'] as const).filter(direction=>shareDirectionMatches(delta,direction)),['loss'])
+  const metrics={name:'LeBron',movementGain:0,movementLoss:0,team:0,category:delta}
+  assert.ok(compareOddsResearch(metrics,{...metrics,name:'Other',category:.2},'category_loss')<0)
+  assert.equal(oddsResearchMatches({movement:0,team:0,category:delta},{...EMPTY_ODDS_RESEARCH_FILTERS,category:'loss'}),true)
+})
+
+test('direction filters partition observed movement; unavailable is explicit and never becomes unchanged',()=>{
+  for(const value of [-2,0,2,null,NaN]){
+    const directions=(['gain','loss','flat','unavailable'] as const).filter(direction=>shareDirectionMatches(value,direction))
+    assert.equal(directions.length,1);assert.equal(directions[0],value==null||!Number.isFinite(value)?'unavailable':value===0?'flat':value<0?'loss':'gain')
+  }
+  const series=view([opening,current]).get('a')!
+  for(const invalid of ['invalid',series.current.category!.at,'2099-01-01T00:00:00Z']){
+    const changed=structuredClone(series);changed.opening!.category!.at=invalid;assert.equal(publicShareChange(changed,'category'),null)
+  }
 })
 test('movement/share filters compose with AND, and primary/secondary sorts are independent',()=>{
   const filters={...EMPTY_ODDS_RESEARCH_FILTERS,movement:'loss' as const,team:'loss' as const,category:'gain' as const}

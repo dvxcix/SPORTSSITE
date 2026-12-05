@@ -76,3 +76,10 @@ test('movement, team/category directions, selected books/game/team and secondary
  assert.equal(group.filter(g=>g.row.player.id===1).length,2)
  assert.equal(group.find(g=>g.row.offer.prop_type==='first_score')!.activity!.picks,120)
 })
+
+test('First Basket uses the same visible category-loss rule when recorded categories expand',()=>{
+ const activity=structuredClone(options.activity),shares=activity['9'].first_field_goal['1'].shares!
+ shares.opening!.category!.value=7/83;shares.current.category!.value=254/3157;shares.current.category!.coverage+='|steals'
+ assert.deepEqual(ids({activity,shares:{...EMPTY_ODDS_RESEARCH_FILTERS,category:'loss'}}),[1])
+ assert.deepEqual(ids({activity,shares:{...EMPTY_ODDS_RESEARCH_FILTERS,category:'unavailable'}}),[3,4])
+})

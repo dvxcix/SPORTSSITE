@@ -31,13 +31,13 @@ test('research cell presents first/latest share and signed movement, and focus e
   assert.equal(Boolean(document.querySelector('[role="tooltip"]')),false)
  }finally{await m.close()}
 })
-test('real zero, current-only and changed category coverage do not become invented opening values or gains',async()=>{
+test('zero and missing history remain distinct; mix changes retain their visible signed movement',async()=>{
  const value=series();value.current.team=point(0);value.opening=null
  const m=await mount(h(ui.PublicShareCell,{series:value,kind:'team'}))
  try{assert.match(m.host.textContent!,/—→0\.0%/);assert.equal(m.host.querySelector('button')!.dataset.direction,'unavailable')
   const changed=series();changed.current.category!.coverage='points|assists'
-  await m.render(h(ui.PublicShareCell,{series:changed,kind:'category'}));assert.equal(m.host.querySelector('button')!.dataset.direction,'unavailable')
-  assert.doesNotMatch(m.host.textContent!,/\-10\.00/)
+  await m.render(h(ui.PublicShareCell,{series:changed,kind:'category'}));assert.equal(m.host.querySelector('button')!.dataset.direction,'loss')
+  assert.match(m.host.textContent!,/−10\.00/);assert.match(m.host.textContent!,/Category mix changed/)
  }finally{await m.close()}
 })
 test('loading and unavailable cells are distinct and never zero-filled',async()=>{

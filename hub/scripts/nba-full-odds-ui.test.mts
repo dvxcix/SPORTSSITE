@@ -7,6 +7,7 @@ import { act,createElement,useState,type ComponentType } from 'react'
 import type { PaintGame,PaintMarket } from '../src/lib/nbaPaint.ts'
 import { nbaPackFullBoard,nbaSelectPackedBoard } from '../src/lib/nbaFullOddsBoard.ts'
 import { NBA_ODDS_BOARD_PHASE_MAX_AGE,nbaOddsBoardPhaseSignature,type NbaOddsBoardPhaseCheck } from '../src/lib/nbaOddsBoardPhase.ts'
+import type { PublicShareSeries } from '../src/lib/publicPickShares'
 const require=createRequire(import.meta.url),{JSDOM}=require('jsdom')
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://www.slipsurge.com/the-paint'})
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true})
@@ -25,6 +26,26 @@ const otherGame={...game,id:13}
 const players=[{id:1,gameId:12,first_name:'Amy',last_name:'Adams',position:'G',team,publicPicks:1000,headshot:'https://images.example/amy.png'},{id:2,gameId:12,first_name:'Bea',last_name:'Baker',position:'F',team:away,headshot:null},{id:3,gameId:13,first_name:'Cam',last_name:'Clark',position:'G',team,headshot:null}]
 const base={gameId:12,vendor:'fanduel',market:'points',opening:{odds:200,at:'2026-11-02T15:00:00Z'},previous:{odds:175,at:'2026-11-02T16:00:00Z'}}
 const data={date:'2026-11-02',games:[game,otherGame],players,failed:[],unavailable:[],complete:true,books:['fanduel'],selectedBook:'fanduel',cells:[{...base,playerId:1,line:15,current:{odds:150,at:'2026-11-02T17:00:00Z'}},{...base,playerId:1,line:20,current:{odds:220,at:'2026-11-02T17:00:00Z'}},{...base,playerId:2,line:15,current:{odds:300,at:'2026-11-02T17:00:00Z'}},{...base,gameId:13,playerId:3,line:15,current:{odds:250,at:'2026-11-02T17:00:00Z'}}]}
+
+test('LeBron 8.4 -> 8.0 category decline appears under loss on the actual NBA board, with mix change disclosed',async()=>{
+ const priorFetch=globalThis.fetch
+ const point=(count:number,total:number,at:string,coverage:string)=>({value:count/total,count,total,at,coverage,pool:coverage.split('|').length})
+ const shares:PublicShareSeries={opening:{team:null,category:point(7,83,'2026-11-02T15:00:00Z','points|threes')},previous:null,current:{team:null,category:point(254,3157,'2026-11-02T17:00:00Z','points|steals|threes')}}
+ globalThis.fetch=async()=>Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,players:[{...players[0],first_name:'LeBron',last_name:'James',publicShares:shares},{...players[1],publicShares:null}],cells:[{...data.cells[0],market:'threes',line:4,current:{odds:1060,at:'2026-11-02T17:00:00Z'}},data.cells[2]],phaseCheckedAt:Date.now()}),'fanduel'))
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ const select=async(label:string,value:string)=>{const el=host.querySelector<HTMLSelectElement>(`[aria-label="${label}"]`)!;assert.ok(el);await act(async()=>{el.value=value;el.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})}
+ try{
+  await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game,otherGame],selectedMarket:'threes',selectedBook:'fanduel'}));await new Promise(done=>setTimeout(done,30))})
+  assert.match(host.querySelector('tbody')!.textContent!,/8\.4% → 8\.0%/);assert.match(host.querySelector('tbody')!.textContent!,/−0\.39/)
+  assert.match(host.querySelector('tbody')!.textContent!,/Category mix changed/)
+  await select('Category share movement','gain');assert.doesNotMatch(host.querySelector('tbody')!.textContent!,/LeBron/)
+  await select('Category share movement','loss');assert.match(host.querySelector('tbody')!.textContent!,/LeBron James/)
+  await select('Sort odds board','category_loss');assert.match(host.querySelector('tbody tr')!.textContent!,/LeBron James/)
+  await select('Category share movement','flat');assert.doesNotMatch(host.querySelector('tbody')!.textContent!,/LeBron/)
+  await select('Category share movement','unavailable');assert.match(host.querySelector('tbody')!.textContent!,/Bea Baker/);assert.doesNotMatch(host.querySelector('tbody')!.textContent!,/LeBron/)
+  await select('Category share movement','any');await select('Odds movement','unavailable');assert.equal(host.querySelectorAll('tbody tr').length,0,'valid odds history is not classified as unavailable')
+ }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=priorFetch}
+})
 
 test('O/U format changes preserve exact drill-down contract and final grading',async()=>{
  const original=globalThis.fetch,requests:string[]=[]

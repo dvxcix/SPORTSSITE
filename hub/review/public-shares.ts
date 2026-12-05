@@ -9,5 +9,14 @@ export function reviewPublicShares(game:string,players:{key:string;team:string}[
       if(i===players.length-1||frame===0&&i===players.length-2)return []
       return [{player:player.key,team:player.team,market,picks:i===players.length-3?0:Math.max(0,120+i*7+m*11+(frame===1?((i%3)-1)*(m+1)*15:0)),at:new Date(now-(frame===0?3600000:0)).toISOString()}]
     }))}))
+  // Regression fixture: an observed category-share decline stays filterable
+  // when additional categories become recorded. Never served in production.
+  if(requested.includes('threes')&&players.length){
+    frames.forEach((frame,i)=>{
+      const player=players[0],at=frame.at
+      frame.rows=frame.rows.filter(row=>row.player!==player.key)
+      frame.rows.push(...(i===0?[['threes',7],['points',76]]:[['threes',254],['points',2872],['steals',31]]).map(([market,picks])=>({player:player.key,team:player.team,market:String(market),picks:Number(picks),at})))
+    })
+  }
   return Object.fromEntries(requested.map(market=>[market,Object.fromEntries(publicPickShares(frames,market,{game,end:now+1,asOf:now}))]))
 }

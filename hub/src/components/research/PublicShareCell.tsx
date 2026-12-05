@@ -14,7 +14,7 @@ export function PublicShareCell({series,kind,loading=false,label,showLabel=false
   const name=label??(kind==='team'?'Team share':'Category share'),current=series?.current[kind],before=series?.opening?.[kind],change=publicShareChange(series,kind)
   const coverageChanged=kind==='category'&&before&&current&&before.coverage!==current.coverage
   const description=!current?(loading?'Loading recorded public activity.':'No verified public observation for this market.'):
-    `${current.count.toLocaleString('en-US')} of ${current.total.toLocaleString('en-US')} recorded picks across ${current.pool} ${kind==='team'?'teammates in this market':'recorded categories for this player'}.${coverageChanged?' Category coverage changed; movement is unavailable.':!before?' Opening comparison unavailable.':''}`
+    `${current.count.toLocaleString('en-US')} of ${current.total.toLocaleString('en-US')} recorded picks across ${current.pool} ${kind==='team'?'teammates in this market':'recorded categories for this player'}.${coverageChanged?' Category mix changed; percentages reflect the categories recorded at each observation.':!before?' Opening comparison unavailable.':''}`
   return <Tooltip content={{kind:'stat',title:name,description,metrics:[
     {label:'First recorded',value:percent(before?.value)},
     {label:'Latest',value:percent(current?.value)},
@@ -26,6 +26,7 @@ export function PublicShareCell({series,kind,loading=false,label,showLabel=false
       {showLabel&&<span className={styles.label}>{name}</span>}
       <span className={styles.pair}><span>{percent(before?.value)}</span><span aria-hidden="true">→</span><b>{percent(current?.value)}</b></span>
       <MarketMovement value={change} metric="share" precision={2}/>
+      {coverageChanged&&<small>Category mix changed</small>}
       <small>{current?<time dateTime={current.at}>{clock.format(new Date(current.at))} ET</time>:loading?'Loading…':'Unavailable'}</small>
     </button>
   </Tooltip>
