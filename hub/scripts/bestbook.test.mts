@@ -4,6 +4,7 @@ import {
   applyBestBookUpdate,
   bestbookEventMatches,
   bestbookSameEventIdentity,
+  bestbookReconnectDelay,
   bestbookMarket,
   bestbookPlayer,
   bestbookPriceTime,
@@ -29,6 +30,14 @@ import { canonicalSportsbook, SPORTSBOOKS } from '../src/lib/sportsbooks';
 import type { PaintGame, PaintRoster } from '../src/lib/nbaPaint';
 import type { NflOddsPlayer } from '../src/lib/nflOddsTypes';
 import { nbaAttachOpenings } from '../src/lib/nbaOddsHistory';
+
+test('provider reconnect cooldown respects a quiet retry and bounds the shared lease wait', () => {
+  assert.equal(bestbookReconnectDelay('5'), 15000);
+  assert.equal(bestbookReconnectDelay('25'), 26000);
+  assert.equal(bestbookReconnectDelay(undefined), 30000);
+  assert.equal(bestbookReconnectDelay('invalid'), 30000);
+  assert.equal(bestbookReconnectDelay('900'), 60000);
+});
 
 test('immutable event identity blocks team reversals but permits schedule/name corrections', () => {
   const game: BestBookEvent = {

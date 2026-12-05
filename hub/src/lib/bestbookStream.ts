@@ -1,12 +1,14 @@
 import 'server-only';
 import WebSocket from 'ws';
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createAdminClient } from './supabase/admin';
 import { bestbookEvents, bestbookGet } from './bestbookClient';
 import {
   applyBestBookUpdate,
   bestbookLinePriceDelta,
   bestbookSameEventIdentity,
+  bestbookReconnectDelay,
   BESTBOOK_LEAGUES,
   validBestBookEvent,
   validBestBookLine,
@@ -88,6 +90,7 @@ export async function collectBestBookStream(
     return task;
   };
   let socket: WebSocket | undefined,
+    reconnectDelay = 0,
     catalogController: AbortController | undefined,
     heartbeatTimer: ReturnType<typeof setInterval> | undefined;
   const report = {
@@ -705,6 +708,21 @@ export async function collectBestBookStream(
         clearTimeout(stopTimer);
         finish(new Error('BestBook stream connection failed'));
       });
+      socket.on('unexpected-response', (_request, response) => {
+        clearTimeout(stopTimer);
+        if (response.statusCode === 429) {
+          reconnectDelay = bestbookReconnectDelay(
+            response.headers['retry-after'],
+          );
+          console.warn('[bestbook-stream]', {
+            stage: 'connection-throttle',
+            status: 429,
+            retryMs: reconnectDelay,
+          });
+        }
+        response.resume();
+        finish(new Error('BestBook stream connection refused'));
+      });
       socket.on('close', () => {
         clearTimeout(stopTimer);
         options.signal?.removeEventListener('abort', stop);
@@ -753,6 +771,12 @@ export async function collectBestBookStream(
         .rpc('heartbeat_bestbook_stream', { p_owner: owner, p_live: false })
         .abortSignal(AbortSignal.timeout(5000)),
     ).catch(() => null);
+    // Keep ownership while the key rests, so the daemon and cron cannot
+    // alternate rapid handshakes. No source receipt is freshened while waiting.
+    if (reconnectDelay && !options.signal?.aborted)
+      await delay(reconnectDelay, undefined, {
+        signal: options.signal,
+      }).catch(() => null);
     throw new Error(
       'BestBook stream refresh failed; last observations preserved',
     );
