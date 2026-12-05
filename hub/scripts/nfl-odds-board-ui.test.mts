@@ -4,6 +4,7 @@ import { build } from 'esbuild'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { act, createElement, type ComponentType } from 'react'
+import { publicSharePlayerKey, type PublicShareSeries } from '../src/lib/publicPickShares'
 
 const require=createRequire(import.meta.url), {JSDOM}=require('jsdom')
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://www.slipsurge.com/the-sideline'})
@@ -18,6 +19,20 @@ const quote=(game:string,id:number,name:string,team:string,line:number,price:num
 const payload={date:'2020-11-02',games:[{id:'one',away:'SEA',home:'CHI',status:'ready'},{id:'two',away:'MIA',home:'NYJ',status:'ready'}],markets:['receiving_yards'],books:['draftkings'],market:'receiving_yards',book:'draftkings',quotes:[quote('one',1,'Alpha','SEA',25,150,200),quote('one',1,'Alpha','SEA',50,100,200),quote('two',2,'Beta','MIA',25,-140,-110),quote('two',2,'Beta','MIA',50,300,200)],identities:[['one',1,'Alpha','SEA','https://static.www.nfl.com/alpha.png',[]]],teams:[['one','SEA','#002244','#69BE28','https://a.espncdn.com/sea.png'],['two','MIA','#008E97','#FC4C02','https://a.espncdn.com/mia.png']],phaseToken:'a'.repeat(64),phaseObservedAt:new Date().toISOString(),nextStart:null}
 async function mount(value:typeof payload=payload,fetcher?:typeof fetch){const old=globalThis.fetch;globalThis.fetch=fetcher??(async()=>Response.json({...value,phaseObservedAt:new Date().toISOString()}));const host=document.createElement('div');document.body.append(host);const root=createRoot(host);await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02'}));await new Promise(resolve=>setTimeout(resolve,10))});return{host,phase:async(phase:Phase)=>{await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02',phase}));await new Promise(resolve=>setTimeout(resolve,10))})},close:async()=>{await act(async()=>root.unmount());host.remove();globalThis.fetch=old}}}
 async function select(host:HTMLElement,name:string,value:string){const node=host.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`)!;assert.ok(node);await act(async()=>{node.value=value;node.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})}
+
+test('NFL recorded category decline with changed mix remains findable under loss, and missing history has its own filter',async()=>{
+ const point=(count:number,total:number,at:string,coverage:string)=>({value:count/total,count,total,at,coverage,pool:2})
+ const series:PublicShareSeries={opening:{team:null,category:point(7,83,'2020-11-02T19:00:00Z','receiving_yards|receptions')},previous:null,current:{team:null,category:point(254,3157,'2020-11-02T20:00:00Z','receiving_yards|receptions|anytime_td')}}
+ const value={...payload,publicShares:{[publicSharePlayerKey('one',1,'SEA')]:series}},ui=await mount(value)
+ try{
+  await select(ui.host,'Category share movement','loss');assert.match(ui.host.querySelector('tbody')!.textContent!,/Alpha/);assert.doesNotMatch(ui.host.querySelector('tbody')!.textContent!,/Beta/)
+  assert.match(ui.host.querySelector('tbody')!.textContent!,/8\.4% → 8\.0%/);assert.match(ui.host.querySelector('tbody')!.textContent!,/−0\.39/);assert.match(ui.host.querySelector('tbody')!.textContent!,/Category mix changed/)
+  await select(ui.host,'Category share movement','gain');assert.doesNotMatch(ui.host.querySelector('tbody')?.textContent??'',/Alpha/)
+  await select(ui.host,'Category share movement','flat');assert.doesNotMatch(ui.host.querySelector('tbody')?.textContent??'',/Alpha/)
+  await select(ui.host,'Category share movement','unavailable');assert.match(ui.host.querySelector('tbody')!.textContent!,/Beta/);assert.doesNotMatch(ui.host.querySelector('tbody')!.textContent!,/Alpha/)
+  await select(ui.host,'Category share movement','any');await select(ui.host,'Odds movement','unavailable');assert.equal(ui.host.querySelectorAll('tbody tr').length,0)
+ }finally{await ui.close()}
+})
 test('finished games show exact final totals and each priced rung gets its own hit or miss',async()=>{
  const value={...payload,finals:[['one',1,'SEA',25],['two',2,'MIA',0]],finalGames:['one','two']}
  const ui=await mount(value)

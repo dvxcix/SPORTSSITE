@@ -39,7 +39,7 @@ export function OddsBoardGuide({ players, className='' }: { players: number; cla
         <p><PicksMark/> Counts show recorded market activity. <b>≈</b> marks an estimate; <b>—</b> means unavailable, not zero.</p>
         <p><ChartNoAxesCombined size={16} aria-hidden="true"/> Signed changes are probability points: up is shortened, down is lengthened. Open or Earlier is the comparison price; the large number is last observed.</p>
         <p>Team share compares a player’s recorded market picks with teammates in the same market. Category share compares that market with the player’s recorded categories. These are market-wide public picks, shared across books and rungs; they are not exact-rung, Over/Under or money percentages.</p>
-        <p>Public Open means the first usable recorded public observation, independently of the sportsbook opening. Public timestamps are source observations. Missing comparisons and changed category coverage remain unavailable. Movement and share filters combine; Then by adds a second sort priority.</p>
+        <p>Public Open means the first usable recorded public observation, independently of the sportsbook opening. Public timestamps are source observations. Category mix changes are labelled; direction follows the recorded share change. Missing history appears under Comparison unavailable. Movement and share filters combine; Then by adds a second sort priority.</p>
       </div>
     </details>
   </div>

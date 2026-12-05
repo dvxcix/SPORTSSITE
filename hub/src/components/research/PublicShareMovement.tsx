@@ -16,10 +16,12 @@ export function PublicShareMovement({series,baseline='opening'}:{series?:PublicS
     <span className={styles.caption}>Public · {baseline==='opening'?'Open':'Earlier'} → Latest</span>
     <dl>{(['team','category'] as const).map(kind=>{
       const current=series.current[kind],before=series[baseline]?.[kind],change=publicShareChange(series,kind,baseline)
+      const coverageChanged=kind==='category'&&before&&current&&before.coverage!==current.coverage
       const label=kind==='team'?'Team share':'Category share'
-      const details=current?`${label}: ${current.count.toLocaleString('en-US')} of ${current.total.toLocaleString('en-US')} recorded picks; ${current.pool} ${kind==='team'?'players':'categories'}. Public observed ${full.format(new Date(current.at))} ET. ${before?`${baseline==='opening'?'First public observation':'Earlier public observation'} ${full.format(new Date(before.at))} ET.`:'Comparison unavailable.'}${kind==='category'&&before&&current.coverage!==before.coverage?' Category coverage changed; movement unavailable.':''}`:`${label} unavailable`
+      const details=current?`${label}: ${current.count.toLocaleString('en-US')} of ${current.total.toLocaleString('en-US')} recorded picks; ${current.pool} ${kind==='team'?'players':'categories'}. Public observed ${full.format(new Date(current.at))} ET. ${before?`${baseline==='opening'?'First public observation':'Earlier public observation'} ${full.format(new Date(before.at))} ET.`:'Comparison unavailable.'}${coverageChanged?' Category mix changed; percentages reflect the categories recorded at each observation.':''}`:`${label} unavailable`
       return <div className={styles.row} key={kind} title={details}>
         <dt>{label}</dt><dd><span aria-label={`${label}, ${baseline==='opening'?'first recorded':'earlier'} ${percent(before?.value)}, latest ${percent(current?.value)}`}>{percent(before?.value)} <span aria-hidden="true">→</span> <b>{percent(current?.value)}</b></span><MarketMovement value={change} metric="share" precision={2}/></dd>
+        {coverageChanged&&<small className={styles.coverage}>Category mix changed</small>}
       </div>
     })}</dl>
     {at&&<time dateTime={at} title={`Public picks observed ${full.format(new Date(at))} ET`}>Public {clock.format(new Date(at))} ET</time>}

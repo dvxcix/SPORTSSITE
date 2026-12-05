@@ -1,0 +1,45 @@
+Category share comparison/filter correction, December 5, 2026
+
+Owner reported LeBron missing from gained/lost/unchanged filters even though
+his threes card displayed category share 8.4% -> 8.0%. Reproduced from stored
+pregame observations for game 24974479, player 237, using read-only queries:
+opening 7 / 83, latest 254 / 3157. The category set expanded from 15 to 18.
+publicShareChange silently returned null for a changed category set, while
+the card still showed both percentages. All three direction filters excluded
+that null. This was an inconsistent product rule, not missing source data.
+
+Correction: signed movement follows the actual recorded shares being shown.
+LeBron's exact change is approximately -0.3881267 percentage points, displayed
+as -0.39 pp and included under category loss. A visible Category mix changed
+note discloses the changed source category set; tooltip explains that each
+percentage uses the categories recorded at that observation. No common-basket
+estimate, invented zero or replacement historical value was introduced.
+
+Shared correction covers NBA/NFL Odds Boards, main-board share cells and First
+Basket. Category mix changes no longer exclude a finite observed change from
+every direction. Missing/invalid/same-time history remains unavailable and has
+an explicit Comparison unavailable filter. Tiny floating-point noise normalizes
+to the existing unchanged tolerance so cell direction and filters agree.
+Unavailable odds movement also correctly excludes rows with valid odds history.
+
+No collectors, job replays, database changes, permissions, secrets, odds quotes,
+game cutoffs, pregame archives, source timestamps or scoring formulas changed.
+Cached raw share observations work with the corrected common client calculation.
+
+Verification: 83 focused tests pass, including the actual NBA component with
+the reported 8.4% -> 8.0% case, NFL filtering, First Basket, shared cells,
+sort/stacked filters, explicit missing-history handling and archive/access guards.
+135 production source checks pass. TypeScript and scoped production lint pass.
+review/http.ts retains its two existing no-explicit-any findings outside this fix.
+
+ChatGPT in-app browser: credential-free actual Next app, 390x844 phone and
+1440x1000 desktop, both light/dark. Labelled illustrative threes regression
+displays 8.4% -> 8.0%, -0.39 pp and Category mix changed. Loss includes the row;
+gain/unchanged/unavailable do not. Opening and earlier baselines both work.
+Widths 380/1430 stay within 390/1440 viewports. No console errors observed.
+The local review endpoint now includes share fixtures so future visual reviews
+can exercise the actual filters, including changing category coverage.
+
+Release: codex/public-share-comparison-20261205 from verified main 2a1cad17.
+Exact merge/deployment and production LeBron verification are recorded in the
+associated GitHub pull request. Broader design work remains paused for sketches.

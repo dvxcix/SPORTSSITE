@@ -448,3 +448,12 @@ for release/live evidence. PR150/main471a4189, production
 dpl_BitA3KYDJx35KSa8Wk1YiG8u74GK READY. Real FG/including-FT counts matched;
 Fox151 combined-filter result and automatic quote time advance verified live.
 The broader design work remains paused for sketches.
+
+December5 category-share filter correction:
+[Verified locally] observed 8.4% -> 8.0% now displays -0.39 pp and matches loss,
+including when recorded categories expand. Category mix changed is visible;
+genuinely missing comparisons have their own filter. Shared NBA/NFL/First
+Basket/main-board behavior covered by83 tests;135 source checks pass.
+Phone390 and desktop1440 light/dark reviewed. Source/time/archive safeguards
+retained. See operations/public-share-comparison-2026-12-05.txt and audit012;
+associated release PR records exact production deployment/live verification.

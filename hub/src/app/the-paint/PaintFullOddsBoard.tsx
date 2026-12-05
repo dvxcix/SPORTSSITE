@@ -148,7 +148,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
       const player=playerIndex.get(id)!,values=cells.filter(cell=>target==='all'||cell.line===Number(target)).map(cell=>nbaBoardMove(cell,activeComparison)).filter((value):value is number=>value!=null)
       const metrics={name:`${player.last_name} ${player.first_name}`,movementGain:values.length?Math.max(...values):null,movementLoss:values.length?Math.min(...values):null,
         team:publicShareChange(player.publicShares,'team',activeComparison),category:publicShareChange(player.publicShares,'category',activeComparison)}
-      const movement=values.find(value=>shareDirectionMatches(value,shareFilters.movement))??null
+      const movement=(shareFilters.movement==='unavailable'?values[0]:values.find(value=>shareDirectionMatches(value,shareFilters.movement)))??null
       return {id,player,cells,metrics,movement}
     }).filter(row=>oddsResearchMatches({...row.metrics,movement:row.movement},shareFilters))
       .sort((a,b)=>compareOddsResearch(a.metrics,b.metrics,sort,shareFilters.secondary)||a.id.localeCompare(b.id))
@@ -200,7 +200,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
           </div>:<span className={styles.muted}>—</span>}</td>
         })}</tr>
       })}</tbody></table></div>
-      {!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Missing public comparisons cannot match a share-movement filter.':`No ${contract==='milestone'?'milestone':side} prices posted for this book and these filters.`}</p>}
+      {!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Any direction includes all public activity; Comparison unavailable finds missing history.':`No ${contract==='milestone'?'milestone':side} prices posted for this book and these filters.`}</p>}
     </>}
   </section>
 }

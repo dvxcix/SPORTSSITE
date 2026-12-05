@@ -135,7 +135,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
       const values=selected.map(q=>nflOddsBoardMove(q.current,baseline==='opening'?q.opening:q.previous)).filter((x):x is number=>x!=null)
       const series=payload?.publicShares?.[publicSharePlayerKey(row.gameId,row.playerId,row.team)]
       const metrics={name:row.player,movementGain:values.length?Math.max(...values):null,movementLoss:values.length?Math.min(...values):null,team:publicShareChange(series,'team',baseline),category:publicShareChange(series,'category',baseline)}
-      const movement=values.find(value=>shareDirectionMatches(value,shareFilters.movement))??null
+      const movement=(shareFilters.movement==='unavailable'?values[0]:values.find(value=>shareDirectionMatches(value,shareFilters.movement)))??null
       return {row,metrics,movement}
     }).filter(item=>oddsResearchMatches({...item.metrics,movement:item.movement},shareFilters))
       .sort((a,b)=>compareOddsResearch(a.metrics,b.metrics,sort,shareFilters.secondary)||a.row.id.localeCompare(b.row.id))
@@ -200,7 +200,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
           </td>
         })}</tr>)}</tbody></table>
     </div>}
-    {payload&&!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Missing public comparisons cannot match a share-movement filter.':scorerLabel ? `No saved ${scorerLabel.toLowerCase()} prices for these filters.` : `No ${selection.contract==='milestone'?'milestone':selection.side} prices posted for this book and these filters.`}</p>}
+    {payload&&!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Any direction includes all public activity; Comparison unavailable finds missing history.':scorerLabel ? `No saved ${scorerLabel.toLowerCase()} prices for these filters.` : `No ${selection.contract==='milestone'?'milestone':selection.side} prices posted for this book and these filters.`}</p>}
     {!!payload?.unavailablePlayers?.length && <details className={styles.unavailablePlayers}><summary>Unavailable for this game <span>{payload.unavailablePlayers.filter(player=>(game==='all'||player.gameId===game)&&(team==='all'||player.team===team)&&(!search||player.name.toLowerCase().includes(search.toLowerCase()))).length}</span></summary><div>{payload.unavailablePlayers.filter(player=>(game==='all'||player.gameId===game)&&(team==='all'||player.team===team)&&(!search||player.name.toLowerCase().includes(search.toLowerCase()))).map(player=><div key={player.gameId+':'+player.id}><strong>{player.name}</strong><span>{player.team} · {player.position}</span><span>{player.status}{player.injury?` · ${player.injury}`:''}</span></div>)}</div></details>}
   </section>
 }
