@@ -86,3 +86,22 @@ This changes no quote trust, access, availability, timestamp or kickoff gate.
 Actual component regression confirms all five sampled book choices remain
 while a changed phase hides every price.39 NFL UI/trust/entry/final-result
 checks pass. Final menu release/browser verification is recorded on its PR.
+
+Final browser follow-up
+PR154 mergedeebed8ac; dpl_6KrnnUf1V24yFwd88nxk9F1gCeRZ READY. Fresh IAB
+NFL entry and real selections showed Kalshi then Polymarket original Over
+lines/prices/openings with all29 known choices retained during subsequent
+verification. NBA and NFL were reviewed at390/1440 Light/Dark without
+document overflow; NBA prices recovered in place, NFL phone sometimes waited
+on the existing verification gate. No physical-phone or entire-site claim.
+
+Review of that waiting path found a separate deterministic client defect:
+a proof slightly ahead of browser time is rejected correctly but permanently
+invalidates the same response, even after actual browser time catches up.
+Keep it rejected, schedule a bounded recheck for at most5s and only then
+re-evaluate the original receipt. No source timestamp, freshness window,
+kickoff boundary or verification rule is changed. Future proofs beyond5s
+retain the original rejection. A DOM verification-state attribute provides
+bounded QA evidence without reading internal application state.
+40 NFL component/trust/entry/final-result tests pass, including the exact
+500ms future-proof recovery with one request and no rewritten observations.

@@ -45,7 +45,9 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
   const raw=saved?.key===requestKey?saved.value:null
   const now=Math.max(clock,saved?.receivedAt??0,phase?.checkedAt??0)
   const trust=raw?nflOddsBoardTrust(raw,phase,openedAt,now,requireAfter):null
-  const confirmedPhaseChange=trust?.reason==='changed'||trust?.reason==='boundary'||trust?.reason==='invalid'||trust?.reason==='availability'
+  const futureProofAt=raw?Math.max(...[raw.phaseObservedAt,raw.availabilityObservedAt].map(value=>Date.parse(value??'')).filter(Number.isFinite)):0
+  const waitingForClock=trust?.reason==='invalid'&&futureProofAt>now&&futureProofAt-now<=5000
+  const confirmedPhaseChange=trust?.reason==='changed'||trust?.reason==='boundary'||trust?.reason==='invalid'&&!waitingForClock||trust?.reason==='availability'
   const observedAt=raw?Date.parse(raw.phaseObservedAt):0
   const phaseAt=phase&&raw&&phase.token===raw.phaseToken&&phase.checkedAt>=openedAt?Date.parse(phase.observedAt??''):0
   const verifiedAt=Math.max(observedAt,Number.isFinite(phaseAt)?phaseAt:0)
@@ -97,6 +99,13 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     document.addEventListener('visibilitychange',visibility);window.addEventListener('pageshow',pageShow);window.addEventListener('offline',offline);window.addEventListener('online',online)
     return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',pageShow);window.removeEventListener('offline',offline);window.removeEventListener('online',online)}
   },[])
+  useEffect(()=>{
+    if(!waitingForClock)return
+    // Keep future observations blocked. Re-evaluate the exact same receipt
+    // once the browser clock actually reaches it, without extending its age.
+    const timer=setTimeout(()=>setClock(Date.now()),Math.max(1,futureProofAt-Date.now()+1))
+    return()=>clearTimeout(timer)
+  },[waitingForClock,futureProofAt])
   useEffect(()=>{
     if(!trust?.safe)return
     const delay=trust.until-Date.now()
@@ -154,7 +163,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     const actual=finalValue(row)
     return <span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:color(visual?.[2],'#1b2430'),color2:color(visual?.[3],'#111820'),logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span>
   }
-  return <section className={styles.panel} aria-label="NFL odds board">
+  return <section className={styles.panel} aria-label="NFL odds board" data-verification-state={waitingForClock?'clock-wait':trust?.reason??'loading'}>
     <h1 className="sr-only">NFL Odds Board</h1>
     <div className={`${styles.controls} ${styles.primaryControls}`}>
       <label><span className={styles.controlLabel}>Market</span><select aria-label="Odds board market" value={shownMarket} onChange={e=>{onMarket(e.target.value);setSortLine('all')}}>{marketOptions.map(item=><option key={item} value={item}>{nflOddsBoardScorerLabel(item) ?? label(item)}</option>)}</select></label>
