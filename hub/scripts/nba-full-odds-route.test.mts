@@ -34,7 +34,22 @@ const built=await build({stdin:{contents:"export {GET} from './src/app/the-paint
 }}]})
 const fixture={exports:{} as {GET:(request:{nextUrl:URL})=>Promise<Response>}}
 new Function('module','exports','require',built.outputFiles[0].text)(fixture,fixture.exports,createRequire(import.meta.url))
-const get=(mode:string)=>fixture.exports.GET({nextUrl:new URL(`https://test/odds-board?date=2026-11-02&market=points&book=draftkings&mode=${mode}`)})
+const get=(mode:string,market='points',format?:string)=>fixture.exports.GET({nextUrl:new URL(`https://test/odds-board?date=2026-11-02&market=${market}&book=draftkings&mode=${mode}${format?'&format='+format:''}`)})
+
+test('double/triple-double API accepts exact binary Yes/No offers with side-separated shared caches',async()=>{
+ const latest=state.latest,prior=state.prior
+ try{for(const market of ['double_double','triple_double']){
+  const offer={...quote('2026-11-02T14:59:00Z',250),prop_type:market,line_value:'.5',market:{type:'over_under',over_odds:250,under_odds:-300}}
+  state.latest={captured_at:'2026-11-02T14:59:00Z',quotes:[offer,{...offer,id:2,line_value:'1.5'}] as unknown as typeof latest.quotes}
+  state.prior={captured_at:'2026-11-02T14:58:00Z',quotes:[{...offer,updated_at:'2026-11-02T14:58:00Z',market:{type:'over_under',over_odds:200,under_odds:-250}}] as unknown as typeof prior.quotes}
+  state.phaseExpiresAt=Date.now()+15000;state.partial=null;state.cacheKeys=[]
+  const yes=await get('pregame',market,'milestone');assert.equal(yes.status,200)
+  const yesBoard=nbaUnpackFullBoard(await yes.json(),market);assert.equal(yesBoard.contract,'over_under');assert.equal(yesBoard.side,'over');assert.deepEqual(yesBoard.cells.map(c=>[c.line,c.current.odds,c.previous?.odds]),[[.5,250,200]])
+  const no=await get('pregame',market,'under');assert.equal(no.status,200)
+  const noBoard=nbaUnpackFullBoard(await no.json(),market);assert.equal(noBoard.side,'under');assert.deepEqual(noBoard.cells.map(c=>[c.line,c.current.odds,c.previous?.odds]),[[.5,-300,-250]])
+  assert.ok(state.cacheKeys.some(k=>k.includes(':binary:over')));assert.ok(state.cacheKeys.some(k=>k.includes(':binary:under')))
+ }}finally{state.latest=latest;state.prior=prior;state.partial=null}
+})
 
 test('Live keeps phase-specific first-seen and earlier prices without per-viewer cutoff reads',async()=>{
  state.firstConfident=true;state.liveOpenings=[{game_id:12,player_id:4,vendor:'draftkings',market:'points',market_type:'milestone',line:20,side:'over',odds:999,observed_at:'2026-11-02T14:59:59Z'},{game_id:12,player_id:4,vendor:'draftkings',market:'points',market_type:'milestone',line:20,side:'over',odds:200,observed_at:'2026-11-02T15:10:00Z'}]
@@ -89,6 +104,14 @@ test('public counts are scoped to each game and phase; a failed read leaves odds
  assert.equal(pre.players[0]?.publicPicks,42);assert.equal(live.players[0]?.publicPicks,7);assert.equal(state.publicReads,2)
  state.publicError=true
  try{const response=await get('pregame'),board=nbaUnpackFullBoard(await response.json(),'points');assert.equal(response.status,200);assert.equal(board.players[0]?.publicPicks,null);assert.ok(board.cells.length)}finally{state.publicError=false}
+})
+
+test('streamed-only market rosters still receive observed public counts before price overlay',async()=>{
+ const saved=state.latest;state.latest={...saved,quotes:[]}
+ try{
+  const response=await get('pregame'),board=nbaUnpackFullBoard(await response.json(),'points')
+  assert.equal(response.status,200);assert.deepEqual(board.cells,[]);assert.equal(board.players[0]?.publicPicks,42)
+ }finally{state.latest=saved}
 })
 
 test('out players remain in public team totals without returning to the eligible odds board',async()=>{

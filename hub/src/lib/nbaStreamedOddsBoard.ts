@@ -5,13 +5,14 @@ import { bestbookViewCache } from "./bestbookViewCache";
 import { SPORTSBOOKS } from "./sportsbooks";
 import {
   nbaFullBoardCells,
+  nbaFullBoardContract,
   nbaPackFullBoardWithinLimit,
   nbaUnpackFullBoard,
   type NbaPackedBoard,
 } from "./nbaFullOddsBoard";
 import { nbaGameStart, type NbaOddsMode } from "./nbaOddsMode";
 import type { PaintGame } from "./nbaPaint";
-import { oddsContract, type OddsFormat } from "./oddsContractFormat";
+import { type OddsFormat } from "./oddsContractFormat";
 
 /** Keep the expensive roster/history assembly cached. Streamed prices have
  * their own shared five-second view, never a provider request per viewer. */
@@ -23,18 +24,20 @@ export async function nbaStreamedOddsBoard(
   mode: NbaOddsMode,
   format: OddsFormat = "auto",
 ): Promise<NbaPackedBoard> {
+  const requested = nbaFullBoardContract(market, format, true);
   const fallback = () =>
-    format === "over" || format === "under"
+    (format === "over" || format === "under" || requested.contract === "over_under") &&
+    (base.contract !== requested.contract || (base.side ?? "over") !== requested.side)
       ? {
           ...base,
           quotes: [],
           contract: "over_under" as const,
-          side: format as "over" | "under",
+          side: requested.side,
         }
       : base;
   if (!process.env.BESTBOOK_API_KEY) return fallback();
   const key =
-    "nba-streamed-board:v3-book-formats:" +
+    "nba-streamed-board:v4-binary-formats:" +
     createHash("sha256")
       .update(JSON.stringify([base, games, market, book, mode, format]))
       .digest("hex");
@@ -87,13 +90,13 @@ export async function nbaStreamedOddsBoard(
           ),
       ),
     );
-    const selection = oddsContract(
-      format,
+    const selection = nbaFullBoardContract(
+      market, format,
       board.cells.some((cell) => cell.vendor === book) ||
         offered.some((quote) => quote.market.type === "milestone") ||
         !offered.some((quote) => quote.market.type === "over_under"),
     );
-    if (selection.contract !== "milestone") board.cells = [];
+    if ((board.contract ?? "milestone") !== selection.contract || (board.side ?? "over") !== selection.side) board.cells = [];
     board.contract = selection.contract;
     board.side = selection.side;
     for (const { game, extra } of additions) {

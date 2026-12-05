@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nbaBeforeCapture,nbaBoardMove,nbaBoardMoveLabel,nbaFullBoardCells,nbaLiveBoardQuotes,nbaPackFullBoard,nbaPackFullBoardWithinLimit,nbaSelectPackedBoard,nbaUnpackFullBoard } from '../src/lib/nbaFullOddsBoard.ts'
+import { nbaBeforeCapture,nbaBoardMove,nbaBoardMoveLabel,nbaFullBoardCells,nbaFullBoardContract,nbaFullBoardLineLabel,nbaLiveBoardQuotes,nbaPackFullBoard,nbaPackFullBoardWithinLimit,nbaSelectPackedBoard,nbaUnpackFullBoard } from '../src/lib/nbaFullOddsBoard.ts'
 
 test('optional estimates do not push an otherwise valid packed odds board over its capacity',()=>{
   const player={gameId:1,id:2,first_name:'A',last_name:'Player',position:'G',team:{id:1,abbreviation:'A',full_name:'Alpha',name:'Alpha'},publicPicks:99}
@@ -18,6 +18,19 @@ import type { NbaQuoteOpeningRow } from '../src/lib/nbaOddsHistory.ts'
 const current:PaintProp={id:1,game_id:12,player_id:4,vendor:'draftkings',prop_type:'points',line_value:'20',market:{type:'milestone',odds:150},updated_at:'2026-10-20T16:00:00Z'}
 const opening:NbaQuoteOpeningRow={game_id:12,player_id:4,vendor:'draftkings',market:'points',market_type:'milestone',line:20,side:'over',odds:200,observed_at:'2026-10-20T14:00:00Z'}
 const old:PaintProp={...current,market:{type:'milestone',odds:175},updated_at:'2026-10-20T15:00:00Z'}
+
+test('double/triple-double retain exact Yes/No prices and reject unsupported binary rungs',()=>{
+  for(const market of ['double_double','triple_double']) {
+    const yes=nbaFullBoardContract(market,'milestone'),no=nbaFullBoardContract(market,'under')
+    assert.deepEqual(yes,{contract:'over_under',side:'over'});assert.deepEqual(no,{contract:'over_under',side:'under'})
+    const offer:PaintProp={...current,prop_type:market,line_value:'0.5',market:{type:'over_under',over_odds:250,under_odds:-300}}
+    const fake={...offer,id:2,line_value:'1.5'}
+    assert.deepEqual(nbaFullBoardCells(12,market,[offer,fake],[],[],undefined,yes).map(c=>[c.line,c.current.odds]),[[.5,250]])
+    assert.deepEqual(nbaFullBoardCells(12,market,[offer,fake],[],[],undefined,no).map(c=>[c.line,c.current.odds]),[[.5,-300]])
+    assert.equal(nbaFullBoardLineLabel(market,.5,yes),'Yes');assert.equal(nbaFullBoardLineLabel(market,.5,no),'No')
+    assert.deepEqual(nbaFullBoardCells(12,market,[{...offer,market:{type:'over_under',over_odds:250}}],[],[],undefined,no),[])
+  }
+})
 
 test('Live accepts only actual quotes at or after the conservative cutoff and rejects malformed or early frames',()=>{
  const cutoff='2026-10-20T15:00:00.000001Z',frame='2026-10-20T16:00:00Z'

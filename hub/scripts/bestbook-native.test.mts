@@ -43,7 +43,7 @@ const bundle = await build({
           'server-only': '',
           './bestbookViewCache':
             'export const bestbookViewCache=async(key,ttl,load)=>{globalThis.nativeOddsFixture.ttl=ttl;if(globalThis.nativeOddsFixture.cacheDown)throw Error("cache unavailable");return{value:await load()}}',
-            './bestbookResearch': `export const getBestBookNba=async(game,roster,mode,scope)=>{const f=globalThis.nativeOddsFixture;f.calls++;return{available:f.available,props:f.available?[{id:1,game_id:game.id,player_id:f.unknown?999:7,vendor:scope.book,prop_type:scope.market,line_value:f.overUnder?'19.5':'20',market:f.overUnder?{type:'over_under',over_odds:f.odds,under_odds:120}:{type:'milestone',odds:f.odds},updated_at:new Date(Date.now()-f.age).toISOString(),opening:{over:{odds:-120,at:new Date(Date.now()-60000).toISOString()},...(f.overUnder?{under:{odds:110,at:new Date(Date.now()-60000).toISOString()}}:{})}}]:[]}}`,
+            './bestbookResearch': `export const getBestBookNba=async(game,roster,mode,scope)=>{const f=globalThis.nativeOddsFixture;f.calls++;return{available:f.available,props:f.available?[{id:1,game_id:game.id,player_id:f.unknown?999:7,vendor:scope.book,prop_type:scope.market,line_value:['double_double','triple_double'].includes(scope.market)?'0.5':f.overUnder?'19.5':'20',market:f.overUnder?{type:'over_under',over_odds:f.odds,under_odds:120}:{type:'milestone',odds:f.odds},updated_at:new Date(Date.now()-f.age).toISOString(),opening:{over:{odds:-120,at:new Date(Date.now()-60000).toISOString()},...(f.overUnder?{under:{odds:110,at:new Date(Date.now()-60000).toISOString()}}:{})}}]:[]}}`,
         };
         b.onResolve({ filter: /\.css$/ }, () => ({
           path: 'css',
@@ -195,6 +195,23 @@ const base = nbaPackFullBoard({
   complete: true,
 });
 const configured = process.env.BESTBOOK_API_KEY;
+test('streamed double/triple-double preserve original Yes/No openings and same-side native fallback',async()=>{
+  process.env.BESTBOOK_API_KEY='fixture';fixture.overUnder=true;fixture.available=true;fixture.unknown=false;fixture.age=0
+  try{for(const market of ['double_double','triple_double']){
+    const binaryBase=nbaPackFullBoard({...nbaUnpackFullBoard(base,'points'),cells:[],contract:'over_under',side:'over'})
+    const yes=nbaUnpackFullBoard(await compiled.exports.nbaStreamedOddsBoard(binaryBase,[game],market,'fanduel','pregame','milestone'),market)
+    assert.equal(yes.contract,'over_under');assert.equal(yes.side,'over');assert.equal(yes.cells[0].line,.5);assert.equal(yes.cells[0].current.odds,-115);assert.equal(yes.cells[0].opening?.odds,-120)
+    const no=nbaUnpackFullBoard(await compiled.exports.nbaStreamedOddsBoard(binaryBase,[game],market,'fanduel','pregame','under'),market)
+    assert.equal(no.side,'under');assert.equal(no.cells[0].current.odds,120);assert.equal(no.cells[0].opening?.odds,110)
+    fixture.available=false
+    const native=nbaPackFullBoard({...no,cells:no.cells.map(c=>({...c,current:{...c.current,odds:-300}}))})
+    const retained=nbaUnpackFullBoard(await compiled.exports.nbaStreamedOddsBoard(native,[game],market,'fanduel','pregame','under'),market)
+    assert.equal(retained.cells[0].current.odds,-300)
+    const missing=nbaUnpackFullBoard(await compiled.exports.nbaStreamedOddsBoard(native,[game],market,'fanduel','pregame','over'),market)
+    assert.deepEqual(missing.cells,[],'No prices cannot become a Yes fallback')
+    fixture.available=true
+  }}finally{fixture.overUnder=false;fixture.available=true;if(configured==null)delete process.env.BESTBOOK_API_KEY;else process.env.BESTBOOK_API_KEY=configured}
+})
 test('an exchange without native milestones automatically displays real O/U and keeps the requested side',async()=>{
   process.env.BESTBOOK_API_KEY='fixture';fixture.overUnder=true;fixture.available=true;fixture.unknown=false;fixture.age=0
   try{
