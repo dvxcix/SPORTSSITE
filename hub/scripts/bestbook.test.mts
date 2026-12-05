@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   applyBestBookUpdate,
   bestbookEventMatches,
+  bestbookSameEventIdentity,
   bestbookMarket,
   bestbookPlayer,
   bestbookPriceTime,
@@ -28,6 +29,20 @@ import { canonicalSportsbook, SPORTSBOOKS } from '../src/lib/sportsbooks';
 import type { PaintGame, PaintRoster } from '../src/lib/nbaPaint';
 import type { NflOddsPlayer } from '../src/lib/nflOddsTypes';
 import { nbaAttachOpenings } from '../src/lib/nbaOddsHistory';
+
+test('immutable event identity blocks team reversals but permits schedule/name corrections', () => {
+  const game: BestBookEvent = {
+    id: 'opaque', league: 'cfb', date: '2026-12-05', start: null,
+    away: { id: 'MER', name: 'Mercer' }, home: { id: 'UND', name: 'North Dakota' },
+  };
+  assert.equal(bestbookSameEventIdentity(game, { ...game, start: '2026-12-05T17:00:00Z', home: { ...game.home, name: 'North Dakota Fighting Hawks' } }), true);
+  for (const changed of [
+    { ...game, away: game.home, home: game.away },
+    { ...game, date: '2026-12-06' },
+    { ...game, league: 'nfl' as const },
+    { ...game, id: 'different' },
+  ]) assert.equal(bestbookSameEventIdentity(game, changed), false);
+});
 
 const now = Date.parse('2026-12-02T18:00:00Z'),
   at = new Date(now).toISOString(),

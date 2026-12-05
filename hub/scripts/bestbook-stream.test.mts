@@ -18,9 +18,9 @@ const bridge = {
 ).bestbookFixture = bridge;
 const stubs: Record<string, string> = {
   'server-only': '',
-  './supabase/admin': `export const createAdminClient=()=>({from:()=>({upsert:()=>({abortSignal:async()=>({error:null})})}),rpc:(name,args)=>({abortSignal:async()=>{const fixture=globalThis.bestbookFixture;const db=fixture.db;if(name==='record_bestbook_event_batches'&&fixture.scenario==='burst'){for(const b of args.p_batches){if(b.frames)fixture.priceFrames.push(...b.frames);else await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8)',[args.p_owner,b.event,b.seq,b.at,b.live,JSON.stringify(b.lines),JSON.stringify(b.removed),b.complete])}return{data:{changed:0},error:null}}try{let result;if(name==='claim_bestbook_stream'||name==='release_bestbook_stream')result=await db.query('select '+name+'($1) value',[args.p_owner]);else if(name==='heartbeat_bestbook_stream')result=await db.query('select heartbeat_bestbook_stream($1,$2,$3) value',[args.p_owner,args.p_live,JSON.stringify(args.p_pending??[])]);else if(name==='record_bestbook_event_batches')result=await db.query('select record_bestbook_event_batches($1,$2) value',[args.p_owner,JSON.stringify(args.p_batches)]);else if(name==='record_bestbook_price_batch')result=await db.query('select record_bestbook_price_batch($1,$2) value',[args.p_owner,JSON.stringify(args.p_frames)]);else result=await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8) value',[args.p_owner,args.p_event,args.p_seq,args.p_received_at,args.p_live,JSON.stringify(args.p_lines),JSON.stringify(args.p_removed),args.p_complete]);return{data:result.rows[0].value,error:null}}catch(cause){console.error(cause);return{data:null,error:{code:'failed'}}}}})})`,
+  './supabase/admin': `export const createAdminClient=()=>({from:()=>{const q={upsert:()=>({abortSignal:async()=>({error:null})}),select:()=>q,in:(key,ids)=>{q.ids=ids;return q},limit:()=>q,abortSignal:async()=>{if(globalThis.bestbookFixture.scenario==='identity-read-failure')return{data:null,error:{code:'timeout'}};const db=globalThis.bestbookFixture.db;const r=await db.query('select id,payload from bestbook_events where id=any($1)',[q.ids]);return{data:r.rows,error:null}}};return q},rpc:(name,args)=>({abortSignal:async()=>{const fixture=globalThis.bestbookFixture;const db=fixture.db;if(name==='record_bestbook_event_batches'&&fixture.scenario==='burst'){for(const b of args.p_batches){if(b.frames)fixture.priceFrames.push(...b.frames);else await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8)',[args.p_owner,b.event,b.seq,b.at,b.live,JSON.stringify(b.lines),JSON.stringify(b.removed),b.complete])}return{data:{changed:0},error:null}}try{let result;if(name==='claim_bestbook_stream'||name==='release_bestbook_stream')result=await db.query('select '+name+'($1) value',[args.p_owner]);else if(name==='heartbeat_bestbook_stream')result=await db.query('select heartbeat_bestbook_stream($1,$2,$3) value',[args.p_owner,args.p_live,JSON.stringify(args.p_pending??[])]);else if(name==='record_bestbook_event_batches')result=await db.query('select record_bestbook_event_batches($1,$2) value',[args.p_owner,JSON.stringify(args.p_batches)]);else if(name==='record_bestbook_price_batch')result=await db.query('select record_bestbook_price_batch($1,$2) value',[args.p_owner,JSON.stringify(args.p_frames)]);else result=await db.query('select record_bestbook_frame($1,$2,$3,$4,$5,$6,$7,$8) value',[args.p_owner,args.p_event,args.p_seq,args.p_received_at,args.p_live,JSON.stringify(args.p_lines),JSON.stringify(args.p_removed),args.p_complete]);return{data:result.rows[0].value,error:null}}catch(cause){console.error(cause);return{data:null,error:{code:'failed'}}}}})})`,
   './bestbookClient': `export const events=['nba','nfl','cbb','cfb','nhl'].map(league=>({id:league,league,date:'2026-12-02',start:'2026-12-03T23:00:00Z',away:{id:'AAA',name:'Away'},home:{id:'BBB',name:'Home'}}));export const bestbookEvents=async()=>events;export const bestbookGet=async()=>({})`,
-  ws: `import {EventEmitter} from 'node:events';export default class Socket extends EventEmitter{constructor(){super();queueMicrotask(()=>this.emit('open'))}send(raw){const message=JSON.parse(raw);globalThis.bestbookFixture.subscriptions.push(message.id);const line={id:'line-'+message.id,event:message.id,type:'total',period:'full',team:null,player:null,line:200.5,outcomes:[{side:'yes',name:'Over'},{side:'no',name:'Under'}],prices:[{line:'line-'+message.id,book:'fd',side:'yes',american:-110,decimal:1.91,prob:.524,fee:null,size:null,since:Date.now()-1000,book_ts:null}]};queueMicrotask(()=>{this.emit('message',Buffer.from(JSON.stringify({type:'snapshot',sub:message.id,seq:1,live:true,done:true,lines:[line]})));if(message.id==='nhl')setTimeout(()=>{if(globalThis.bestbookFixture.scenario==='burst'){for(let i=0;i<13050;i++)this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:i+2,prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]})));return}if(globalThis.bestbookFixture.scenario==='resync'){this.emit('message',Buffer.from(JSON.stringify({type:'resync'})));return}this.emit('message',Buffer.from(JSON.stringify(globalThis.bestbookFixture.scenario==='full-lines'?{type:'update',seq:2,lines:[{...line,id:'line-nba',event:'nba',prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]}]}:{type:'update',seq:2,prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]})));this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:3,removed_prices:[{line:'line-nba',book:'fd',side:'yes'}]})))},25)})}close(){queueMicrotask(()=>this.emit('close'))}terminate(){}}`,
+  ws: `import {EventEmitter} from 'node:events';export default class Socket extends EventEmitter{constructor(){super();queueMicrotask(()=>this.emit('open'))}send(raw){const message=JSON.parse(raw);globalThis.bestbookFixture.subscriptions.push(message.id);const line={id:'line-'+message.id,event:message.id,type:'total',period:'full',team:null,player:null,line:200.5,outcomes:[{side:'yes',name:'Over'},{side:'no',name:'Under'}],prices:[{line:'line-'+message.id,book:'fd',side:'yes',american:-110,decimal:1.91,prob:.524,fee:null,size:null,since:Date.now()-1000,book_ts:null}]};if(globalThis.bestbookFixture.scenario==='identity-conflict')line.prices.push(...['kalshi','polymarket','novig','px'].map(book=>({...line.prices[0],book,book_ts:Date.now()-500,fee:0.01,size:20})));queueMicrotask(()=>{this.emit('message',Buffer.from(JSON.stringify({type:'snapshot',sub:message.id,seq:1,live:true,done:true,lines:[line]})));if(message.id==='nhl')setTimeout(()=>{if(globalThis.bestbookFixture.scenario==='burst'){for(let i=0;i<13050;i++)this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:i+2,prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]})));return}if(globalThis.bestbookFixture.scenario==='resync'){this.emit('message',Buffer.from(JSON.stringify({type:'resync'})));return}this.emit('message',Buffer.from(JSON.stringify(globalThis.bestbookFixture.scenario==='full-lines'?{type:'update',seq:2,lines:[{...line,id:'line-nba',event:'nba',prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]}]}:{type:'update',seq:2,prices:[{...line.prices[0],line:'line-nba',american:120,decimal:2.2,prob:.4545}]})));this.emit('message',Buffer.from(JSON.stringify({type:'update',seq:3,removed_prices:[{line:'line-nba',book:'fd',side:'yes'}]})))},25)})}close(){queueMicrotask(()=>this.emit('close'))}terminate(){}}`,
 };
 const bundle = await build({
   stdin: {
@@ -63,7 +63,10 @@ new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(
   target,
   target.exports,
 );
-for (const scenario of ['normal', 'full-lines', 'resync', 'burst', 'shutdown'])
+for (const scenario of [
+  'normal', 'full-lines', 'resync', 'burst', 'shutdown',
+  'identity-conflict', 'identity-read-failure',
+])
   test(
     'shared stream persists ordered snapshots and ' +
       scenario +
@@ -153,7 +156,32 @@ for (const scenario of ['normal', 'full-lines', 'resync', 'burst', 'shutdown'])
             'utf8',
           ),
         );
-        if (scenario === 'burst') {
+        if (scenario === 'identity-conflict') {
+          const prior = {
+            id: 'cfb', league: 'cfb', date: '2026-12-02',
+            start: '2026-12-03T23:00:00Z',
+            away: { id: 'BBB', name: 'Home' },
+            home: { id: 'AAA', name: 'Away' },
+          };
+          await db.query(
+            "insert into bestbook_events(id,league,game_date,start_at,payload,received_at,live,epoch,seq,frame_at) values($1,$2,$3,$4,$5,now(),false,'11111111-1111-4111-8111-111111111111',1,now())",
+            [prior.id, prior.league, prior.date, prior.start, JSON.stringify(prior)],
+          );
+          const receipt = await target.exports.collectBestBookStream(1000) as {
+            frames: number; quarantinedEvents: number;
+          };
+          assert.equal(receipt.quarantinedEvents, 1);
+          assert.ok(receipt.frames >= 6, 'unrelated snapshots and NBA changes persist');
+          const kept = await db.query<{ payload: unknown; live: boolean }>(
+            "select payload,live from bestbook_events where id='cfb'",
+          );
+          assert.deepEqual(kept.rows[0].payload, prior);
+          assert.equal(kept.rows[0].live, false);
+          assert.equal((await db.query("select 1 from bestbook_lines where event_id='cfb'")).rows.length, 0);
+          assert.equal((await db.query("select 1 from bestbook_events where id in ('nba','nfl','cbb','nhl') and live")).rows.length, 4);
+          assert.equal((await db.query("select 1 from bestbook_price_history where event_id='nba'")).rows.length, 7);
+          assert.deepEqual((await db.query<{ book: string }>("select book from bestbook_current_prices where event_id='nfl' and payload is not null order by book")).rows.map((row) => row.book), ['fd','kalshi','novig','polymarket','px']);
+        } else if (scenario === 'burst') {
           const receipt = (await target.exports.collectBestBookStream(
             1000,
           )) as { frames: number; peakQueuedFrames: number };
@@ -208,7 +236,7 @@ for (const scenario of ['normal', 'full-lines', 'resync', 'burst', 'shutdown'])
             0,
           );
         }
-        assert.deepEqual(bridge.subscriptions, [
+        assert.deepEqual(bridge.subscriptions, scenario === 'identity-read-failure' ? [] : [
           'nba',
           'nfl',
           'cbb',

@@ -83,3 +83,11 @@ This is browser viewport verification, not physical-device certification.
 [Live] NFL · Column manager | desktop light true / dark true | phone light true / dark true
 [Live] NFL · Player comparison | desktop light true / dark true | phone light true / dark true
 [Live] NFL · Game lines and capture replay | desktop light true / dark true | phone light true / dark true
+
+December5 exchange-price incident
+[Checked locally] Shared BestBook event identity quarantine;39 focused checks,
+135 production source checks, TypeScript, scoped lint and cloud-worker bundle.
+[Pending live] NBA/NFL exchange board recovery after exact main deployment;
+real selectors, source clocks, receipt continuity and desktop/mobile themes.
+See docs/operations/book-feed-isolation-2026-12-05.txt. This adds no visual
+redesign and does not reopen the paused Photoshop design-concept work.

@@ -1,0 +1,50 @@
+Missing exchange prices: shared collector repair, December 5, 2026
+
+Verified cause
+Production on cbedaaf9 repeatedly failed its atomic BestBook writes with
+P0001 "BestBook event identity changed". PostgreSQL logs at11:11-11:38UTC
+and Vercel stream error receipts agree. NBA/NFL events repeatedly became
+live=false or exceeded the existing45-second freshness limit. Quotes were
+correctly blocked; extending their age would conceal the failure.
+
+Authenticated provider /events compared with stored identities identified
+two home/away reversals: cfb:2026-12-05-MER-UND and
+cfb:2026-12-05-SDST-WEB. Unrelated college events poisoned shared batches.
+Provider REST still offered real Kalshi/Polymarket/Novig/ProphetX player
+prices for BOS/DET December5 and CIN/CLE December6, live=true. For example,
+BOS/DET player_points had102 Kalshi and134 Polymarket side quotes at11:44UTC.
+Venue coverage varies by exact market, side and game; no universal coverage
+is inferred from the catalog. Circa's earlier source absence is separate.
+
+Repair
+The existing leased cloud collector compares catalog identities with private
+stored event records, in bounded80-ID reads at admission and30-second catalog
+refresh. ID/league/date/away/home must match; names/start-time corrections
+remain allowed. Conflicting events cannot enter any shared write batch or
+receive a fresh heartbeat. Healthy games continue. A restored identity
+receives a complete current in-memory stream snapshot. Logs include only
+public event ID/reason, never credentials or source request payloads.
+Existing recorder guards, original price/opening/history observations,
+withdrawals, shared caches, earliest kickoff and pregame/archive boundaries
+remain enforced. No SQL changes, migration replay, manual collector run,
+secret change, second collector or new public page.
+
+Local verification
+39 focused checks pass across actual collector/PGlite recorder integration,
+projection, clocks, stale/future/start-boundary reads, native O/U, withdrawals,
+reconnect/resync, shared cache/broadcast and8192 economic revisions.
+Regression seeds the conflicting CFB identity and verifies its original
+payload stays unchanged and unrefreshed, while NBA changes/history and NFL
+FanDuel/Kalshi/Polymarket/Novig/ProphetX quotes persist. A failed identity
+read blocks admission.135 production source checks, TypeScript, scoped
+ESLint, cloud worker bundling and bundled syntax check pass.
+
+Separate broader test observation: bestbook-storage.test.mts's old member
+preferences fixture rejects the expanded book catalog; it installs only the
+December2 preference validator. One existing assertion fails in that test.
+It is not represented as a passing full-site certification and is outside
+this collector repair. No production preference validator was changed.
+
+Live verification pending release: confirm exact main deployment, sustained
+source receipt advancement, only the conflicting events excluded, original
+exchange clocks and actual member NBA/NFL book selectors/quotes.
