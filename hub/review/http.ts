@@ -27,6 +27,13 @@ export async function reviewHttp(request:NextRequest){
   const board=makeBoard(games.find(game=>String(game.id)===q.get('game'))??games[0]),markets=(q.get('markets')??'points').split(',')
   return json({gameId:String(board.game.id),mode:q.get('mode')??'pregame',series:reviewPublicShares(String(board.game.id),board.players.map(player=>({key:String(player.id),team:String(player.team.id)})),markets,observedAt)})
  }
+ if(path==='/the-paint/first-basket/public-shares'){
+  const activity=Object.fromEntries(games.map(game=>{
+   const board=makeBoard(game),series=reviewPublicShares(String(game.id),board.players.map(player=>({key:String(player.id),team:String(player.team.id)})),['first_basket_including_ft','first_field_goal'],observedAt)
+   return [String(game.id),Object.fromEntries([['first_score','first_basket_including_ft'],['first_field_goal','first_field_goal']].map(([offer,market])=>[offer,Object.fromEntries(Object.entries(series[market]).map(([id,shares])=>[id,{picks:shares.current.category?.count??shares.current.team?.count??null,at:shares.current.category?.at??shares.current.team?.at??null,shares}]))]))]
+  }))
+  return json({date:q.get('date')??REVIEW_DATE,mode:q.get('mode')??'pregame',activity,failed:[]})
+ }
  if(path==='/the-sideline/public-shares'){
   const game=nflGames.find(game=>game.id===q.get('game'))??nflGames[0],board=makeNflOdds(game),markets=(q.get('markets')??'anytime_td').split(',')
   return json({gameId:game.id,mode:'pregame',series:reviewPublicShares(game.id,board.players.map(player=>({key:nflPublicSharePlayer(player.name,player.team),team:player.team})),markets,q.get('at')??observedAt)})

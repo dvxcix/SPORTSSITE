@@ -17,6 +17,7 @@ export const PUBLIC_WORKSPACE_READERS: Record<string, Reader> = {
   '/the-paint/lineups': () => import('@/app/the-paint/lineups/route'),
   '/the-paint/first-basket': () => import('@/app/the-paint/first-basket/route'),
   '/the-paint/first-basket/odds': () => import('@/app/the-paint/first-basket/odds/route'),
+  '/the-paint/first-basket/public-shares': () => import('@/app/the-paint/first-basket/public-shares/route'),
   '/the-paint/odds-board': () => import('@/app/the-paint/odds-board/route'),
   '/the-paint/final-results': () => import('@/app/the-paint/final-results/route'),
   '/the-paint/schedule': () => import('@/app/the-paint/schedule/route'),
