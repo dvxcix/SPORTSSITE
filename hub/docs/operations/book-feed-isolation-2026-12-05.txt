@@ -48,3 +48,22 @@ this collector repair. No production preference validator was changed.
 Live verification pending release: confirm exact main deployment, sustained
 source receipt advancement, only the conflicting events excluded, original
 exchange clocks and actual member NBA/NFL book selectors/quotes.
+
+Initial release and reconnect protection
+PR152 merged8516f605; production dpl_FP6HCDuKowS6yjxW34H4VyQsf3UT READY.
+Logs confirm exactly the two identified CFB events are quarantined. A separate
+unsubscribed handshake diagnosed HTTP429 with Retry-After5 and the provider
+message "this key is connecting too often". No probe subscribed to any league
+or stored any data. Repeated failed retries had created a second outage.
+Source recovered by11:57:45UTC:10 NBA and27 NFL current/future events fresh;
+BOS/DET, MEM/POR and CIN/CLE continued advancing at11:58:25UTC. The open NBA
+Kalshi board recovered automatically from0 to29 players, using real Over lines.
+
+Follow-up keeps the existing shared lease for a bounded15-60s after HTTP429,
+respecting Retry-After with a quiet margin. Daemon/cron competitors therefore
+cannot alternate rapid connection attempts. The source is marked unavailable
+during the wait; no price is freshened, and shutdown cancels the cooldown.
+Only numeric HTTP status/retry delay are logged.41 focused tests now pass,
+including actual429 collector/PGlite lease retention, no refreshed quote while
+waiting, and release after cooldown. TypeScript, scoped lint, worker bundle
+and syntax pass. Final follow-up deployment and browser checks pending.

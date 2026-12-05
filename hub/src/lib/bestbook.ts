@@ -61,6 +61,15 @@ export function bestbookSameEventIdentity(a: BestBookEvent, b: BestBookEvent) {
     a.home.id === b.home.id
   );
 }
+
+/** Hold the shared lease through provider throttling, allowing a quiet retry. */
+export function bestbookReconnectDelay(retryAfter?: string) {
+  const seconds = Number(retryAfter);
+  return Math.max(15000, Math.min(
+    60000,
+    Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 + 1000 : 30000,
+  ));
+}
 const obj = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 const txt = (value: unknown, max = 200): value is string =>
