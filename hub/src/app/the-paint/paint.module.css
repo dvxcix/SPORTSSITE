@@ -208,7 +208,8 @@
 .firstBasketPlayer>span:last-child{min-width:0}
 .firstBasketPlayer strong{font-size:12px;line-height:1.4}
 .firstBasketOdds .firstBasketMarket{margin-top:9px;color:var(--text-1);white-space:normal}
-.firstBasketQuote{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:122px;padding:10px 0}
+.firstBasketQuote{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:150px;padding:10px 0}
+.firstBasketPublicCount{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;color:var(--text-2);font-size:12px;font-weight:400}
 .firstBasketQuote .bestPrice{position:static}
 .firstBasketQuote .pickActions>button{min-width:44px;min-height:44px}
 .firstBasketCaptured{color:var(--text-3);font-size:12px;white-space:nowrap}
@@ -224,7 +225,7 @@
   .firstBasketPlayer .avatar{width:34px;height:38px}
   .firstBasketPlayer strong{font-size:12px;white-space:normal}
   .firstBasketOdds th small{font-size:12px;line-height:1.4}
-  .firstBasketQuote{min-width:112px}
+  .firstBasketQuote{min-width:150px}
   .firstBasketOdds .movementTools{gap:8px}
   .firstBasketOdds .movementTools>label{flex-basis:calc(50% - 4px)}
   .firstBasketOdds .sectionHeading{align-items:flex-start}

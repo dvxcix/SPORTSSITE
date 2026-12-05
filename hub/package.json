@@ -20,6 +20,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test:first-basket-public": "node --import tsx --test scripts/nba-first-basket-public.test.mts scripts/nba-first-basket-public-data.test.mts scripts/nba-first-basket-public-ui.test.mts",
     "audit:production": "node scripts/audit-production.mjs",
     "test:production": "node --test scripts/production-smoke.test.mjs",
     "test:security-dependencies": "node --test scripts/security-dependency-guards.test.mjs",

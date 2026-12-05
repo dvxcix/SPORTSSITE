@@ -1,0 +1,45 @@
+First Basket public picks and research shares, December 5, 2026
+
+Problem: First Basket loaded quotes but never connected the stored public
+observations, so members could not see pick counts or team/category shares.
+
+First Basket now reuses the Odds Board pick icon and both labelled share lines,
+with first/earlier -> latest percentages, signed pp movement and original public
+timestamps separate from quote timestamps. Counts are market-wide observations,
+not exact-book or exact-rung estimates. First basket including FT and first field
+goal map to their own stored public categories. Team-first, method props and
+ambiguous legacy first_basket do not borrow another contract's counts.
+
+Sort by recorded picks, current team/category share high or low, or share gain/
+loss. Existing odds movement, baseline, minimum, book/game/team/market/search
+filters stay available. Share direction filters combine with them using AND;
+Then by provides a secondary priority without resetting other controls.
+
+Public activity loads independently of prices and refreshes automatically with
+single-flight and cancellation. One bounded slate response, batches of four,
+shared 30-second per-game cache and existing source reads; no per-cell request,
+collector, migration, secret or operational job change. Guest preview remains
+server-pinned to one game. Existing quote expiry/kickoff/archive guards remain.
+Completed games use the saved original roster; missing roster can supply counts
+and category share but cannot fabricate a team pool. Missing and zero differ.
+
+Read-only production source preflight for PHI/ATL game24974479 confirmed current
+complete nba-public-v5 capture 2026-12-04T21:07:00.671Z with10 players per category:
+78 FG picks,294 first-basket-including-FT picks. Both have original usable
+observations from2026-12-04T00:07:10.773Z within the bounded opening read.
+
+Validation:76 targeted regression tests,135 production source checks, TypeScript
+and scoped changed-production-file lint pass. review/http.ts has two pre-existing
+no-explicit-any findings outside this change; no whole-repository lint pass is
+claimed. New repeatable command: npm run test:first-basket-public (10 tests).
+
+ChatGPT in-app browser local review, credential-free actual Next application:
+1440x1000 desktop and390x844 phone, light/dark. Pick icon/count and both labelled
+share lines visible; shortened+team loss+category gain combined; highest current
+share and share loss sorts reordered results; previous baseline and secondary
+sort worked; removing DraftKings retained the count/shares and other filters.
+Phone document width380<=390, desktop1430<=1440; table scroll stays contained.
+No browser console errors. Illustrative fixtures were labelled, never published
+as source data. Original working checkout and unrelated changes preserved.
+
+Release and live verification: recorded after production deployment below.
