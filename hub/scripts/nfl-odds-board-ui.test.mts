@@ -140,6 +140,18 @@ test('a changed phase hides old prices while loading and restores filters and sc
   }finally{await ui.close()}
 })
 test('a failed phase check keeps the same table explicitly marked last verified',async()=>{const ui=await mount();try{const table=ui.host.querySelector('table');assert.ok(table);await new Promise(resolve=>setTimeout(resolve,5));await ui.phase({gameId:'one',token:null,observedAt:null,checkedAt:Date.now()});assert.equal(ui.host.querySelector('table'),table);assert.match(ui.host.textContent??'',/Showing last verified prices/)}finally{await ui.close()}})
+
+test('a pending game-time check preserves the real book catalog while withholding unverified prices',async()=>{
+  const value={...payload,books:['draftkings','kalshi','polymarket','novig','prophetx']}
+  let count=0
+  const ui=await mount(value,async()=>{count++;if(count===1)return Response.json({...value,phaseObservedAt:new Date().toISOString()});return await new Promise<Response>(()=>{})})
+  try{
+    await new Promise(resolve=>setTimeout(resolve,5))
+    await ui.phase({gameId:'one',token:'b'.repeat(64),observedAt:new Date().toISOString(),checkedAt:Date.now()})
+    assert.equal(ui.host.querySelector('table'),null,'unverified quotes stay blocked')
+    assert.deepEqual([...ui.host.querySelectorAll<HTMLOptionElement>('[aria-label="Odds board sportsbook"] option')].map(option=>option.value),value.books)
+  }finally{await ui.close()}
+})
 test('resuming a throttled tab labels the last verified table and bounds its age',async()=>{
   const original=Date.now;let now=original();Date.now=()=>now
   const ui=await mount(payload,async()=>Response.json({...payload,phaseObservedAt:new Date(now).toISOString()}))
