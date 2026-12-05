@@ -67,3 +67,22 @@ Only numeric HTTP status/retry delay are logged.41 focused tests now pass,
 including actual429 collector/PGlite lease retention, no refreshed quote while
 waiting, and release after cooldown. TypeScript, scoped lint, worker bundle
 and syntax pass. Final follow-up deployment and browser checks pending.
+
+Reconnect release and NFL selector follow-up
+PR153 merged24a81aca; production dpl_B2cpN8YQpNFG5v1VuDydnXz4LHaU READY.
+Source stayed fresh at12:00:17 and12:08:47UTC (10 NBA/27 NFL events). The
+later deployment's reviewed six-minute error log query returned no BestBook
+errors; this does not assert global or unobserved daemon-log cleanliness.
+IAB NBA Kalshi and Polymarket each show29 players with their original Over
+thresholds, openings, real prices and book artwork. NBA desktop Light/Dark
+has no document overflow. A real authenticated NFL receiving-yards response
+contained1292 Kalshi quotes across12 December6 games,29 known book choices,
+fresh phase/player-availability receipts and original quote timestamps.
+
+Actual NFL review found sportsbook choices were derived from the verified
+price payload, so a pending clock check collapsed them to the selected book.
+Use the already-loaded catalog for choices, as the market menu already does.
+This changes no quote trust, access, availability, timestamp or kickoff gate.
+Actual component regression confirms all five sampled book choices remain
+while a changed phase hides every price.39 NFL UI/trust/entry/final-result
+checks pass. Final menu release/browser verification is recorded on its PR.
