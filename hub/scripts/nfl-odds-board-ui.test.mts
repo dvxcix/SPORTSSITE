@@ -141,6 +141,18 @@ test('a changed phase hides old prices while loading and restores filters and sc
 })
 test('a failed phase check keeps the same table explicitly marked last verified',async()=>{const ui=await mount();try{const table=ui.host.querySelector('table');assert.ok(table);await new Promise(resolve=>setTimeout(resolve,5));await ui.phase({gameId:'one',token:null,observedAt:null,checkedAt:Date.now()});assert.equal(ui.host.querySelector('table'),table);assert.match(ui.host.textContent??'',/Showing last verified prices/)}finally{await ui.close()}})
 
+test('slightly future proof stays blocked until real browser time catches up, then recovers without new prices',async()=>{
+  const observedAt=new Date(Date.now()+500).toISOString()
+  let requests=0
+  const ui=await mount(payload,async()=>{requests++;return Response.json({...payload,phaseObservedAt:observedAt})})
+  try{
+    assert.equal(ui.host.querySelector('table'),null,'future receipt is not accepted')
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,600))})
+    assert.ok(ui.host.querySelector('table'),'unchanged valid receipt recovers after actual time catches up')
+    assert.equal(requests,1,'no quote or timestamp was re-fetched or rewritten')
+  }finally{await ui.close()}
+})
+
 test('a pending game-time check preserves the real book catalog while withholding unverified prices',async()=>{
   const value={...payload,books:['draftkings','kalshi','polymarket','novig','prophetx']}
   let count=0
