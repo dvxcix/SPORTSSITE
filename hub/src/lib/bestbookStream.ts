@@ -6,7 +6,9 @@ import { bestbookEvents, bestbookGet } from './bestbookClient';
 import {
   applyBestBookUpdate,
   bestbookLinePriceDelta,
+  bestbookSameEventIdentity,
   BESTBOOK_LEAGUES,
+  validBestBookEvent,
   validBestBookLine,
   type BestBookEvent,
   type BestBookLine,
@@ -44,6 +46,8 @@ function bestbookWriteFailure(message?: string) {
     return 'batch-receipts';
   if (message?.includes('BestBook frame out of order')) return 'receipt-order';
   if (message?.includes('BestBook lease unavailable')) return 'lease';
+  if (message?.includes('BestBook event identity changed'))
+    return 'event-identity';
   if (message?.includes('Invalid BestBook price batch')) return 'batch-size';
   return 'storage';
 }
@@ -96,6 +100,7 @@ export async function collectBestBookStream(
     messages: 0,
     heartbeats: 0,
     failed: 0,
+    quarantinedEvents: 0,
     peakQueuedBytes: 0,
     peakQueuedFrames: 0,
     broadcasts: 0,
@@ -126,6 +131,56 @@ export async function collectBestBookStream(
     const eventMap = new Map(events.map((event) => [event.id, event])),
       lines = new Map<string, BestBookLine>(),
       lineEvents = new Map<string, string>();
+    const identities = new Map<string, BestBookEvent>();
+    const quarantined = new Set<string>();
+    const checkCatalog = async (current: BestBookEvent[]) => {
+      const restored = new Set<string>();
+      if (!current.length) return restored;
+      // Bounded private reads per catalog refresh, never per member. A
+      // corrected provider event must not rewrite a different stored matchup.
+      const chunks = Array.from(
+        { length: Math.ceil(current.length / 80) },
+        (_, i) => current.slice(i * 80, (i + 1) * 80).map((event) => event.id),
+      );
+      const stored = await Promise.all(
+        chunks.map((ids) =>
+          admin
+            .from('bestbook_events')
+            .select('id,payload')
+            .in('id', ids)
+            .limit(ids.length)
+            .abortSignal(AbortSignal.timeout(10000)),
+        ),
+      );
+      if (stored.some((result) => result.error || !Array.isArray(result.data)))
+        throw new Error('BestBook event identities unavailable');
+      const recorded = new Map(
+        stored
+          .flatMap((result) => result.data ?? [])
+          .map((row) => [row.id as string, row.payload as unknown]),
+      );
+      for (const event of current) {
+        const prior = identities.get(event.id) ?? recorded.get(event.id);
+        if (
+          prior != null &&
+          (!validBestBookEvent(prior) || !bestbookSameEventIdentity(prior, event))
+        ) {
+          if (!quarantined.has(event.id))
+            console.warn('[bestbook-stream]', {
+              stage: 'event-quarantine',
+              reason: 'event-identity',
+              event: event.id,
+            });
+          quarantined.add(event.id);
+        } else {
+          identities.set(event.id, event);
+          if (quarantined.delete(event.id)) restored.add(event.id);
+        }
+      }
+      report.quarantinedEvents = quarantined.size;
+      return restored;
+    };
+    await checkCatalog(events);
     const snapshots = new Set<string>(),
       buffer: Message[] = [],
       jobs: Job[] = [],
@@ -273,6 +328,8 @@ export async function collectBestBookStream(
       }
     };
     const queue = (job: Job) => {
+      // A bad event cannot poison an atomic batch containing unrelated games.
+      if (quarantined.has(job.event.id)) return;
       if (jobs.length >= 12000 || queuedBytes + job.bytes > 512 * 1024 * 1024)
         throw new Error('BestBook stream backlog exceeded');
       const tail = tails.get(job.event.id);
@@ -393,7 +450,11 @@ export async function collectBestBookStream(
           p_owner: owner,
           p_live: live,
           p_pending: [
-            ...new Set([...jobs.map((job) => job.event.id), ...running]),
+            ...new Set([
+              ...jobs.map((job) => job.event.id),
+              ...running,
+              ...quarantined,
+            ]),
           ],
         })
         .abortSignal(AbortSignal.timeout(10000));
@@ -439,13 +500,15 @@ export async function collectBestBookStream(
           catalogController = new AbortController();
           void track(
             bestbookEvents(catalogController.signal)
-              .then((current) => {
+              .then(async (current) => {
+                const restored = await checkCatalog(current);
                 if (stopping || failed) return;
                 const at = new Date().toISOString();
                 for (const event of current) {
                   const previous = eventMap.get(event.id);
                   eventMap.set(event.id, event);
-                  if (!previous) enqueue(event, [], true, at);
+                  if (!previous || restored.has(event.id))
+                    enqueue(event, [], true, at);
                   else if (previous.start !== event.start)
                     queue({
                       event,

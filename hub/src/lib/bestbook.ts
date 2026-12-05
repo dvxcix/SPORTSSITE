@@ -50,6 +50,17 @@ export type BestBookFrame = {
 };
 export const bestbookVendor = (id: string) =>
   SPORTSBOOKS.find((book) => book.bestbook === id)?.key ?? null;
+
+/** Match the recorder's immutable identity; names and start times may change. */
+export function bestbookSameEventIdentity(a: BestBookEvent, b: BestBookEvent) {
+  return (
+    a.id === b.id &&
+    a.league === b.league &&
+    a.date === b.date &&
+    a.away.id === b.away.id &&
+    a.home.id === b.home.id
+  );
+}
 const obj = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 const txt = (value: unknown, max = 200): value is string =>
