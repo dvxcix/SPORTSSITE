@@ -438,10 +438,13 @@ Production real-image picker bridge stalled; retain local real-OCR evidence
 and the explicit live-test limitation in the receipt. No blanket full-site pass.
 
 December5 First Basket public activity parity:
-[Verified locally] existing First Basket odds: observed pick icon/count;
+[Live verified] existing First Basket odds: observed pick icon/count;
 team/category first/earlier-to-latest shares, separate source timestamps;
 current share and gain/loss sorts, independent stacked direction filters.
 1440x1000 and390x844, light/dark; contained table, source/phase boundaries and
 automatic refresh preservation checked.76 focused/135 source checks pass.
 See docs/operations/first-basket-public-shares-2026-12-05.txt and antislop audit011
-for release/live evidence. The broader design work remains paused for sketches.
+for release/live evidence. PR150/main471a4189, production
+dpl_BitA3KYDJx35KSa8Wk1YiG8u74GK READY. Real FG/including-FT counts matched;
+Fox151 combined-filter result and automatic quote time advance verified live.
+The broader design work remains paused for sketches.

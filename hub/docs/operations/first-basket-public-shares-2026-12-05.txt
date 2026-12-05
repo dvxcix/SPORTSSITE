@@ -23,23 +23,48 @@ server-pinned to one game. Existing quote expiry/kickoff/archive guards remain.
 Completed games use the saved original roster; missing roster can supply counts
 and category share but cannot fabricate a team pool. Missing and zero differ.
 
-Read-only production source preflight for PHI/ATL game24974479 confirmed current
-complete nba-public-v5 capture 2026-12-04T21:07:00.671Z with10 players per category:
-78 FG picks,294 first-basket-including-FT picks. Both have original usable
-observations from2026-12-04T00:07:10.773Z within the bounded opening read.
+Read-only production source preflight for PHI/ATL game 24974479 confirmed the
+complete nba-public-v5 capture 2026-12-04T21:07:00.671Z with 10 players per category:
+78 FG picks, 294 first-basket-including-FT picks. Both have original usable
+observations from 2026-12-04T00:07:10.773Z within the bounded opening read.
 
-Validation:76 targeted regression tests,135 production source checks, TypeScript
+Validation: 76 targeted regression tests, 135 production source checks, TypeScript
 and scoped changed-production-file lint pass. review/http.ts has two pre-existing
 no-explicit-any findings outside this change; no whole-repository lint pass is
 claimed. New repeatable command: npm run test:first-basket-public (10 tests).
 
 ChatGPT in-app browser local review, credential-free actual Next application:
-1440x1000 desktop and390x844 phone, light/dark. Pick icon/count and both labelled
+1440x1000 desktop and 390x844 phone, light/dark. Pick icon/count and both labelled
 share lines visible; shortened+team loss+category gain combined; highest current
 share and share loss sorts reordered results; previous baseline and secondary
 sort worked; removing DraftKings retained the count/shares and other filters.
-Phone document width380<=390, desktop1430<=1440; table scroll stays contained.
+Phone document width 380<=390, desktop 1430<=1440; table scroll stays contained.
 No browser console errors. Illustrative fixtures were labelled, never published
 as source data. Original working checkout and unrelated changes preserved.
 
-Release and live verification: recorded after production deployment below.
+Release: PR150 merged as 471a41894f9fce1b96193e8ccf37f8b3814c51a9.
+https://github.com/dvxcix/SPORTSSITE/pull/150
+Preview dpl_7KCCnhVj1A7bFqEdEPVh9tStMXao READY and GitHub Vercel success.
+Production dpl_BitA3KYDJx35KSa8Wk1YiG8u74GK READY, main source 471a4189,
+www.slipsurge.com alias verified. Required recovered NFL ancestry preserved.
+
+Live ChatGPT-browser review: December 4 real 2-game slate, 239 quotes/160 selections.
+FG counts matched original stored observations: LeBron 48, Maxey 20, Embiid 2,
+including real zero for Nickeil Alexander-Walker. Separate First Basket counts
+matched LeBron 79, Maxey 122, Embiid 31. Public observation remained 4:07 PM ET;
+PHI/ATL quote close remained 6:58 PM ET after tip. No new post-tip public baseline.
+
+Live SAS/DAL + First Basket + shortened + team loss + category gain + share-loss
+sort returned De'Aaron Fox: 151 picks, 60.0%->24.8% team share (-35.21 pp),
+9.4%->13.8% category share (+4.38 pp). Earlier baseline correctly produced an
+empty result under that restrictive combination; switching back restored it.
+Automatic quote refresh advanced Caesars 7:24:58->7:26:57 PM ET and
+DraftKings 7:26:00->7:26:39 PM ET without reload or filter reset. The unchanged
+public observation remained 5:36 PM ET, not replaced by the fresh quote clock.
+
+Production phone 390/light/dark and desktop light checked in addition to the
+full local four-state matrix. Page widths 380/1430 were within 390/1440 viewports.
+Console errors: none in this review. Original dark preference and temporary
+viewport override restored. No pick/post/account write was performed. Live
+First Basket tab retained for the owner; broader Photoshop/design work paused.
+Original checkout's 21 unrelated tracked changes preserved.
