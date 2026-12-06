@@ -92,3 +92,11 @@ December5 exchange-price incident
 39 NFL component/trust/final-result checks. Final menu/browser proof on its PR.
 See docs/operations/book-feed-isolation-2026-12-05.txt. This adds no visual
 redesign and does not reopen the paused Photoshop design-concept work.
+
+December6 missing NBA Odds Board binary markets
+[Checked locally] Double-double / triple-double selectors, actual Yes/No0.5
+prices, opening/earlier odds, observed public picks/shares, exact drilldown and
+final Yes/No Hit/Miss.56 focused checks;135 production source checks; types/lint.
+[Pending live review] Desktop/390px Light/Dark, both existing markets and outcomes.
+Release/browser evidence is recorded on the PR and in
+docs/operations/nba-binary-odds-board-2026-12-06.txt.

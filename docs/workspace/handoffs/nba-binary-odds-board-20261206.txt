@@ -1,0 +1,13 @@
+NBA binary Odds Board repair
+Branch: codex/nba-binary-odds-board-20261206, based on main45b6cfff.
+
+Restore existing double-double/triple-double markets through the real selector,
+GET handler, phase-safe native cache, streamed projection and final results.
+Use the real0.5 contract labelled Yes/No, preserve original observations and
+side-specific history; reject unsupported rungs. Load public shares/counts for
+streamed-only market rosters. No production DB mutation or replay.
+
+56 focused checks and135 production source checks pass. TypeScript/scoped lint
+pass. Release and final live responsive/theme evidence are on this task's PR.
+See hub/docs/operations/nba-binary-odds-board-2026-12-06.txt.
+Preserve unrelated original-checkout work and all pregame/availability guards.

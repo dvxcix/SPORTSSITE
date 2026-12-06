@@ -1,0 +1,32 @@
+NBA Odds Board double-double / triple-double restoration, December 6, 2026
+
+The owner reported that existing double-double and triple-double markets were
+missing. Production main45b6cfff was READY; the real member browser confirmed
+that the market selector omitted both. The component excluded every nbaBinary
+market and the corresponding GET handler rejected them with400.
+
+Restore both existing markets without adding a separate page. Binary responses
+use actual over_under0.5 contracts and the selected Yes/No outcome. Both source
+and packed-client validation reject other binary rungs. Opening/earlier values,
+original observation times, book identity, player identity and quote drilldown
+remain exact. Final results use Yes/No plus Hit/Miss. Never invent a No quote.
+
+Native binary history is read with the exact selected side. Shared binary caches
+are isolated by outcome and do not borrow earlier numeric/milestone caches.
+Streamed projection preserves same-side native fallback without mixing Yes/No.
+Existing phase, availability, pregame freeze, receipt and freshness gates remain.
+The shared roster fill now loads observed public picks/shares for streamed-only
+markets even when it contains no legacy quote cells. No per-viewer provider
+request, collector replay, database migration or secret change is introduced.
+
+Read-only production evidence: the existing recorder stores double/triple-double
+prices for December5 and6, including FanDuel, DraftKings and exchanges. Price
+availability remains game/book/outcome-specific; historical observations are not
+relabelled as fresh or newly captured.
+
+Local verification:56 focused domain, actual route/component, stream fallback,
+final-results and phase checks;135 production source checks; TypeScript and
+scoped ESLint passed. The former unsupported-binary test was replaced by actual
+Yes/No selection, final grading, public-count and exact-link regressions.
+Live desktop/phone Light/Dark evidence and release identity follow on the PR.
+This is a scoped repair, not whole-site or physical-phone certification.

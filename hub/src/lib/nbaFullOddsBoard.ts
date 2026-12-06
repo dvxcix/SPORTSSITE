@@ -1,14 +1,21 @@
 import type { PaintGame, PaintProp, PaintRoster } from './nbaPaint'
-import { nbaPrice } from './nbaPaint'
+import { nbaBinary, nbaPrice } from './nbaPaint'
 import { impliedProbability } from './nbaMarketMetrics'
 import { nbaValidOdds, type NbaQuoteOpeningRow } from './nbaOddsHistory'
-import type { OddsContract } from './oddsContractFormat'
+import { oddsContract, oddsLineLabel, type OddsContract, type OddsFormat } from './oddsContractFormat'
 import type { PublicShareSeries } from './publicPickShares'
 
 export type NbaBoardObservation = { odds:number; at:string }
 export type NbaBoardCell = { gameId:number; playerId:number; vendor:string; market:string; line:number; current:NbaBoardObservation; opening:NbaBoardObservation|null; previous:NbaBoardObservation|null }
 export type NbaBoardPlayer = Pick<PaintRoster,'id'|'first_name'|'last_name'|'position'|'team'> & { gameId:number; headshot?:string|null; publicPicks?:number|null; publicShares?:PublicShareSeries|null; injuryStatus?:string|null }
 export type NbaFullOddsBoard = { date:string; games:PaintGame[]; players:NbaBoardPlayer[]; cells:NbaBoardCell[]; failed:number[]; unavailable:number[]; firstUnavailable?:number[]; captureWarning?:number[]; complete:boolean; stale?:boolean; books?:string[]; selectedBook?:string; phaseCheckedAt?:number; contract?:OddsContract['contract']; side?:OddsContract['side'] }
+/** Binary offers retain the actual O/U 0.5 contract; labels name its outcome. */
+export function nbaFullBoardContract(market:string,format:OddsFormat,hasMilestones=false):OddsContract {
+  return nbaBinary(market) ? {contract:'over_under',side:format==='under'?'under':'over'} : oddsContract(format,hasMilestones)
+}
+export function nbaFullBoardLineLabel(market:string,line:number,selection:OddsContract) {
+  return nbaBinary(market) ? selection.side==='under'?'No':'Yes' : oddsLineLabel(line,selection)
+}
 /** Preserve sub-millisecond quote order; Date.parse alone truncates it. */
 export function nbaTimestampNanoseconds(value:string):bigint|null {
   const match=/^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}(?::?\d{2})?)$/i.exec(value)
@@ -74,7 +81,7 @@ export function nbaUnpackFullBoard(board:NbaPackedBoard,market:string):NbaFullOd
     return {odds,at}
   }
   const cells=board.quotes.map(row=>{
-    if(!Array.isArray(row)||row.length!==9||!Number.isSafeInteger(row[0])||row[0]<0||row[0]>=board.identities.length||!Number.isSafeInteger(row[1])||row[1]<0||row[1]>=board.books.length||!Number.isFinite(row[2])||row[2]<0)throw new Error('Invalid odds contract')
+    if(!Array.isArray(row)||row.length!==9||!Number.isSafeInteger(row[0])||row[0]<0||row[0]>=board.identities.length||!Number.isSafeInteger(row[1])||row[1]<0||row[1]>=board.books.length||!Number.isFinite(row[2])||row[2]<0||nbaBinary(market)&&row[2]!==0.5)throw new Error('Invalid odds contract')
     const pair=board.identities[row[0]];if(!Array.isArray(pair)||pair.length!==2||!Number.isSafeInteger(pair[0])||pair[0]<=0||!Number.isSafeInteger(pair[1])||pair[1]<=0)throw new Error('Invalid player identity')
     const identity=JSON.stringify([pair[0],pair[1],row[1],row[2]]);if(identities.has(identity))throw new Error('Duplicate odds contract');identities.add(identity)
     const current=observation(row[3],row[4]),opening=observation(row[5],row[6]),previous=observation(row[7],row[8]);if(!current)throw new Error('Invalid current odds')
@@ -91,7 +98,7 @@ export function nbaUnpackFullBoard(board:NbaPackedBoard,market:string):NbaFullOd
 export function nbaFullBoardCells(gameId:number, market:string, current:PaintProp[], previous:PaintProp[], openings:NbaQuoteOpeningRow[], capturedAt?:string, selection:OddsContract={contract:'milestone',side:'over'}):NbaBoardCell[] {
   const price=(quote:PaintProp)=>nbaPrice(quote,selection.side)
   const key = (p:PaintProp) => JSON.stringify([p.game_id,p.player_id,p.vendor,p.prop_type,p.market.type,Number(p.line_value)])
-  const usable = (p:PaintProp) => p.game_id===gameId && p.prop_type===market && p.market.type===selection.contract && p.vendor!=='' && String(p.line_value??'').trim()!=='' && Number.isFinite(Number(p.line_value)) && Number(p.line_value)>=0 && nbaValidOdds(price(p)) && nbaTimestampNanoseconds(p.updated_at)!=null
+  const usable = (p:PaintProp) => p.game_id===gameId && p.prop_type===market && p.market.type===selection.contract && p.vendor!=='' && String(p.line_value??'').trim()!=='' && Number.isFinite(Number(p.line_value)) && Number(p.line_value)>=0 && (!nbaBinary(market)||Number(p.line_value)===0.5) && nbaValidOdds(price(p)) && nbaTimestampNanoseconds(p.updated_at)!=null
   const byKey = (items:PaintProp[]) => {
     const result=new Map<string,PaintProp|null>()
     for(const item of items.filter(usable)) {

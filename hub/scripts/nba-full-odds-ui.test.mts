@@ -121,10 +121,29 @@ test('an explicit absent book stays selected, while All chooses a displayed avai
   }finally{await act(async()=>root2.unmount());host2.remove()}
  }finally{globalThis.fetch=original}
 })
-test('unsupported selected market is visible and does not fetch a different board',async()=>{
- const original=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;throw new Error('unexpected fetch')}
+test('double/triple-double fetch real Yes/No contracts, remain selectable and grade final outcomes',async()=>{
+ const original=globalThis.fetch,requests:string[]=[]
+ globalThis.fetch=async input=>{const url=new URL(String(input),'https://www.slipsurge.com'),side=url.searchParams.get('format')==='under'?'under':'over';requests.push(url.searchParams.toString());return Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,contract:'over_under',side,cells:[{...data.cells[0],market:url.searchParams.get('market')!,line:.5,current:{odds:side==='under'?-300:250,at:'2026-11-02T17:00:00Z'}}],phaseCheckedAt:Date.now()}),'fanduel'))}
+ try{for(const market of ['double_double','triple_double'] as const){
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
- try{await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game],selectedMarket:'double_double'}));await new Promise(done=>setTimeout(done,20))});assert.equal(calls,0);assert.equal(host.querySelector<HTMLSelectElement>('[aria-label="Odds board market"]')?.value,'double_double');assert.match(host.textContent!,/No milestone prices for this market/)}finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=original}
+ try{
+  const finalOutcomes=new Map([['12:1',{gameId:12,playerId:1,teamId:1,value:1}]])
+  await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game],selectedMarket:market,finalOutcomes}));await new Promise(done=>setTimeout(done,25))})
+  const menu=host.querySelector<HTMLSelectElement>('[aria-label="Odds board market"]')!
+  assert.ok([...menu.options].some(o=>o.value==='double_double'));assert.ok([...menu.options].some(o=>o.value==='triple_double'));assert.equal(menu.value,market)
+  assert.match(host.querySelector('thead')!.textContent!,/Yes/);assert.doesNotMatch(host.querySelector('thead')!.textContent!,/0\.5|N\+/)
+  assert.match(host.querySelector('tbody')!.textContent!,/Final Yes/);assert.match(host.querySelector('tbody')!.textContent!,/Hit/)
+  assert.match(host.querySelector('tbody')!.textContent!,/1,000/)
+  let link=new URL(host.querySelector<HTMLAnchorElement>('tbody a')!.href);assert.equal(link.searchParams.get('type'),'over_under');assert.equal(link.searchParams.get('line'),'0.5');assert.equal(link.searchParams.get('market'),market)
+  const outcome=host.querySelector<HTMLSelectElement>('[aria-label="Odds board market format"]')!
+  assert.deepEqual([...outcome.options].map(o=>o.text),['Yes','No'])
+  await act(async()=>{outcome.value='under';outcome.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await new Promise(done=>setTimeout(done,25))})
+  assert.match(host.querySelector('thead')!.textContent!,/No/);assert.match(host.querySelector('tbody')!.textContent!,/-300/);assert.match(host.querySelector('tbody')!.textContent!,/Miss/)
+  link=new URL(host.querySelector<HTMLAnchorElement>('tbody a')!.href);assert.equal(link.searchParams.get('side'),'under');assert.equal(link.searchParams.get('line'),'0.5')
+ }finally{await act(async()=>root.unmount());host.remove()}
+ }
+ assert.ok(requests.some(r=>r.includes('market=double_double')&&r.includes('format=over')));assert.ok(requests.some(r=>r.includes('market=triple_double')&&r.includes('format=under')))
+ }finally{globalThis.fetch=original}
 })
 test('full board exposes all posted rungs, exact comparisons, sorting, search and keyboard scroll',async()=>{
  const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,phaseCheckedAt:Date.now()}),'fanduel'))
