@@ -117,3 +117,14 @@ NBA internal scroll, Opening/Earlier changes, Escape/focus return, no document
 overflow or console errors. Follow-up tightens portrait alignment/pp wrapping,
 market labels and keyboard scrolling. See the operation note for exact values;
 the follow-up PR records its final browser check.
+
+December6 category and team stories under Odds Board player names
+[Checked locally] Shared NBA/NFL compact Category/Team columns, separate trend
+arrows for each other market, selected-market recorded total, full market list
+with both Open/Earlier->Now values and independent pp changes. Existing player
+column widths retained; activity uses the full cell below name/portrait.
+92 focused checks and135 production source checks pass; TypeScript/scoped lint.
+ChatGPT-browser component review at390x844 and1440x1000, both themes, passed
+modal width/no horizontal overflow,44px targets, Escape and focus restoration.
+Production integrated-board receipts are recorded on the release PR.
+See docs/operations/player-category-team-stories-2026-12-06.txt.

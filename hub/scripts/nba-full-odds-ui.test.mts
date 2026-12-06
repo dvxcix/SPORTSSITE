@@ -49,14 +49,17 @@ test('LeBron 8.4 -> 8.0 category decline appears under loss on the actual NBA bo
 
 test('NBA player header uses the recorded selected count and shows other market shares',async()=>{
  const original=globalThis.fetch
- const shares:PublicShareSeries={opening:null,previous:null,current:{team:null,category:null,picks:{count:0,at:'2026-11-02T17:00:00Z'}},markets:[['assists',100,.5,.4,null,'2026-11-02T17:00:00Z','2026-11-02T16:00:00Z',null,0]]}
+ const shares:PublicShareSeries={opening:null,previous:null,current:{team:null,category:null,picks:{count:0,at:'2026-11-02T17:00:00Z'}},markets:[['assists',100,.5,.4,null,'2026-11-02T17:00:00Z','2026-11-02T16:00:00Z',null,0,[.2,.3,null,'2026-11-02T17:00:00Z','2026-11-02T16:00:00Z',null]]]}
  globalThis.fetch=async()=>Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,players:[{...players[0],publicShares:shares}],phaseCheckedAt:Date.now()}),'fanduel'))
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
  try{
   await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game]}));await new Promise(done=>setTimeout(done,25))})
   const header=host.querySelector('tbody th')!
   assert.ok(header.querySelector('[aria-label="Observed market picks: 0"]'),'a recorded zero must not fall back to another total')
-  assert.match(header.textContent??'',/Assists50.0%/);assert.match(header.textContent??'',/\+10.00/);assert.ok(header.querySelector('[aria-label="View Amy Adams\'s market shares"]'))
+  assert.match(header.textContent??'',/CategoryTeamAssists50.0%20.0%/)
+  assert.ok(header.querySelector('[aria-label^="Category share:"][aria-label*="gained 10.00"]'))
+  assert.ok(header.querySelector('[aria-label^="Team share:"][aria-label*="lost 10.00"]'))
+  assert.ok(header.querySelector('[aria-label="View Amy Adams\'s market shares"]'))
  }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=original}
 })
 
