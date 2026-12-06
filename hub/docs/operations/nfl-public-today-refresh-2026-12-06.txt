@@ -29,3 +29,12 @@ expedite; original attempt0 remains, attempt1 uses the same unique owned ledger.
 25 focused navigation, capture, hourly policy, dispatch, retry and PostgreSQL
 allowance checks passed. TypeScript/scoped lint and live remaining-game import
 receipts are recorded on the release pull request after verification.
+
+Final production verification at17:45UTC: all12 games have fresh durable records,
+25+ markets each, zero invalid-market receipts, zero active browser sessions.
+SF-NYG succeeded at17:36:05UTC. The later four games succeeded sequentially at
+17:41:09(PHI-ARI),17:41:28(MIA-DEN),17:41:48(BUF-NE),17:42:07(CAR-MIN).
+No earlier captures were rewritten. Main release e619d134, PR160.
+Follow-up: admin receipt lookup uses finished_at >= reservation time because
+the owning pipeline run starts before it inserts the launch marker. Exact game,
+known empty result, single retry and kickoff checks are unchanged.

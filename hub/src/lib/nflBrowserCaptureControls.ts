@@ -92,7 +92,7 @@ export async function reserveNflPublicLateRefresh(admin: SupabaseClient, scope: 
   // completed dispatcher receipt proves this exact game imported nothing.
   // Timeouts/unknown creates never qualify; the original marker is retained.
   const receipt=await admin.from('pipeline_runs').select('started_at,finished_at,details')
-    .eq('job_name','poll-pikkit-nfl-picks').gte('started_at',new Date(first.at).toISOString())
+    .eq('job_name','poll-pikkit-nfl-picks').gte('finished_at',new Date(first.at).toISOString())
     .order('started_at',{ascending:false}).limit(12).abortSignal(AbortSignal.timeout(1500))
   if(receipt.error)return null
   const confirmed=(receipt.data??[]).some(run=>{

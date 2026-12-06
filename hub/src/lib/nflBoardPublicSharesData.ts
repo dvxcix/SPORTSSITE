@@ -8,7 +8,7 @@ import { nflBoardPublicShares, type NflShareCapture } from './nflBoardPublicShar
 export async function getNflBoardPublicShares(game:{id:string;gameday:string;away:{abbr:string};home:{abbr:string}},market:string,cutoff:string) {
   const frames = await loadNflBoardPublicCaptures(game, cutoff)
   const latest=frames.map(frame=>frame.captured_at).sort().at(-1)??'none'
-  const result=await nbaSharedCache(`nfl:public-market-research:v1:${game.id}:${cutoff}:${market}:${latest}`,30,0,
+  const result=await nbaSharedCache(`nfl:public-market-research:v2:${game.id}:${cutoff}:${market}:${latest}`,30,0,
     async()=>Object.fromEntries(nflBoardPublicShares(frames,game,market,Date.parse(cutoff),Date.now(),true)),5)
   return new Map(Object.entries(result.value))
 }

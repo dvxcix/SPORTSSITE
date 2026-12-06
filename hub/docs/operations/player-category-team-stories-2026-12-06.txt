@@ -1,0 +1,40 @@
+Player category and team shares, 6 December 2026
+
+Intent: a member scanning an NBA/NFL Odds Board can follow one player's other
+markets without confusing that player's category allocation with team share.
+The recorded selected-market total leads. Two leading other markets show
+Category and Team values in aligned columns with independent direction arrows.
+All market shares opens the existing accessible modal, with market/count,
+category Open(or Earlier)->Now/change, team Open(or Earlier)->Now/change.
+
+Layout uses the existing player-column width. Activity sits below the avatar
+and name so narrow screens can use the full cell. Numeric weights and spacing
+carry hierarchy; a quiet separator distinguishes metrics. Existing theme inks,
+green/red market arrows, crowd mark, font and modal supply product identity.
+No new assets, external services, controls for changing data or page refresh.
+Design dials: energy1, rhythm2, motion0 for this dense research component.
+
+Data: extend the compact market tuple with an optional independent team tuple.
+Keep original team observation timestamps, rather than borrowing category clocks.
+Dictionary encoding, backwards-compatible nine-field decoding and existing
+payload degradation budgets remain. Cache versions advance to exclude old rows.
+Pregame, Live, as-of, incomplete-frame and denominator validation remain intact.
+Missing observations are unavailable; zeros are preserved. No new DB migration.
+
+Validation: 92 focused data, adapter, both board interactions, budget/contract,
+main-board and retry checks passed; 135 production source tests passed.
+TypeScript and scoped ESLint passed. Real Dec6 NFL source records rendered in
+the actual shared React component, in ChatGPT in-app browser, at390x844 and
+1440x1000, both themes. Modal widths366/520px; no horizontal table overflow;
+44px trigger and close controls; Escape and focus restoration passed.
+Production integrated-board verification is recorded on the release PR.
+
+Antislop audit afterward, as owner selected: requested two-metric scope only.
+PASS R03/R25/R34: responsive widths and semantic contrast verified both themes.
+PASS R17/R23/R38: actual captured counts/shares, existing assets, no invented data.
+PASS R26/R27/R32/R35: working modal and close, missing-history state, keyboard
+focus, tests and real browser rendering. Page loading/error behavior unchanged.
+PASS purpose: arrows show movement, separator distinguishes metrics, numbers
+lead labels, overlay shadow denotes elevation; no decorative motion added.
+PASS craftsmanship: shared component/tokens, bounded serialized data, no new
+fetch waterfall, compact two-market preview and complete expandable list.

@@ -23,7 +23,7 @@ async function select(host:HTMLElement,name:string,value:string){const node=host
 test('NFL player header shows selected-market totals and other category shares; full list closes with Escape',async()=>{
  const series:PublicShareSeries={opening:null,previous:null,current:{team:null,category:null,picks:{count:321,at:'2020-11-02T20:00:00Z'}},markets:[
   ['receiving_yards',321,.4,.3,.35,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',0],
-  ['receptions',400,.5,.6,.55,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',0],
+  ['receptions',400,.5,.6,.55,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',0,[.3,.2,.25,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z']],
   ['anytime_td',80,.1,.1,.1,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',1],
  ]}
  const value={...payload,publicShares:{[publicSharePlayerKey('one',1,'SEA')]:series}},ui=await mount(value)
@@ -31,10 +31,11 @@ test('NFL player header shows selected-market totals and other category shares; 
  try{
   const header=ui.host.querySelector('tbody th')!
   assert.ok(header.querySelector('[aria-label="Observed market picks: 321"]'));assert.match(header.textContent??'',/Receiving Yards/)
-  assert.match(header.textContent??'',/Receptions50.0%/);assert.match(header.textContent??'',/−10.00/);assert.match(header.textContent??'',/Anytime TD10.0%/)
+  assert.match(header.textContent??'',/Receptions50.0%30.0%/);assert.ok(header.querySelector('[aria-label^="Category share:"][aria-label*="lost 10.00"]'));assert.ok(header.querySelector('[aria-label^="Team share:"][aria-label*="gained 10.00"]'));assert.match(header.textContent??'',/Anytime TD10.0%/)
   const button=header.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;button.focus();await act(async()=>button.click())
   const dialog=document.querySelector('[role="dialog"]')!;assert.equal(dialog.getAttribute('aria-label'),'Alpha market shares');assert.equal(dialog.querySelectorAll('tbody tr').length,3)
   assert.match(dialog.textContent??'',/Category mix changed/);assert.match(dialog.textContent??'',/321/)
+  assert.match(dialog.textContent??'',/Category shareTeam share/);assert.match(dialog.textContent??'',/20.0% → 30.0%/);assert.match(dialog.textContent??'',/\+10.00/);assert.match(dialog.textContent??'',/−10.00/)
   await act(async()=>window.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})))
   assert.equal(document.querySelector('[role="dialog"]'),null);assert.equal(document.activeElement===button,true)
  }finally{await ui.close()}

@@ -16,6 +16,9 @@ test('player market activity retains observed selected totals and other category
  assert.equal(points[1],40);assert.equal(points[2],.5);assert.equal(points[3],.2)
  assert.equal(assists[1],40);assert.equal(assists[2],.5);assert.equal(assists[3],.8)
  assert.ok(Math.abs(publicMarketActivityChange(points)!-30)<1e-8);assert.ok(Math.abs(publicMarketActivityChange(assists)!+30)<1e-8)
+ assert.equal(publicMarketActivityChange(points,'opening','team'),-10,'category gains can lose team share')
+ assert.deepEqual(points[9],[.1,.2,.2,at,oldAt,oldAt])
+ assert.equal(publicMarketActivityChange(assists,'opening','team'),0,'each category has its own team denominator')
  assert.equal(result.markets.length,2,'other players never become this player’s categories')
 })
 test('compact market activity preserves exact shares, counts, flags and original observation strings',()=>{
@@ -23,6 +26,8 @@ test('compact market activity preserves exact shares, counts, flags and original
  const packed=JSON.parse(JSON.stringify(packPublicMarketActivity(series)))
  assert.deepEqual(publicMarketActivityRows(packed),series.markets);assert.equal(packed.markets,undefined);assert.equal(packed.marketTimes.length,2)
  assert.equal(packed.current.picks.count,40)
+ const legacy={...packed,marketRows:packed.marketRows.map((row:unknown[])=>row.slice(0,9))}
+ assert.equal(publicMarketActivityChange(publicMarketActivityRows(legacy)[0],'opening','team'),null,'old payloads cannot invent team shares')
  assert.ok(JSON.stringify(packed).length<JSON.stringify(series).length)
 })
 test('zero recorded totals remain zero while unknown percentages and duplicate counts stay unavailable',()=>{
@@ -38,6 +43,7 @@ test('other market activity observes the same game, phase, time and mix-change r
  assert.ok(!result.markets.some(row=>row[0]==='blocks'))
  const one=publicPickMarketResearch([current],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
  assert.equal(publicMarketActivityChange(one.markets[0]),null)
+ assert.equal(publicMarketActivityChange(one.markets[0],'opening','team'),null)
  assert.equal(publicPickMarketResearch([opening,current],'points',{game:'game',start:tip,end:Infinity,asOf:tip+1}).size,0)
  const expanded={...current,rows:[...current.rows,row('a','A','blocks',20,at)]}
  const changed=publicPickMarketResearch([opening,expanded],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!

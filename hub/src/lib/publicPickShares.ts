@@ -5,8 +5,9 @@ export type PublicSharePoint = { value: number; count: number; total: number; po
 export type PublicShareSnapshot = { team: PublicSharePoint | null; category: PublicSharePoint | null; picks?:{count:number;at:string}|null }
 /** Category, recorded count, latest/open/earlier shares, their original times,
  * and coverage-change flags (opening=1, earlier=2). Never rung estimates. */
-export type PublicMarketActivity = [string,number|null,number|null,number|null,number|null,string|null,string|null,string|null,number]
-export type PackedPublicMarketActivity = [string,number|null,number|null,number|null,number|null,number|null,number|null,number|null,number]
+export type PublicMarketTeamActivity = [number|null,number|null,number|null,string|null,string|null,string|null]
+export type PublicMarketActivity = [string,number|null,number|null,number|null,number|null,string|null,string|null,string|null,number,PublicMarketTeamActivity?]
+export type PackedPublicMarketActivity = [string,number|null,number|null,number|null,number|null,number|null,number|null,number|null,number,[number|null,number|null,number|null,number|null,number|null,number|null]?]
 export type PublicShareSeries = { opening: PublicShareSnapshot | null; previous: PublicShareSnapshot | null; current: PublicShareSnapshot; markets?:PublicMarketActivity[];marketRows?:PackedPublicMarketActivity[];marketTimes?:string[] }
 export type PublicShareKind = 'team' | 'category'
 export type ShareDirection = 'any' | 'gain' | 'loss' | 'flat' | 'unavailable'
@@ -70,15 +71,17 @@ export function publicPickMarketResearch(frames:PublicPickFrame[],market:string,
     if(count==null&&current==null)continue
     const list=byPlayer.get(player)??[]
     list.push([key,count,current?.value??null,first?.value??null,previous?.value??null,current?.at??series.current.picks?.at??null,first?.at??null,previous?.at??null,
-      Number(!!current&&!!first&&current.coverage!==first.coverage)+2*Number(!!current&&!!previous&&current.coverage!==previous.coverage)])
+      Number(!!current&&!!first&&current.coverage!==first.coverage)+2*Number(!!current&&!!previous&&current.coverage!==previous.coverage),
+      [series.current.team?.value??null,series.opening?.team?.value??null,series.previous?.team?.value??null,series.current.team?.at??null,series.opening?.team?.at??null,series.previous?.team?.at??null]])
     byPlayer.set(player,list)
   }
   return new Map([...selected].map(([player,series])=>[player,{...series,markets:byPlayer.get(player)??[]}]))
 }
-export function publicMarketActivityChange(row:PublicMarketActivity,baseline:'opening'|'previous'='opening') {
-  const before=row[baseline==='opening'?3:4],beforeAt=Date.parse(row[baseline==='opening'?6:7]??''),currentAt=Date.parse(row[5]??'')
-  if(row[2]==null||before==null||!Number.isFinite(row[2])||!Number.isFinite(before)||!Number.isFinite(beforeAt)||!Number.isFinite(currentAt)||beforeAt>=currentAt)return null
-  const change=(row[2]-before)*100
+export function publicMarketActivityChange(row:PublicMarketActivity,baseline:'opening'|'previous'='opening',kind:PublicShareKind='category') {
+  const team=row[9],current=kind==='team'?team?.[0]:row[2],before=kind==='team'?team?.[baseline==='opening'?1:2]:row[baseline==='opening'?3:4]
+  const beforeAt=Date.parse((kind==='team'?team?.[baseline==='opening'?4:5]:row[baseline==='opening'?6:7])??''),currentAt=Date.parse((kind==='team'?team?.[3]:row[5])??'')
+  if(current==null||before==null||!Number.isFinite(current)||!Number.isFinite(before)||!Number.isFinite(beforeAt)||!Number.isFinite(currentAt)||beforeAt>=currentAt)return null
+  const change=(current-before)*100
   return Math.abs(change)<=0.000001?0:change
 }
 /** Dictionary-code original observation strings, without rounding shares or
@@ -87,14 +90,24 @@ export function packPublicMarketActivity(series:PublicShareSeries):PublicShareSe
   if(!series.markets)return series
   const times:string[]=[],seen=new Map<string,number>()
   const index=(at:string|null)=>{if(at==null)return null;const old=seen.get(at);if(old!=null)return old;const next=times.length;times.push(at);seen.set(at,next);return next}
-  return {...series,markets:undefined,marketTimes:times,marketRows:series.markets.map(row=>[row[0],row[1],row[2],row[3],row[4],index(row[5]),index(row[6]),index(row[7]),row[8]])}
+  return {...series,markets:undefined,marketTimes:times,marketRows:series.markets.map(row=>{
+    const packed:PackedPublicMarketActivity=[row[0],row[1],row[2],row[3],row[4],index(row[5]),index(row[6]),index(row[7]),row[8]]
+    if(row[9])packed.push([row[9][0],row[9][1],row[9][2],index(row[9][3]),index(row[9][4]),index(row[9][5])])
+    return packed
+  })}
 }
 export function publicMarketActivityRows(series:PublicShareSeries|null|undefined):PublicMarketActivity[] {
   if(Array.isArray(series?.markets))return series.markets.slice(0,200)
-  if(!Array.isArray(series?.marketRows)||series.marketRows.length>200||!Array.isArray(series.marketTimes)||series.marketTimes.length>600)return []
+  if(!Array.isArray(series?.marketRows)||series.marketRows.length>200||!Array.isArray(series.marketTimes)||series.marketTimes.length>1200)return []
   const times=series.marketTimes
   const at=(index:number|null)=>index==null?null:Number.isSafeInteger(index)&&index>=0&&index<times.length?times[index]:null
-  return series.marketRows.flatMap(row=>Array.isArray(row)&&row.length===9?[[row[0],row[1],row[2],row[3],row[4],at(row[5]),at(row[6]),at(row[7]),row[8]] as PublicMarketActivity]:[])
+  return series.marketRows.flatMap(row=>{
+    if(!Array.isArray(row)||![9,10].includes(row.length))return []
+    const decoded:PublicMarketActivity=[row[0],row[1],row[2],row[3],row[4],at(row[5]),at(row[6]),at(row[7]),row[8]]
+    const team=row[9]
+    if(team!==undefined){if(!Array.isArray(team)||team.length!==6)return [];decoded.push([team[0],team[1],team[2],at(team[3]),at(team[4]),at(team[5])])}
+    return [decoded]
+  })
 }
 
 /** A source snapshot has one game and one phase. No post-start record can

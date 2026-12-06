@@ -59,7 +59,7 @@ export async function GET(request:NextRequest) {
     const games=schedule.complete?nbaBoardPhaseGames(schedule.games,await readPhase(fullSchedule)):await Promise.all(schedule.games.map(game=>getNbaOddsGame(game)))
     const {boundary,key:phaseKey}=phaseKeys(games,mode),key=binary?`${phaseKey}:binary:${selection!.side}`:phaseKey
     // Earlier cached boards predate the player availability check.
-    const version=binary?'v12-binary-market-activity':process.env.BESTBOOK_API_KEY?'v12-shared-market-activity':'v12-market-activity'
+    const version=binary?'v13-binary-market-activity':process.env.BESTBOOK_API_KEY?'v13-shared-market-activity':'v13-market-activity'
     const partialKey=`odds-board-partial:${version}:${date}:${market}:${key}`
     const interval=60
     let cached:Awaited<ReturnType<typeof nbaSharedCache<NbaPackedBoard>>>
