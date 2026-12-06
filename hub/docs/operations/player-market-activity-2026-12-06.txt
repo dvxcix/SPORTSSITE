@@ -1,0 +1,30 @@
+Odds Board player market activity - 6 December 2026
+
+NBA and NFL now show the selected market's recorded total beneath each player
+name. It is not the sum of estimated picks on individual rungs. A real zero is
+retained; absent or ambiguous observations stay unavailable.
+
+The two leading other recorded categories show current category share and the
+change from the board's selected Open/Earlier comparison. Other markets opens
+the complete player market list: recorded count, baseline, current share and
+change. Category-mix changes remain labelled. The modal uses the shared focus,
+Escape, portal and scroll-lock behavior and the existing theme/movement tokens.
+
+Data comes from existing verified game/phase captures with original source times.
+Kickoff cutoffs, archive boundaries, unavailable-player handling, book contracts,
+quote freshness, independent filters and live odds updates remain in place.
+The optional breakdown is cached with the board/per-game public data and uses a
+timestamp dictionary. Existing response budgets discard that optional detail
+before original selected-market data or quote tools. No database mutation,
+collector, provider change, secret update or per-viewer upstream request.
+
+Local validation:
+- 130 focused share, NBA/NFL UI, route, response-budget and trust checks passed.
+- 135 production source checks passed.
+- TypeScript and scoped ESLint passed.
+- Tests cover recorded zero, duplicate rejection, other-market gain/loss,
+  compact timestamp roundtrip, baseline/mix changes, strict game cutoff,
+  optional detail size shedding, guest scope, modal Escape and focus return.
+
+Release and live desktop/phone Light/Dark evidence will be recorded after the
+GitHub-backed production deployment is READY and browser verification completes.

@@ -20,6 +20,26 @@ const payload={date:'2020-11-02',games:[{id:'one',away:'SEA',home:'CHI',status:'
 async function mount(value:typeof payload=payload,fetcher?:typeof fetch){const old=globalThis.fetch;globalThis.fetch=fetcher??(async()=>Response.json({...value,phaseObservedAt:new Date().toISOString()}));const host=document.createElement('div');document.body.append(host);const root=createRoot(host);await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02'}));await new Promise(resolve=>setTimeout(resolve,10))});return{host,phase:async(phase:Phase)=>{await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02',phase}));await new Promise(resolve=>setTimeout(resolve,10))})},close:async()=>{await act(async()=>root.unmount());host.remove();globalThis.fetch=old}}}
 async function select(host:HTMLElement,name:string,value:string){const node=host.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`)!;assert.ok(node);await act(async()=>{node.value=value;node.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})}
 
+test('NFL player header shows selected-market totals and other category shares; full list closes with Escape',async()=>{
+ const series:PublicShareSeries={opening:null,previous:null,current:{team:null,category:null,picks:{count:321,at:'2020-11-02T20:00:00Z'}},markets:[
+  ['receiving_yards',321,.4,.3,.35,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',0],
+  ['receptions',400,.5,.6,.55,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',0],
+  ['anytime_td',80,.1,.1,.1,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',1],
+ ]}
+ const value={...payload,publicShares:{[publicSharePlayerKey('one',1,'SEA')]:series}},ui=await mount(value)
+ window.requestAnimationFrame=callback=>{callback(0);return 1};window.cancelAnimationFrame=()=>{}
+ try{
+  const header=ui.host.querySelector('tbody th')!
+  assert.ok(header.querySelector('[aria-label="Observed market picks: 321"]'));assert.match(header.textContent??'',/Receiving Yards/)
+  assert.match(header.textContent??'',/Receptions50.0%/);assert.match(header.textContent??'',/−10.00/);assert.match(header.textContent??'',/Anytime TD10.0%/)
+  const button=header.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')!;button.focus();await act(async()=>button.click())
+  const dialog=document.querySelector('[role="dialog"]')!;assert.equal(dialog.getAttribute('aria-label'),'Alpha market shares');assert.equal(dialog.querySelectorAll('tbody tr').length,3)
+  assert.match(dialog.textContent??'',/Category mix changed/);assert.match(dialog.textContent??'',/321/)
+  await act(async()=>window.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})))
+  assert.equal(document.querySelector('[role="dialog"]'),null);assert.equal(document.activeElement===button,true)
+ }finally{await ui.close()}
+})
+
 test('NFL recorded category decline with changed mix remains findable under loss, and missing history has its own filter',async()=>{
  const point=(count:number,total:number,at:string,coverage:string)=>({value:count/total,count,total,at,coverage,pool:2})
  const series:PublicShareSeries={opening:{team:null,category:point(7,83,'2020-11-02T19:00:00Z','receiving_yards|receptions')},previous:null,current:{team:null,category:point(254,3157,'2020-11-02T20:00:00Z','receiving_yards|receptions|anytime_td')}}

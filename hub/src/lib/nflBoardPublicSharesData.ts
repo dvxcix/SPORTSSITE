@@ -7,7 +7,10 @@ import { nflBoardPublicShares, type NflShareCapture } from './nflBoardPublicShar
  * mutable current table for an archived game. Optional failures hide no odds. */
 export async function getNflBoardPublicShares(game:{id:string;gameday:string;away:{abbr:string};home:{abbr:string}},market:string,cutoff:string) {
   const frames = await loadNflBoardPublicCaptures(game, cutoff)
-  return nflBoardPublicShares(frames,game,market,Date.parse(cutoff))
+  const latest=frames.map(frame=>frame.captured_at).sort().at(-1)??'none'
+  const result=await nbaSharedCache(`nfl:public-market-research:v1:${game.id}:${cutoff}:${market}:${latest}`,30,0,
+    async()=>Object.fromEntries(nflBoardPublicShares(frames,game,market,Date.parse(cutoff),Date.now(),true)),5)
+  return new Map(Object.entries(result.value))
 }
 
 export async function getNflBoardPublicShareMarkets(game:{id:string;gameday:string;away:{abbr:string};home:{abbr:string}},markets:string[],cutoff:string,asOf?:string) {

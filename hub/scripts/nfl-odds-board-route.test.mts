@@ -39,11 +39,12 @@ test('a one-game NFL preview scopes date-wide prices, artwork, picks, results an
   const board=await response.json()
   assert.deepEqual(board.games.map((game:{id:string})=>game.id),['game9'])
   for(const rows of [board.quotes,board.identities,board.teams,board.picks??[]])assert.ok(rows.every((row:unknown[])=>row[0]==='game9'))
-  const publicKeys=[...state.entries.keys()].filter(key=>key.startsWith('nfl:board-public-shares:v1:'))
+  const perGamePublic=(key:string)=>key.startsWith('nfl:board-public-shares:v1:')||key.startsWith('nfl:public-market-research:v1:')
+  const publicKeys=[...state.entries.keys()].filter(perGamePublic)
   assert.ok(publicKeys.every(key=>key.includes(':game9:')),'optional public history is scoped to the one allowed game')
   // Raw per-game public frames are identical for members and that game's
   // preview. Only date-wide quote/identity/cache selections must stay separate.
-  const scopedKeys=[...state.entries.keys()].filter(key=>!key.startsWith('nfl:board-public-shares:v1:'))
+  const scopedKeys=[...state.entries.keys()].filter(key=>!perGamePublic(key))
   reset();state.many=true;assert.equal((await request()).status,200)
   assert.ok(scopedKeys.every(key=>!state.entries.has(key)),'one-game cache entries cannot replace full-slate entries')
 })

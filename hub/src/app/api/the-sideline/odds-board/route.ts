@@ -368,7 +368,9 @@ export async function GET(request:NextRequest){
     const future=starts.filter(item=>item.time>Date.now()).map(item=>item.time)
     const finished=new Set<string>(results.finalGames)
     const resultsPending=starts.some(item=>item.time<=Date.now()&&!finished.has(item.id)&&quotes.some(q=>q[0]===item.id))
-    let response=fitNflResponsePicks({date,...selection,games:pool.games.map(game=>coveredGames.has(game.id)?{...game,status:'ready' as const}:game),markets,books,market,book,quotes,picks,identities,teams,publicShares,...results,resultsPending,unavailablePlayers,availabilityUnavailable,availabilityObservedAt,phaseToken:nflOddsBoardHash(phase),phaseObservedAt,nextStart:future.length?new Date(Math.min(...future)).toISOString():null})
+    let response={date,...selection,games:pool.games.map(game=>coveredGames.has(game.id)?{...game,status:'ready' as const}:game),markets,books,market,book,quotes,picks,identities,teams,publicShares,...results,resultsPending,unavailablePlayers,availabilityUnavailable,availabilityObservedAt,phaseToken:nflOddsBoardHash(phase),phaseObservedAt,nextStart:future.length?new Date(Math.min(...future)).toISOString():null}
+    if(Buffer.byteLength(JSON.stringify(response))>1024*1024)response={...response,publicShares:Object.fromEntries(Object.entries(response.publicShares).map(([key,series])=>[key,{...series,markets:undefined,marketRows:undefined,marketTimes:undefined}]))}
+    response=fitNflResponsePicks(response)
     if(Buffer.byteLength(JSON.stringify(response))>1024*1024)response={...response,publicShares:{}}
     if(Buffer.byteLength(JSON.stringify(response))>1024*1024)throw new Error('Odds board selection exceeds limit')
     return NextResponse.json(response,{headers:{'Cache-Control':'private, no-store'}})

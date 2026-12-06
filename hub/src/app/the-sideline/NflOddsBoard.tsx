@@ -13,6 +13,7 @@ import { nflOddsBoardTrust, type NflOddsBoardPhase } from '@/lib/nflOddsBoardTru
 import { canShowLastSeenOdds, ODDS_BOARD_LAST_SEEN_MS } from '@/lib/oddsBoardContinuity'
 import { MarketMovement, OddsBoardGuide, PickCount } from '@/components/research/ResearchMetrics'
 import { PublicShareMovement } from '@/components/research/PublicShareMovement'
+import { PlayerMarketActivity } from '@/components/research/PlayerMarketActivity'
 import { OddsResearchFilters, PublicShareSortOptions } from '@/components/research/OddsResearchFilters'
 import { EMPTY_ODDS_RESEARCH_FILTERS, compareOddsResearch, oddsResearchMatches, publicShareChange, publicSharePlayerKey, shareDirectionMatches, type OddsResearchSort, type PublicShareSeries } from '@/lib/publicPickShares'
 import { Check, X } from 'lucide-react'
@@ -27,6 +28,7 @@ type Payload={date:string;games:Game[];markets:string[];books:string[];market:st
 type Row={id:string;gameId:string;playerId:number;player:string;team:string;position:string;matchup:string;cells:Map<number,NflOddsBoardQuote>}
 const price=(n:number|null)=>n==null?'—':n>0?`+${n}`:String(n)
 const label=(name:string)=>name.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bTds?\b/g,'Touchdowns')
+const marketLabels={anytime_td:'Anytime TD',first_td:'First TD',passing_tds:'Passing TDs',rushing_receiving_yards:'Rush + rec yards',passing_rushing_yards:'Pass + rush yards'}
 const unpack=(q:Quote):NflOddsBoardQuote=>({gameId:q[0],playerId:q[1],player:q[2],team:q[3],position:q[4],market:q[5],label:'',vendor:q[6],line:q[7],current:q[8],updatedAt:q[9],previous:q[10],previousAt:q[11],opening:q[12]??null,openingConflict:q[13]===true})
 
 export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{date:string;phase?:NflOddsBoardPhase|null;market:string;onMarket:(market:string)=>void;vendor:string;onVendor:(vendor:string)=>void}){
@@ -161,7 +163,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     const saved=identities.get(nflBoardIdentityKey(row.gameId,row.playerId,row.team,row.player)),visual=visuals.get(`${row.gameId}:${row.team}`)
     const color=(value:unknown,fallback:string)=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:fallback
     const actual=finalValue(row)
-    return <span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:color(visual?.[2],'#1b2430'),color2:color(visual?.[3],'#111820'),logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span>
+    return <span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:color(visual?.[2],'#1b2430'),color2:color(visual?.[3],'#111820'),logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small><PlayerMarketActivity key={shownMarket} player={row.player} market={shownMarket} series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'} labels={marketLabels}/>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span>
   }
   return <section className={styles.panel} aria-label="NFL odds board" data-verification-state={waitingForClock?'clock-wait':trust?.reason??'loading'}>
     <h1 className="sr-only">NFL Odds Board</h1>

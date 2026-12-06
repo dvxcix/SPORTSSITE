@@ -58,6 +58,8 @@ export function nbaPackFullBoard(board:NbaFullOddsBoard):NbaPackedBoard {
 export function nbaPackFullBoardWithinLimit(board:NbaFullOddsBoard,maxBytes=1_048_576):NbaPackedBoard {
   const packed=nbaPackFullBoard(board)
   if(new TextEncoder().encode(JSON.stringify(packed)).byteLength<=maxBytes)return packed
+  const compact=nbaPackFullBoard({...board,players:board.players.map(player=>({...player,publicShares:player.publicShares?{...player.publicShares,markets:undefined,marketRows:undefined,marketTimes:undefined}:player.publicShares}))})
+  if(new TextEncoder().encode(JSON.stringify(compact)).byteLength<=maxBytes)return compact
   const players=board.players.map(player=>({...player,publicPicks:undefined,publicShares:undefined}))
   return nbaPackFullBoard({...board,players})
 }
