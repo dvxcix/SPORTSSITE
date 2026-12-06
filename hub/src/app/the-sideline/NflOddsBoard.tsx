@@ -28,7 +28,7 @@ type Payload={date:string;games:Game[];markets:string[];books:string[];market:st
 type Row={id:string;gameId:string;playerId:number;player:string;team:string;position:string;matchup:string;cells:Map<number,NflOddsBoardQuote>}
 const price=(n:number|null)=>n==null?'—':n>0?`+${n}`:String(n)
 const label=(name:string)=>name.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bTds?\b/g,'Touchdowns')
-const marketLabels={anytime_td:'Anytime TD',first_td:'First TD',passing_tds:'Passing TDs',rushing_receiving_yards:'Rush + rec yards',passing_rushing_yards:'Pass + rush yards'}
+const marketLabels={anytime_td:'Anytime TD',first_td:'First TD',tds:'Total TDs',passing_tds:'Passing TDs',rushing_receiving_yards:'Rush + rec yards',passing_rushing_yards:'Pass + rush yards'}
 const unpack=(q:Quote):NflOddsBoardQuote=>({gameId:q[0],playerId:q[1],player:q[2],team:q[3],position:q[4],market:q[5],label:'',vendor:q[6],line:q[7],current:q[8],updatedAt:q[9],previous:q[10],previousAt:q[11],opening:q[12]??null,openingConflict:q[13]===true})
 
 export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{date:string;phase?:NflOddsBoardPhase|null;market:string;onMarket:(market:string)=>void;vendor:string;onVendor:(vendor:string)=>void}){

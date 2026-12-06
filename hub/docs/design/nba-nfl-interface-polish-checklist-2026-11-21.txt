@@ -110,5 +110,10 @@ leading other-market category shares and Open/Earlier changes; complete shared
 modal with counts, baseline/current, changes, mix warning and source time.
 130 focused checks and135 production source checks; TypeScript/scoped lint.
 Recorded zero, duplicate counts, phase cutoffs, guest scope, size budgets and
-modal Escape/focus return covered. Live390/desktop Light/Dark review pending
-production release. See docs/operations/player-market-activity-2026-12-06.txt.
+modal Escape/focus return covered.
+[Live] PR158/main349a31b1;8 NBA/NFL observations at390/1440 in Light/Dark.
+Selected totals and other categories present, complete list within viewport,
+NBA internal scroll, Opening/Earlier changes, Escape/focus return, no document
+overflow or console errors. Follow-up tightens portrait alignment/pp wrapping,
+market labels and keyboard scrolling. See the operation note for exact values;
+the follow-up PR records its final browser check.

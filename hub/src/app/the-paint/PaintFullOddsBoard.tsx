@@ -29,7 +29,7 @@ import { EMPTY_ODDS_RESEARCH_FILTERS, compareOddsResearch, oddsResearchMatches, 
 import styles from './full-odds-board.module.css'
 
 type Comparison='opening'|'previous'
-const marketLabels=Object.fromEntries([...PAINT_MARKETS,...NBA_FIRST_MARKETS].map(item=>[item.key,item.label]))
+const marketLabels={...Object.fromEntries([...PAINT_MARKETS,...NBA_FIRST_MARKETS].map(item=>[item.key,item.label])),first_basket:'First basket',first_basket_including_ft:'First basket · Incl. FT'}
 function trackedGames(games:PaintGame[],learned:PaintGame[],now:number) {
   return games.map(item=>{const prior=learned.find(game=>game.id===item.id),starts=[nbaGameStart(item),prior?nbaGameStart(prior):null].filter((value):value is number=>value!=null);return {game:item,start:starts.length?Math.min(...starts):null,open:nbaPregameOpen(item,now)&&(!prior||nbaPregameOpen(prior,now))}})
 }

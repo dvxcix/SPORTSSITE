@@ -1,0 +1,18 @@
+Follow-up to PR158, from main349a31b1. Branch:
+codex/player-market-activity-polish-20261206.
+
+Live eight-case NBA/NFL desktop/390px Light/Dark review confirmed recorded
+market totals, complete other-category lists, source times, original phase
+boundaries and Opening/Earlier changes. No document overflow or console errors.
+See hub/docs/operations/player-market-activity-2026-12-06.txt for actual values.
+
+This follow-up addresses the observed pp-unit wrapping under player names,
+aligns portraits with names, improves TD/first-basket labels, and gives the long
+market list a named keyboard-focusable scrolling region.41 board UI checks
+and scoped lint passed. Initial release passed130 focused and135 production
+source checks, TypeScript and scoped lint.
+
+No providers, jobs, secrets or database records changed. Original dirty
+checkout preserved. Next step at this checkpoint: merge this reviewed follow-up
+through GitHub, verify its production layout and keyboard scroll, and retain
+the final evidence on the follow-up pull request.
