@@ -26,5 +26,19 @@ Local validation:
   compact timestamp roundtrip, baseline/mix changes, strict game cutoff,
   optional detail size shedding, guest scope, modal Escape and focus return.
 
-Release and live desktop/phone Light/Dark evidence will be recorded after the
-GitHub-backed production deployment is READY and browser verification completes.
+Release: PR158, main349a31b1f80f078056485599071b6d4a91837407. Production
+dpl_BdAsoqnTJyS2eEnftYiw5e8aHUMJ READY with both SlipSurge aliases.
+
+Live browser review:8 observations across NFL/NBA at1440x900 and390x844,
+Light/Dark. Stefon Diggs shows894 receiving-yard picks and6 recorded categories;
+category share32.3% to34.5% (+2.17pp), Anytime TD43.4% to38.6% (-4.82pp).
+Earlier changes correctly switch to+1.60pp and-1.17pp respectively. Deni Avdija
+shows3,977 points picks and19 categories from the archived pregame captures.
+Both modals fit the viewport with no document overflow; the NBA list scrolls
+internally. Escape closes and restores trigger focus. No console errors seen.
+These are PC-browser viewport checks, not physical-phone certification.
+
+Review follow-up: align portraits with the name, place each compact change on
+its own unbroken line (the parent table's small-text rule split the pp unit),
+use proper TD/first-basket labels, and make the long list keyboard focusable.
+Post-follow-up browser/keyboard evidence is retained on its pull request.

@@ -34,7 +34,7 @@ export function PlayerMarketActivity({player,market,series,fallbackPicks,baselin
     {others.length>0&&<button type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={`View ${player}'s market shares`} onClick={()=>setOpen(true)}>Other markets <span>{others.length}</span></button>}
     <ModalSurface open={open} onClose={()=>setOpen(false)} label={`${player} market shares`} panelClassName={styles.dialog} backdropClassName={styles.backdrop} backdropStyle={{alignItems:'center',justifyContent:'center',zIndex:'var(--layer-modal)'}}>
       <header className={styles.header}><div><h2>{player}</h2><p>Share of this player’s recorded picks</p></div><button type="button" className={styles.close} onClick={()=>setOpen(false)} aria-label="Close market shares"><X size={18}/></button></header>
-      <div className={styles.body}>
+      <div className={styles.body} role="region" aria-label={`${player} recorded markets`} tabIndex={0}>
         <table className={styles.table}><caption className="sr-only">{player} category shares, {baseline==='opening'?'opening':'earlier'} versus latest</caption>
           <thead><tr><th>Market / picks</th><th>{baseline==='opening'?'Open':'Earlier'}</th><th>Now</th><th>Change</th></tr></thead>
           <tbody>{all.map(row=><tr key={row[0]} data-selected={row[0]===market||undefined}>

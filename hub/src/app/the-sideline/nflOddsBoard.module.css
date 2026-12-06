@@ -67,7 +67,7 @@
 .scroll thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 600; }
 .scroll tbody th { position: sticky; left: 0; z-index: 1; min-width: 205px; max-width: 240px; background: var(--surface-2); text-align: left; box-shadow: 1px 0 0 var(--border-2); }
 .scroll thead th:first-child { position: sticky; left: 0; z-index: 3; min-width: 205px; text-align: left; box-shadow: 1px 0 0 var(--border-2); }
-.player { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.player { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .player > :first-child { flex-shrink: 0; }
 .playerText { min-width: 0; }
 .scroll tbody th b, .scroll tbody th small { display:block; }
