@@ -201,7 +201,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
           </div>:<span className={styles.muted}>—</span>}</td>
         })}</tr>
       })}</tbody></table></div>
-      {!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Any direction includes all public activity; Comparison unavailable finds missing history.':`No ${binary?side==='under'?'No':'Yes':contract==='milestone'?'milestone':side} prices posted for this book and these filters.`}</p>}
+      {!rows.length&&<p role="status">{filterCount>0?'No players match these filters. Any direction includes all public activity; Comparison unavailable finds missing history.':binary?'No prices posted for this outcome, sportsbook and these filters.':`No ${contract==='milestone'?'milestone':side} prices posted for this book and these filters.`}</p>}
     </>}
   </section>
 }

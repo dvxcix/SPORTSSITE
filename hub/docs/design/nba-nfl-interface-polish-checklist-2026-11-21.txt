@@ -97,6 +97,9 @@ December6 missing NBA Odds Board binary markets
 [Checked locally] Double-double / triple-double selectors, actual Yes/No0.5
 prices, opening/earlier odds, observed public picks/shares, exact drilldown and
 final Yes/No Hit/Miss.56 focused checks;135 production source checks; types/lint.
-[Pending live review] Desktop/390px Light/Dark, both existing markets and outcomes.
+[Live] PR156/main93a82fae; both markets at390/1440 in Light/Dark, no document
+overflow, real FanDuel Yes and Kalshi No prices, original openings, observed
+counts/shares. Unoffered FanDuel No stays empty. Exact No quote opened the
+correct player's No0.5 research ladder. No browser console errors observed.
 Release/browser evidence is recorded on the PR and in
 docs/operations/nba-binary-odds-board-2026-12-06.txt.
