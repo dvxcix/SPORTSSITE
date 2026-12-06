@@ -10,13 +10,14 @@ import { BrowserbaseAdmissionError } from '../src/lib/browserbaseAdmissionError.
 test('NFL capture keeps league-to-event navigation inside the app and never reopens a stored source URL', async () => {
   const source = await readFile(new URL('../src/app/api/cron/scrape-pikkit-nfl/route.ts', import.meta.url), 'utf8')
   const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
-  for (const cardFound of [false, true]) {
+  for (const cardFound of [false, true, 'after-scroll', 'four-games'] as const) {
     const navigations: string[] = [], idle: boolean[] = []
     let cardAttempts = 0, storedReads = 0, imports = 0, closes = 0
     const scrape = () => ({ props: { passing: { 'Test Player Pass Yards': 123 } } })
     const page = {
       goto: async (url: string) => { navigations.push(url) },
       waitForTimeout: async () => {},
+      mouse: { wheel: async () => {} },
       evaluate: async (fn: unknown) => fn === scrape ? scrape() : 'Away Team Home Team',
       locator: () => ({ evaluateAll: async () => true }),
     }
@@ -29,10 +30,11 @@ test('NFL capture keeps league-to-event navigation inside the app and never reop
       '@/lib/browserbaseAdmissionError': { BrowserbaseAdmissionError },
       '@/lib/nflNov8BrowserRecovery': { nflRecoveryReservation: () => assert.fail('Unscoped capture cannot use recovery') },
       '@/lib/platform': { PLATFORM_URL: 'https://fixture.test' },
-      '@/lib/nflPikkitSchedule': { getUpcomingNflPikkitGames: async () => [{ gameId: 'fixture', awayName: 'Away Team', homeName: 'Home Team' }] },
+      '@/lib/nflPikkitSchedule': { getUpcomingNflPikkitGames: async () => Array.from({length:cardFound==='four-games'?4:1},(_,i)=>({gameId:cardFound==='four-games'?'fixture'+i:'fixture',awayName:'Away Team',homeName:'Home Team'})) },
+      '@/lib/nflBrowserCaptureControls': {matchesNflBrowserBatch:async()=>true},
       '@/lib/scrapers/pikkitScraper': { runPikkitScrape: scrape },
       '@/lib/scrapers/gameMatch': {
-        findAndClickPikkitGame: async () => { cardAttempts++; return cardFound },
+        findAndClickPikkitGame: async () => { cardAttempts++; return cardFound==='after-scroll'?cardAttempts===3:cardFound },
         clickTabByText: async () => true, distinguishingSuffix: (team: string) => team, escapeRe: (team: string) => team,
       },
       '@/lib/pikkitBrowserLease': { acquirePikkitBrowserLease: async () => ({ release: async (confirmed: boolean) => { idle.push(confirmed); return true } }) },
@@ -49,14 +51,15 @@ test('NFL capture keeps league-to-event navigation inside the app and never reop
       { env: { PIKKIT_CONTEXT_ID: 'fixture', CRON_SECRET: 'fixture' } },
       async () => { imports++; return Response.json({ changed: true }) },
     )
-    const response = await target.exports.GET(new Request('https://fixture.test/capture?gameId=fixture'))
+    const response = await target.exports.GET(new Request('https://fixture.test/capture?'+(cardFound==='four-games'?'gameIds=fixture0,fixture1,fixture2,fixture3':'gameId=fixture')))
     const body = await response.json()
-    assert.deepEqual(navigations, ['https://app.pikkit.com/leagues/nfl'])
+    assert.deepEqual(navigations, Array(cardFound==='four-games'?4:1).fill('https://app.pikkit.com/leagues/nfl'))
     assert.equal(storedReads, 0)
-    assert.equal(cardAttempts, cardFound ? 1 : 2)
-    assert.equal(imports, cardFound ? 1 : 0)
+    assert.equal(cardAttempts, cardFound==='four-games'?4:cardFound==='after-scroll'?3:cardFound?1:3)
+    assert.equal(imports, cardFound==='four-games'?4:cardFound?1:0)
     assert.equal(response.status, 200)
     if (!cardFound) { assert.equal(body.skipped, true); assert.match(body.error, /game link not found/) }
+    else if(cardFound==='four-games'){assert.equal(body.results.length,4);assert.ok(body.results.every((row:{marketCount?:number})=>row.marketCount===1))}
     else assert.equal(body.marketCount, 1)
     assert.equal(closes, 1)
     assert.deepEqual(idle, [true])

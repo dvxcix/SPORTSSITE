@@ -1,0 +1,22 @@
+Branch codex/nfl-public-today-refresh-20261206, based on main6bc37c06.
+The original dirty checkout remains untouched.
+
+Urgent owner-authorized all-today NFL picks refresh. Applied only the accepted
+today-only allowance20261206171841, not the rejected permanent proposal on the
+separate unmerged codex/nfl-public-capacity-20261206 branch. Exact12-game scope,
+eight additional public300s sessions max, automatic expiryDecember7 05:00UTC.
+Never replay this guarded repair or reset reservation/history counters.
+
+Seven of12 games imported real25-27-market snapshots by17:26UTC. Five returned
+confirmed missing event/empty markets. This source correction serializes the
+existing four-game batch in one persisted page, waits/reveals later listing
+cards and retries empty props once. Admin manual dispatch can expedite only
+attempt1 after a confirmed completed empty/no-link receipt for that exact game.
+Uncertain creates, fresh captures, third attempts and kickoff remain closed.
+
+25 focused checks passed. Next: finish types/lint, publish through GitHub main,
+run the same admin public-picks control for the remaining five, verify all12
+fresh durable receipts and the member board, record evidence on the release PR.
+Then resume the owner's earlier per-game cross-market/share analysis using the
+fresh observations. The preliminary old analysis is in local .artifacts only;
+do not publish production source snapshots or secrets to Git.

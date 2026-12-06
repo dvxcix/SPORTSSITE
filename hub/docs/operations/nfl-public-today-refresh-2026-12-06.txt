@@ -1,0 +1,31 @@
+Urgent NFL picks refresh, 6 December 2026
+
+Owner requested all today's games refreshed immediately. The old public-source
+12/day session guard was exhausted at08:00UTC; five-minute jobs kept returning
+quota-limit. No cron credential exists in the task checkout; existing signed-in
+admin Pipeline health controls start the production collectors.
+
+Automatic approval review rejected the permanent schedule-derived capacity
+proposal because of ongoing cost exposure. It was NOT applied or merged.
+The safer today-only repair was accepted and applied once as20261206171841,
+nfl_public_today_refresh_allowance_20261206. Exact12-game allowlist, at most
+eight extra public attempts (daily total20), existing300s cap, expiry05:00UTC
+December7. Original counters/history retained. All owned-batch, kickoff,
+monitoring, session-release and other-source safeguards stay intact.
+
+First manual batch: CIN-CLE,DET-ATL,GB-NO,JAX-CHI imported25-27 markets each at
+17:20:39-42UTC. Second: LAC-TB and WAS-TEN imported25/26 at17:22:06UTC; SF-NYG
+returned a confirmed empty source. Four later games returned link-not-found.
+HOU-PIT then imported at17:26:10UTC in its own scheduled session.
+
+Collector correction: use one persisted page sequentially for the four-game
+batch; bounded listing wait/scroll and one readiness retry for empty props.
+Both-team identity confirmation and no stored-event direct navigation remain.
+Authenticated manual dispatch may expedite the single retry only when a
+completed dispatcher receipt proves that exact game skipped without importing.
+Automatic cooldowns do not change; uncertain/running/other-game receipts cannot
+expedite; original attempt0 remains, attempt1 uses the same unique owned ledger.
+
+25 focused navigation, capture, hourly policy, dispatch, retry and PostgreSQL
+allowance checks passed. TypeScript/scoped lint and live remaining-game import
+receipts are recorded on the release pull request after verification.
