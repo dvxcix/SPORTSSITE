@@ -1,0 +1,16 @@
+Urgent owner-authorized recovery: all today's NFL public picks must refresh.
+Branch codex/nfl-public-capacity-20261206, from main6bc37c06. Original dirty
+checkout preserved. Prior player-share/odds analysis waits for fresh source.
+
+Cause: the hourly dispatcher is running every5minutes but the public source's
+old12/day browser cap was exhausted. SQL repair changes only that quota branch,
+preserving hourly ownership, one bounded retry, context release, original
+observations and earliest kickoff/archive safeguards. Today's schedule-derived
+quota288, bounded globally at384, with floor12 on empty slates.
+
+Six local policy/dispatcher/PostgreSQL checks passed. Live rollback preflight
+proved the full function is identical outside that branch and privileged
+admission is not granted to members. SQL and operational note are committed.
+Next: apply only the guarded named repair through Supabase, run the existing
+production dispatcher until all12 games have fresh real import receipts, verify
+the board, record evidence on the release PR, then resume requested analysis.

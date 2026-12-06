@@ -1,0 +1,29 @@
+Urgent NFL public picks recovery - 6 December 2026
+
+Owner authorized refreshing every NFL game immediately after the seven13:00ET
+games were found to have latest public observations from01:01-02:26ET.
+All12 of today's games are pregame. Existing five-minute scheduled dispatches
+were425/deferred with quota-limit. The NFL public ledger reached12 sessions
+at08:00UTC; the hourly dispatcher could not admit another browser.
+
+Repair only the public-source branch of the existing shared admission function.
+Replace its fixed12/day ceiling with48 times the number of four-game kickoff
+batches in this and the following Eastern slate day, floor12 and ceiling384.
+48 permits one initial attempt and one bounded retry for each of24 hours;
+existing actual per-game hour ownership/due checks still decide every launch.
+For today's12 games plus Monday, this computes288. It is finite capacity for
+the existing schedule, not a new job or permission to replay missed hours.
+
+Original function MD5:0ac4bfbbe06100b443950a043ef8a5fb. The guarded SQL replaces
+exactly one branch. NBA and FanDuel quotas, shared context/session ownership,
+original history, monitoring, earliest kickoff and archive protections remain.
+Member EXECUTE stays revoked. No secret or app configuration changes.
+
+Six local PostgreSQL/dispatcher/policy/admission checks passed, including dense
+schedules, day boundaries, duplicate/uncertain attempts and exact kickoff.
+Production transaction preflight compiled the replacement and proved replacing
+that branch back restores the original entire definition hash, and member
+admission access stays revoked. That transaction was rolled back completely.
+
+Task branch codex/nfl-public-capacity-20261206. Production application and
+fresh per-game receipts will be recorded on the release pull request.
