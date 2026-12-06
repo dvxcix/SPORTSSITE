@@ -145,6 +145,17 @@ test('double/triple-double fetch real Yes/No contracts, remain selectable and gr
  assert.ok(requests.some(r=>r.includes('market=double_double')&&r.includes('format=over')));assert.ok(requests.some(r=>r.includes('market=triple_double')&&r.includes('format=under')))
  }finally{globalThis.fetch=original}
 })
+test('an unoffered binary No outcome stays empty with a clear message',async()=>{
+ const original=globalThis.fetch
+ globalThis.fetch=async input=>{const side=new URL(String(input),'https://test').searchParams.get('format')==='under'?'under':'over';return Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,contract:'over_under',side,cells:[],phaseCheckedAt:Date.now()}),'fanduel'))}
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game],selectedMarket:'double_double'}));await new Promise(done=>setTimeout(done,25))})
+  const outcome=host.querySelector<HTMLSelectElement>('[aria-label="Odds board market format"]')!
+  await act(async()=>{outcome.value='under';outcome.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await new Promise(done=>setTimeout(done,25))})
+  assert.equal(host.querySelectorAll('tbody tr').length,0);assert.match(host.textContent! ,/No prices posted for this outcome, sportsbook and these filters\./);assert.doesNotMatch(host.textContent!,/No No prices/)
+ }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=original}
+})
 test('full board exposes all posted rungs, exact comparisons, sorting, search and keyboard scroll',async()=>{
  const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,phaseCheckedAt:Date.now()}),'fanduel'))
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)

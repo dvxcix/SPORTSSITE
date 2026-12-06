@@ -30,3 +30,19 @@ scoped ESLint passed. The former unsupported-binary test was replaced by actual
 Yes/No selection, final grading, public-count and exact-link regressions.
 Live desktop/phone Light/Dark evidence and release identity follow on the PR.
 This is a scoped repair, not whole-site or physical-phone certification.
+
+Release: PR156, main93a82faed07a144e67e7d0124b90f31cde8c061c,
+production dpl_6spz5pnKeX2CY2bdj2GbGFmduTG3. IAB showed both options restored.
+Eight exact market/width/theme observations had priced rows and no document
+overflow: each of double-double/triple-double at390 and1440, Light and Dark.
+FanDuel Yes examples matched recorded0.5 offers, including Daniss Jenkins+1000
+and Derrick White+4000; immutable openings and observed public counts/shares
+were visible. FanDuel No had no rows. Kalshi No showed actual negative prices,
+and a real quote click opened Deni Avdija's No triple-double research ladder
+with the exact book/side/line0.5 contract. Source prices/order changed during
+review as expected. Browser console error capture was empty. Theme, original
+research URL and viewport were restored. Scope is browser emulation only.
+
+One copy refinement from this review: an unsupported binary outcome now says
+"No prices posted for this outcome, sportsbook and these filters." Its actual
+component regression verifies the No outcome stays empty without fallback.
