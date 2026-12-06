@@ -1,0 +1,35 @@
+NFL late-slate refresh preparation, December 6, 2026
+
+Owner requested a 21:30 Europe/Berlin refresh and the four afternoon-game
+plain-table market breakdown by 21:45 Berlin. The existing public allowance
+was exhausted: 20 admissions, latest at 18:05 UTC.
+
+Applied once as 20261206194924_nfl_late_refresh_allowance_20261206.
+Do not replay this repair or historical migrations. The guarded function
+replacement was read back and exactly matches the reviewed definition.
+
+Existing 20-admission exception remains. Only from 20:30 inclusive to 21:00
+exclusive UTC on December 6, an owned public batch containing one to four
+of these exact games may use a ceiling of 24 total admissions:
+2026_13_MIA_DEN, 2026_13_PHI_ARI, 2026_13_BUF_NE,
+2026_13_CAR_MIN, 2026_13_HOU_PIT.
+This adds at most four paid sessions; the public 300-second timeout,
+per-game earliest kickoff, archive, batch ownership, project locking,
+counters, monitoring and release rules remain unchanged.
+
+Three PostgreSQL tests passed: the new late-window admission boundary test,
+the guarded patch contract, and the original today-only exception regression.
+The live definition matched the complete expected replacement; public
+admissions remained 20 after application. This did not launch a capture.
+
+One-off local thread heartbeat:
+tonight-s-nfl-refresh-and-4-pm-breakdown
+Scheduled 21:30 Europe/Berlin, December 6 only. It must refresh all five
+remaining games, verify durable source receipts, and report on MIA-DEN,
+PHI-ARI, BUF-NE and CAR-MIN. HOU-PIT is refreshed but excluded from analysis.
+
+Baseline main and production deployment were both verified at
+98e21e88a2d20eacbc63ba0ed077f4227434d9ae, with recovered NFL ancestry.
+This change records a database operation and its tests; it changes no UI
+or collector route. Actual refresh and report completion are still pending
+the scheduled execution and must not be represented as already complete.
