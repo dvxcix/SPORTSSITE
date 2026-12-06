@@ -7,7 +7,7 @@ import { getUpcomingNflPikkitGames } from '@/lib/nflPikkitSchedule'
 import { easternKickoff } from '@/lib/browserbaseRefresh'
 import { nextNflRecoveryBatch } from '@/lib/nflNov8BrowserRecovery'
 import { nflPublicBrowserDecision, nflVerifiedNoCreateDenial } from '@/lib/nflBrowserCapturePolicy'
-import { getNflBrowserScope, readNflBrowserAttempts, reserveNflBrowserAttempt, releaseNflBrowserAttempt, registerNflBrowserBatch, recordNflPublicSourceEmpty, type NflBrowserReservation } from '@/lib/nflBrowserCaptureControls'
+import { getNflBrowserScope, readNflBrowserAttempts, reserveNflBrowserAttempt, reserveNflPublicLateRefresh, releaseNflBrowserAttempt, registerNflBrowserBatch, recordNflPublicSourceEmpty, type NflBrowserReservation } from '@/lib/nflBrowserCaptureControls'
 
 export const revalidate = 0
 export const maxDuration = 300
@@ -35,7 +35,8 @@ async function run(req: Request) {
   // The existing scraper opens at most four pages together. Reserve only one
   // such group: a timeout cannot consume attempts for later, unvisited groups.
   const recovery = await nextNflRecoveryBatch(admin, 'public', now.getTime())
-  const due = decisions.filter(item => item.decision.due && (!recovery || recovery.games.includes(item.game.gameId)))
+  const manual=req.headers.get('x-slipsurge-trigger')==='manual-retry'
+  const due = decisions.filter(item => (item.decision.due || manual&&item.decision.reason==='retry-cooldown') && (!recovery || recovery.games.includes(item.game.gameId)))
   // Drain the nearest kickoff on its own when it is already in the late
   // checkpoint. Within a kickoff, missing games precede attempts to refresh.
   const earliest = Math.min(...due.map(item => item.scope.kickoff))
@@ -49,7 +50,7 @@ async function run(req: Request) {
   let reservationFailures = 0
   for (const {game,scope} of recovery && candidates.length !== recovery.games.length ? [] : candidates) {
     try {
-      const reservation = await reserveNflBrowserAttempt(admin,'public',scope,Date.now())
+      const reservation = manual ? await reserveNflPublicLateRefresh(admin,scope,Date.now()) : await reserveNflBrowserAttempt(admin,'public',scope,Date.now())
       if (reservation && Date.now()<scope.kickoff) { selected.push(game); reservations.push(reservation) }
     } catch {
       // Never replay an uncertain reservation; dispatch earlier confirmed ones.

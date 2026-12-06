@@ -83,7 +83,25 @@ export async function reserveNflBrowserAttempt(admin: SupabaseClient, source: Nf
 export async function reserveNflPublicLateRefresh(admin: SupabaseClient, scope: Scope, now: number) {
   const remaining = scope.kickoff - now
   if (!Number.isFinite(remaining) || remaining <= 330_000 || remaining > 86_400_000) return null
-  return reserveNflBrowserAttempt(admin, 'public', scope, now)
+  const normal=await reserveNflBrowserAttempt(admin, 'public', scope, now)
+  if(normal)return normal
+  const slot=nflPublicBrowserSlot(now),rows=await readNflBrowserAttempts(admin,'public',[scope],now)
+  const attempts=rows.get(`${scope.gameId}:${slot}`)??[],first=attempts.find(row=>row.attempt===0)
+  if(!first||nflPublicBrowserDecision(scope.kickoff,scope.observed,attempts,now).reason!=='retry-cooldown')return null
+  // An authenticated admin may expedite the single retry only after a real
+  // completed dispatcher receipt proves this exact game imported nothing.
+  // Timeouts/unknown creates never qualify; the original marker is retained.
+  const receipt=await admin.from('pipeline_runs').select('started_at,finished_at,details')
+    .eq('job_name','poll-pikkit-nfl-picks').gte('started_at',new Date(first.at).toISOString())
+    .order('started_at',{ascending:false}).limit(12).abortSignal(AbortSignal.timeout(1500))
+  if(receipt.error)return null
+  const confirmed=(receipt.data??[]).some(run=>{
+    const finished=Date.parse(run.finished_at??'')
+    return Number.isFinite(finished)&&finished>=first.at&&finished<=now&&Array.isArray(run.details?.results)
+      &&run.details.results.some((result:{gameId?:string;skipped?:boolean;error?:string})=>result.gameId===scope.gameId&&result.skipped===true
+        &&['No NFL public-pick markets found','NFL game link not found on Pikkit'].includes(result.error??''))
+  })
+  return confirmed?insertNflBrowserAttempt(admin,'public',scope.gameId,slot,1,now):null
 }
 
 async function insertNflBrowserAttempt(

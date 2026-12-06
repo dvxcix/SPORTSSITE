@@ -49,6 +49,13 @@ async function scrapeGame(game: NflPikkitScheduleGame, session: BBSession) {
       await session.page.waitForTimeout(2500)
       clicked = await findAndClickPikkitGame(session.page, game.awayName, game.homeName)
     }
+    // Let a slower listing finish and reveal later cards before declaring
+    // a real scheduled game absent. Both-team matching remains mandatory.
+    if (!clicked) {
+      await session.page.mouse.wheel(0,800)
+      await session.page.waitForTimeout(2000)
+      clicked = await findAndClickPikkitGame(session.page, game.awayName, game.homeName)
+    }
     if (!clicked) {
       // The saved login cookie is scoped to /leagues. Event navigation must
       // stay inside the loaded app; reopening a stored URL loses that state.
@@ -70,7 +77,11 @@ async function scrapeGame(game: NflPikkitScheduleGame, session: BBSession) {
       await session.page.waitForTimeout(3000)
       propsFound = await clickPlayerProps(session.page)
     }
-    const scrape = await session.page.evaluate(runPikkitScrape, true)
+    let scrape = await session.page.evaluate(runPikkitScrape, true)
+    if (!Object.keys(scrape.props).length && propsFound) {
+      await session.page.waitForTimeout(2500)
+      scrape = await session.page.evaluate(runPikkitScrape, true)
+    }
     for (const diagnostic of scrape.diagnostics ?? []) {
       console.info('[scrape-pikkit-nfl] market-controls', { gameId, ...diagnostic })
     }
@@ -146,15 +157,9 @@ async function run(req: Request, lifecycle: PikkitBrowserLifecycle) {
   }
   try {
     const results: Awaited<ReturnType<typeof scrapeGame>>[] = []
-    for (let index = 0; index < games.length; index += 4) {
-      const group = games.slice(index, index + 4)
-      const pages = await Promise.all(group.map((_, pageIndex) => (
-        index === 0 && pageIndex === 0 ? Promise.resolve(bb.page) : bb.page.context().newPage()
-      )))
-      const sessions = pages.map(page => ({ ...bb, page }))
-      results.push(...await Promise.all(group.map((game, gameIndex) => scrapeGame(game, sessions[gameIndex]))))
-      await Promise.all(pages.filter(page => page !== bb.page).map(page => page.close().catch(() => {})))
-    }
+    // A batch shares one persisted authenticated Pikkit app. Avoid competing
+    // tabs mutating its league/event state; four games still fit one session.
+    for (const game of games) results.push(await scrapeGame(game, bb))
     if (gameId && games.length === 1) {
       const result = results[0]
       return NextResponse.json(result, { status: result.error && !result.skipped ? 502 : 200 })
