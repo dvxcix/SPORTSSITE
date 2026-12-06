@@ -103,3 +103,12 @@ counts/shares. Unoffered FanDuel No stays empty. Exact No quote opened the
 correct player's No0.5 research ladder. No browser console errors observed.
 Release/browser evidence is recorded on the PR and in
 docs/operations/nba-binary-odds-board-2026-12-06.txt.
+
+December6 Odds Board player market activity
+[Checked locally] NBA/NFL selected-market recorded pick totals under names;
+leading other-market category shares and Open/Earlier changes; complete shared
+modal with counts, baseline/current, changes, mix warning and source time.
+130 focused checks and135 production source checks; TypeScript/scoped lint.
+Recorded zero, duplicate counts, phase cutoffs, guest scope, size budgets and
+modal Escape/focus return covered. Live390/desktop Light/Dark review pending
+production release. See docs/operations/player-market-activity-2026-12-06.txt.

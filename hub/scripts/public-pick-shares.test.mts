@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { publicPickShares, publicShareChange, shareDirectionMatches, oddsResearchMatches, compareOddsResearch, EMPTY_ODDS_RESEARCH_FILTERS, type PublicPickFrame } from '../src/lib/publicPickShares'
+import { publicPickShares, publicPickMarketResearch, publicMarketActivityChange, packPublicMarketActivity, publicMarketActivityRows, publicShareChange, shareDirectionMatches, oddsResearchMatches, compareOddsResearch, EMPTY_ODDS_RESEARCH_FILTERS, type PublicPickFrame } from '../src/lib/publicPickShares'
 
 const oldAt='2026-12-02T10:00:00Z', at='2026-12-02T16:00:00Z', tip=Date.parse('2026-12-02T19:00:00Z')
 const row=(player:string,team:string|null,market:string,picks:number,time=oldAt)=>({player,team,market,picks,at:time})
@@ -8,6 +8,41 @@ const frame=(time:string,rows:PublicPickFrame['rows']):PublicPickFrame=>({game:'
 const opening=frame(oldAt,[row('a','A','points',20),row('unpriced','A','points',80),row('b','B','points',100),row('a','A','assists',80)])
 const current=frame(at,[row('a','A','points',40,at),row('unpriced','A','points',360,at),row('b','B','points',100,at),row('a','A','assists',40,at)])
 const view=(frames:PublicPickFrame[])=>publicPickShares(frames,'points',{game:'game',end:tip,asOf:tip-1})
+
+test('player market activity retains observed selected totals and other category gains/losses',()=>{
+ const result=publicPickMarketResearch([opening,current],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
+ assert.deepEqual(result.current.picks,{count:40,at})
+ const points=result.markets.find(row=>row[0]==='points')!,assists=result.markets.find(row=>row[0]==='assists')!
+ assert.equal(points[1],40);assert.equal(points[2],.5);assert.equal(points[3],.2)
+ assert.equal(assists[1],40);assert.equal(assists[2],.5);assert.equal(assists[3],.8)
+ assert.ok(Math.abs(publicMarketActivityChange(points)!-30)<1e-8);assert.ok(Math.abs(publicMarketActivityChange(assists)!+30)<1e-8)
+ assert.equal(result.markets.length,2,'other players never become this player’s categories')
+})
+test('compact market activity preserves exact shares, counts, flags and original observation strings',()=>{
+ const series=publicPickMarketResearch([opening,current],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
+ const packed=JSON.parse(JSON.stringify(packPublicMarketActivity(series)))
+ assert.deepEqual(publicMarketActivityRows(packed),series.markets);assert.equal(packed.markets,undefined);assert.equal(packed.marketTimes.length,2)
+ assert.equal(packed.current.picks.count,40)
+ assert.ok(JSON.stringify(packed).length<JSON.stringify(series).length)
+})
+test('zero recorded totals remain zero while unknown percentages and duplicate counts stay unavailable',()=>{
+ const empty=frame(at,[row('a','A','points',0,at),row('a','A','assists',0,at)])
+ const result=publicPickMarketResearch([empty],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
+ assert.equal(result.current.picks?.count,0);assert.equal(result.current.category,null);assert.equal(result.markets[0][1],0);assert.equal(result.markets[0][2],null)
+ const duplicate=publicPickMarketResearch([{...empty,rows:[...empty.rows,row('a','A','points',9,at)]}],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
+ assert.equal(duplicate.current.picks,null);assert.ok(!duplicate.markets.some(row=>row[0]==='points'))
+})
+test('other market activity observes the same game, phase, time and mix-change rules',()=>{
+ const late=frame(new Date(tip).toISOString(),[row('a','A','blocks',1000,new Date(tip).toISOString())])
+ const result=publicPickMarketResearch([opening,current,late],'points',{game:'game',end:tip,asOf:tip+1}).get('a')!
+ assert.ok(!result.markets.some(row=>row[0]==='blocks'))
+ const one=publicPickMarketResearch([current],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
+ assert.equal(publicMarketActivityChange(one.markets[0]),null)
+ assert.equal(publicPickMarketResearch([opening,current],'points',{game:'game',start:tip,end:Infinity,asOf:tip+1}).size,0)
+ const expanded={...current,rows:[...current.rows,row('a','A','blocks',20,at)]}
+ const changed=publicPickMarketResearch([opening,expanded],'points',{game:'game',end:tip,asOf:tip-1}).get('a')!
+ assert.equal(changed.markets.find(row=>row[0]==='points')![8]&1,1)
+})
 
 test('team and category share have different full-source denominators; increasing counts can lose team share',()=>{
   const series=view([opening,current]).get('a')!

@@ -47,6 +47,19 @@ test('LeBron 8.4 -> 8.0 category decline appears under loss on the actual NBA bo
  }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=priorFetch}
 })
 
+test('NBA player header uses the recorded selected count and shows other market shares',async()=>{
+ const original=globalThis.fetch
+ const shares:PublicShareSeries={opening:null,previous:null,current:{team:null,category:null,picks:{count:0,at:'2026-11-02T17:00:00Z'}},markets:[['assists',100,.5,.4,null,'2026-11-02T17:00:00Z','2026-11-02T16:00:00Z',null,0]]}
+ globalThis.fetch=async()=>Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,players:[{...players[0],publicShares:shares}],phaseCheckedAt:Date.now()}),'fanduel'))
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+ try{
+  await act(async()=>{root.render(createElement(fixture.exports.PaintFullOddsBoard,{date:data.date,games:[game]}));await new Promise(done=>setTimeout(done,25))})
+  const header=host.querySelector('tbody th')!
+  assert.ok(header.querySelector('[aria-label="Observed market picks: 0"]'),'a recorded zero must not fall back to another total')
+  assert.match(header.textContent??'',/Assists50.0%/);assert.match(header.textContent??'',/\+10.00/);assert.ok(header.querySelector('[aria-label="View Amy Adams\'s market shares"]'))
+ }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=original}
+})
+
 test('O/U format changes preserve exact drill-down contract and final grading',async()=>{
  const original=globalThis.fetch,requests:string[]=[]
  globalThis.fetch=async input=>{const format=new URL(String(input),'https://www.slipsurge.com').searchParams.get('format')??'auto';requests.push(format);return Response.json(nbaSelectPackedBoard(nbaPackFullBoard({...data,contract:'over_under',side:format==='under'?'under':'over',cells:[{...data.cells[0],line:14.5}],phaseCheckedAt:Date.now()}),'fanduel'))}
@@ -172,7 +185,7 @@ test('full board exposes all posted rungs, exact comparisons, sorting, search an
   assert.ok(region.querySelector('[aria-label^="Shortened:"]'));assert.ok(region.querySelector('[aria-label^="Lengthened:"]'))
   const link=region.querySelector<HTMLAnchorElement>('a[aria-label="Analyze Amy Adams 15+ Points, FanDuel, last seen +150"]')!;const target=new URL(link.href);assert.equal(target.searchParams.get('game'),'12');assert.equal(target.searchParams.get('book'),'fanduel');assert.equal(target.searchParams.get('line'),'15');assert.equal(target.searchParams.get('type'),'milestone');assert.equal(target.searchParams.get('mode'),'pregame');assert.equal(link.dataset.prefetch,'false')
   assert.ok(link.closest('tr')!.querySelector('th [aria-label="Observed market picks: 1,000"]'))
-  assert.equal(region.querySelector<HTMLAnchorElement>('a[aria-label="Analyze Bea Baker 15+ Points, FanDuel, last seen +300"]')!.closest('tr')!.querySelector('th [aria-label^="Observed market picks"]'),null)
+  assert.equal(region.querySelector<HTMLAnchorElement>('a[aria-label="Analyze Bea Baker 15+ Points, FanDuel, last seen +300"]')!.closest('tr')!.querySelector('th [aria-label^="Observed market picks"]')?.getAttribute('aria-label'),'Observed market picks: unavailable')
   const firstCell=link.closest('td')!;assert.equal(firstCell.querySelectorAll('time').length,0);assert.ok(firstCell.querySelector('[aria-label="Estimated picks: 857"]'));assert.doesNotMatch(firstCell.textContent??'',/11\/2|2026/)
   const second=region.querySelector<HTMLAnchorElement>('a[aria-label="Analyze Amy Adams 20+ Points, FanDuel, last seen +220"]')!.closest('td')!;assert.ok(second.querySelector('[aria-label="Estimated picks: 143"]'))
   assert.ok(region.querySelector<HTMLAnchorElement>('a[aria-label="Analyze Bea Baker 15+ Points, FanDuel, last seen +300"]')!.closest('td')!.querySelector('[aria-label="Estimated picks: unavailable"]'))

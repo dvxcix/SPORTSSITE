@@ -12,6 +12,16 @@ test('optional estimates do not push an otherwise valid packed odds board over i
   const limited=nbaPackFullBoardWithinLimit(board,size(without));assert.equal(limited.players[0].publicPicks,undefined)
   assert.equal(nbaUnpackFullBoard(limited,'points').players[0].first_name,'A')
 })
+
+test('optional other-market lists yield before recorded totals, shares and quote cells',()=>{
+ const player={gameId:1,id:2,first_name:'A',last_name:'Player',position:'G',team:{id:1,abbreviation:'A',full_name:'Alpha',name:'Alpha'},publicPicks:99,
+   publicShares:{opening:null,previous:null,current:{team:null,category:null,picks:{count:99,at:'2026-11-04T10:00:00Z'}},markets:[['assists',1,.1,null,null,'2026-11-04T10:00:00Z',null,null,0] as import('../src/lib/publicPickShares').PublicMarketActivity]}}
+ const board={date:'2026-11-04',games:[],players:[player],cells:[],failed:[],unavailable:[],complete:true}
+ const compact=nbaPackFullBoard({...board,players:[{...player,publicShares:{...player.publicShares,markets:undefined}}]})
+ const limit=new TextEncoder().encode(JSON.stringify(compact)).byteLength
+ const fitted=nbaPackFullBoardWithinLimit(board,limit)
+ assert.equal(fitted.players[0].publicPicks,99);assert.equal(fitted.players[0].publicShares?.current.picks?.count,99);assert.equal(fitted.players[0].publicShares?.markets,undefined)
+})
 import type { PaintProp } from '../src/lib/nbaPaint.ts'
 import type { NbaQuoteOpeningRow } from '../src/lib/nbaOddsHistory.ts'
 

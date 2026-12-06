@@ -22,11 +22,14 @@ import { PaintBookSelect } from './PaintEntitySelect'
 import { PlayerAvatar } from './PaintVisuals'
 import { MarketMovement, OddsBoardGuide, PickCount } from '@/components/research/ResearchMetrics'
 import { PublicShareMovement } from '@/components/research/PublicShareMovement'
+import { PlayerMarketActivity } from '@/components/research/PlayerMarketActivity'
+import { NBA_FIRST_MARKETS } from '@/lib/nbaFirstBasketMarkets'
 import { OddsResearchFilters, PublicShareSortOptions } from '@/components/research/OddsResearchFilters'
 import { EMPTY_ODDS_RESEARCH_FILTERS, compareOddsResearch, oddsResearchMatches, publicShareChange, shareDirectionMatches, type OddsResearchSort } from '@/lib/publicPickShares'
 import styles from './full-odds-board.module.css'
 
 type Comparison='opening'|'previous'
+const marketLabels=Object.fromEntries([...PAINT_MARKETS,...NBA_FIRST_MARKETS].map(item=>[item.key,item.label]))
 function trackedGames(games:PaintGame[],learned:PaintGame[],now:number) {
   return games.map(item=>{const prior=learned.find(game=>game.id===item.id),starts=[nbaGameStart(item),prior?nbaGameStart(prior):null].filter((value):value is number=>value!=null);return {game:item,start:starts.length?Math.min(...starts):null,open:nbaPregameOpen(item,now)&&(!prior||nbaPregameOpen(prior,now))}})
 }
@@ -189,7 +192,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
       <OddsBoardGuide players={rows.length}/>
       <div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={styles.scroll} role="region" aria-label="NBA milestone odds board" tabIndex={0}><table><thead><tr><th scope="col">Player</th>{columns.map(line=><th scope="col" key={line}>{lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=>{
         const estimates=contract==='milestone'?nbaBoardEstimatedPicks(row.cells,row.player.publicPicks):new Map<number,number>(),actual=mode==='pregame'?nbaFinalValue(finalOutcomes,row.player.gameId,row.player.id,row.player.team.id):null
-        return <tr key={row.id}><th scope="row"><div className={styles.player}><PlayerAvatar player={{id:row.player.id,team:row.player.team,headshot:row.player.headshot??null}}/><span className={styles.playerText}><strong>{row.player.first_name} {row.player.last_name}</strong><small>{row.player.team.abbreviation}{row.player.position?` · ${row.player.position}`:''}</small>{row.player.injuryStatus&&<small className={styles.injuryStatus}>{row.player.injuryStatus}</small>}{row.player.publicPicks!=null&&<PickCount value={row.player.publicPicks} observed/>}{actual!=null&&<small>Final {nbaFinalLabel(actual,market)}</small>}</span></div></th>{columns.map(line=>{
+        return <tr key={row.id}><th scope="row"><div className={styles.player}><PlayerAvatar player={{id:row.player.id,team:row.player.team,headshot:row.player.headshot??null}}/><span className={styles.playerText}><strong>{row.player.first_name} {row.player.last_name}</strong><small>{row.player.team.abbreviation}{row.player.position?` · ${row.player.position}`:''}</small>{row.player.injuryStatus&&<small className={styles.injuryStatus}>{row.player.injuryStatus}</small>}<PlayerMarketActivity key={market} player={`${row.player.first_name} ${row.player.last_name}`} market={market} series={row.player.publicShares} fallbackPicks={row.player.publicPicks} baseline={activeComparison} labels={marketLabels}/>{actual!=null&&<small>Final {nbaFinalLabel(actual,market)}</small>}</span></div></th>{columns.map(line=>{
           const cell=row.cells.find(item=>item.line===line),base=cell?.[activeComparison],change=cell?nbaBoardMove(cell,activeComparison):null,estimate=estimates.get(line)
           return <td key={line} className={!cell||change==null?styles.unknown:change>0?styles.shortenedCell:change<0?styles.lengthenedCell:styles.unchangedCell}>{cell?<div className={styles.quote}>
             <div className={styles.priceLine}><small className="sr-only">Last seen</small>{lastSeen?<strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong>:<Link prefetch={false} aria-label={`Analyze ${row.player.first_name} ${row.player.last_name} ${lineLabel(line)} ${PAINT_MARKETS.find(item=>item.key===market)?.label ?? market}, ${bookName(cell.vendor)}, last seen ${nbaOdds(cell.current.odds)}`} href={nbaModeHref(`/the-paint?${new URLSearchParams({date,game:String(cell.gameId),player:String(cell.playerId),market,book:cell.vendor,side,view:'research',panel:'ladder',line:String(line),type:contract,contract,target:String(line)})}`,mode)}><strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong></Link>}</div>

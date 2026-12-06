@@ -1,0 +1,18 @@
+Task: selected-market recorded picks and other-market category shares on both
+NBA/NFL Odds Boards. Branch: codex/player-market-picks-20261206, based on main
+7a02452533eb9440f5eb6eba2068276f62b67265. The original dirty checkout is preserved.
+
+The shared PlayerMarketActivity component shows the observed selected total,
+two other categories and a portal modal with all recorded categories, counts,
+Open/Earlier and Now shares, changes and public observation time. No estimated
+rung count is promoted to a player total. Missing and zero are different.
+
+Only existing verified, bounded phase snapshots feed the new list. Timestamp
+dictionary encoding and shared caching limit response/work cost. Existing
+one-game guest access, freeze/archive, stale-price and response-budget rules
+remain covered. Both BDL and BestBook stay enabled; no production DB changes.
+
+130 focused checks, 135 production source checks, TypeScript and scoped ESLint
+passed. See hub/docs/operations/player-market-activity-2026-12-06.txt for final
+release/browser evidence. Next step at this checkpoint: publish reviewed source
+through GitHub main, verify live desktop/390px Light/Dark, record the result.

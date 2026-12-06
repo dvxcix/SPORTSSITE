@@ -2,8 +2,12 @@
 export type PublicPickRow = { player: string; team: string | null; market: string; picks: number; at: string }
 export type PublicPickFrame = { game: string; at: string; rows: PublicPickRow[]; complete: boolean; opening?: boolean }
 export type PublicSharePoint = { value: number; count: number; total: number; pool: number; at: string; coverage: string }
-export type PublicShareSnapshot = { team: PublicSharePoint | null; category: PublicSharePoint | null }
-export type PublicShareSeries = { opening: PublicShareSnapshot | null; previous: PublicShareSnapshot | null; current: PublicShareSnapshot }
+export type PublicShareSnapshot = { team: PublicSharePoint | null; category: PublicSharePoint | null; picks?:{count:number;at:string}|null }
+/** Category, recorded count, latest/open/earlier shares, their original times,
+ * and coverage-change flags (opening=1, earlier=2). Never rung estimates. */
+export type PublicMarketActivity = [string,number|null,number|null,number|null,number|null,string|null,string|null,string|null,number]
+export type PackedPublicMarketActivity = [string,number|null,number|null,number|null,number|null,number|null,number|null,number|null,number]
+export type PublicShareSeries = { opening: PublicShareSnapshot | null; previous: PublicShareSnapshot | null; current: PublicShareSnapshot; markets?:PublicMarketActivity[];marketRows?:PackedPublicMarketActivity[];marketTimes?:string[] }
 export type PublicShareKind = 'team' | 'category'
 export type ShareDirection = 'any' | 'gain' | 'loss' | 'flat' | 'unavailable'
 export type OddsResearchSort = 'name' | 'player' | 'shortened' | 'lengthened' | 'team_gain' | 'team_loss' | 'category_gain' | 'category_loss'
@@ -14,15 +18,16 @@ const validCount = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= 10_0
 
 /** Unknown rows are not zeros. Ambiguous duplicates invalidate their denominator. */
 function sharesInFrame(frame: PublicPickFrame, market: string): Map<string, PublicShareSnapshot> {
-  const unique = new Map<string, PublicPickRow>(), duplicateMarkets = new Set<string>(), duplicatePlayers = new Set<string>()
+  const unique = new Map<string, PublicPickRow>(), duplicateMarkets = new Set<string>(), duplicatePlayers = new Set<string>(), invalidCounts=new Set<string>()
   for (const row of frame.rows) {
     if (!row.player || !row.market || !validCount(row.picks) || !Number.isFinite(Date.parse(row.at)) || Date.parse(row.at) > Date.parse(frame.at)) {
       if (row.market) duplicateMarkets.add(row.market)
       if (row.player) duplicatePlayers.add(row.player)
+      invalidCounts.add(JSON.stringify([row.player,row.market]))
       continue
     }
     const id = JSON.stringify([row.player, row.market])
-    if (unique.has(id)) { duplicateMarkets.add(row.market); duplicatePlayers.add(row.player) }
+    if (unique.has(id)) { duplicateMarkets.add(row.market); duplicatePlayers.add(row.player); invalidCounts.add(id) }
     else unique.set(id, row)
   }
   const rows = [...unique.values()], selected = rows.filter(row => row.market === market)
@@ -45,11 +50,51 @@ function sharesInFrame(frame: PublicPickFrame, market: string): Map<string, Publ
       return pool&&pool.total>0 ? { value: row.picks / pool.total, count: row.picks, total:pool.total, pool: pool.size, at:pool.at, coverage } : null
     }
     result.set(row.player, {
+      picks:invalidCounts.has(JSON.stringify([row.player,row.market]))?null:{count:row.picks,at:row.at},
       team: row.team && !unknownTeam && !duplicateMarkets.has(market) ? point(teamPools.get(row.team), market) : null,
       category: !duplicatePlayers.has(row.player) ? point(own, own.markets.sort().join('|')) : null,
     })
   }
   return result
+}
+
+/** All categories come from the same verified game/phase history as the selected
+ * market. Cached by the caller, independent of book, prices, rungs and filters. */
+export function publicPickMarketResearch(frames:PublicPickFrame[],market:string,window:{game:string;start?:number;end:number;asOf:number}) {
+  const selected=publicPickShares(frames,market,window),byPlayer=new Map<string,PublicMarketActivity[]>()
+  const markets=[...new Set(frames.flatMap(frame=>frame.game===window.game&&frame.complete&&Array.isArray(frame.rows)&&frame.rows.length<=12000?frame.rows.flatMap(row=>typeof row.market==='string'&&/^[a-z0-9_]{1,80}$/.test(row.market)?[row.market]:[]):[]))].sort().slice(0,200)
+  for(const key of markets)for(const [player,series] of key===market?selected:publicPickShares(frames,key,window)){
+    if(!selected.has(player))continue
+    const current=series.current.category,first=series.opening?.category,previous=series.previous?.category
+    const count=series.current.picks?.count??current?.count??series.current.team?.count??null
+    if(count==null&&current==null)continue
+    const list=byPlayer.get(player)??[]
+    list.push([key,count,current?.value??null,first?.value??null,previous?.value??null,current?.at??series.current.picks?.at??null,first?.at??null,previous?.at??null,
+      Number(!!current&&!!first&&current.coverage!==first.coverage)+2*Number(!!current&&!!previous&&current.coverage!==previous.coverage)])
+    byPlayer.set(player,list)
+  }
+  return new Map([...selected].map(([player,series])=>[player,{...series,markets:byPlayer.get(player)??[]}]))
+}
+export function publicMarketActivityChange(row:PublicMarketActivity,baseline:'opening'|'previous'='opening') {
+  const before=row[baseline==='opening'?3:4],beforeAt=Date.parse(row[baseline==='opening'?6:7]??''),currentAt=Date.parse(row[5]??'')
+  if(row[2]==null||before==null||!Number.isFinite(row[2])||!Number.isFinite(before)||!Number.isFinite(beforeAt)||!Number.isFinite(currentAt)||beforeAt>=currentAt)return null
+  const change=(row[2]-before)*100
+  return Math.abs(change)<=0.000001?0:change
+}
+/** Dictionary-code original observation strings, without rounding shares or
+ * extending source times, so date-wide boards retain their existing budgets. */
+export function packPublicMarketActivity(series:PublicShareSeries):PublicShareSeries {
+  if(!series.markets)return series
+  const times:string[]=[],seen=new Map<string,number>()
+  const index=(at:string|null)=>{if(at==null)return null;const old=seen.get(at);if(old!=null)return old;const next=times.length;times.push(at);seen.set(at,next);return next}
+  return {...series,markets:undefined,marketTimes:times,marketRows:series.markets.map(row=>[row[0],row[1],row[2],row[3],row[4],index(row[5]),index(row[6]),index(row[7]),row[8]])}
+}
+export function publicMarketActivityRows(series:PublicShareSeries|null|undefined):PublicMarketActivity[] {
+  if(Array.isArray(series?.markets))return series.markets.slice(0,200)
+  if(!Array.isArray(series?.marketRows)||series.marketRows.length>200||!Array.isArray(series.marketTimes)||series.marketTimes.length>600)return []
+  const times=series.marketTimes
+  const at=(index:number|null)=>index==null?null:Number.isSafeInteger(index)&&index>=0&&index<times.length?times[index]:null
+  return series.marketRows.flatMap(row=>Array.isArray(row)&&row.length===9?[[row[0],row[1],row[2],row[3],row[4],at(row[5]),at(row[6]),at(row[7]),row[8]] as PublicMarketActivity]:[])
 }
 
 /** A source snapshot has one game and one phase. No post-start record can
