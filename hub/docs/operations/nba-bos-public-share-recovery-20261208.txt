@@ -1,0 +1,54 @@
+BOS at ATL public-share recovery — December 8, 2026 (Eastern)
+
+Incident: game 25173183 had no public-pick observations. A provider midnight
+placeholder (2026-12-08 05:00 UTC) had become the durable cutoff in both
+nba_odds_phase_games and ten nba_pregame_research resources. The current
+provider schedule correctly said December 9 00:00 UTC (December 8, 7 PM ET).
+The immutable cutoff correctly failed closed, but consequently the public
+collector omitted BOS/ATL and reported the other game's captures current.
+
+Before correcting the placeholder, verified the official NBA game 0022601229
+and the venue listing, plus the production scheduled/period-zero/zero-score
+state. References:
+https://www.nba.com/game/0022601229
+https://www.statefarmarena.com/events/detail/hawks-vs-celtics-8
+
+Applied only migration 20261208235311_repair_bos_atl_placeholder_cutoff_20261208
+before the verified real tipoff. DO NOT REPLAY. It targets this exact game,
+teams, date, old boundary and new boundary. It refuses to run at/after the real
+tipoff or against an unexpected fixture/cutoff. Original observation times and
+payloads were preserved. The audit receipt lives under the service-only cache
+key operations:bos-atl-cutoff-repair:20261208, with the original phase, schedule,
+research observation timestamps and payload hashes. No other games changed.
+No generic schedule-extension override or kickoff-guard relaxation was added.
+
+Ran the existing NBA public capture using the authenticated production admin
+control. Run started 23:53:32 UTC; succeeded, zero failures/deferred/unavailable,
+and browser shutdown/lease cleanup were confirmed. Complete BOS/ATL observation
+at 23:53:50.882 UTC (6:53 PM ET): 297 rows, 19 normalized markets; all 11 raw
+categories captured, zero unmatched, empty or deadline categories.
+
+Production browser verification: The Court and Odds Board show actual picks,
+team share and category share, and the game header has all moneyline/spread/
+total public bars with 67,020 recorded game picks and the 6:53 PM ET receipt.
+Examples on Points: Tatum team 41.0%, category 38.1%; Jalen Johnson team 44.1%,
+category 35.5%. These are current observed values. Earlier public observations
+were never captured, so opening/change comparisons remain unavailable; do not
+invent them or substitute historical prices for public-pick history.
+
+Other game: SAS/MEM 25175305 already has complete captures at 02:37, 14:37 and
+22:37 UTC; the last has 268 rows. Its regular minute odds capture is healthy.
+All upcoming scheduled NBA games were checked against persisted cutoffs; zero
+remaining earlier-cutoff conflicts after this correction. BOS research refresh
+resumed (board, scouting, tracking, market context and slate ranking resources).
+This verifies public-share recovery, not every separate sportsbook source.
+
+Validation: six local PostgreSQL tests pass, covering the correction, unchanged
+observations and unrelated fixtures, duplicate-run refusal, begun/wrong games,
+unexpected cutoff and operation at real tipoff. No application deployment was
+needed for the live database correction and existing collector replay.
+
+Follow-up prevention: do not automatically advance a closed phase from a later
+provider schedule. A scheduled-game/cutoff conflict needs affirmative official
+start evidence and a narrowly guarded, audited repair as above. Treat a
+collector's zero-due response separately from whole-slate coverage verification.
