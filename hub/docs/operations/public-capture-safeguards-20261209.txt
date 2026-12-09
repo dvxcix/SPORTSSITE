@@ -57,7 +57,8 @@ Validation
 
 Release/runbook
 Apply only the individually reviewed migration named
-sports_start_guards_and_public_capture_watchdog. Never replay historical SQL.
+20261209013602_sports_start_guards_and_public_capture_watchdog, already applied
+December 9 at 01:36 UTC. Never replay this or historical SQL.
 The migration adds service-only functions/triggers and date indexes; it does
 not alter an existing capture or cutoff. Apply before deploying the new readers.
 After production is READY on the GitHub main commit, run NBA/NFL public capture
@@ -65,6 +66,13 @@ coverage from Admin > Pipeline health. Verify its stored per-game coverage,
 latest complete receipts and scheduled cron invocation. Never force a closed
 phase open to clear an alert; investigate official start evidence and use a
 narrowly guarded repair if a pre-existing placeholder is confirmed.
+
+Live database preflight/verification: all five guards installed; anonymous and
+authenticated RPC execution denied; service execution allowed. Full start-time
+parsers reject placeholders and preserve real midnight-UTC evening games.
+Both original cutoff-function hashes are unchanged; closed BOS cutoff remains
+2026-12-09 00:00 UTC. Coverage query includes every stored NBA/NFL game through
+two days ahead, independently of collector eligibility.
 
 Source outages, sign-in failures or browser admission limits can still prevent
 a capture. The watchdog retries only through existing safeguards and keeps

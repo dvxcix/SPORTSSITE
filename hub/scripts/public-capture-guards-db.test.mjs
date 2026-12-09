@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 const moduleUrl=process.env.PGLITE_MODULE?pathToFileURL(process.env.PGLITE_MODULE).href
   :new URL('../node_modules/@electric-sql/pglite/dist/index.js',import.meta.url).href
 const {PGlite}=await import(moduleUrl)
-const migration=await readFile(new URL('../supabase/migrations/20261209011729_sports_start_guards_and_public_capture_watchdog.sql',import.meta.url),'utf8')
+const migration=await readFile(new URL('../supabase/migrations/20261209013602_sports_start_guards_and_public_capture_watchdog.sql',import.meta.url),'utf8')
 const postgres=new PGlite()
 await postgres.exec("create function public.fixture_now() returns timestamptz language sql as $$select '2026-12-08T23:30:00Z'::timestamptz$$")
 // Freeze only this isolated fixture's clock; never connect these tests to a
