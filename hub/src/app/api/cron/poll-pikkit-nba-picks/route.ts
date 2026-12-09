@@ -16,6 +16,8 @@ import {observePikkitLeagueDates} from '@/lib/scrapers/pikkitLeagueDate'
 import {runNbaPikkitScrape} from '@/lib/scrapers/nbaPikkitScraper'
 import {importNbaPublic} from '@/lib/nbaPublicServer'
 import {NBA_PUBLIC_VERSION} from '@/lib/nbaPublic'
+import {nbaPublicControlsWithEvidence} from '@/lib/nbaPublicCaptureControl'
+import {readNbaPublicEvidence} from '@/lib/publicPickCoverageData'
 import {nbaPublicResponseKind,nbaPublicEventIdentities,nbaVerifiedPublicEvent,nbaPublicEventUrl,nbaPublicEventPageMatches,nbaPublicTeamLabel,type NbaPublicEventIdentity} from '@/lib/nbaPublicEventIdentity'
 import {observePikkitGameOverview,savePikkitGameOverview} from '@/lib/pikkitGameOverviewServer'
 import {nbaSharedCache} from '@/lib/nbaSharedCache'
@@ -54,7 +56,20 @@ async function run(request:Request){
   const started=Date.now(),today=nbaToday()
   const dates=[0,1,2].map(offset=>{const date=new Date(today+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+offset);return date.toISOString().slice(0,10)})
   const schedules=await Promise.all(dates.map(date=>getPaintSchedule(date)))
-  const schedule={games:await Promise.all([...new Map(schedules.flatMap(slate=>slate.games).map(game=>[game.id,game])).values()].map(game=>getNbaOddsGame(game)))}
+  const listed=[...new Map(schedules.flatMap(slate=>slate.games).map(game=>[game.id,game])).values()]
+  // An unconfirmed fixture must not freeze itself or suppress other games.
+  // Report its exclusion rather than calling a smaller eligible slate healthy.
+  const clocks=await Promise.allSettled(listed.map(game=>getNbaOddsGame(game)))
+  const schedule={games:clocks.flatMap(clock=>clock.status==='fulfilled'?[clock.value]:[])}
+  const clockIssues=listed.flatMap((game,index)=>{
+    if(!['scheduled','unknown',undefined].includes(game.status_state)||game.period>0)return []
+    const clock=clocks[index],start=nbaGameStart(game)
+    if(game.date>today&&(start==null||start-Date.now()>24*3600000))return []
+    return clock.status==='rejected'||start==null ? [{gameId:game.id,reason:'clock-unavailable'}]
+      : start>Date.now()&&nbaGameStart(clock.value)!<=Date.now() ? [{gameId:game.id,reason:'cutoff-conflict'}] : []
+  })
+  const captureResponse=(body:Record<string,unknown>,options?:{status:number})=>NextResponse.json({...body,...(clockIssues.length?{clockIssues}: {})},
+    {status:!options?.status||options.status===200?clockIssues.length?503:200:options.status})
   const params=new URL(request.url).searchParams,requested=params.get('game'),batch=params.get('games')
   if(requested!==null&&batch!==null)return NextResponse.json({error:'Choose one game selection'},{status:400})
   const raw=requested??batch
@@ -62,7 +77,7 @@ async function run(request:Request){
   if(raw!==null&&!selected)return NextResponse.json({error:'Invalid game selection'},{status:400})
   // Public counts use sparse pregame checkpoints, not continuous price polling.
   const upcoming=schedule.games.filter(g=>['scheduled','unknown',undefined].includes(g.status_state)&&nbaPregameOpen(g,Date.now())&&nbaGameStart(g)!-Date.now()<=24*3600000&&(!selected||selected.includes(g.id)))
-  if(!upcoming.length)return NextResponse.json({games:0,browserSessions:0,skipped:'No upcoming NBA games inside the capture window'})
+  if(!upcoming.length)return captureResponse({games:0,browserSessions:0,skipped:'No upcoming NBA games inside the capture window',...(clockIssues.length?{reason:'NBA public capture has unverified game clocks'}:{})})
   const admin=createAdminClient()
   const successKey=(id:number)=>`public-success:${NBA_PUBLIC_VERSION}:${id}`
   const attemptKey=(id:number)=>`public-attempt:${NBA_PUBLIC_VERSION}:${id}`
@@ -70,12 +85,13 @@ async function run(request:Request){
   const keys=[contextKey,...upcoming.map(gameKey)]
   const {data:checks,error:checkError}=await admin.from('nba_source_cache').select('key,fetched_at').in('key',upcoming.flatMap(g=>[successKey(g.id),attemptKey(g.id)])).limit(200)
   if(checkError)return NextResponse.json({error:'Public capture preflight failed'},{status:503})
-  // Legacy successful observations bootstrap the new policy. A parser change
-  // cannot relabel old captures as new facts, and partial reads are never success.
-  const last=(id:number)=>checks?.find(p=>p.key===successKey(id))?.fetched_at??null
+  // Only a complete, phase-valid durable source receipt satisfies a checkpoint.
+  // A stale success cache or control cannot conceal a missing public capture.
+  let evidence=await readNbaPublicEvidence(upcoming.map(game=>game.id))
+  const last=(id:number)=>evidence.get(id)??null
   const attempted=(id:number)=>checks?.find(p=>p.key===attemptKey(id))?.fetched_at??'1970-01-01'
   let controls:Awaited<ReturnType<typeof readNbaPublicControls>>
-  try{controls=await readNbaPublicControls(keys)}catch{return NextResponse.json({error:'Public capture controls unavailable'},{status:503})}
+  try{controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)}catch{return NextResponse.json({error:'Public capture controls unavailable'},{status:503})}
   const contextCooldown=()=>{const control=controls.get(contextKey);return control&&Date.parse(control.nextAttemptAt)>Date.now()?control:null}
   const cooldownResponse=()=>{const control=contextCooldown();return NextResponse.json({stage:'deferred',reason:control?.outcome==='auth'?'NBA public authentication cooldown':'NBA public browser cooldown',retryAt:control?.nextAttemptAt,browserSessions:0,results:[]},{status:425})}
   if(contextCooldown())return cooldownResponse()
@@ -93,7 +109,7 @@ async function run(request:Request){
     return games.length>6&&safe?games.slice(0,6):games
   }
   let due=eligible()
-  if(!due.length)return NextResponse.json({games:upcoming.length,due:0,browserSessions:0,skipped:'Captures are current',decisions:upcoming.map(game=>({gameId:game.id,...nbaPublicCaptureDecision(game,last(game.id),controls.get(gameKey(game)),Date.now())}))})
+  if(!due.length)return captureResponse({games:upcoming.length,due:0,browserSessions:0,skipped:'No captures due',...(clockIssues.length?{reason:'NBA public capture has unverified game clocks'}:{}),decisions:upcoming.map(game=>({gameId:game.id,...nbaPublicCaptureDecision(game,last(game.id),controls.get(gameKey(game)),Date.now())}))})
   const cohortHold=()=>selected||schedules.some(slate=>!slate.complete)?null:nbaPublicCohortHold(due,schedule.games,controls,NBA_PUBLIC_VERSION,last,Date.now())??nbaPublicIntermediateCohortHold(due,schedule.games,controls,NBA_PUBLIC_VERSION,last,Date.now())??nbaPublicFourHourCohortHold(due,schedule.games,controls,NBA_PUBLIC_VERSION,last,Date.now())
   const hold=cohortHold()
   if(hold!==null)return NextResponse.json({games:upcoming.length,due:due.length,browserSessions:0,skipped:'Waiting for the next scheduled group',retryAt:new Date(hold).toISOString()})
@@ -105,13 +121,14 @@ async function run(request:Request){
   // A different instance may have finished between preflight and lease claim.
   // Re-read under the existing shared-context lease before any paid launch.
   try{
-    controls=await readNbaPublicControls(keys)
+    evidence=await readNbaPublicEvidence(upcoming.map(game=>game.id))
+    controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)
     due=eligible()
     const held=due.length?cohortHold():null
     if(contextCooldown()||!due.length||held!==null){
       const released=await lease.release()
       if(released===false)return NextResponse.json({error:'Shared browser lease release could not be confirmed'},{status:503})
-      return contextCooldown()?cooldownResponse():held!==null?NextResponse.json({games:upcoming.length,due:due.length,browserSessions:0,skipped:'Waiting for the next scheduled group',retryAt:new Date(held).toISOString()}):NextResponse.json({games:upcoming.length,due:0,browserSessions:0,skipped:'Captures are current'})
+      return contextCooldown()?cooldownResponse():held!==null?captureResponse({games:upcoming.length,due:due.length,browserSessions:0,skipped:'Waiting for the next scheduled group',retryAt:new Date(held).toISOString()}):captureResponse({games:upcoming.length,due:0,browserSessions:0,skipped:'No captures due',...(clockIssues.length?{reason:'NBA public capture has unverified game clocks'}:{})})
     }
     limitIntermediate()
   }catch{
@@ -320,6 +337,6 @@ async function run(request:Request){
   const unavailableReasons=new Set(['NBA event is not listed','NBA public markets are not available yet'])
   const unavailable=results.filter(result=>!result.ok&&unavailableReasons.has(result.reason??'')).length
   const failed=results.filter(result=>!result.ok&&!unavailableReasons.has(result.reason??'')).length,deferred=due.length-results.length+unavailable+deferredForCap
-  return NextResponse.json({games:upcoming.length,due:due.length+deferredForCap,browserSessions:browserOpened?1:0,attempted:results.length,failed,unavailable,deferred,results,reason:runError??(deferred?'NBA public coverage is incomplete; deferred to the next run':null),cleanupIssues},{status:runError||cleanupIssues.length?503:failed?502:deferred?425:200})
+  return captureResponse({games:upcoming.length,due:due.length+deferredForCap,browserSessions:browserOpened?1:0,attempted:results.length,failed,unavailable,deferred,results,reason:runError??(deferred?'NBA public coverage is incomplete; deferred to the next run':clockIssues.length?'NBA public capture has unverified game clocks':null),cleanupIssues},{status:runError||cleanupIssues.length?503:failed?502:deferred?425:200})
 }
 export const GET=withPipelineHealth('poll-pikkit-nba-picks',run,{allowSecondarySecret:true})

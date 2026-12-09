@@ -17,7 +17,9 @@ function fixture() {
   const rows=new Map<string,{key:string;fetched_at:string;payload:unknown}>()
   let failed=false,clock:string|null=null,history:{captured_at:string;raw_tabs?:unknown;invalid_markets?:unknown}|null=null
   const admin={
-    rpc:()=>({abortSignal:async()=>clock===null?{data:null,error:{code:'offline'}}:{data:clock,error:null}}),
+    rpc:(name:string)=>({abortSignal:async()=>clock===null?{data:null,error:{code:'offline'}}
+      :name==='nfl_public_capture_evidence'?{data:history?{captured_at:Array.isArray(history.invalid_markets)&&history.invalid_markets.length?null:history.captured_at}:null,error:null}
+      :{data:clock,error:null}}),
     from(table:string){
       if(table==='nba_source_cache') return {
         select:()=>({in:(_:string,keys:string[])=>({limit:()=>({abortSignal:async()=>failed?{data:null,error:{code:'offline'}}:{data:keys.flatMap(key=>rows.has(key)?[rows.get(key)!]:[]),error:null}})})}),

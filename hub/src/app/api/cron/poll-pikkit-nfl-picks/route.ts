@@ -15,7 +15,9 @@ export const maxDuration = 300
 async function run(req: Request) {
   const authError = requireBrowserbaseCronAuth(req)
   if (authError) return authError
-  const games = await getUpcomingNflPikkitGames(7)
+  const requestedGames=new URL(req.url).searchParams.get('games')?.split(',')
+  if(requestedGames && (!requestedGames.length||requestedGames.length>4||new Set(requestedGames).size!==requestedGames.length||requestedGames.some(id=>!(/^[A-Za-z0-9_-]{1,80}$/).test(id))))return NextResponse.json({error:'Invalid NFL public capture selection'},{status:400})
+  const games = (await getUpcomingNflPikkitGames(7)).filter(game=>!requestedGames||requestedGames.includes(game.gameId))
   if (!games.length) return NextResponse.json({ games: 0, attempted: 0, results: [] })
 
   const admin = createAdminClient()
