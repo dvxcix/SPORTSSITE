@@ -160,7 +160,7 @@ async function compiled<T>(file:string,imports:Record<string,unknown>,globals:Re
   return fixture.exports as T
 }
 type Row={key:string;payload:unknown;fetched_at?:string}
-async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number}={}){
+async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number;missingEvidence?:boolean}={}){
   let now=options.now??tip-8*HOUR, opens=0,claims=0,releases=0,reads=0,writes=0,failRead=false,failWrite=false,failRelease=false,leaseBusy=false,auth=false,startupFails=false,startupError:Error|undefined,underLease:undefined|(()=>void)
   const rows=new Map<string,Row>()
   const query=()=>{
@@ -182,6 +182,11 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
       'next/server':{NextResponse:{json:Response.json}},'@/lib/cron-auth':{requireBrowserbaseCronAuth:()=>null},'@/lib/pipelineHealth':{withPipelineHealth:(_name:string,run:unknown)=>run},
       '@/lib/nbaPaintData':{getPaintSchedule:async()=>({games:options.games??[game],complete:options.complete??true})},'@/lib/nbaOddsClockData':{getNbaOddsGame:async(g:PaintGame)=>g},'@/lib/nbaPaint':{nbaToday:()=>game.date},'@/lib/nbaOddsMode':mode,
       '@/lib/nbaPublicCaptureControl':control,'@/lib/nbaPublicCaptureControlData':data,'@/lib/supabase/admin':{createAdminClient:()=>admin},
+      '@/lib/publicPickCoverageData':{readNbaPublicEvidence:async(ids:number[])=>new Map(ids.map(id=>{
+        const selected=(options.games??[game]).find(item=>item.id===id)!
+        const state=rows.get(control.nbaPublicGameControlKey(selected,parser))?.payload as control.NbaPublicControl|undefined
+        return[id,options.missingEvidence?null:state?.successAt??rows.get(`public-success:${parser}:${id}`)?.fetched_at??null]
+      }))},
       '@/lib/pikkitGameOverviewServer': { observePikkitGameOverview: () => ({ find: () => null, dispose() {} }) },
       '@/lib/nbaBrowserBudget':budget,
       '@/lib/pikkitBrowserLease':{acquirePikkitBrowserLease:async()=>{claims++;underLease?.();return leaseBusy?null:{release:async()=>{releases++;return !failRelease}}}},
@@ -203,6 +208,22 @@ test('automatic launch caps a fifteen-game baseline and keeps the unvisited tail
   for(const item of games.slice(12))assert.equal(f.rows.has(control.nbaPublicGameControlKey(item,parser)),false)
   const next=await f.invoke()
   assert.deepEqual(next.body.results.map((row:{game:number})=>row.game),[112,113,114])
+})
+
+test('a stale cached/control success without a durable public observation cannot suppress recovery',async()=>{
+  const f=await fixture({now:tip-30*60_000,missingEvidence:true})
+  const at=f.clock()-60_000
+  f.rows.set(control.nbaPublicGameControlKey(game,parser),{key:control.nbaPublicGameControlKey(game,parser),payload:control.nbaNextPublicControl(undefined,'captured',at,tip,new Date(at).toISOString())})
+  const result=await f.invoke()
+  assert.equal(result.body.due,1);assert.equal(f.metrics().opens,1)
+})
+
+test('a placeholder fixture is reported without suppressing a valid sibling or opening its phase',async()=>{
+  const invalid={...game,id:999,datetime:game.date+'T00:00:00-04:00'}
+  const f=await fixture({games:[invalid,game]})
+  const result=await f.invoke()
+  assert.deepEqual(result.body.clockIssues,[{gameId:999,reason:'clock-unavailable'}])
+  assert.equal(result.body.games,1);assert.equal(result.body.attempted,1)
 })
 
 test('day-before cohort holds without a paid launch and starts due games on the next tick',async()=>{

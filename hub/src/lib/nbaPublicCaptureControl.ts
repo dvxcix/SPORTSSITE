@@ -27,6 +27,17 @@ export const nbaPublicGameControlKey = (game: Game, parser: string) => `public-c
 // The persisted browser identity is never written into receipt keys or payloads.
 export const nbaPublicContextControlKey = (context: string) => `public-context-control:v1:${createHash('sha256').update(context).digest('hex')}`
 
+/** Attempts and caches cannot certify a source observation that is missing
+ * from the durable capture ledger. Keep cooldowns and attempt limits intact. */
+export function nbaPublicControlsWithEvidence(controls: ReadonlyMap<string,NbaPublicControl>, games: readonly Game[], parser: string, evidence: ReadonlyMap<number,string|null>) {
+  const verified = new Map(controls)
+  for (const game of games) {
+    const key = nbaPublicGameControlKey(game,parser), control = controls.get(key)
+    if (control) verified.set(key, {...control, successAt:evidence.get(game.id)??null})
+  }
+  return verified
+}
+
 export function nbaValidPublicControl(value: unknown): value is NbaPublicControl {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const row = value as NbaPublicControl

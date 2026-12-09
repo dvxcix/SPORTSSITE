@@ -1,4 +1,5 @@
 import type { PaintGame } from './nbaPaint'
+import { verifiedGameStart, gameEasternDate } from './sportsGameTime'
 
 export type NbaOddsMode = 'pregame' | 'live'
 export const nbaOddsMode = (value: unknown): NbaOddsMode => value === 'live' ? 'live' : 'pregame'
@@ -6,11 +7,11 @@ export function nbaPhasePricesKey(game:Pick<PaintGame,'id'|'datetime'|'status'>,
   return ['phase-prices','v5',mode,game.id,String(nbaGameStart(game))].join(':')
 }
 export type NbaQuoteTimeReason = 'invalid-clock' | 'future' | 'wrong-phase' | 'expired'
-type GameClock = Pick<PaintGame, 'datetime' | 'status'> & Partial<Pick<PaintGame, 'status_state' | 'period'>>
+type GameClock = Pick<PaintGame, 'datetime' | 'status'> & Partial<Pick<PaintGame, 'status_state' | 'period' | 'date'>>
 
 export function nbaGameStart(game: GameClock): number | null {
-  const start = Date.parse(game.datetime ?? game.status)
-  return Number.isFinite(start) ? start : null
+  const at = verifiedGameStart(game.datetime ?? game.status)
+  return at !== null && (!game.date || gameEasternDate(at) === game.date) ? at : null
 }
 export function nbaGameFinal(game: GameClock) {
   return game.status_state === 'final' || /^final\b/i.test(game.status)

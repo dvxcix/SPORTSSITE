@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { canonicalizeNflPikkitMarket, normalizeNflPikkitName, resolveNflPikkitEntry, type NflPikkitIdentity, type NflPikkitMarket, type NflPikkitSnapshot } from '@/lib/nflPikkit'
 import type { PikkitScrapePayload } from '@/lib/scrapers/pikkitScraper'
+import { easternKickoff } from '@/lib/browserbaseRefresh'
 
 export const revalidate = 0
 export const maxDuration = 60
@@ -61,10 +62,16 @@ export async function POST(req: Request) {
   const admin = createAdminClient()
   const { data: game, error: gameError } = await admin
     .from('nfl_schedule')
-    .select('game_id,season,week,gameday,away_team,home_team')
+    .select('game_id,season,week,gameday,gametime,away_team,home_team')
     .eq('game_id', body.gameId)
     .maybeSingle()
   if (gameError || !game) return NextResponse.json({ error: 'NFL game not found' }, { status: 404 })
+  const scheduled = easternKickoff(game.gameday,game.gametime)
+  if (!scheduled || !Number.isFinite(Date.parse(parsed.capturedAt))) return NextResponse.json({ error: 'Verified NFL game and observation times required' }, { status: 422 })
+  const clock = await admin.rpc('nfl_research_kickoff',{p_game_id:game.game_id,p_kickoff:scheduled.toISOString()})
+  const cutoff = typeof clock.data === 'string' ? Date.parse(clock.data) : NaN
+  if (clock.error || !Number.isFinite(cutoff) || cutoff>scheduled.getTime()) return NextResponse.json({ error:'NFL capture cutoff unavailable' }, {status:503})
+  if (Date.now()>=cutoff || Date.parse(parsed.capturedAt)>=cutoff || Date.parse(parsed.capturedAt)>Date.now()) return NextResponse.json({ error:'NFL game started or observation is outside pregame' }, {status:409})
 
   const [{ data: oddsRow }, identityRows] = await Promise.all([
     admin.from('nfl_odds_current').select('board').eq('game_id', game.game_id).maybeSingle(),
@@ -137,7 +144,7 @@ export async function POST(req: Request) {
   const markets = [...groupedMarkets.values()].filter(market => market.players.length)
   if (!markets.length) return NextResponse.json({ error: 'No valid NFL public picks found' }, { status: 400 })
 
-  const capturedAt = Number.isFinite(Date.parse(parsed.capturedAt)) ? parsed.capturedAt : new Date().toISOString()
+  const capturedAt = parsed.capturedAt
   const sourceUrl = /^https:\/\/app\.pikkit\.com\//i.test(parsed.url ?? '') ? parsed.url : null
   const snapshot: NflPikkitSnapshot = {
     gameId: game.game_id,
@@ -164,6 +171,8 @@ export async function POST(req: Request) {
     payload_hash: payloadHash,
     captured_at: capturedAt,
   }
+  if (Date.now()>=cutoff) return NextResponse.json({ error:'NFL game started during capture' }, {status:409})
+  // Database triggers recheck the true clock at each current/history write.
   const { error: upsertError } = await admin.from('nfl_pikkit_picks_current').upsert(row, { onConflict: 'game_id' })
   if (upsertError) throw new Error(`NFL Pikkit current write failed: ${upsertError.message}`)
   const changed = prior?.payload_hash !== payloadHash

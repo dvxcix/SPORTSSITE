@@ -41,7 +41,7 @@ function fixture(mode:'ok'|'denied'|'uncertain'='ok'){
   for(const id of requested)observed.set(id,Date.now())
   return Response.json({browserSessions:1,results:requested.map(gameId=>({gameId,marketCount:26}))})
  }
- return{run:(manual=false)=>module.exports.GET(new Request('https://fixture.test/poll',{headers:manual?{'X-SlipSurge-Trigger':'manual-retry'}:{}})),fetcher,claims,get calls(){return calls},get released(){return released}}
+ return{run:(manual=false,search='')=>module.exports.GET(new Request('https://fixture.test/poll'+search,{headers:manual?{'X-SlipSurge-Trigger':'manual-retry'}:{}})),fetcher,claims,get calls(){return calls},get released(){return released}}
 }
 
 test('only an authenticated manual trigger routes cooling-down games through verified admin retry admission',async()=>{
@@ -59,6 +59,16 @@ test('only an authenticated manual trigger routes cooling-down games through ver
 test('hourly dispatcher drains a six-game slate in bounded batches and skips games already observed this hour',async()=>{
  const before=globalThis.fetch,f=fixture();globalThis.fetch=f.fetcher
  try{const first=await(await f.run()).json();assert.equal(first.succeeded,4);const second=await(await f.run()).json();assert.equal(second.succeeded,2);const third=await(await f.run()).json();assert.equal(third.attempted,0);assert.equal(f.calls,2);assert.equal(f.claims.size,6)}finally{globalThis.fetch=before}
+})
+
+test('watchdog selection captures only its exact bounded NFL games and rejects ambiguous input',async()=>{
+ const before=globalThis.fetch,f=fixture();globalThis.fetch=f.fetcher
+ try{
+  const selected=await(await f.run(false,'?games=game4,game5')).json()
+  assert.deepEqual(selected.results.map((result:{gameId:string})=>result.gameId),['game4','game5'])
+  for(const query of ['?games=game1,game1','?games=game0,game1,game2,game3,game4','?games=bad%2Fid','?games='])assert.equal((await f.run(false,query)).status,400)
+  assert.equal(f.calls,1)
+ }finally{globalThis.fetch=before}
 })
 test('verified no-create releases only owned hour claims; uncertainty retains them without launching again',async()=>{
  const before=globalThis.fetch

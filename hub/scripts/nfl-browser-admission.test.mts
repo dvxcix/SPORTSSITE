@@ -15,6 +15,8 @@ test('NFL sportsbook treats only a verified pre-create admission denial as defer
       'next/cache': { revalidateTag: () => {} },
       '@/lib/cron-auth': { requireBrowserbaseCronAuth: () => null },
       '@/lib/browserbaseAdmissionError': { BrowserbaseAdmissionError },
+      '@/lib/nflNov8BrowserRecovery': { nflRecoveryReservation: () => undefined },
+      '@/lib/nflBrowserCaptureControls': { matchesNflBrowserBatch: async () => false },
       '@/lib/browserbase': { FANDUEL_PROXY_DOMAIN_PATTERN: 'fixture', openSession: async () => {
         opens++
         throw genuine ? new BrowserbaseAdmissionError('spend-limit') : Object.assign(new Error('uncertain'), { name: 'BrowserbaseAdmissionError', code: 'spend-limit' })

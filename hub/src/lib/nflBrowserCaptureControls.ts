@@ -29,7 +29,7 @@ export async function getNflBrowserScope(admin:SupabaseClient,source:NflBrowserS
     admin.rpc('nfl_research_kickoff',{p_game_id:game.gameId,p_kickoff:new Date(scheduled).toISOString()}).abortSignal(AbortSignal.timeout(12_000)),
     source==='fanduel'
       ? admin.from('nfl_fanduel_capture_history').select('captured_at,raw_tabs').eq('game_id',game.gameId).order('captured_at',{ascending:false}).limit(1).abortSignal(AbortSignal.timeout(12_000)).maybeSingle()
-      : admin.from('nfl_pikkit_picks_current').select('captured_at,invalid_markets:snapshot->invalidMarkets').eq('game_id',game.gameId).abortSignal(AbortSignal.timeout(12_000)).maybeSingle(),
+      : admin.rpc('nfl_public_capture_evidence',{p_game_id:game.gameId}).abortSignal(AbortSignal.timeout(12_000)),
   ])
   const kickoff=typeof clock.data==='string'?Date.parse(clock.data):NaN
   if(clock.error || !Number.isFinite(kickoff) || kickoff>scheduled || result.error) throw new Error('NFL capture state unavailable')

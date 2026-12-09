@@ -17,6 +17,7 @@ export const TRACKED_PIPELINES: PipelineDefinition[] = [
   { name: 'bdl-odds', label: 'Live odds capture', schedule: 'Every minute', staleAfterMinutes: everyMinute, area: 'Odds' },
   { name: 'nfl-bdl-odds', label: 'NFL live odds capture', schedule: 'Every minute', staleAfterMinutes: everyMinute, area: 'Odds' },
   { name: 'poll-pikkit-nba-picks', label: 'NBA public pick capture', schedule: 'Checks every 30 minutes; captures at 24h, 12h, 4h and 1h before tip when due', staleAfterMinutes: 75, area: 'Picks' },
+  { name: 'public-pick-coverage', label: 'NBA/NFL public capture coverage', schedule: 'Every 5 minutes; verifies all upcoming games and retries missing checkpoints', staleAfterMinutes: everyFiveMinutes, area: 'Picks' },
   { name: 'nba-market-capture', label: 'NBA markets, injuries and lineups', schedule: 'Every minute; shared source refreshes', staleAfterMinutes: 5, area: 'Odds' },
   { name: 'nba-book-first-capture', label: 'NBA First Basket book capture', schedule: 'Checks every 30 minutes; captures at 24h, 12h, 4h and 1h before tip when due', staleAfterMinutes: 75, area: 'Odds' },
   { name: 'dispatch-scrapes', label: 'Lineup scrape dispatcher', schedule: 'Every 2 minutes', staleAfterMinutes: everyTwoMinutes, area: 'Odds' },

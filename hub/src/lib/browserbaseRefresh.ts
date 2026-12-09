@@ -1,3 +1,5 @@
+import { easternGameStart } from './sportsGameTime'
+
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 
@@ -30,21 +32,7 @@ export function browserbaseRefreshAfterMs(gameDate: string, now = new Date()): n
 }
 
 export function easternKickoff(gameDate: string, gameTime: string | null | undefined): Date | null {
-  if (!gameTime || !/^\d{1,2}:\d{2}$/.test(gameTime)) return null
-  const [year, month, day] = gameDate.split('-').map(Number)
-  const [hour, minute] = gameTime.split(':').map(Number)
-  if (![year, month, day, hour, minute].every(Number.isFinite)) return null
-  const desired = Date.UTC(year, month - 1, day, hour, minute)
-  let candidate = new Date(desired)
-  for (let pass = 0; pass < 2; pass += 1) {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-    }).formatToParts(candidate).map(part => [part.type, part.value]))
-    const actual = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second))
-    candidate = new Date(candidate.getTime() + desired - actual)
-  }
-  return Number.isFinite(candidate.getTime()) ? candidate : null
+  return easternGameStart(gameDate, gameTime)
 }
 
 export function nflBrowserbaseRefreshAfterMs(gameDate: string, gameTime: string | null | undefined, now = new Date()): number {
