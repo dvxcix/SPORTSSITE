@@ -1,0 +1,54 @@
+NFL daily capture ceilings removed
+Owner request: refresh tonight's NFL picks now and remove the limiter.
+
+Incident
+- MIN at NE (2026_14_MIN_NE) last complete public receipt was Dec 10,
+  2026 13:01:10.673 UTC (8:01 AM ET).
+- The five-minute watchdog correctly detected stale picks and dispatched
+  recovery, but shared admission rejected it with quota-limit.
+- There were 12 closed NFL public browser launches for the Eastern day,
+  exactly the fixed project-wide ceiling. No unresolved browser was blocking.
+
+Live repair
+- Applied only 20261210233006_remove_nfl_daily_capture_ceilings at 23:30 UTC.
+  Do not replay historical migrations or this guarded one-time source patch.
+- Removed the fixed 12-launch NFL public ceiling and 16-launch NFL FanDuel
+  ceiling, including expired one-off exemptions.
+- Verified the live function equals its preflight definition with only that
+  reviewed branch replaced. NBA and unrelated browser budgets are unchanged.
+- Retained owned batches, current-hour/per-game due markers, deduplication,
+  shared session serialization, reservation accounting, usage observations,
+  timeout hierarchy, exact remote closure and earliest kickoff/archive locks.
+- No historical snapshots, counts, fees, keys or provider settings changed.
+
+Recovery
+- Started the existing admin single-game refresh for 2026_14_MIN_NE.
+- Complete source evidence: 2026-12-10T23:30:41.308Z (6:30:41 PM ET),
+  27 markets, including all six required core public-pick markets.
+- The new paid session closed cleanly. The kickoff remains 01:15 UTC.
+- The admin page confirms: 27 markets refreshed at 6:30:41 PM ET.
+- The scheduled 23:32 UTC coverage check subsequently succeeded (HTTP 200),
+  with zero failed or deferred games.
+
+Verification
+- 43/43 targeted PostgreSQL and application tests passed using
+  node --import tsx --test with nfl-capture-ceilings-db, browserbase-atomic-rpc,
+  browserbase-atomic-admission, nfl-hourly-admission, nfl-hourly-dispatch,
+  nfl-browser-admission, nfl-browser-controls, public-capture-safeguards
+  and public-capture-watchdog suites.
+- New isolated PostgreSQL test reproduces both old quota failures, admits
+  either eligible NFL workflow after 30 launches, and verifies cutoff,
+  runtime window, concurrency, duplicate IDs, stale usage, NBA policy,
+  unchanged service-only privileges and replay refusal.
+- Security advisors: no finding for the changed function. anon and
+  authenticated still cannot execute it.
+- Initial bare Node invocation failed extensionless TS import resolution;
+  reran with the repository's tsx loader and all 43 checks passed.
+
+Operations
+- NFL public-pick cadence remains hourly per game in the final 24 hours,
+  with five-minute dispatcher and watchdog checks.
+- This removes the arbitrary daily count cliff; it does not bypass provider
+  availability, current-hour freshness, reservation ownership or cutoff rules.
+- This is a database behavior repair. The current production application
+  observes it immediately; the migration and regression evidence belong on main.
