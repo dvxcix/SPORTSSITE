@@ -33,6 +33,7 @@ test('admin cookies require fresh role and available MFA assurance',async()=>{
 test('attachment authorization uses current row access and the original author',async()=>{
  const asset={id:'asset',user_id:'owner',kind:'messages',storage_path:'messages/owner/a.jpg',content_type:'image/jpeg',url:'https://www.slipsurge.com/api/attachments/owner/a.jpg'}
  state.rows=[];state.reads=[];assert.equal(await attachments.canReadAttachment(client,'owner',asset),true);assert.equal(state.reads.length,0)
+ state.queryError=new Error('Anonymous message helper denied');assert.equal(await attachments.canReadAttachment(client,null,asset),false);assert.equal(state.reads.length,0);state.queryError=null
  assert.equal(await attachments.canReadAttachment(client,'stranger',asset),false);assert.deepEqual(state.reads,['messages','group_messages'])
  state.rows=[{id:'visible-message'}];assert.equal(await attachments.canReadAttachment(client,'recipient',asset),true)
  state.rows=[];assert.equal(await attachments.canReadAttachment(client,'removed-member',asset),false)
