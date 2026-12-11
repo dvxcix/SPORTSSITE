@@ -10,6 +10,9 @@ Object.assign(globalThis, { window: dom.window, document: dom.window.document, H
 dom.window.HTMLElement.prototype.scrollIntoView = () => {}
 const { createRoot } = await import('react-dom/client')
 const mocks: Record<string, string> = {
+  '@/app/the-paint/PaintGameMarketCard': "import React from 'react';export function PaintGameMarketCard(){return <article/>}",
+  '@/app/the-sideline/NflGameMarketCard': "import React from 'react';export function NflGameMarketCard(){return <article/>}",
+  '@/app/the-paint/PaintPrice': "import React from 'react';export function PaintPriceValue(){return <span/>}",
   'next/navigation': "export const usePathname=()=>'/the-paint'",
   'next/link': "import React from 'react';export default function Link(props){return <a {...props}/>}",
   '@/components/ui/ModalSurface': "import React from 'react';export function ModalSurface({open,children}){return open?<section role='dialog'>{children}</section>:null}",

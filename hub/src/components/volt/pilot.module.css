@@ -96,6 +96,40 @@
 .panel button:not(:disabled):hover{filter:brightness(.95)}
 .panel button:not(:disabled):active{opacity:.82}
 .source:hover{border-color:var(--accent)}
+.researchSource{border:1px solid var(--border-2);border-radius:14px;min-width:0;overflow:hidden;background:var(--surface)}
+.sourceHeading{display:flex;align-items:center;gap:7px;padding:13px 12px;color:var(--text-1);text-decoration:none;border-bottom:1px solid var(--border-2)}
+.sourceHeading>span{font-size:10px;color:var(--text-2)}
+.sourceHeading strong{font-size:12px;line-height:1.5;flex:1;min-width:0;overflow-wrap:anywhere}
+.sourceBody{padding:0 12px}.sourceNote,.sourceStamp{display:block;font-size:10px;color:var(--text-2);line-height:1.6;margin:10px 12px}.sourceStamp{margin-top:-4px}
+.embeddedGame{margin:0;padding:10px;container-type:inline-size}
+.embeddedGame>article{width:100%;margin:0;flex:none;min-width:0}
+.cardControls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cardControls>div{display:flex;gap:2px;max-width:100%;border:1px solid var(--border-2);border-radius:9px;padding:2px}
+.cardControls button{background:transparent;color:var(--text-2);border:0;padding:9px 7px;font:inherit;font-size:11px;border-radius:6px;cursor:pointer}
+.cardControls button[aria-pressed=true]{background:var(--surface-2);color:var(--text-1);font-weight:600}
+.cardControls>label{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.cardControls select{font:inherit;font-size:11px;max-width:140px;padding:8px 0;background:var(--surface);color:var(--text-1);border:0}
+.cardReceipt{display:flex;flex-wrap:wrap;gap:8px 12px;padding:12px 3px 2px;color:var(--text-2);font-size:11px;line-height:1.5}
+.cardReceipt>span{display:flex;align-items:center;gap:6px}.cardReceipt small{flex-basis:100%;font-size:10px}
+.playerCards{display:grid;gap:12px;padding:10px}
+.playerCard{min-width:0;border-bottom:1px solid var(--border-2);padding-bottom:10px}
+.playerCard:last-child{border:0;padding-bottom:0}
+.playerHeading{display:flex;align-items:center;gap:10px;min-width:0;color:var(--text-1);text-decoration:none;padding:4px 0 12px}
+.playerHeading>span:nth-child(2){min-width:0;flex:1}.playerHeading strong{font-size:13px;font-weight:650;display:block;overflow-wrap:anywhere}.playerHeading small{display:block;color:var(--text-2);font-size:11px;margin-top:4px}
+.playerPortrait{position:relative;display:grid;place-items:center;flex-shrink:0;width:48px;height:48px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border-2)}
+.playerPortrait>img:first-child{width:46px;height:46px;object-fit:contain;border-radius:10px}
+.playerPortrait>img:last-child:not(:first-child){position:absolute;right:-4px;bottom:-3px;background:var(--surface);border-radius:50%;object-fit:contain}
+.pickHeadline{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text-2);font-size:10px;margin-bottom:10px}
+.playerShares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px;min-width:0}
+.playerShares>span{min-width:0}.playerShares button{width:100%;min-width:0;padding:10px 8px}
+.quoteList{display:grid;gap:7px}.capturedQuote{padding:10px;border:1px solid var(--border-2);border-radius:9px;background:var(--surface-2);display:grid;gap:9px;min-width:0}
+.capturedQuote>div:first-child{display:flex;align-items:center;gap:7px;font-size:11px}.capturedQuote small{display:block;font-size:10px;color:var(--text-2);margin-top:3px}
+.quoteSide{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;min-width:0}.quoteSide>span:last-child{align-items:flex-end;text-align:right;min-width:0}
+.inlineAction{display:flex;align-items:center;gap:7px;min-height:40px;padding:8px 0;background:none;border:0;color:var(--text-2);font-size:11px;cursor:pointer;text-align:left}
+.otherMarkets{font-size:11px;margin-top:8px}.otherMarkets summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--text-1)}
+.marketTable{max-width:100%;overflow:auto;overscroll-behavior:contain}.marketTable table{border-collapse:collapse;width:100%;font-size:10px;text-align:left;font-variant-numeric:tabular-nums}.marketTable th,.marketTable td{padding:10px 6px;border-bottom:1px solid var(--border-2);vertical-align:middle}.marketTable th{font-weight:550}.marketTable th small{display:block;font-size:9px;color:var(--text-2);font-weight:400;margin-top:4px}.marketTable td>span{font-size:10px}.marketTable td svg{width:12px}
+.memoryLabel textarea{width:100%;resize:vertical;min-height:120px;border:1px solid var(--border-2);border-radius:10px;padding:11px;background:var(--surface-2);color:var(--text-1);font:inherit;font-size:13px;line-height:1.6}.memoryLabel small{line-height:1.7}
+.sourceHeading:focus-visible,.playerHeading:focus-visible,.otherMarkets summary:focus-visible,.marketTable:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 
 .backdrop{height:var(--ss-visible-height,100dvh);top:var(--ss-visible-top,0px)!important;bottom:auto!important}
 .panel{height:min(740px,calc(var(--ss-visible-height,100dvh) - 40px))}

@@ -21,8 +21,8 @@ test('page context is reference-only and cannot carry arbitrary instructions or 
 })
 test('streamed Unicode text is decoded across arbitrary byte chunks and exact reported usage is counted', async () => {
   const s = state(), events: unknown[] = []
-  await claudeTurn({ key: 'test', messages: [{ role: 'user', content: 'hello' }], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: e => events.push(e), fetcher: (async (_url, req) => { assert.equal((JSON.parse(String(req?.body))).model, 'claude-sonnet-5-5'); return provider(text('Résumé 🏀')) }) as typeof fetch })
-  assert.equal(s.answer, 'Résumé 🏀'); assert.equal(s.meter.input_tokens, 100); assert.equal(s.meter.output_tokens, 20); assert.equal(s.meter.cost_usd, .0004); assert.equal(s.meter.usage_uncertain, false); assert.equal(events.length, 1)
+  await claudeTurn({ key: 'test', messages: [{ role: 'user', content: 'hello' }], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: e => events.push(e), fetcher: (async (_url, req) => { assert.equal((JSON.parse(String(req?.body))).model, 'claude-opus-5-5'); return provider(text('Résumé 🏀')) }) as typeof fetch })
+  assert.equal(s.answer, 'Résumé 🏀'); assert.equal(s.meter.input_tokens, 100); assert.equal(s.meter.output_tokens, 20); assert.equal(s.meter.cost_usd, .0008); assert.equal(s.meter.usage_uncertain, false); assert.equal(events.length, 1)
 })
 test('tool loop reads actual injected tools then answers; history and tools are bounded and costs accumulate', async () => {
   const s = state(); let calls = 0, invoked = 0
@@ -34,11 +34,11 @@ test('truncated provider responses retain partial text and mark billing unknown 
   await assert.rejects(claudeTurn({ key: 'test', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => provider(text('Partial'), { stop: false })) as typeof fetch }), /interrupted/)
   assert.equal(s.answer, 'Partial'); assert.equal(s.meter.usage_uncertain, true)
 })
-test('Sonnet 5.5 uses between-tools thinking and preserves signed blocks without exposing them', async () => {
+test('Opus 5.5 uses adaptive thinking and preserves signed blocks without exposing them', async () => {
   const s = state(), events: unknown[] = []; let turn = 0
   const thinking = [{ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'Synthetic private progress' } }, { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'signed-block' } }, ...tool.map(e => ({ ...e, index: 1 }))]
   await runVoltAgent({ key: 'test', prompt: 'Check the slate', history: [], tools: [{ name: 'get_slate' }], signal: new AbortController().signal, state: s, emit: e => events.push(e), execute: async () => ({ data: { games: [] }, source: { id: 'proof', title: 'Slate', sport: 'nba', href: '/the-paint', observedAt: null, note: 'None' } }), fetcher: (async (_url, req) => {
-    const body = JSON.parse(String(req?.body)); assert.deepEqual(body.thinking, { type: 'between_tools' }); assert.equal(body.output_config.effort, 'medium')
+    const body = JSON.parse(String(req?.body)); assert.deepEqual(body.thinking, { type: 'adaptive' }); assert.equal(body.output_config.effort, 'medium')
     if (turn++) { assert.equal(body.messages[1].content[0].signature, 'signed-block'); assert.equal(body.messages[1].content[0].thinking, 'Synthetic private progress'); return provider(text('No games.')) }
     return provider(thinking, { reason: 'tool_use' })
   }) as typeof fetch })
@@ -69,3 +69,10 @@ test('usage is an internal estimate, includes failed runs and makes incomplete o
   assert.equal(usage.requests, 2); assert.equal(usage.inputTokens, 300); assert.equal(usage.uncertainRequests, 1); assert.equal(usage.toolCalls, 3)
   assert.match(voltSystem('2026-12-11'), /ATD counts the player scoring/); assert.match(voltSystem('2026-12-11'), /earliest known start/)
 })
+
+test('bounded Spark research memory remains editable data', () => {
+  const base={name:'VOLT',color:'#b4f64a',jersey:'nba',number:7};
+  assert.equal(parseSpark({...base,research_memory:'x'.repeat(3001)}),null);
+  assert.equal(parseSpark({...base,research_memory:'  Track crossing teammates  '})?.research_memory,'Track crossing teammates');
+  assert.equal(parseSpark({...base,research_memory:''})?.research_memory,'');
+});

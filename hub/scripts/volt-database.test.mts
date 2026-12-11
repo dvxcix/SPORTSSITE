@@ -7,6 +7,7 @@ test('private pilot schema, ownership, permissions, idempotency, budgets and rec
   try {
     await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.users(id uuid primary key,account_type text);grant select on public.users to service_role;insert into users values('${admin}','admin'),('${other}','admin'),('${member}','user');`)
     await db.exec(await readFile('supabase/migrations/20261211095514_volt_private_pilot.sql', 'utf8'))
+    await db.exec(await readFile('supabase/migrations/20261211105557_volt_opus_memory.sql', 'utf8'))
     await t.test('anonymous and signed-in Data API roles have no table or RPC access', async () => {
       for (const role of ['anon', 'authenticated']) {
         await db.exec(`set role ${role}`)
@@ -26,6 +27,10 @@ test('private pilot schema, ownership, permissions, idempotency, budgets and rec
     const id = crypto.randomUUID(), begin = (run: string, prompt = 'question') => db.query<{ result: string }>(`select volt_begin_run($1,$2,$3,$4) result`, [admin, chat, run, prompt])
     await t.test('one active run per owner, idempotent retries and changed-payload conflicts', async () => {
       assert.equal((await begin(id)).rows[0].result, 'started')
+      assert.equal((await db.query<{model:string}>('select model from volt_runs where id=$1',[id])).rows[0].model,'claude-opus-5-5')
+      await db.query("update volt_sparks set research_memory='Retain flagged players; check crossed teammates' where id=$1",[admin])
+      assert.match((await db.query<{research_memory:string}>('select research_memory from volt_sparks where id=$1',[admin])).rows[0].research_memory,/crossed teammates/)
+      await assert.rejects(db.query('update volt_sparks set research_memory=$1 where id=$2',['x'.repeat(3001),admin]),/check constraint/)
       assert.equal((await begin(id)).rows[0].result, 'duplicate')
       await assert.rejects(begin(id, 'changed'), /request conflict/)
       assert.equal((await begin(crypto.randomUUID())).rows[0].result, 'busy')

@@ -1,12 +1,11 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import Link from 'next/link'
 import { ArrowLeft, ArrowUp, Check, ChevronRight, Clock3, History, LockKeyhole, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
-import { SafeImage } from '@/components/ui/SafeImage'
-import { SPARK_COLORS, type Spark, type VoltChat, type VoltEvent, type VoltRun, type VoltSource, type VoltUsage } from '@/lib/volt/types'
+import { SPARK_COLORS, type Spark, type VoltChat, type VoltEvent, type VoltRun, type VoltUsage } from '@/lib/volt/types'
 import { VoltCharacter } from './VoltCharacter'
+import { VoltResearchCard } from './VoltResearchCard'
 import styles from './pilot.module.css'
 
 const DEFAULT_SPARK: Spark = { id: '', name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }
@@ -16,16 +15,6 @@ async function api(url: string, body?: unknown) {
   const data = await response.json()
   if (!response.ok) throw new Error(data.error ?? 'VOLT is unavailable. Try again shortly.')
   return data
-}
-function SourceCard({ source, onClose }: { source: VoltSource; onClose: () => void }) {
-  // Only application-owned research URLs are rendered, including for historical saved sources.
-  const href = /^\/(the-paint|the-sideline)(?:\?|$)/.test(source.href) ? source.href : '#'
-  return <Link href={href} className={styles.source} onClick={onClose}>
-    <div><span className={styles.league}>{source.sport.toUpperCase()}</span><strong>{source.title}</strong><ChevronRight size={15} /></div>
-    <p>{source.note}</p>
-    {source.rows?.slice(0, 3).map((row, i) => <div className={styles.sourceRow} key={i}>{row.image && <SafeImage src={row.image} alt="" width={28} height={28} />}<span><b>{row.name}</b><small>{row.detail}</small></span></div>)}
-    <small>{source.observedAt ? `Observed ${new Date(source.observedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })}` : 'Schedule reference · no price observation'}</small>
-  </Link>
 }
 export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void }) {
   const path = usePathname(), nba = path.startsWith('/the-paint') || path.startsWith('/nba')
@@ -114,7 +103,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
   return <ModalSurface open={open} onClose={onClose} label={`VOLT · ${title}`} backdropClassName={styles.backdrop} panelClassName={styles.panel}>
     <header className={styles.header}>
       {view !== 'chat' ? <button className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></button> : <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={busy ? activity.includes('Checking') ? 'reading' : 'thinking' : 'idle'} /></span>}
-      <div className={styles.heading}><strong>{title}</strong><small><LockKeyhole size={10}/> Private pilot <span>· Claude</span></small></div>
+      <div className={styles.heading}><strong>{title}</strong><small><LockKeyhole size={10}/> Private pilot <span>· Opus 5.5 · Medium</span></small></div>
       {view === 'chat' && <><button className={styles.icon} disabled={busy} onClick={() => { setView('history'); setError('') }} aria-label="Saved chats"><History size={18}/></button><button className={styles.icon} disabled={busy} onClick={() => { setSparkDraft(spark); setView('spark'); setError('') }} aria-label="Customize Sparks"><SlidersHorizontal size={18}/></button></>}
       <button className={styles.icon} onClick={onClose} aria-label="Minimize VOLT"><X size={19}/></button>
     </header>
@@ -129,7 +118,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
           <div className={styles.prompts}>{(nba ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes'] : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']).map(text => <button key={text} onClick={() => { setDraft(text) }} disabled={!data || !data.providerReady}><span>{text}</span><ChevronRight size={16}/></button>)}</div>
           <small>AI research companion. Check sources before acting.</small>
         </div>}
-        {runs.map(run => <article className={styles.turn} key={run.id}><div className={styles.question}>{run.prompt}</div><div className={styles.answer}><span className={styles.author}>{spark.name}<small>AI</small></span>{run.answer && <div className={styles.prose}>{run.answer}</div>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.map(source => <SourceCard key={source.id} source={source} onClose={onClose}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>)}
+        {runs.map(run => <article className={styles.turn} key={run.id}><div className={styles.question}>{run.prompt}</div><div className={styles.answer}><span className={styles.author}>{spark.name}<small>AI</small></span>{run.answer && <div className={styles.prose}>{run.answer}</div>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={prompt => void send(prompt)} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>)}
         {busy && <div className={styles.activity} role="status"><span/>{activity}</div>}
       </div>
       <footer className={styles.composerArea}>
@@ -151,12 +140,13 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
         <fieldset><legend>Body color</legend><div className={styles.swatches}>{SPARK_COLORS.map(color => <button type="button" key={color} style={{ background: color }} aria-label={`Color ${color}`} aria-pressed={sparkDraft.color === color} onClick={() => setSparkDraft({ ...sparkDraft, color })}>{sparkDraft.color === color && <Check size={18}/>}</button>)}</div></fieldset>
         <div className={styles.formRow}><label>Jersey<select value={sparkDraft.jersey} onChange={e => setSparkDraft({ ...sparkDraft, jersey: e.target.value as Spark['jersey'] })}><option value="nba">Basketball</option><option value="nfl">Football</option></select></label><label>Number<input type="number" min="0" max="99" required value={sparkDraft.number} onChange={e => setSparkDraft({ ...sparkDraft, number: Number(e.target.value) })}/></label></div>
         {onMotionChange && <label className={styles.motionOption}><input type="checkbox" checked={animated} onChange={e => onMotionChange(e.target.checked)}/><span>Animate Spark<small>Respects your system’s reduced-motion setting.</small></span></label>}
+        <label className={styles.memoryLabel}>Research memory<textarea rows={6} maxLength={3000} value={sparkDraft.research_memory ?? ''} placeholder="For example: keep previously flagged players, compare team and category changes separately, and check who crossed ahead." onChange={event => setSparkDraft({ ...sparkDraft, research_memory: event.target.value })}/><small>Saved to this Spark across chats and devices. Preferences guide research; prices and shares are always checked from the real sources. Clear this field and save to forget it.</small></label><small className={styles.quiet}>Your completed chats are saved. VOLT can search your earlier conversations when you ask about past research. It cannot read anyone else’s private chats.</small>
         {error && <p className={styles.error} role="alert">{error}</p>}
-        <button className={styles.primary} disabled={saving}>{saving ? 'Saving…' : 'Save Spark'}</button>
+        <button className={styles.primary} disabled={saving}>{saving ? 'Saving…' : 'Save Spark & memory'}</button>
         {sparkDraft.id && sparkDraft.id !== spark.id && <button type="button" className={styles.secondary} onClick={() => { newChat(); setSparkId(sparkDraft.id); setView('chat') }}>Start chat with {sparkDraft.name}</button>}
-        <small className={styles.quiet}>Looks are personal. Every Spark uses the same verified research tools.</small>
+
       </form>
     </div>}
-    {view === 'usage' && <div className={styles.body}><div className={styles.usageIntro}><LockKeyhole size={22}/><h2>Testing, without top-ups.</h2><p>Paid credits are off. These are internal usage measurements, not charges to your account.</p></div><dl className={styles.usageList}><div><dt>Requests today</dt><dd>{data?.usage.requests ?? 0}</dd></div><div><dt>Research tool calls</dt><dd>{data?.usage.toolCalls ?? 0}</dd></div><div><dt>Input / output tokens</dt><dd>{data?.usage.inputTokens.toLocaleString()} / {data?.usage.outputTokens.toLocaleString()}</dd></div><div><dt>Estimated provider cost</dt><dd>${(data?.usage.estimatedCostUsd ?? 0).toFixed(4)}</dd></div></dl><p className={styles.quiet}>UTC daily window · Claude Sonnet 5.5 base rates. Interrupted requests may have unreported provider usage; their reservation is retained for review. Pilot guard: one active run, 100 requests and $10 estimated/reserved provider usage per administrator per day.</p>{!!data?.usage.uncertainRequests && <p className={styles.quiet}>{data.usage.uncertainRequests} incomplete requests today. Review their saved conversations before retrying.</p>}</div>}
+    {view === 'usage' && <div className={styles.body}><div className={styles.usageIntro}><LockKeyhole size={22}/><h2>Testing, without top-ups.</h2><p>Paid credits are off. These are internal usage measurements, not charges to your account.</p></div><dl className={styles.usageList}><div><dt>Requests today</dt><dd>{data?.usage.requests ?? 0}</dd></div><div><dt>Research tool calls</dt><dd>{data?.usage.toolCalls ?? 0}</dd></div><div><dt>Input / output tokens</dt><dd>{data?.usage.inputTokens.toLocaleString()} / {data?.usage.outputTokens.toLocaleString()}</dd></div><div><dt>Estimated provider cost</dt><dd>${(data?.usage.estimatedCostUsd ?? 0).toFixed(4)}</dd></div></dl><p className={styles.quiet}>UTC daily window · Provider base rates recorded per request (Opus 5.5 for new research). Interrupted requests may have unreported provider usage; their reservation is retained for review. Pilot guard: one active run, 100 requests and $10 estimated/reserved provider usage per administrator per day.</p>{!!data?.usage.uncertainRequests && <p className={styles.quiet}>{data.usage.uncertainRequests} incomplete requests today. Review their saved conversations before retrying.</p>}</div>}
   </ModalSurface>
 }

@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   let chatsQuery = db.from('volt_chats').select('id,title,spark_id,updated_at').eq('user_id', userId).order('updated_at', { ascending: false }).limit(101)
   if (before) chatsQuery = chatsQuery.lt('updated_at', before)
   const [sparks, chats, usage] = await Promise.all([
-    db.from('volt_sparks').select('id,name,color,jersey,number').eq('user_id', userId).order('created_at').limit(8),
+    db.from('volt_sparks').select('id,name,color,jersey,number,research_memory').eq('user_id', userId).order('created_at').limit(8),
     chatsQuery,
     db.from('volt_runs').select('input_tokens,output_tokens,cost_usd,tool_calls,status').eq('user_id', userId).gte('created_at', new Date().toISOString().slice(0, 10)).limit(101),
   ])
@@ -42,14 +42,14 @@ export async function POST(request: Request) {
   if (body.action === 'create_spark') {
     const spark = parseSpark(body.spark)
     if (!spark) return json({ error: 'Choose a name, color, jersey and number from 0 to 99' }, 400)
-    const result = await db.from('volt_sparks').insert({ ...spark, id: body.id, user_id: userId }).select('id,name,color,jersey,number').single()
+    const result = await db.from('volt_sparks').insert({ ...spark, id: body.id, user_id: userId }).select('id,name,color,jersey,number,research_memory').single()
     return result.error ? json({ error: 'Spark could not be created. You can have up to eight Sparks.' }, 409) : json({ spark: result.data })
   }
   if (body.action === 'save_spark') {
     const spark = parseSpark(body.spark)
     if (!spark) return json({ error: 'Choose a name, color, jersey and number from 0 to 99' }, 400)
     // Customization edits an existing owned Spark; identity cannot be reassigned.
-    const result = await db.from('volt_sparks').update(spark).eq('id', body.id).eq('user_id', userId).select('id,name,color,jersey,number').maybeSingle()
+    const result = await db.from('volt_sparks').update(spark).eq('id', body.id).eq('user_id', userId).select('id,name,color,jersey,number,research_memory').maybeSingle()
     return result.error ? json({ error: 'Spark could not be saved' }, 503) : result.data ? json({ spark: result.data }) : json({ error: 'Spark not found' }, 404)
   }
   if (body.action === 'create_chat' && validId(body.sparkId)) {

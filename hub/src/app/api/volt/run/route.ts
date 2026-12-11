@@ -3,6 +3,7 @@ import { requireVoltAdmin } from '@/lib/volt/access'
 import { validId, parseVoltContext, type VoltEvent } from '@/lib/volt/types'
 import { runVoltAgent, type VoltAgentState } from '@/lib/volt/claude'
 import { executeVoltTool, VOLT_TOOLS } from '@/lib/volt/research'
+import { recallVoltResearch, VOLT_RECALL_TOOL } from '@/lib/volt/memory'
 export const maxDuration = 180
 export const dynamic = 'force-dynamic'
 export async function POST(request: Request) {
@@ -17,11 +18,16 @@ export async function POST(request: Request) {
   const reservation = await db.rpc('volt_begin_run', { p_user: userId, p_chat: body.chatId, p_run: body.id, p_prompt: prompt })
   if (reservation.error) return json('Chat unavailable. Open one of your saved conversations.', 403)
   if (reservation.data !== 'started') return json(reservation.data === 'duplicate' ? 'This request is already saved. Reopen the conversation to see its status.' : reservation.data === 'busy' ? 'Research is already running. Wait for it to finish or stop it first.' : 'Private pilot usage limit reached. No paid credits or charges are enabled.', 409)
-  const history = await db.from('volt_runs').select('prompt,answer').eq('chat_id', body.chatId).eq('user_id', userId).eq('status', 'complete').order('created_at', { ascending: false }).limit(3)
-  if (history.error) {
+  const [history, chat] = await Promise.all([
+    db.from('volt_runs').select('prompt,answer').eq('chat_id', body.chatId).eq('user_id', userId).eq('status', 'complete').order('created_at', { ascending: false }).limit(12),
+    db.from('volt_chats').select('spark_id').eq('id', body.chatId).eq('user_id', userId).maybeSingle(),
+  ])
+  const memory = chat.data ? await db.from('volt_sparks').select('research_memory').eq('id', chat.data.spark_id).eq('user_id', userId).maybeSingle() : null
+  if (history.error || chat.error || !chat.data || memory?.error || !memory?.data) {
     await db.from('volt_runs').update({ status: 'failed', error_message: 'Saved context unavailable', reserved_usd: 0, finished_at: new Date().toISOString() }).eq('id', body.id).eq('user_id', userId)
     return json('Saved context unavailable. Please try again.', 503)
   }
+  const researchMemory: string = memory.data.research_memory
   const abort = new AbortController(), signal = AbortSignal.any([request.signal, abort.signal, AbortSignal.timeout(110000)])
   const state: VoltAgentState = { answer: '', sources: [], meter: { input_tokens: 0, output_tokens: 0, cost_usd: 0, tool_calls: 0, usage_uncertain: false } }
   const stream = new ReadableStream({
@@ -34,7 +40,7 @@ export async function POST(request: Request) {
       }
       emit({ type: 'run', id: body.id })
       try {
-        await runVoltAgent({ key, prompt, context: parseVoltContext(body.context), history: (history.data ?? []).reverse(), tools: VOLT_TOOLS, execute: executeVoltTool, signal, state, emit, checkpoint: () => save() })
+        await runVoltAgent({ key, prompt, memory: researchMemory, context: parseVoltContext(body.context), history: (history.data ?? []).reverse(), tools: [...VOLT_TOOLS, VOLT_RECALL_TOOL], execute: (name, value) => name === 'recall_research' ? recallVoltResearch(userId, value, signal) : executeVoltTool(name, value), signal, state, emit, checkpoint: () => save() })
         await save({ status: 'complete', finished_at: new Date().toISOString(), reserved_usd: 0 })
         emit({ type: 'done' })
       } catch (error) {
