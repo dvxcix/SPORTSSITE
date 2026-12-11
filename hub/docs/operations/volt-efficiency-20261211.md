@@ -81,6 +81,12 @@ empty confirmed-crossing list and `passingTdCountsForAtd: false` on all models.
 Broader positive crossings, full-slate exhaustive work and unusual missing
 archives still need a larger research evaluation before cheaper routing.
 
+The final normal-UI smoke check also verified a two-sentence Sonnet definition
+at $0.002146 (3,087 total input, including 2,625 reads and 458 five-minute
+writes; 73 output tokens). A normal native NFL card recorded model `none`,
+zero input/output and $0. These are separate smoke receipts, not additions to
+the fixed comparison matrix above.
+
 ## What a realistic monthly bill could mean
 
 The previous $73,792 figure assumed every one of 7,000 members asked five
