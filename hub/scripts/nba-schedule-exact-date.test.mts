@@ -30,3 +30,39 @@ test('the actual schedule loader preserves exact Court dates without changing ne
     assert.equal(next.date,'2026-11-04');assert.equal(next.games[0].id,1)
   }finally{globalThis.fetch=original}
 })
+
+test('Cup-only dates load through the real shared schedule, including pagination, instead of falling through to tomorrow', async () => {
+  const source = await readFile(new URL('../src/lib/nbaPaintData.ts', import.meta.url), 'utf8')
+  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+  const modules: Record<string, unknown> = {
+    'server-only': {}, 'node:crypto': { createHash }, '@/lib/balldontlie': { bdlHeaders: {} }, './nbaPaint': paint,
+    './nbaSharedCache': { nbaSharedCache: async (_key: string, _ttl: number, _stale: number, load: () => Promise<unknown>) => ({ value: await load() }) },
+  }
+  const fixture = { exports: {} as { getPaintSchedule: (date: string, exact?: boolean, ttl?: number) => Promise<{ date: string; requestedDate: string; games: PaintGame[]; days: string[]; complete: boolean }> } }
+  const cup = { ...game(25248214, '2026-12-11'), datetime: '2026-12-12T01:00:00Z', ist_stage: 'Championship', postseason: false }
+  const tomorrow = game(2, '2026-12-12'), original = globalThis.fetch
+  let incomplete = false
+  const seen: string[] = []
+  globalThis.fetch = async (input) => {
+    const url = new URL(String(input)); seen.push(url.href)
+    assert.equal(url.searchParams.get('start_date'), '2026-12-11')
+    assert.equal(url.searchParams.get('end_date'), '2026-12-18')
+    assert.equal(url.searchParams.get('season_type'), null, 'regular silently omits the championship')
+    return Response.json(url.searchParams.has('cursor')
+      ? { data: [cup], meta: { next_cursor: incomplete ? 900 : null } }
+      : { data: [tomorrow], meta: { next_cursor: 900 } })
+  }
+  try {
+    new Function('module', 'exports', 'require', compiled)(fixture, fixture.exports, (name: string) => modules[name] ?? {})
+    for (const [exact, ttl] of [[true, 30], [false, 120]] as const) {
+      const slate = await fixture.exports.getPaintSchedule('2026-12-11', exact, ttl)
+      assert.equal(slate.date, '2026-12-11'); assert.equal(slate.requestedDate, '2026-12-11')
+      assert.deepEqual(slate.games, [cup]); assert.equal(slate.complete, true)
+      assert.deepEqual(slate.days, ['2026-12-11', '2026-12-12'])
+    }
+    assert.equal(seen.length, 4)
+    incomplete = true
+    const partial = await fixture.exports.getPaintSchedule('2026-12-11', true)
+    assert.deepEqual(partial.games, [cup]); assert.equal(partial.complete, false, 'a repeated cursor cannot certify the slate')
+  } finally { globalThis.fetch = original }
+})
