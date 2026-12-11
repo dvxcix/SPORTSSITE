@@ -7,6 +7,7 @@ import { sportLogoUrl } from '@/lib/sportLogos'
 import { communityCollections, communityMatches, type CommunityCollection } from '@/lib/communityCollections'
 import type { CommunityDirectoryEntry } from '@/lib/creatorCommunityDirectory'
 import styles from './CommunityDirectory.module.css'
+import { CommunityCover } from './CommunityCover'
 
 export function CommunityDirectory({ groups, joinedIds, userId, invitations, variant = 'directory', headingLevel = 2 }: { variant?: 'directory' | 'storefront'; headingLevel?: 2 | 3; groups: CommunityDirectoryEntry[]; joinedIds: string[]; userId: string | null; invitations: CommunityDirectoryEntry[] }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2'
@@ -24,7 +25,7 @@ export function CommunityDirectory({ groups, joinedIds, userId, invitations, var
     const group = collection.spaces.find(item => communityMatches(item, search, access, sport)) ?? collection.primary
     const member = group.owner_id === userId || joined.has(group.id)
     return <article key={collection.id} className={styles.card} data-community-owner={collection.id}>
-      <div className={styles.cover} data-has-cover={Boolean(group.banner_url)}>{group.banner_url && <SafeImage src={group.banner_url} alt="" />}</div>
+      <div className={styles.cover}><CommunityCover banner={group.banner_url} avatar={group.avatar_url}/></div>
       <div className={styles.cardBody}>
         <div className={styles.avatar}><SafeImage src={group.avatar_url} alt="" fallback={group.emoji || <Users size={23} />} /></div>
         {member && <span className={styles.member}><Check size={12} />{group.owner_id === userId ? 'Your community' : 'Joined'}</span>}

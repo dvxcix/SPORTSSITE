@@ -16,4 +16,5 @@
 .heading{display:flex;align-items:center;gap:7px}
 .desktopTools a.toolLink{min-height:44px}
 .toolLink>svg{flex-shrink:0}
+.search button{width:44px;height:44px}.search{min-height:44px}
 @media(max-width:767px),(max-width:1024px) and (any-pointer:coarse){.search input{font-size:16px}.switcher button{min-height:44px}}

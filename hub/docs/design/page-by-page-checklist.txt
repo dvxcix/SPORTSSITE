@@ -491,3 +491,23 @@ Runtime main25e87a9d / dpl_3Hd2DhLxvQyc1rkCT6P3AbderDVo READY; real saved
 production player cards/history/phone containment checked without new model runs.
 Anonymous VOLT/admin/checkout401; live purchases disabled. This scoped pass does
 not certify every site page or settle the overnight billing tests.
+
+2026-12-11 shared site visual follow-up
+[Verified local] NBA/NFL drawer identity now follows the approved team-gradient,
+real-portrait treatment with on-dark foregrounds in both themes. Complete tool
+pickers have actual league marks; all17 NBA/six NFL tools remain accessible.
+44px navigation clear target and keyboard focus return verified. Feed/profile/
+community pick cards show larger real headshots and team identity. Profiles show
+league marks and community logos. Directory/workspace covers preserve custom
+banners and use the real group logo as the static fallback atmosphere.
+Feed posts no longer wait for a staggered fade; pick builder/story viewer load
+on first use. Empty/populated story rails are compact; profile ambient motion
+is static. Four posting modes, comments, chat entry, search and disclosures kept.
+197 checks, scoped production lint, TypeScript and optimized build pass.
+ChatGPT browser desktop1440x900/phone390x844 Light/Dark renders inspected; player
+drawers/badge popover contained; menu/picker/search, story/builder opening and
+community chat/comment entry exercised. See design/site-visual-polish-20261211.md
+and audit017 for scope, evidence and known fixture-lint limits. No production DB
+mutation, source replay, new payment enablement or sports-calculation change.
+VOLT remains admin/MFA-only, purchases off; overnight renewal/recovery stays
+separate. Release verification is recorded with the GitHub main deployment.

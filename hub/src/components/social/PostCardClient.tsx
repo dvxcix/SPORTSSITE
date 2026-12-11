@@ -20,7 +20,7 @@ import { ShareImageModal } from './ShareImageModal'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
 import { BookLogo, bookName } from '@/components/BookLogo'
 import { pickSlipBook, sportsbookSlipPalette } from '@/lib/sportsbookSlip'
-import { sportTeamLogoUrl } from '@/lib/sportTeamArtwork'
+import { sportTeamLogoUrl, sportTeamBackground } from '@/lib/sportTeamArtwork'
 import { TeamMark } from '@/components/sports/TeamMark'
 import { sportLogoUrl } from '@/lib/sportLogos'
 import { fmtUsd } from '@slipsurge/core/parlayCalc'
@@ -127,7 +127,7 @@ function timeAgo(date: string, nowMs: number) {
   return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-export function PostCardClient({ post: initialPost, index = 0, detail = false }: PostCardClientProps) {
+export function PostCardClient({ post: initialPost, detail = false }: PostCardClientProps) {
   const { user, profile, loading: authLoading, authUnavailable } = useAuth()
   const router = useRouter()
   const { confirm: confirmAction, notify: showNotice } = useFeedback()
@@ -627,11 +627,8 @@ export function PostCardClient({ post: initialPost, index = 0, detail = false }:
 
   return (
     <>
-      <motion.article
+      <article
         className={`ss-feed-post${post.author.tier === 'ultimate' ? ' ss-feed-post--ultimate' : post.author.tier === 'advanced' ? ' ss-feed-post--advanced' : ''}`}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, delay: Math.min(index, 4) * 0.025 }}
         style={{
           borderRadius: 'var(--radius)',
           transition: 'border-color 150ms, transform 150ms, box-shadow 150ms',
@@ -873,8 +870,8 @@ export function PostCardClient({ post: initialPost, index = 0, detail = false }:
                         </span>
                       </div>
                     </div>
-                  ) : (post.pick_data.mlb_id || post.pick_data.player_id) ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  ) : (post.pick_data.mlb_id || post.pick_data.player_id || post.pick_data.headshot_url) ? (
+                    <div className="ss-pick-player-identity" style={{ '--pick-team-background': sportTeamBackground(post.sport, post.pick_data.team) } as CSSProperties}>
                       <PlayerAvatar
                         sport={post.sport}
                         playerId={post.pick_data.player_id}
@@ -882,7 +879,7 @@ export function PostCardClient({ post: initialPost, index = 0, detail = false }:
                         teamLogo={sportTeamLogoUrl(post.sport, post.pick_data.team)}
                         teamAbbr={post.pick_data.team}
                         name={post.pick_data.player_name}
-                        size={42}
+                        size={54}
                       />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{post.pick_data.player_name}</p>
@@ -1115,7 +1112,7 @@ export function PostCardClient({ post: initialPost, index = 0, detail = false }:
             )}
           </div>
         )}
-      </motion.article>
+      </article>
 
       {showReport && user && (
         <ReportModal targetId={post.id} targetType="post" onClose={() => setShowReport(false)} />

@@ -83,7 +83,7 @@ body:has(.ss-context-handoff) .ss-profile-savebar{--profile-resume-offset:76px}
 
 /* Team colors form a soft cover, with no overlay competing with profile text. */
 .ss-member-cover{--atmosphere-primary:#8ecf45;--atmosphere-secondary:#8270e8;position:relative;isolation:isolate;height:clamp(148px,17vw,210px);overflow:hidden;background:var(--surface-2)}
-.ss-member-cover:not(.has-image)::before{position:absolute;z-index:-1;inset:-20%;background:radial-gradient(ellipse at 15% 35%,color-mix(in srgb,var(--atmosphere-primary) 68%,transparent),transparent 59%),radial-gradient(ellipse at 87% 25%,color-mix(in srgb,var(--atmosphere-secondary) 58%,transparent),transparent 62%),linear-gradient(130deg,var(--surface-2),color-mix(in srgb,var(--atmosphere-primary) 22%,var(--surface)));animation:ss-member-wave 18s ease-in-out infinite alternate;content:''}
+.ss-member-cover:not(.has-image)::before{position:absolute;z-index:-1;inset:-20%;background:radial-gradient(ellipse at 15% 35%,color-mix(in srgb,var(--atmosphere-primary) 68%,transparent),transparent 59%),radial-gradient(ellipse at 87% 25%,color-mix(in srgb,var(--atmosphere-secondary) 58%,transparent),transparent 62%),linear-gradient(130deg,var(--surface-2),color-mix(in srgb,var(--atmosphere-primary) 22%,var(--surface)));content:''}
 .ss-member-cover::after{position:absolute;inset:0;pointer-events:none;border-bottom:1px solid color-mix(in srgb,var(--atmosphere-primary) 24%,var(--border));background:linear-gradient(0deg,color-mix(in srgb,var(--surface) 45%,transparent),transparent 65%);content:''}
 .ss-member-cover.has-image img{position:relative;z-index:0}
 .ss-member-profile{border-color:var(--border-2);border-radius:16px}
@@ -227,6 +227,20 @@ body:has(.ss-context-handoff) .ss-profile-savebar{--profile-resume-offset:76px}
   .ss-profile-savebar{position:static;padding:9px;gap:8px}.ss-profile-savebar>button{min-width:120px}.ss-profile-savebar>span{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.ss-member-cover::before{animation:none}.ss-hot-pick,.ss-member-profile-tabs>a{transition:none}.ss-hot-pick:hover{transform:none}}
+/* Keep the conversation visible before an idle composer or empty story rail. */
+section.ss-stories-bar{padding:6px 12px}.ss-stories-bar .ss-stories-heading{padding:2px 0 0}.ss-stories-bar .ss-stories-rail{min-width:0;padding:6px 0 4px}.ss-stories-bar .ss-stories-rail .ss-story-item .ss-story-ring{box-sizing:border-box;width:60px;height:60px;padding:2px}
+.ss-stories-bar[data-empty=true]{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px}
+.ss-stories-bar[data-empty=true] .ss-stories-heading{margin:0;padding:0}.ss-stories-bar[data-empty=true] .ss-stories-heading small{display:none}
+.ss-stories-bar[data-empty=true] .ss-stories-rail{min-width:0;padding:0}
+.ss-stories-bar[data-empty=true] .ss-story-item{display:flex;align-items:center;gap:8px;width:auto;min-height:44px;flex:0 0 auto}
+.ss-stories-bar[data-empty=true] .ss-story-item.is-create .ss-story-ring{width:36px;height:36px;margin:0}.ss-stories-bar[data-empty=true] .ss-story-item>span{width:auto;margin:0}
+.ss-feed-composer-main textarea{min-height:44px}.ss-composer-modes>button,.ss-composer-tool,.ss-composer-sport-trigger,.ss-composer-visibility-trigger,.ss-composer-post-button{min-height:44px}
+.ss-profile-sport{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 9px;border-radius:8px}.ss-profile-sport img{object-fit:contain;flex:none}
+.ss-pick-player-identity{position:relative;isolation:isolate;display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.ss-pick-player-identity:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--pick-team-background);opacity:.12;pointer-events:none}
+.ss-pick-player-identity p{overflow-wrap:anywhere}.ss-pick-player-identity>div:first-child{filter:drop-shadow(0 3px 4px #0002)}
+.ss-pick-builder-loading{display:grid;min-height:140px;place-items:center;border:1px solid var(--border);border-radius:12px;color:var(--text-2);background:var(--surface-2);font-size:13px}
+.ss-story-opening{position:fixed;z-index:var(--layer-popover);bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-overlay);color:var(--text-1);font-size:13px}
 @media(max-width:360px){.ss-composer-modes>button{min-width:44px}.ss-composer-modes>button>svg{display:none}}
 @media(max-width:767px),(max-width:1024px) and (any-pointer:coarse){.ss-account-appearance .ss-theme-switch button{min-height:44px}}
 @media(max-width:767px){body:has(textarea:focus,input:not([type=checkbox]):not([type=radio]):not([type=color]):focus,[contenteditable=true]:focus) :is(.ss-utility-dock,.ss-context-handoff){visibility:hidden;pointer-events:none}}
