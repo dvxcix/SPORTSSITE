@@ -164,6 +164,9 @@ async function webhook({ providerOptions, owner, source = 'main', eventType = 'p
   }
   imports['@/lib/creatorWebhook'] = { handleCreatorWebhook: async () => false }
   imports['@/lib/volt/webhook'] = { handleVoltWebhook: async () => false }
+  imports['@/lib/volt/membershipBilling'] = { VOLT_MEMBERSHIP_ALLOWANCE_ENABLED: false,
+    handleVoltMembershipRefund: async () => assert.fail('Dormant allowance must not process refunds'),
+    syncVoltMembershipAllowance: async () => assert.fail('Dormant allowance must not grant credits') }
   const mod = await compile('../src/lib/whopWebhook.ts', imports, { process: { env: { WHOP_API_KEY: 'secret', ADDON_WHOP_KEY: 'addon-secret' } } })
   const payload = JSON.stringify({ action: eventType, data: { plan_id: eventPlan, membership: eventMembership, metadata: { internal_user_id: metadataUser } } })
   const timestamp = signedTimestamp, id = 'evt_test', secret = 'secret-webhook'

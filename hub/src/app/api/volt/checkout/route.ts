@@ -18,9 +18,9 @@ export async function GET(request:Request){
  const paid=await db.from('volt_purchases').select('payment_id,grant_id').eq('checkout_id',id).eq('user_id',gate.userId!).order('created_at',{ascending:false}).limit(1)
  if(paid.error)return json({error:'Payment verification unavailable'},503)
  if(!paid.data.length)return json({status:'awaiting'})
- const grant=await db.from('volt_credit_buckets').select('revoked_at').eq('id',paid.data[0].grant_id).eq('user_id',gate.userId!).single()
+ const grant=await db.from('volt_credit_buckets').select('revoked').eq('id',paid.data[0].grant_id).eq('user_id',gate.userId!).single()
  if(grant.error)return json({error:'Payment verification unavailable'},503)
- return json({status:grant.data.revoked_at?'refunded':'fulfilled'})
+ return json({status:grant.data.revoked?'refunded':'fulfilled'})
 }
 export async function POST(request:Request){
  const gate=await requireVoltAdmin(request);if(gate.error)return gate.error

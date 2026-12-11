@@ -93,6 +93,19 @@ test('member usage shows remaining allowance, not administrator costs or token a
 })
 
 
+test('included Ultimate credits have their own balance and never expose cancellation of the base membership as a VOLT plan',async()=>{
+ const original=globalThis.fetch,root=createRoot(document.body),id='00000000-0000-4000-8000-000000000001'
+ globalThis.fetch=(async()=>Response.json({sparks:[{id,name:'VOLT',color:'#b4f64a',jersey:'nba',number:7}],chats:[],providerReady:true,paidCredits:false,memberUsage:{status:'active',available:2400,extra:1000,monthly:null,included:{total:1667,remaining:1400,endsAt:'2027-01-11T00:00:00Z',renews:true,retailCents:1000},checkoutEnabled:false,offers:[]}})) as typeof fetch
+ try{
+  await act(async()=>root.render(createElement(target.exports.VoltPanel,{open:true,onClose:()=>{}})))
+  await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Usage')!.click()})
+  assert.equal(document.querySelector('[role="meter"]')?.getAttribute('aria-valuenow'),'83')
+  assert.match(document.body.textContent??'',/Included with Ultimate|\$10 in monthly VOLT credits/)
+  assert.equal([...document.querySelectorAll('button')].some(b=>b.textContent==='Manage monthly plan'),false)
+  assert.doesNotMatch(document.body.textContent??'',/Provider cost|tokens|Advanced/)
+ }finally{await act(async()=>root.unmount());globalThis.fetch=original}
+})
+
 test('hosted return reconciles the owned checkout and refreshes credits only after server confirmation',async()=>{
  const original=globalThis.fetch,root=createRoot(document.body),id='00000000-0000-4000-8000-000000000001';let verified=false,reconciled=false
  dom.reconfigure({url:'https://www.slipsurge.com/settings/volt?checkout='+id+'&keep=1'})

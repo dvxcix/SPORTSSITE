@@ -11,6 +11,7 @@ import { whopMembershipPeriodEnd } from '@/lib/whopMembershipAccess'
 import { resolveRepricedUltimatePlan } from '@/lib/whopRepricedUltimate'
 import { verifyConcurrentUpgrade } from '@/lib/whopConcurrentUpgrade'
 import { handleVoltWebhook } from '@/lib/volt/webhook'
+import { VOLT_MEMBERSHIP_ALLOWANCE_ENABLED, handleVoltMembershipRefund, syncVoltMembershipAllowance } from '@/lib/volt/membershipBilling'
 
 // Shared by both /api/webhooks/whop (the main tier-payments Whop business,
 // WHOP_WEBHOOK_KEY) and /api/webhooks/whop-addon (the entirely separate
@@ -168,6 +169,10 @@ export async function handleWhopWebhookRequest(
     // e.g. "membership.activated") were never confirmed against a real
     // payload either. One line, no payload contents, removed once confirmed.
     if (source === 'main' && await handleVoltWebhook(supabase, id, type, data)) {
+      await finalizeReceipt('succeeded')
+      return NextResponse.json({ received: true })
+    }
+    if (VOLT_MEMBERSHIP_ALLOWANCE_ENABLED && await handleVoltMembershipRefund(supabase, id, type, data, source)) {
       await finalizeReceipt('succeeded')
       return NextResponse.json({ received: true })
     }
@@ -452,6 +457,10 @@ export async function handleWhopWebhookRequest(
       }
       default:
         break
+    }
+    if (VOLT_MEMBERSHIP_ALLOWANCE_ENABLED && resolvedInternalUserId
+      && (type === 'payment.succeeded' || type?.startsWith('membership.'))) {
+      await syncVoltMembershipAllowance(supabase, resolvedInternalUserId)
     }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Webhook processing failed'

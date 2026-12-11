@@ -5,7 +5,7 @@ import { parseSpark, type Spark, type VoltChat, type VoltRun, type VoltSource } 
 import { VOLT_OFFERS } from '../src/lib/volt/member'
 const sparks: Spark[] = [{ id: REVIEW_USER_ID, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }]
 let preferences={activeSparkId:REVIEW_USER_ID,animated:true}
-const memberUsage={status:'active',available:3250,extra:1000,monthly:{total:2500,remaining:2250,endsAt:'2030-12-20T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:VOLT_OFFERS}
+const memberUsage={status:'active',available:4650,extra:1000,included:{total:1667,remaining:1400,endsAt:'2030-12-20T00:00:00Z',renews:true,retailCents:1000},monthly:{total:2500,remaining:2250,endsAt:'2030-12-20T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:VOLT_OFFERS}
 const chatId = '00000000-0000-4000-8000-000000000701'
 const source: VoltSource = { id: 'review-source', title: 'NYK at BOS · Rebounds', sport: 'nba', href: '/the-paint?date=2030-11-20&game=900001', observedAt: '2030-11-20T16:00:00Z', note: 'Local illustrative data · pregame research', rows: [{ name: 'Jayson Tatum', detail: 'BOS · 148 recorded picks · 12 captured prices', image: '/review-assets/tatum.png' }, { name: 'Jalen Brunson', detail: 'NYK · 64 recorded picks · 9 captured prices', image: '/review-assets/brunson.png' }] }
 const chats: VoltChat[] = [{ id: chatId, title: 'Where did the rebound interest move?', spark_id: REVIEW_USER_ID, updated_at: '2030-11-20T16:00:00Z' }]
