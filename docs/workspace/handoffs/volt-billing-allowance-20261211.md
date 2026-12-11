@@ -1,5 +1,24 @@
 # VOLT billing and Ultimate allowance
 
+## Overnight continuation and separate UI release
+
+The owner explicitly approved completing renewal/recovery overnight and pushing
+tested fixes, with VOLT admin-only, purchases off, and $10 monthly retail credits
+for paid Ultimate only. The01:07Berlin one-off heartbeat remains ACTIVE and its
+prompt now permits tested source publication after genuine lifecycle checks pass.
+It still forbids production DB changes, offer enablement or customer mutations.
+
+Main25e87a9d127ac1dabe0a11f212a31a21f5855917 is a separate verified UI/loading
+release from C:/Users/devvi/.codex/worktrees/volt-ui-polish/SPORTSSITE. It adds
+real team-gradient/portrait cards, history search and on-demand saved panel hosts.
+Preserve it when reconciling PR173 after billing tests. Do not overwrite its
+research-action tests or restore the public teaser.154 focused/source checks,
+optimized build/TypeScript, lint and desktop/phone Light/Dark review pass.
+Audit016 and hub/docs/design/volt-chat-polish-20261211.md record that scope.
+The billing checkout's UI review on4180 and all memory-only sandbox services
+remain untouched. Extra local UI review services4181/4182 are disposable; they
+are not the Whop receiver, tunnel or bridge. No billing gates or grants changed.
+
 ## Current continuation: actual sandbox transactions
 
 Read `hub/docs/operations/volt-billing-sandbox-20261211.md` first; the prior identity and checkout-consent blockers below are resolved. The owner accepted sandbox terms and approved adding `member:manage`; they entered Whop's verification themselves. The existing sandbox credential was equivalently rotated, preserving January10 expiry and the approved17 scopes, and passed by encrypted handoff into memory only. Do not reuse the original expired one-hour bridge or create another key without inspecting current state.
