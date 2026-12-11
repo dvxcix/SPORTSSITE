@@ -30,9 +30,16 @@
 .turn{margin:0 0 26px}
 .question{margin-left:24px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:16px 16px 4px 16px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 .answer{margin-top:20px}
+.cardAnswer{margin-top:12px}.cardAnswer .sources{margin-top:0}
+.quickActions{display:grid;gap:7px;width:100%;margin-top:16px}
+.quickActions button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:12px 14px;border:1px solid var(--border-2);border-radius:11px;background:var(--surface-2);color:var(--text-1);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.quickActions button:hover{border-color:var(--accent)}
+.usageSummary{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:4px 0 24px;border-bottom:1px solid var(--border-2)}
+.usageSummary span{font-size:12px;color:var(--text-2)}.usageSummary strong{display:block;color:var(--text-1);font-size:26px;font-weight:650;letter-spacing:-.7px;margin-top:8px;font-variant-numeric:tabular-nums}
+.evaluation{margin-top:24px}.evaluation h3{font-size:14px;margin:0 0 14px}.evaluation summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:12px}.evalReport{max-width:100%;overflow:auto;max-height:300px;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .author{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:650;margin-bottom:8px}
 .author small{font-size:9px;font-weight:450;color:var(--text-2);border:1px solid var(--border-2);padding:1px 4px;border-radius:4px}
-.prose{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.prose{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .sources{display:grid;gap:10px;margin-top:16px}
 .source{display:block;border:1px solid var(--border-2);border-radius:12px;padding:12px;background:var(--surface-2);color:var(--text-1);text-decoration:none}
 .source>div:first-child{display:flex;align-items:center;gap:7px}
@@ -183,4 +190,8 @@ to{opacity:1;transform:none}
 .source p,.source>small{font-size:11px}
 .primary,.secondary{min-height:44px}
 .composerMeta button{font-size:11px}
+.icon,.send{width:44px;height:44px}
+.inlineAction,.otherMarkets summary,.sourceDetails summary,.cardControls button{min-height:44px}
+.playerHeading strong{font-size:14px}.pickHeadline{font-size:12px}.quoteSide{font-size:13px}
+.capturedQuote>div:first-child{font-size:12px}.sourceHeading strong{font-size:13px}
 }

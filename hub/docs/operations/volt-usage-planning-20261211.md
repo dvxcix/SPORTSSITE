@@ -1,5 +1,10 @@
 # VOLT usage and pricing baseline
 
+Follow-up: [measured database routing, caching, model comparison and proposed
+credits](volt-efficiency-20261211.md). The original figures below are retained
+as a labelled historical baseline; the follow-up supersedes their configuration
+and future-cost assumptions. VOLT remains administrator-only and paid credits OFF.
+
 11 December 2026. Planning only: administrator-only pilot, no purchased credits,
 no public access, no autonomous scheduling and no model change authorized here.
 

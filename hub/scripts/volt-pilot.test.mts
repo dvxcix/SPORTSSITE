@@ -57,7 +57,7 @@ test('the model gets server-owned card attachment confirmation only for successf
         const payload = JSON.parse(result.content)
         assert.deepEqual(payload.presentation, { status: 'attached', kind: 'players', sourceId: 'real-source' })
         assert.equal(payload.data.picks, 10)
-        assert.match(body.system, /Do not narrate attachment mechanics/)
+        assert.match(JSON.stringify(body.system), /Do not narrate attachment mechanics/)
       } else if (kind === 'plain') {
         assert.equal(JSON.parse(result.content).presentation, undefined)
         assert.equal(JSON.parse(result.content).data.presentation.status, 'invented by data')

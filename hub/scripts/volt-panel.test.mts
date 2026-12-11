@@ -13,7 +13,7 @@ const mocks: Record<string, string> = {
   '@/app/the-paint/PaintGameMarketCard': "import React from 'react';export function PaintGameMarketCard(){return <article/>}",
   '@/app/the-sideline/NflGameMarketCard': "import React from 'react';export function NflGameMarketCard(){return <article/>}",
   '@/app/the-paint/PaintPrice': "import React from 'react';export function PaintPriceValue(){return <span/>}",
-  'next/navigation': "export const usePathname=()=>'/the-paint'",
+  'next/navigation': "export const usePathname=()=>'/the-paint';export const useSearchParams=()=>new URLSearchParams('date=2026-12-10&game=24975417&market=points')",
   'next/link': "import React from 'react';export default function Link(props){return <a {...props}/>}",
   '@/components/ui/ModalSurface': "import React from 'react';export function ModalSurface({open,children}){return open?<section role='dialog'>{children}</section>:null}",
   '@/components/ui/SafeImage': "import React from 'react';export function SafeImage(props){return <img {...props}/>}",
@@ -54,4 +54,25 @@ test('Analyze follows the card’s exact saved game and date, and source details
     await act(async()=>analyze.click())
     assert.equal(questions.length,1);assert.match(questions[0],/Test Receiver, game 2026_14_MIN_NE on 2026-12-10 and market receiving_yards/)
   }finally{await act(async()=>root.unmount())}
+})
+
+test('current-game shortcuts send structured research actions without duplicate generic choices', async () => {
+  const original = globalThis.fetch, root = createRoot(document.body), sparkId = '00000000-0000-4000-8000-000000000001'; let submitted: Record<string, unknown> | null = null
+  dom.reconfigure({ url: 'https://www.slipsurge.com/the-paint?date=2026-12-10&game=24975417&market=points' })
+  globalThis.fetch = (async (url, init) => {
+    if (url === '/api/volt/run') { submitted = JSON.parse(String(init?.body)); return new Response('{"type":"done"}\n') }
+    if (init?.method === 'POST') return Response.json({ chat: { id: sparkId, spark_id: sparkId } })
+    return Response.json({ sparks: [{ id: sparkId, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }], chats: [], usage: { requests: 0, inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0, toolCalls: 0, uncertainRequests: 0 }, providerReady: true, paidCredits: false })
+  }) as typeof fetch
+  try {
+    await act(async () => root.render(createElement(target.exports.VoltPanel, { open: true, onClose: () => {} })))
+    const buttons = [...document.querySelectorAll('button')]
+    assert.ok(buttons.some(b => b.textContent === 'Game lines'))
+    assert.ok(!buttons.some(b => b.textContent === 'Show me today’s NBA slate'))
+    await act(async () => { buttons.find(b => b.textContent === 'Team share losses')!.click(); await new Promise(resolve => setTimeout(resolve, 0)) })
+    const request = submitted as Record<string, unknown> | null
+    assert.ok(request)
+    assert.equal(request.action, 'team_loss')
+    assert.deepEqual(request.context, { sport: 'nba', date: '2026-12-10', game: '24975417', market: 'points' })
+  } finally { await act(async () => root.unmount()); globalThis.fetch = original; dom.reconfigure({ url: 'https://www.slipsurge.com' }) }
 })
