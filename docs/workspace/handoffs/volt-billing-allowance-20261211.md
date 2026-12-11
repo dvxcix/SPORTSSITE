@@ -16,6 +16,8 @@ Business `biz_58UDNpHn9Auso0`; named pinned sandbox webhook `hook_ECMSbvoG1jssr`
 
 ## Previous implementation handoff (historical)
 
+Final source checkpoint: e3487ff5, both remote task branches verified. PR173 is draft/unmerged; protected preview dpl_65de1oSTfSz3f1PGyMH8Zw8f8qRk is READY at that exact commit. Final TypeScript/scoped lint pass; three anonymous production VOLT/account/billing reads returned401. Current operations report records the precise evidence. Documentation-only follow-ups do not change the tested source.
+
 Status: implementation preserved; actual provider transaction verification incomplete. Do not mark the task done, merge to main, enable public VOLT, enable purchases or grant production allowances yet.
 
 Branch `codex/volt-billing-complete`; code commit `9ef9be67bd411742473ab2ac2630856e5e5caba5`. Continues draft PR173 / `codex/volt-billing-security-audit`; its old head31b657bf was merged into main514cf497 first. Concurrent main41a312dd is an NBA-only follow-up and must be retained. Required6c3811b0882e1b1a6694a30849273f3e210cd69c ancestry remains present. Original dirty checkout and unrelated work were preserved.

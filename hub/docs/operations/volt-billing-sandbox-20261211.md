@@ -29,7 +29,7 @@ The official sandbox signed payloads accepted the existing raw UTF-8 verifier wi
 ## Verification
 
 -119 focused VOLT checks pass, including payments, ownership, idempotency, budgets, allowance anniversary/refund rules, access/MFA gates, saved state and UI interactions.
-- Full TypeScript, scoped lint and optimized credential-free private build pass;278 static pages generated. A final type-only fixture refinement is checked separately before committing.
+- Full TypeScript (including the final typed fixture), scoped lint and optimized credential-free private build pass;278 static pages generated.
 - ChatGPT in-app browser, local illustrative fixtures:1440x900 desktop and390x844 phone, light/dark. Included/extra-plan/top-up balances remain separate, purchases are disabled, cancellation updates correctly and paid time/top-ups remain. Phone dialog366px wide with12px gutters,44px controls and no horizontal overflow. Actual paid transactions used Whop-hosted checkout; this does not certify the app's production embed.
 - Final screenshots and sanitized receipt evidence are local ignored outputs, never credentials. The initial local database adapter returned Date objects unlike Supabase JSON; it was corrected to ISO strings before the real recovery checks. No application timestamp relaxation was made.
 
@@ -44,3 +44,5 @@ Whop returned400 for a two-minute-future billing date: **“The new billing date
 Only the named sandbox webhook/receiver and memory-only bridge remain for these tests. The refreshed sandbox key preserves its January10 expiry and approved17 scopes, including owner-approved `member:manage`; identity verification was completed by the owner. It lives only in the eight-hour local CLI process memory, until approximately05:29Berlin on December12. No plaintext key file, command argument, Git entry or log was created. The computer must remain available for the local follow-up. All five hidden test variants are zero-stock, unlimited-stock false and adaptive-pricing false, preventing additional purchases without stopping existing test renewals.
 
 Operational handoff: `docs/workspace/handoffs/volt-billing-allowance-20261211.md`. Do not replay historical migrations, modify sports collectors/archives, use production credentials or enable public credits during the follow-up.
+
+Sourcee3487ff5 is pushed to both task branches. PR173 remains open/draft and unmerged. Its protected Git preview `dpl_65de1oSTfSz3f1PGyMH8Zw8f8qRk` / `https://hub-qmsvfypne-slipsurge.vercel.app` is READY at that source commit; the task-branch preview is READY too. Final anonymous production reads for `/api/volt`, `/api/admin/volt` and owned-checkout status all returned401. The final screenshots include a separate DOM-confirmed light-theme desktop capture and phone usage view; phone light/dark dialog captures were also inspected. The one-off automation's stored rule/status and current-chat target were verified locally.
