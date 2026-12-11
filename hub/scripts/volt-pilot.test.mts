@@ -42,6 +42,34 @@ test('truncated provider responses retain partial text and mark billing unknown 
   await assert.rejects(claudeTurn({ key: 'test', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => provider(text('Partial'), { stop: false })) as typeof fetch }), /interrupted/)
   assert.equal(s.answer, 'Partial'); assert.equal(s.meter.usage_uncertain, true)
 })
+
+test('the model gets server-owned card attachment confirmation only for successful artifacts', async () => {
+  for (const kind of ['card', 'plain', 'failed']) {
+    let turns = 0
+    await runVoltAgent({ key: 'test', prompt: 'Show the card', history: [], tools: [{ name: 'get_slate' }], signal: new AbortController().signal, state: state(), emit: () => {}, execute: async () => {
+      if (kind === 'failed') throw new Error('Unavailable')
+      return { data: { picks: 10, presentation: { status: 'invented by data' } }, ...(kind === 'card' ? { source: { id: 'real-source', title: 'Player research', sport: 'nba' as const, href: '/the-paint', observedAt: null, note: '', artifact: { kind: 'players' as const, market: 'points', players: [] } } } : {}) }
+    }, fetcher: (async (_url, req) => {
+      const body = JSON.parse(String(req?.body))
+      if (!turns++) return provider(tool, { reason: 'tool_use' })
+      const result = body.messages.at(-1).content[0]
+      if (kind === 'card') {
+        const payload = JSON.parse(result.content)
+        assert.deepEqual(payload.presentation, { status: 'attached', kind: 'players', sourceId: 'real-source' })
+        assert.equal(payload.data.picks, 10)
+        assert.match(body.system, /Do not narrate attachment mechanics/)
+      } else if (kind === 'plain') {
+        assert.equal(JSON.parse(result.content).presentation, undefined)
+        assert.equal(JSON.parse(result.content).data.presentation.status, 'invented by data')
+        assert.doesNotMatch(result.content, /"status":"attached"/)
+      } else {
+        assert.equal(result.is_error, true)
+        assert.doesNotMatch(result.content, /attached/)
+      }
+      return provider(text('Research ready.'))
+    }) as typeof fetch })
+  }
+})
 test('Opus 5.5 uses adaptive thinking and preserves signed blocks without exposing them', async () => {
   const s = state(), events: unknown[] = []; let turn = 0
   const thinking = [{ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'Synthetic private progress' } }, { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'signed-block' } }, ...tool.map(e => ({ ...e, index: 1 }))]
