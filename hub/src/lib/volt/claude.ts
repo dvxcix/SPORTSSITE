@@ -30,12 +30,12 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
     while (true) {
       const { value, done } = await reader.read()
       if (done) break
-      buffer += decoder.decode(value, { stream: true }).replaceAll('\r\n', '\n')
+      buffer += decoder.decode(value, { stream: true })
       if (buffer.length > 200000) throw new Error('Claude response exceeded the pilot limit')
-      let end: number
-      while ((end = buffer.indexOf('\n\n')) >= 0) {
-        const event = buffer.slice(0, end); buffer = buffer.slice(end + 2)
-        const data = event.split('\n').filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
+      let separator: RegExpExecArray | null
+      while ((separator = /\r?\n\r?\n/.exec(buffer))) {
+        const event = buffer.slice(0, separator.index); buffer = buffer.slice(separator.index + separator[0].length)
+        const data = event.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
         if (!data) continue
         const e = JSON.parse(data)
         if (e.type === 'error') throw new Error('Claude interrupted the response. Please try again.')

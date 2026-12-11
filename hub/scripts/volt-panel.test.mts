@@ -31,9 +31,10 @@ test('stopping a streamed request never submits its restored draft as another pa
     await act(async () => { descriptor.set!.call(area, 'Test interruption'); area.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
     await act(async () => { document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0)) })
     assert.equal(requests, 1)
+    await act(async () => { descriptor.set!.call(area, 'My next question'); area.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
     const stop = document.querySelector('[aria-label="Stop research"]') as HTMLButtonElement
     assert.equal(stop.type, 'button')
     await act(async () => { stop.click(); await new Promise(resolve => setTimeout(resolve, 0)) })
-    assert.equal(requests, 1); assert.equal(document.querySelector('[aria-label="Stop research"]'), null); assert.equal((document.querySelector('textarea') as HTMLTextAreaElement).value, 'Test interruption')
+    assert.equal(requests, 1); assert.equal(document.querySelector('[aria-label="Stop research"]'), null); assert.equal((document.querySelector('textarea') as HTMLTextAreaElement).value, 'My next question')
   } finally { await act(async () => root.unmount()); globalThis.fetch = original }
 })

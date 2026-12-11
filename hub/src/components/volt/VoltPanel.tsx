@@ -99,7 +99,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
       } finally { reader.releaseLock() }
     } catch (e) {
       const message = controller.signal.aborted ? 'Research stopped. Your conversation is saved.' : e instanceof Error ? e.message : 'Research unavailable'
-      setError(message); setRuns(rows => rows.map(r => r.id === runId ? { ...r, status: controller.signal.aborted ? 'interrupted' : 'failed', error_message: message } : r)); setDraft(prompt)
+      setError(message); setRuns(rows => rows.map(r => r.id === runId ? { ...r, status: controller.signal.aborted ? 'interrupted' : 'failed', error_message: message } : r)); setDraft(current => current || prompt)
     } finally { sending.current = false; setBusy(false); setActivity(''); abort.current = null; void refresh().catch(() => {}) }
   }
   async function saveSpark(event: React.FormEvent) {
