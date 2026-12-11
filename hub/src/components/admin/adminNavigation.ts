@@ -53,6 +53,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { href: '/admin', label: 'Control center', description: 'Platform overview and action queues', icon: LayoutDashboard, keywords: ['dashboard', 'home'] },
       { href: '/admin/pipeline-health', label: 'Pipeline health', description: 'Data, billing, and notification jobs', icon: Activity, keywords: ['cron', 'jobs', 'telemetry'] },
       { href: '/admin/browserbase', label: 'Browser automation', description: 'Proxy cost, sessions, and scraper attribution', icon: Cloud, keywords: ['browserbase', 'proxy', 'usage', 'cost', 'scrapers'] },
+      { href: '/admin/volt', label: 'VOLT', description: 'Member usage, balances and billing', icon: Bot, keywords: ['ai', 'credits', 'tokens', 'sparks', 'claude'] },
       { href: '/admin/audit', label: 'Audit log', description: 'Administrative activity history', icon: ScrollText, keywords: ['security', 'history'] },
       { href: '/admin/product-audit', label: 'Product audit', description: 'Route and experience migration tracker', icon: ClipboardCheck, keywords: ['ui', 'ux', 'routes', 'responsive', 'quality'] },
     ],

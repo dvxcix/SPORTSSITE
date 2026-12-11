@@ -1,8 +1,9 @@
 import { useId } from 'react'
 import styles from './volt.module.css'
+import type { SparkMood } from '@/lib/volt/member'
 
 /** The owner's VOLT silhouette with soft volume and a grounded idle shadow. */
-export function VoltCharacter({ jersey = 'nfl', color = '#b4f64a', number = 7, mood = 'idle', animated = true }: { jersey?: 'nfl' | 'nba'; color?: string; number?: number; mood?: 'idle' | 'thinking' | 'reading' | 'writing'; animated?: boolean }) {
+export function VoltCharacter({ jersey = 'nfl', color = '#b4f64a', number = 7, mood = 'idle', animated = true }: { jersey?: 'nfl' | 'nba'; color?: string; number?: number; mood?: SparkMood; animated?: boolean }) {
   const id = `volt-${useId().replace(/:/g, '')}`
   const body = `url(#${id}-body)`, sleeve = `url(#${id}-sleeve)`
   return <svg className={styles.character} viewBox="0 -8 200 212" aria-hidden="true" focusable="false" data-jersey={jersey} data-mood={mood} data-animate={animated}>
@@ -30,7 +31,7 @@ export function VoltCharacter({ jersey = 'nfl', color = '#b4f64a', number = 7, m
         : <g clipPath={`url(#${id}-clip)`}><path className={styles.trim} strokeWidth="6" d="M70 30 Q100 62 130 30" /><path className={styles.trim} strokeWidth="5" d="M30 70 Q52 110 30 150 M170 70 Q148 110 170 150" /></g>}
       <text className={styles.number} x="100" y="160">{number}</text>
       <g className={styles.eyes}><rect x="72" y="76" width="15" height="30" rx="7.5" /><rect x="113" y="76" width="15" height="30" rx="7.5" /></g>
-      <ellipse className={styles.mouth} cx="100" cy="114" rx="8" ry="6.5" />
+      {mood === 'happy' ? <path className={styles.smile} d="M88 113 Q100 128 112 113"/> : mood === 'concerned' ? <path className={styles.smile} d="M89 122 Q100 111 111 122"/> : <ellipse className={styles.mouth} cx="100" cy="114" rx="8" ry="6.5" />}
     </g></g>
   </svg>
 }

@@ -2,6 +2,8 @@ import type { VoltContext, VoltEvent, VoltSource } from './types'
 import { VOLT_MODEL } from './types'
 import { chooseVoltModel, compactVoltFacts, priceVoltUsage, voltHistory, type HistoryTurn, type ProviderUsage, type VoltModel } from './efficiency'
 import { tryVoltDirect, type VoltQuickAction } from './direct'
+import { voltCustomerHeaders, type VoltCustomer } from './identity'
+import { voltTurnUpperUsd, type VoltSpendBudget } from './budget'
 
 type Block = { type: string; text?: string; id?: string; name?: string; input?: unknown; [key: string]: unknown }
 type Message = { role: 'user' | 'assistant'; content: string | Block[] }
@@ -11,13 +13,15 @@ export const voltSystem = (today: string) => `You are VOLT, SlipSurge's private 
 
 /** Messages API SSE parser. Usage is counted at message_start/message_delta;
  * input JSON fragments are never executed before the completed tool call. */
-export async function claudeTurn(options: { key: string; messages: Message[]; tools: unknown[]; system: string; stableSystem?: string; model?: VoltModel; cache?: boolean; signal: AbortSignal; state: VoltAgentState; emit: (e: VoltEvent) => void; fetcher?: typeof fetch }) {
+export async function claudeTurn(options: { key: string; messages: Message[]; tools: unknown[]; system: string; stableSystem?: string; model?: VoltModel; cache?: boolean; customer?: VoltCustomer; spend?: VoltSpendBudget; maxTokens?: number; signal: AbortSignal; state: VoltAgentState; emit: (e: VoltEvent) => void; fetcher?: typeof fetch }) {
   const model = options.model ?? VOLT_MODEL, started = Date.now(), caching = options.cache !== false
   const system = options.stableSystem ? [{ type: 'text', text: options.stableSystem, ...(caching ? { cache_control: { type: 'ephemeral', ttl: '1h' } } : {}) }, { type: 'text', text: options.system }] : options.system
-  const body = { model, max_tokens: 4096, stream: true, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, system, messages: options.messages, tools: options.tools, ...(caching ? { cache_control: { type: 'ephemeral' } } : {}) }
-  if (new TextEncoder().encode(JSON.stringify(body)).length > 120000) throw new Error('Conversation context is full. Start a new chat for this research.')
+  const body = { model, max_tokens: options.maxTokens ?? 4096, stream: true, thinking: { type: 'adaptive' }, output_config: { effort: 'medium' }, system, messages: options.messages, tools: options.tools, ...(options.customer ? { metadata: { user_id: options.customer.userId } } : {}), ...(caching ? { cache_control: { type: 'ephemeral' } } : {}) }
+  const bytes=new TextEncoder().encode(JSON.stringify(body)).length
+  if (bytes > 120000) throw new Error('Conversation context is full. Start a new chat for this research.')
+  if(options.spend){if(options.state.meter.cost_usd+voltTurnUpperUsd(model,bytes,body.max_tokens)>options.spend.maxUsd)throw new Error('This research needs more usage than your remaining budget. Add usage or ask a narrower question.');await options.spend.beforeCall()}
   options.state.meter.usage_uncertain = true
-  const response = await (options.fetcher ?? fetch)('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': options.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(body), signal: options.signal })
+  const response = await (options.fetcher ?? fetch)('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': options.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', ...voltCustomerHeaders(options.customer) }, body: JSON.stringify(body), signal: options.signal })
   if (!response.ok || !response.body) {
     const failure = await response.json().catch(() => null)
     const diagnostic = typeof failure?.error?.message === 'string' ? failure.error.message : ''
@@ -26,7 +30,7 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
     console.warn('[volt] provider response unavailable', { status: response.status, model, kind, requestId: response.headers.get('request-id') })
     // A non-success HTTP response did not produce a message; no known usage.
     options.state.meter.usage_uncertain = false
-    throw new Error(kind === 'billing' ? 'The Claude API account needs API credit before VOLT can answer. Paid member credits remain off.' : kind === 'credentials' ? 'Claude rejected the pilot API credential. Your chat is saved.' : response.status === 429 ? 'Claude is busy. Please try again shortly.' : 'Claude is temporarily unavailable. Your chat is saved.')
+    throw new Error(response.status === 429 ? 'VOLT is busy. Please try again shortly.' : 'VOLT is temporarily unavailable. Your chat is saved.')
   }
   const blocks: Block[] = [], inputs = new Map<number, string>(), reader = response.body.getReader(), decoder = new TextDecoder()
   let buffer = '', usage: ProviderUsage = {}, stopped = false, finish = '', reportedUsage = false, finalUsage = false
@@ -78,10 +82,10 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
 }
 
 export const voltResearchLens = `SlipSurge research looks for gaps between public attention and recorded market prices. Keep these signals separate: raw picks; team share within the same team/market; category share within the player's own market mix; odds shortening or lengthening at the same book, contract, line and side; named teammates crossing ahead; and recorded ATD/FTD/team-moneyline context. Look across the player's other categories rather than treating one share as their whole story. A player can gain picks while losing team share. A teammate overtook someone only if both had comparable before/after observations and their relative order actually crossed; a current higher rank alone is not proof. Category mix changes and missing opening observations must be labelled. Keep already flagged players when discussing updates, even when their shares rise; distinguish retained candidates from newly matching filters. Rank by the specific requested measurable signal, identify ties/missing comparisons, and never describe 'hidden' interest as proven manipulation or a reliable touchdown prediction. All market/card values must be from current tool results, not recollected numbers.`
-export async function runVoltAgent(options: { key: string; prompt: string; memory?: string; context?: VoltContext; action?: VoltQuickAction; history: HistoryTurn[]; model?: VoltModel; cache?: boolean; baseline?: boolean; direct?: boolean; tools: unknown[]; execute: (name: string, input: unknown) => Promise<{ data: unknown; source?: VoltSource }>; signal: AbortSignal; state: VoltAgentState; emit: (e: VoltEvent) => void; fetcher?: typeof fetch; checkpoint?: () => Promise<void> }) {
+export async function runVoltAgent(options: { key: string; prompt: string; memory?: string; context?: VoltContext; action?: VoltQuickAction; history: HistoryTurn[]; model?: VoltModel; cache?: boolean; baseline?: boolean; direct?: boolean; customer?: VoltCustomer; spend?: VoltSpendBudget; beforeModel?:()=>Promise<VoltCustomer|undefined>; tools: unknown[]; execute: (name: string, input: unknown) => Promise<{ data: unknown; source?: VoltSource }>; signal: AbortSignal; state: VoltAgentState; emit: (e: VoltEvent) => void; fetcher?: typeof fetch; checkpoint?: () => Promise<void> }) {
   if (!options.baseline && options.direct !== false) {
     options.emit({ type: 'activity', label: 'Opening SlipSurge' })
-    const direct = await tryVoltDirect({ ...options, onRead: () => { options.state.meter.tool_calls++ } })
+    const direct = await tryVoltDirect({ ...options, onRead: () => { options.state.meter.tool_calls++; options.emit({ type: 'activity', label: 'Reading SlipSurge' }) } })
     if (direct?.source) {
       if (new TextEncoder().encode(JSON.stringify([direct.source])).length > 100000) throw new Error('Research card limit reached. Ask a narrower follow-up.')
       options.state.meter.model = 'none'
@@ -90,6 +94,7 @@ export async function runVoltAgent(options: { key: string; prompt: string; memor
       await options.checkpoint?.(); return
     }
   }
+  const customer=await options.beforeModel?.()??options.customer
   // Saved history is durable; the active window is bounded. Older details are
   // explicitly retrievable with recall_research, never invented from memory.
   const history = voltHistory(options.history)
@@ -108,7 +113,7 @@ export async function runVoltAgent(options: { key: string; prompt: string; memor
     options.signal.throwIfAborted()
     if (turn && options.state.answer) { options.state.answer += '\n\n'; options.emit({ type: 'text', text: '\n\n' }) }
     options.emit({ type: 'activity', label: turn ? 'Reading the research' : 'Thinking' })
-    const blocks = await claudeTurn({ ...options, messages, system, stableSystem, model, cache: options.baseline ? false : options.cache, tools: turn === 5 ? [] : options.tools })
+    const blocks = await claudeTurn({ ...options, customer, maxTokens:definition?1024:4096, messages, system, stableSystem, model, cache: options.baseline ? false : options.cache, tools: turn === 5 ? [] : options.tools })
     messages.push({ role: 'assistant', content: blocks })
     const calls = blocks.filter(b => b.type === 'tool_use')
     if (turn === 5 && calls.length) throw new Error('Try a narrower question about one game or player.')
