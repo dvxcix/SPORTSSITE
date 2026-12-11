@@ -521,3 +521,7 @@ including access checks and game/date/book/mode context. Search input/clear44px.
 Actual league marks in results, consistent existing icons, solid Follow action.
 Owner deprioritized locating the separate iOS icon set. Desktop/390px Light/Dark
 logo/search states reviewed; keyboard and blocked-user/privacy regressions kept.
+Production main d5ffaf94 / dpl_AZWnTGMhYW3ssQQSv2owRTP6FGbQ READY. Actual live
+wordmark/single search/Ctrl+K, real player drawer Light/Dark phone containment,
+Feed posts, community image loading and owner profile checked in ChatGPT browser.
+No browser errors. Full scope/evidence and remaining boundaries are in the design note.

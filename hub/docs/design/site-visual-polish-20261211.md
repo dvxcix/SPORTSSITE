@@ -109,3 +109,15 @@ No database mutation, capture replay, sports calculation or archive-rule change.
 VOLT remains admin/MFA-only and purchases remain off. The separate real sandbox
 renewal/recovery follow-up at 01:07 Europe/Berlin December 12 remains in place.
 Its processes, draft PR173 and private billing work were left untouched.
+
+## Production verification
+
+GitHub main d5ffaf94711331bd4f19a292434984df57061ae8 deployed through Git to
+dpl_AZWnTGMhYW3ssQQSv2owRTP6FGbQ, READY and aliased to www.slipsurge.com.
+ChatGPT browser verified the actual production wordmark asset from that deployment,
+one search field, no sidebar input and Ctrl+K focus. Real Tatum drawer opens with
+its portrait/team header and existing controls; phone scroll/client widths both390
+in light/dark. Live Feed renders posts, community cover/avatar images load, and
+the owner's profile/connected-account artwork loads with no page overflow.
+Browser error log empty. Restored the existing Court game/date/book and dark theme.
+No post, purchase or live model request was submitted for this check.

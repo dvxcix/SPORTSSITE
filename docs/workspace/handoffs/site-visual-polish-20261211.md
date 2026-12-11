@@ -32,3 +32,10 @@ symbol collapsed, no sidebar page-search field, unified destination search and
 single-field Ctrl+K/full Search. League guards and board context are preserved.
 The missing separate SwiftUI icon pack was explicitly deprioritized by the owner;
 existing icons remain consistent and actual league/team/book logos stay intact.
+
+Published main d5ffaf94711331bd4f19a292434984df57061ae8 through Git:
+dpl_AZWnTGMhYW3ssQQSv2owRTP6FGbQ READY on www.slipsurge.com. Live ChatGPT
+browser checks cover wordmark, single search/Ctrl+K, actual Tatum drawer at390px
+in both themes, Feed, community images and owner profile. Browser errors empty.
+Returned the tab to the owner's Court context and dark theme. The running sandbox
+services and 01:07 billing follow-up remain independent; no payment flag changed.
