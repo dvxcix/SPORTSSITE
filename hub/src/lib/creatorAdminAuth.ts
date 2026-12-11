@@ -19,6 +19,7 @@ export async function creatorAdminAuth(request?: Request) {
   const { data: profile } = await client.from('users').select('account_type').eq('id', user.id).single()
   if (profile?.account_type !== 'admin') return { status: 403 as const, error: 'Forbidden' }
   const { data: assurance, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel()
-  if (error || assurance?.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') return { status: 403 as const, error: 'Complete your security verification in Settings.' }
+  if (error || !assurance) return { status: 503 as const, error: 'Security verification unavailable' }
+  if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') return { status: 403 as const, error: 'Complete your security verification in Settings.' }
   return { user, admin: createAdminClient() }
 }

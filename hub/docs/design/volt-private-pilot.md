@@ -45,3 +45,15 @@ Use Opus 5.5 with medium effort internally. Do not expose the model, effort or p
 Memory: each owned Spark has an editable research-preference field. Current chat context is bounded to twelve completed turns; a read-only owner-scoped recall tool retrieves older completed conversations. Preferences and recalled answers are not fresh price evidence. The research lens separates picks, team/category share, same-contract odds movement and genuine teammate crossings. Existing flagged players are retained when their metrics change; no predictive performance or manipulation claim is implied.
 
 Card provenance is server-created, not model-generated HTML. A saved answer retains its original observations; only a new research request reads newer pregame records. Private access and paid-credit-off constraints remain unchanged.
+
+## Security release, 11 December 2026
+
+- [x] Fresh MFA assurance for cookie admin actions and privileged uploads; unavailable assurance fails closed.
+- [x] Private chat, post and story images use a private bucket with current content permissions checked at read time.
+- [x] Raster decoding, MIME checks, decoded-size limits, safe re-encoding and direct-storage write restrictions.
+- [x] Preserve legitimate forwarding, public avatars and animated images.
+- [x] Desktop/phone browser checks in light/dark for attachment recovery and admin repair controls. File chooser automation stalled; upload APIs verified independently.
+- [ ] Production build, migration receipt, existing-image move and final access verification.
+- [ ] Real Whop sandbox top-ups, monthly plans, renewal, cancellation, refunds and recovery. Billing work stays separate in draft PR 173.
+- [ ] Before member launch: implement and verify the owner-requested included $10 monthly allowance tied to active paid membership. No blanket credit grant.
+- [x] VOLT stays admin-only; public purchases remain off.

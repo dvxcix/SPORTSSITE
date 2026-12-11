@@ -3,6 +3,7 @@
 import { scrollMessagePane } from "@/lib/messageScroll";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChatAttachment } from './ChatAttachment'
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -30,7 +31,6 @@ import { LinkifiedText } from "@/components/social/LinkifiedText";
 import { EmojiText } from "@/components/social/EmojiText";
 import { EmojiPicker } from "@/components/social/EmojiPicker";
 import { GifPicker } from "@/components/social/GifPicker";
-import { SafeImage } from "@/components/ui/SafeImage";
 import { uploadMedia } from "@/lib/uploadMedia";
 import { notify } from "@/lib/notify";
 import { loadGroupHistory } from "@/lib/conversationHistory";
@@ -631,7 +631,7 @@ export function GroupDMRoom({
                   )}
                 </div>
                 {!message.is_deleted && message.media_urls?.[0] && (
-                  <SafeImage
+                  <ChatAttachment
                     src={message.media_urls[0]}
                     alt=""
                     className="ss-dm-media"
@@ -749,7 +749,7 @@ export function GroupDMRoom({
         ) : null}
         {mediaUrl && (
           <div className="ss-chat-media-preview">
-            <SafeImage src={mediaUrl} alt="Upload preview" />
+            <ChatAttachment src={mediaUrl} alt="Upload preview" />
             <button
               type="button"
               onClick={() => setMediaUrl("")}

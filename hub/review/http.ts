@@ -1,3 +1,4 @@
+import { securityMediaReview } from './security-media'
 import { reviewMarkets } from './markets'
 import { voltReview } from './volt'
 import { reviewPublicShares,reviewPickTotals } from './public-shares'
@@ -20,6 +21,7 @@ import {DEFAULT_RESEARCH_PREFERENCES,validResearchPreferences} from '../src/lib/
 import {creatorJourneyHttp} from './creator-journey-http'
 /** Complete interception of local review API requests. No request falls through to a real handler. */
 export async function reviewHttp(request:NextRequest){
+ const security=await securityMediaReview(request);if(security)return security
  const path=request.nextUrl.pathname,q=request.nextUrl.searchParams
  if(path==='/api/markets')return reviewMarkets(request)
  const role=(request.cookies.get('ss_ui_review_role')?.value??'member') as ReviewRole
