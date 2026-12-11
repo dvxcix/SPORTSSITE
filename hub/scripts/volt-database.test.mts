@@ -8,6 +8,7 @@ test('private pilot schema, ownership, permissions, idempotency, budgets and rec
     await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.users(id uuid primary key,account_type text);grant select on public.users to service_role;insert into users values('${admin}','admin'),('${other}','admin'),('${member}','user');`)
     await db.exec(await readFile('supabase/migrations/20261211095514_volt_private_pilot.sql', 'utf8'))
     await db.exec(await readFile('supabase/migrations/20261211105557_volt_opus_memory.sql', 'utf8'))
+    await db.exec(await readFile('supabase/migrations/20261211121322_volt_efficiency_accounting.sql', 'utf8'))
     await t.test('anonymous and signed-in Data API roles have no table or RPC access', async () => {
       for (const role of ['anon', 'authenticated']) {
         await db.exec(`set role ${role}`)
@@ -46,6 +47,14 @@ test('private pilot schema, ownership, permissions, idempotency, budgets and rec
     await t.test('Spark capacity is checked in the database, not just the client', async () => {
       for (let i = 0; i < 7; i++) await db.query(`insert into volt_sparks(user_id,name,color,jersey,number) values($1,'Spark','#b4f64a','nba',7)`, [admin])
       await assert.rejects(db.query(`insert into volt_sparks(user_id,name,color,jersey,number) values($1,'Overflow','#b4f64a','nba',7)`, [admin]), /spark capacity/)
+    })
+    await t.test('cache accounting and database-only model labels preserve prior costs and bounded JSON', async () => {
+      await db.query(`update volt_runs set model='none',usage_details='{"version":1,"route":"direct","calls":[]}' where id=$1`, [id])
+      assert.equal((await db.query<{ model: string }>('select model from volt_runs where id=$1', [id])).rows[0].model, 'none')
+      await assert.rejects(db.query(`update volt_runs set model='invented-model' where id=$1`, [id]), /check constraint/)
+      await assert.rejects(db.query(`update volt_runs set usage_details='[]' where id=$1`, [id]), /check constraint/)
+      const def = await db.query<{ def: boolean }>(`select prosecdef def from pg_proc where proname='volt_begin_run'`)
+      assert.equal(def.rows[0].def, false)
     })
   } finally { await db.close() }
 })

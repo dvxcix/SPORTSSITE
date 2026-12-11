@@ -13,7 +13,7 @@ const mocks: Record<string, string> = {
   '@/app/the-paint/PaintGameMarketCard': "import React from 'react';export function PaintGameMarketCard(){return <article/>}",
   '@/app/the-sideline/NflGameMarketCard': "import React from 'react';export function NflGameMarketCard(){return <article/>}",
   '@/app/the-paint/PaintPrice': "import React from 'react';export function PaintPriceValue(){return <span/>}",
-  'next/navigation': "export const usePathname=()=>'/the-paint'",
+  'next/navigation': "export const usePathname=()=>'/the-paint';export const useSearchParams=()=>new URLSearchParams('date=2026-12-10&game=24975417&market=points')",
   'next/link': "import React from 'react';export default function Link(props){return <a {...props}/>}",
   '@/components/ui/ModalSurface': "import React from 'react';export function ModalSurface({open,children}){return open?<section role='dialog'>{children}</section>:null}",
   '@/components/ui/SafeImage': "import React from 'react';export function SafeImage(props){return <img {...props}/>}",

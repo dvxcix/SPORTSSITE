@@ -1,16 +1,18 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { ArrowLeft, ArrowUp, Check, ChevronRight, Clock3, History, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
-import { SPARK_COLORS, type Spark, type VoltChat, type VoltEvent, type VoltRun, type VoltUsage } from '@/lib/volt/types'
+import { SPARK_COLORS, parseVoltContext, type Spark, type VoltChat, type VoltEvent, type VoltRun, type VoltUsage } from '@/lib/volt/types'
+import type { VoltQuickAction } from '@/lib/volt/direct'
 import { VoltCharacter } from './VoltCharacter'
 import { VoltResearchCard } from './VoltResearchCard'
 import { VoltAnswer } from './VoltAnswer'
+import { VoltEvaluation } from './VoltEvaluation'
 import styles from './pilot.module.css'
 
 const DEFAULT_SPARK: Spark = { id: '', name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }
-type Bootstrap = { sparks: Spark[]; chats: VoltChat[]; nextChatsBefore?: string | null; usage: VoltUsage; paidCredits: false; providerReady: boolean }
+type Bootstrap = { sparks: Spark[]; chats: VoltChat[]; nextChatsBefore?: string | null; usage: VoltUsage; paidCredits: false; providerReady: boolean; canEvaluate?: boolean }
 async function api(url: string, body?: unknown) {
   const response = await fetch(url, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) })
   const data = await response.json()
@@ -19,6 +21,7 @@ async function api(url: string, body?: unknown) {
 }
 export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void }) {
   const path = usePathname(), nba = path.startsWith('/the-paint') || path.startsWith('/nba')
+  const query = useSearchParams(), pageScope = parseVoltContext({ sport: nba ? 'nba' : path.startsWith('/the-sideline') ? 'nfl' : '', date: query.get('date'), game: query.get('game'), market: query.get('market') })
   const [data, setData] = useState<Bootstrap | null>(null), [view, setView] = useState<'chat' | 'history' | 'spark' | 'usage'>('chat')
   const [chatId, setChatId] = useState<string | null>(null), [sparkId, setSparkId] = useState(''), [runs, setRuns] = useState<VoltRun[]>([])
   const [draft, setDraft] = useState(''), [error, setError] = useState(''), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [activity, setActivity] = useState('')
@@ -53,7 +56,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
     } catch (e) { setError(e instanceof Error ? e.message : 'History unavailable') }
     finally { setPaging(false) }
   }
-  async function send(question = draft) {
+  async function send(question = draft, action?: VoltQuickAction) {
     if (sending.current || busy || loading || !data || !question.trim()) return
     sending.current = true
     const prompt = question.trim(); setError(''); setBusy(true); setActivity('Opening research'); setDraft(''); follow.current = true
@@ -63,10 +66,10 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
       if (!id) { const result = await api('/api/volt', { action: 'create_chat', id: crypto.randomUUID(), sparkId: spark.id }); id = result.chat.id; setChatId(id) }
       runId = crypto.randomUUID()
       const local: VoltRun = { id: runId, chat_id: id!, prompt, answer: '', sources: [], status: 'running', error_message: null, created_at: new Date().toISOString(), input_tokens: 0, output_tokens: 0, cost_usd: 0, tool_calls: 0 }
-      setRuns(rows => [...rows, local]); setActivity('Connecting to Claude')
+      setRuns(rows => [...rows, local]); setActivity('Opening research')
       const query = new URLSearchParams(window.location.search)
       const context = nba || path.startsWith('/the-sideline') ? { sport: nba ? 'nba' : 'nfl', date: query.get('date'), game: query.get('game'), market: query.get('market') } : undefined
-      const response = await fetch('/api/volt/run', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: runId, chatId: id, prompt, context }), signal: controller.signal })
+      const response = await fetch('/api/volt/run', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: runId, chatId: id, prompt, context, ...(action ? { action } : {}) }), signal: controller.signal })
       if (!response.ok) { const result = await response.json(); throw new Error(result.error ?? 'Research unavailable') }
       if (!response.body) throw new Error('Research stream unavailable')
       const reader = response.body.getReader(), decoder = new TextDecoder(); let buffer = '', terminal = false
@@ -115,9 +118,10 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
         {!loading && runs.length === 0 && <div className={styles.welcome}>
           <div className={styles.welcomeCharacter}><VoltCharacter {...spark} animated={animated}/></div>
           <h2>What are we researching?</h2>
+          {pageScope?.game && pageScope.date && <div className={styles.quickActions} aria-label="Current game research"><button disabled={!data || busy} onClick={() => void send('Show this game’s moneyline', 'game_markets')}>Game lines<ChevronRight size={16}/></button>{pageScope.market && <><button disabled={!data || busy} onClick={() => void send(`Show team share losses in ${pageScope.market?.replaceAll('_', ' ')}`, 'team_loss')}>Team share losses<ChevronRight size={16}/></button><button disabled={!data || busy} onClick={() => void send(`Show category share gains in ${pageScope.market?.replaceAll('_', ' ')}`, 'category_gain')}>Category share gains<ChevronRight size={16}/></button></>}</div>}
           <div className={styles.prompts}>{(nba ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes'] : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']).map(text => <button key={text} onClick={() => { setDraft(text) }} disabled={!data || !data.providerReady}><span>{text}</span><ChevronRight size={16}/></button>)}</div>
         </div>}
-        {runs.map(run => <article className={styles.turn} key={run.id}><div className={styles.question}>{run.prompt}</div><div className={styles.answer}><span className={styles.author}>{spark.name}</span>{run.answer && <div className={styles.prose}><VoltAnswer text={run.answer}/></div>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.filter(source => source.artifact || !run.sources.some(item => item.artifact)).map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={prompt => void send(prompt)} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>)}
+        {runs.map(run => <article className={styles.turn} key={run.id}><div className={styles.question}>{run.prompt}</div><div className={run.answer ? styles.answer : styles.cardAnswer}>{run.answer && <><span className={styles.author}>{spark.name}</span><div className={styles.prose}><VoltAnswer text={run.answer}/></div></>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.filter(source => source.artifact || !run.sources.some(item => item.artifact)).map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={prompt => void send(prompt)} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>)}
         {busy && <div className={styles.activity} role="status"><span/>{activity}</div>}
       </div>
       <footer className={styles.composerArea}>
@@ -146,6 +150,6 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
 
       </form>
     </div>}
-    {view === 'usage' && <div className={styles.body}><dl className={styles.usageList}><div><dt>Requests today</dt><dd>{data?.usage.requests ?? 0}</dd></div><div><dt>Research tools</dt><dd>{data?.usage.toolCalls ?? 0}</dd></div><div><dt>Input / output tokens</dt><dd>{data?.usage.inputTokens.toLocaleString()} / {data?.usage.outputTokens.toLocaleString()}</dd></div><div><dt>Provider cost</dt><dd>${(data?.usage.estimatedCostUsd ?? 0).toFixed(4)}</dd></div><div><dt>Paid credits</dt><dd>Off</dd></div></dl></div>}
+    {view === 'usage' && <div className={styles.body}><div className={styles.usageSummary}><span>Today<strong>${(data?.usage.estimatedCostUsd ?? 0).toFixed(4)}</strong></span><span>Requests<strong>{data?.usage.requests ?? 0}</strong></span></div><dl className={styles.usageList}><div><dt>Research tools</dt><dd>{data?.usage.toolCalls ?? 0}</dd></div><div><dt>Input / output tokens</dt><dd>{data?.usage.inputTokens.toLocaleString()} / {data?.usage.outputTokens.toLocaleString()}</dd></div><div><dt>Paid credits</dt><dd>Off</dd></div></dl>{data?.canEvaluate && <VoltEvaluation sparkId={spark.id}/>}</div>}
   </ModalSurface>
 }

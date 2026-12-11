@@ -4,6 +4,7 @@ import { validId, parseVoltContext, type VoltEvent } from '@/lib/volt/types'
 import { runVoltAgent, type VoltAgentState } from '@/lib/volt/claude'
 import { executeVoltTool, VOLT_TOOLS } from '@/lib/volt/research'
 import { recallVoltResearch, VOLT_RECALL_TOOL } from '@/lib/volt/memory'
+import { voltReferences } from '@/lib/volt/efficiency'
 export const maxDuration = 180
 export const dynamic = 'force-dynamic'
 export async function POST(request: Request) {
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (reservation.error) return json('Chat unavailable. Open one of your saved conversations.', 403)
   if (reservation.data !== 'started') return json(reservation.data === 'duplicate' ? 'This request is already saved. Reopen the conversation to see its status.' : reservation.data === 'busy' ? 'Research is already running. Wait for it to finish or stop it first.' : 'Private pilot usage limit reached. No paid credits or charges are enabled.', 409)
   const [history, chat] = await Promise.all([
-    db.from('volt_runs').select('prompt,answer').eq('chat_id', body.chatId).eq('user_id', userId).eq('status', 'complete').order('created_at', { ascending: false }).limit(12),
+    db.from('volt_runs').select('prompt,answer,usage_details').eq('chat_id', body.chatId).eq('user_id', userId).eq('status', 'complete').order('created_at', { ascending: false }).limit(50),
     db.from('volt_chats').select('spark_id').eq('id', body.chatId).eq('user_id', userId).maybeSingle(),
   ])
   const memory = chat.data ? await db.from('volt_sparks').select('research_memory').eq('id', chat.data.spark_id).eq('user_id', userId).maybeSingle() : null
@@ -35,12 +36,14 @@ export async function POST(request: Request) {
       let connected = true
       const emit = (event: VoltEvent) => { if (connected) try { controller.enqueue(new TextEncoder().encode(JSON.stringify(event) + '\n')) } catch { connected = false; abort.abort() } }
       const save = async (extra: Record<string, unknown> = {}) => {
+        state.meter.usage_details ??= { version: 1, route: 'agent', calls: [] }
+        state.meter.usage_details.references = voltReferences(state.sources)
         const result = await db.from('volt_runs').update({ answer: state.answer, sources: state.sources, ...state.meter, ...extra }).eq('id', body.id).eq('user_id', userId).eq('status', 'running').abortSignal(AbortSignal.timeout(6000))
         if (result.error) throw new Error('Research could not be saved. Reopen this chat before retrying.')
       }
       emit({ type: 'run', id: body.id })
       try {
-        await runVoltAgent({ key, prompt, memory: researchMemory, context: parseVoltContext(body.context), history: (history.data ?? []).reverse(), tools: [...VOLT_TOOLS, VOLT_RECALL_TOOL], execute: (name, value) => name === 'recall_research' ? recallVoltResearch(userId, value, signal) : executeVoltTool(name, value), signal, state, emit, checkpoint: () => save() })
+        await runVoltAgent({ key, prompt, memory: researchMemory, context: parseVoltContext(body.context), action: ['game_markets', 'team_loss', 'category_gain'].includes(body.action) ? body.action : undefined, history: (history.data ?? []).reverse().map(r => ({ prompt: r.prompt, answer: r.answer, references: r.usage_details?.references })), tools: [...VOLT_TOOLS, VOLT_RECALL_TOOL], execute: (name, value) => name === 'recall_research' ? recallVoltResearch(userId, value, signal) : executeVoltTool(name, value), signal, state, emit, checkpoint: () => save() })
         await save({ status: 'complete', finished_at: new Date().toISOString(), reserved_usd: 0 })
         emit({ type: 'done' })
       } catch (error) {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireVoltAdmin } from '@/lib/volt/access'
 import { parseSpark, summarizeUsage, validId, VOLT_PAID_CREDITS, type VoltRun } from '@/lib/volt/types'
+import { voltEvaluationEnabled } from '@/lib/volt/evaluationConfig'
 export const dynamic = 'force-dynamic'
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
 
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
   ])
   if (sparks.error || chats.error || usage.error) return json({ error: 'Private pilot storage is unavailable' }, 503)
   const chatPage = (chats.data ?? []).slice(0, 100)
-  return json({ sparks: sparks.data, chats: chatPage, nextChatsBefore: (chats.data?.length ?? 0) > 100 ? chatPage.at(-1)?.updated_at : null, usage: summarizeUsage(usage.data as VoltRun[]), paidCredits: VOLT_PAID_CREDITS, providerReady: !!process.env.ANTHROPIC_API_KEY })
+  return json({ sparks: sparks.data, chats: chatPage, nextChatsBefore: (chats.data?.length ?? 0) > 100 ? chatPage.at(-1)?.updated_at : null, usage: summarizeUsage(usage.data as VoltRun[]), paidCredits: VOLT_PAID_CREDITS, providerReady: !!process.env.ANTHROPIC_API_KEY, canEvaluate: voltEvaluationEnabled() })
 }
 export async function POST(request: Request) {
   const gate = await requireVoltAdmin(request); if (gate.error) return gate.error
