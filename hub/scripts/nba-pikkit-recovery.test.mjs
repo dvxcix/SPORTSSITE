@@ -59,6 +59,7 @@ async function capture(scenario) {
     '@/lib/nbaOddsClockData': { getNbaOddsGame: async game => game },
     '@/lib/publicPickCoverageData': { readNbaPublicEvidence: async ids => new Map(ids.map(id=>[id,null])) },
     '@/lib/nbaPublicRecoveryData': { readNbaPublicRecoveries: async () => new Map() }, '@/lib/nbaPublicRecovery': recoveryControl,
+    '@/lib/nbaPublicMovementData': { readNbaPublicMovementCheckpoints: async () => new Map() },
     '@/lib/pikkitBrowserLease': { acquirePikkitBrowserLease: async () => ({ release: async () => { released++; return true } }) }, '@/lib/browserbase': { openPikkitSession: async () => browser },
     '@/lib/scrapers/gameMatch': { findAndClickPikkitGame: async () => { finds++; if (scenario === 'low-budget' && finds === 2) extraTime = 60_000; const found = ['recovered','partial-capture','empty-controls','all-zero','unavailable-markets'].includes(scenario) && reloads === 1; if (found) { eventOpened = true; const request = { url: () => eventUrl }; requestListener?.(request); responseListener?.({ url: () => eventUrl, status: () => 200, request: () => request, json: async () => event }) }; return found } },
     '@/lib/scrapers/pikkitLeagueDate': { observePikkitLeagueDates: () => ({ selectDate: async date => { assert.equal(date, game.date); return true }, dispose() {} }) },

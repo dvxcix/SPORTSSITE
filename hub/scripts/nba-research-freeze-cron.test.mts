@@ -10,7 +10,7 @@ import * as mode from '../src/lib/nbaOddsMode.ts'
 async function fixture(incomplete=false) {
   let now=Date.parse('2026-10-25T22:30:00Z'), scoreCache=false,priceHook:(()=>void)|undefined
   const date='2026-10-25',cache=new Map<string,{value:unknown;fetched_at:string}>(),archive=new Map<string,{value:any}>()
-  const games=[1,2].map(id=>({id,date,datetime:new Date(now+id*3600000).toISOString(),status:'Scheduled',status_state:'scheduled',home_team:{id:1},visitor_team:{id:2}}))
+  const games=[1,2].map(id=>({id,date,datetime:new Date(now+id*3600000).toISOString(),status:'Scheduled',status_state:'scheduled',home_team:{id:1},visitor_team:{id:2},...(id===1?{ist_stage:'Semifinals',postseason:false}:{})}))
   const reads:number[]=[],poolCalls:any[]=[],warms:any[]=[],rpcCalls:string[]=[],dates:string[]=[]
   const query:any={select:()=>query,in:async(_key:string,keys:string[])=>({data:[...cache].filter(([key])=>keys.includes(key)).map(([key,value])=>({key,fetched_at:value.fetched_at})),error:null}),update:()=>query,eq:()=>query,then:(resolve:(value:unknown)=>unknown)=>Promise.resolve(resolve({error:null}))}
   const admin={from:()=>query,rpc:async(name:string)=>{rpcCalls.push(name);return {data:name==='claim_nba_source'?true:0,error:null}}}

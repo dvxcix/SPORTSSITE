@@ -1,0 +1,57 @@
+Permanent NBA Cup support
+
+NBA Cup games use the ordinary NBA data flow. Do not maintain a per-date or
+per-game Cup allowlist, manufacture earlier captures, or reset the Pikkit context.
+
+Discovery and ingestion
+- getPaintSchedule requests competitive games without season_type=regular. The
+  provider's default includes Cup games and excludes preseason. Cup-only dates,
+  mixed slates, pagination and future Cup stages are covered by regression tests.
+- The rolling game import uses the same competitive scope and updates existing
+  completed queues automatically. In-flight cursors finish before scope changes.
+- Official regular-season statistical baselines stay regular-season baselines.
+  They are research inputs, never a filter deciding which games can be displayed.
+
+Consumers
+- The Court, Odds Board, First Basket, schedule/status routes, whole-slate views,
+  research and native/Volt schedule consumers share getPaintSchedule.
+- Public, book-price and research cloud collectors use that same schedule; none
+  requires a special Cup flag, a hardcoded game ID, or an operator enablement.
+- Saved public frames power counts, estimated line picks and team/category share
+  movement on the Court and individual Odds Board cells. One frame cannot invent
+  an opening movement. The First Basket market retains its genuine market scope.
+- Game-ID price/research reads and pregame snapshot writers accept Cup games.
+  Preserve earliest tipoff, saved rosters/baselines and whole-slate frozen pools,
+  exact quote identities, tier redaction and explicit missing-data states.
+
+Automatic movement after late listings
+- Ordinary public captures retain 24/12/4/1-hour checkpoints. When a game has
+  exactly one complete, phase-valid durable observation first saved in its final
+  hour, nba_public_movement_checkpoints schedules one follow-up fifteen minutes
+  after that real observation. This applies to every eligible NBA game, with no
+  per-game configuration. Two valid saved frames finish the extra work.
+- The watchdog, collector preflight, under-lease reread and database admission
+  use this same ledger-derived checkpoint. Another instance saving the second
+  frame cancels a stale launch. Existing retry/cooldown and spending rules remain.
+- The helper reads at most two qualifying frames per game through the existing
+  game/time index and is callable only by the service role and database owner.
+  Partial, unmatched, wrong-game/date, unsupported and future frames do not count.
+- Actual starts, earliest archived cutoffs and the 330-second safe launch margin
+  still close this automatic follow-up. Unavailable source history stays missing.
+- Tonight's separately authorized 15-minute/final-30-minute-five-minute recovery
+  policy remains time-limited and takes precedence while active. It is not needed
+  for future Cup discovery, ordinary captures or the automatic second observation.
+
+Validation
+Run npm run test:nba-cup. This exercises future mixed Cup slates, rolling ingestion,
+shared-context collector admission/races, source identity, public frame loading,
+team/category movement, First Basket, odds-route contracts and research freeze.
+The SQL tests execute the actual admission functions in isolated PostgreSQL.
+The Cup admission migration is individually guarded; never replay the historical
+migration tree. Its CLI filename and recorded remote version may differ; use the
+release evidence in outputs to identify the single applied migration.
+
+The broad legacy nba-paint suite has pre-existing fixture/import failures on the
+prior production revision. The focused Cup suite updates stale dependencies in
+its touched route fixtures; it does not weaken source/phase/security assertions
+or claim full unrelated-suite certification.

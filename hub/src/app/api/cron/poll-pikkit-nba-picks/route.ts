@@ -20,6 +20,7 @@ import {nbaPublicControlsWithEvidence} from '@/lib/nbaPublicCaptureControl'
 import {readNbaPublicEvidence} from '@/lib/publicPickCoverageData'
 import {readNbaPublicRecoveries} from '@/lib/nbaPublicRecoveryData'
 import {nbaPublicRecoveryCheckpoint} from '@/lib/nbaPublicRecovery'
+import {readNbaPublicMovementCheckpoints} from '@/lib/nbaPublicMovementData'
 import {nbaPublicResponseKind,nbaPublicEventIdentities,nbaVerifiedPublicEvent,nbaPublicEventUrl,nbaPublicEventPageMatches,nbaPublicTeamLabel,type NbaPublicEventIdentity} from '@/lib/nbaPublicEventIdentity'
 import {observePikkitGameOverview,savePikkitGameOverview} from '@/lib/pikkitGameOverviewServer'
 import {nbaSharedCache} from '@/lib/nbaSharedCache'
@@ -94,11 +95,12 @@ async function run(request:Request){
   const attempted=(id:number)=>checks?.find(p=>p.key===attemptKey(id))?.fetched_at??'1970-01-01'
   let controls:Awaited<ReturnType<typeof readNbaPublicControls>>
   let recoveries:Awaited<ReturnType<typeof readNbaPublicRecoveries>>
+  let movement:Awaited<ReturnType<typeof readNbaPublicMovementCheckpoints>>
   try{
-    recoveries=await readNbaPublicRecoveries(upcoming.map(game=>game.id))
+    ;[recoveries,movement]=await Promise.all([readNbaPublicRecoveries(upcoming.map(game=>game.id)),readNbaPublicMovementCheckpoints(upcoming.map(game=>game.id))])
     controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)
   }catch{return NextResponse.json({error:'Public capture controls unavailable'},{status:503})}
-  const recoveryCheckpoint=(game:typeof upcoming[number],now=Date.now())=>nbaPublicRecoveryCheckpoint(recoveries.get(game.id),nbaGameStart(game)!,now)
+  const recoveryCheckpoint=(game:typeof upcoming[number],now=Date.now())=>nbaPublicRecoveryCheckpoint(recoveries.get(game.id),nbaGameStart(game)!,now)??movement.get(game.id)
   const contextCooldown=()=>{const control=controls.get(contextKey);return control&&Date.parse(control.nextAttemptAt)>Date.now()?control:null}
   const cooldownResponse=()=>{const control=contextCooldown();return NextResponse.json({stage:'deferred',reason:control?.outcome==='auth'?'NBA public authentication cooldown':'NBA public browser cooldown',retryAt:control?.nextAttemptAt,browserSessions:0,results:[]},{status:425})}
   if(contextCooldown())return cooldownResponse()
@@ -129,7 +131,7 @@ async function run(request:Request){
   // Re-read under the existing shared-context lease before any paid launch.
   try{
     evidence=await readNbaPublicEvidence(upcoming.map(game=>game.id))
-    recoveries=await readNbaPublicRecoveries(upcoming.map(game=>game.id))
+    ;[recoveries,movement]=await Promise.all([readNbaPublicRecoveries(upcoming.map(game=>game.id)),readNbaPublicMovementCheckpoints(upcoming.map(game=>game.id))])
     controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)
     due=eligible()
     const held=due.length?cohortHold():null

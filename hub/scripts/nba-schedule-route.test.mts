@@ -10,6 +10,7 @@ test('the light slate route authenticates, requires a complete exact date and us
     'next/server': { NextResponse: { json: Response.json } },
     '@/lib/paintAccess': { requirePaintAccess: async () => denied ? { error: Response.json({}, { status: 403 }) } : {} },
     '@/lib/nbaPaint': { nbaDate },
+    '@/lib/publicWorkspaceScope': { publicWorkspaceGames: (games:unknown[]) => games },
     '@/lib/nbaPaintData': { getPaintSchedule: async (date: string, exact: boolean, ttl: number) => {
       reads++; assert.equal(exact, true); assert.equal(ttl, 30)
       return { date: wrong ? '2030-11-21' : date, games: [], complete }
