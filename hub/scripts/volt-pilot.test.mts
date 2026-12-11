@@ -34,6 +34,16 @@ test('truncated provider responses retain partial text and mark billing unknown 
   await assert.rejects(claudeTurn({ key: 'test', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => provider(text('Partial'), { stop: false })) as typeof fetch }), /interrupted/)
   assert.equal(s.answer, 'Partial'); assert.equal(s.meter.usage_uncertain, true)
 })
+test('Sonnet 5.5 uses between-tools thinking and preserves signed blocks without exposing them', async () => {
+  const s = state(), events: unknown[] = []; let turn = 0
+  const thinking = [{ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'Synthetic private progress' } }, { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'signed-block' } }, ...tool.map(e => ({ ...e, index: 1 }))]
+  await runVoltAgent({ key: 'test', prompt: 'Check the slate', history: [], tools: [{ name: 'get_slate' }], signal: new AbortController().signal, state: s, emit: e => events.push(e), execute: async () => ({ data: { games: [] }, source: { id: 'proof', title: 'Slate', sport: 'nba', href: '/the-paint', observedAt: null, note: 'None' } }), fetcher: (async (_url, req) => {
+    const body = JSON.parse(String(req?.body)); assert.deepEqual(body.thinking, { type: 'between_tools' }); assert.equal(body.output_config.effort, 'medium')
+    if (turn++) { assert.equal(body.messages[1].content[0].signature, 'signed-block'); assert.equal(body.messages[1].content[0].thinking, 'Synthetic private progress'); return provider(text('No games.')) }
+    return provider(thinking, { reason: 'tool_use' })
+  }) as typeof fetch })
+  assert.equal(s.answer, 'No games.'); assert.doesNotMatch(JSON.stringify(events), /Synthetic private progress|signed-block/)
+})
 test('provider failures cannot be counted as a completed answer and no API error body leaks', async () => {
   const s = state()
   await assert.rejects(claudeTurn({ key: 'secret', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => new Response('secret provider diagnostic', { status: 401 })) as typeof fetch }), /rejected the pilot API credential/)

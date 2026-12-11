@@ -10,7 +10,7 @@ export const voltSystem = (today: string) => `You are VOLT, SlipSurge's private 
 /** Messages API SSE parser. Usage is counted at message_start/message_delta;
  * input JSON fragments are never executed before the completed tool call. */
 export async function claudeTurn(options: { key: string; messages: Message[]; tools: unknown[]; system: string; signal: AbortSignal; state: VoltAgentState; emit: (e: VoltEvent) => void; fetcher?: typeof fetch }) {
-  const body = { model: VOLT_MODEL, max_tokens: 1600, stream: true, thinking: { type: 'disabled' }, system: options.system, messages: options.messages, tools: options.tools }
+  const body = { model: VOLT_MODEL, max_tokens: 1600, stream: true, thinking: { type: 'between_tools' }, output_config: { effort: 'medium' }, system: options.system, messages: options.messages, tools: options.tools }
   if (new TextEncoder().encode(JSON.stringify(body)).length > 80000) throw new Error('Conversation context is full. Start a new chat for this research.')
   options.state.meter.usage_uncertain = true
   const response = await (options.fetcher ?? fetch)('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': options.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(body), signal: options.signal })
@@ -48,6 +48,10 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
           options.state.answer += text; options.emit({ type: 'text', text })
         }
         if (e.type === 'content_block_delta' && e.delta?.type === 'input_json_delta') inputs.set(e.index, (inputs.get(e.index) ?? '') + e.delta.partial_json)
+        // Preserve provider thinking blocks/signatures exactly for the next tool
+        // turn. They never enter user-visible text, saved chats or our logs.
+        if (e.type === 'content_block_delta' && e.delta?.type === 'thinking_delta' && blocks[e.index]) blocks[e.index].thinking = String(blocks[e.index].thinking ?? '') + String(e.delta.thinking ?? '')
+        if (e.type === 'content_block_delta' && e.delta?.type === 'signature_delta' && blocks[e.index]) blocks[e.index].signature = String(blocks[e.index].signature ?? '') + String(e.delta.signature ?? '')
         if (e.type === 'message_delta') { output = Number(e.usage?.output_tokens ?? output); finish = e.delta?.stop_reason ?? finish }
         if (e.type === 'message_stop') stopped = true
       }
