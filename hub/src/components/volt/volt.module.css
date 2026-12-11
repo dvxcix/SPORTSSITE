@@ -6,6 +6,9 @@
 .hover { animation: volt-float 6s ease-in-out infinite; }
 .trim { fill: none; stroke: #0a0a0b; stroke-linecap: round; }
 .eyes, .mouth { fill: #0a0a0b; }
+.smile { fill:none;stroke:#0a0a0b;stroke-width:6;stroke-linecap:round; }
+.character[data-mood='happy'] .eyes { transform:scaleY(.75);transform-origin:100px 90px; }
+.character[data-mood='concerned'] .eyes { transform:translateY(-3px); }
 .character[data-mood='thinking'] .eyes { transform: translate(-3px, -2px); }
 .character[data-mood='thinking'] .mouth { transform: translateX(3px); }
 .character[data-mood='reading'] .eyes { transform: translateY(3px); }

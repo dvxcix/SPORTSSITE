@@ -82,12 +82,12 @@ test('Opus 5.5 uses adaptive thinking and preserves signed blocks without exposi
 })
 test('provider failures cannot be counted as a completed answer and no API error body leaks', async () => {
   const s = state()
-  await assert.rejects(claudeTurn({ key: 'secret', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => new Response('secret provider diagnostic', { status: 401 })) as typeof fetch }), /rejected the pilot API credential/)
+  await assert.rejects(claudeTurn({ key: 'secret', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => new Response('secret provider diagnostic', { status: 401 })) as typeof fetch }), /^Error: VOLT is temporarily unavailable\. Your chat is saved\.$/)
   assert.equal(s.answer, ''); assert.equal(s.meter.cost_usd, 0); assert.equal(s.meter.usage_uncertain, false)
 })
-test('provider billing setup is distinguished from purchasable member credits without leaking diagnostics', async () => {
+test('provider billing failures never offer customer top-ups as a fix or leak provider diagnostics', async () => {
   const s = state()
-  await assert.rejects(claudeTurn({ key: 'test', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => Response.json({ error: { type: 'invalid_request_error', message: 'Your credit balance is too low. private provider details' } }, { status: 400 })) as typeof fetch }), /^Error: The Claude API account needs API credit before VOLT can answer\. Paid member credits remain off\.$/)
+  await assert.rejects(claudeTurn({ key: 'test', messages: [], tools: [], system: 'test', signal: new AbortController().signal, state: s, emit: () => {}, fetcher: (async () => Response.json({ error: { type: 'invalid_request_error', message: 'Your credit balance is too low. private provider details' } }, { status: 400 })) as typeof fetch }), /^Error: VOLT is temporarily unavailable\. Your chat is saved\.$/)
   assert.equal(s.meter.cost_usd, 0); assert.equal(s.meter.usage_uncertain, false)
 })
 test('repeated tools terminate at the turn boundary and never become an unbounded agent', async () => {

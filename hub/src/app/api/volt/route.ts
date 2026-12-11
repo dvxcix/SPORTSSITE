@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireVoltAdmin } from '@/lib/volt/access'
-import { parseSpark, summarizeUsage, validId, VOLT_PAID_CREDITS, type VoltRun } from '@/lib/volt/types'
-import { voltEvaluationEnabled } from '@/lib/volt/evaluationConfig'
+import { parseSpark, validId, VOLT_PAID_CREDITS } from '@/lib/volt/types'
+import { readVoltAccount } from '@/lib/volt/accounts'
 export const dynamic = 'force-dynamic'
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
 
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const own = await db.from('volt_chats').select('id').eq('id', chat).eq('user_id', userId).maybeSingle()
     if (own.error) return json({ error: 'Saved chats unavailable' }, 503)
     if (!own.data) return json({ error: 'Chat not found' }, 404)
-    let query = db.from('volt_runs').select('id,chat_id,prompt,answer,sources,status,error_message,created_at,input_tokens,output_tokens,cost_usd,tool_calls').eq('chat_id', chat).eq('user_id', userId).order('created_at', { ascending: false }).limit(51)
+    let query = db.from('volt_runs').select('id,chat_id,prompt,answer,sources,status,error_message,created_at').eq('chat_id', chat).eq('user_id', userId).order('created_at', { ascending: false }).limit(51)
     if (before) query = query.lt('created_at', before)
     const result = await query, page = (result.data ?? []).slice(0, 50)
     return result.error ? json({ error: 'Conversation unavailable' }, 503) : json({ runs: page.reverse(), before: (result.data?.length ?? 0) > 50 ? page[0]?.created_at : null })
@@ -26,14 +26,14 @@ export async function GET(request: Request) {
   if (seed.error) return json({ error: 'Private pilot storage is not ready' }, 503)
   let chatsQuery = db.from('volt_chats').select('id,title,spark_id,updated_at').eq('user_id', userId).order('updated_at', { ascending: false }).limit(101)
   if (before) chatsQuery = chatsQuery.lt('updated_at', before)
-  const [sparks, chats, usage] = await Promise.all([
+  const [sparks, chats, account] = await Promise.all([
     db.from('volt_sparks').select('id,name,color,jersey,number,research_memory').eq('user_id', userId).order('created_at').limit(8),
     chatsQuery,
-    db.from('volt_runs').select('input_tokens,output_tokens,cost_usd,tool_calls,status').eq('user_id', userId).gte('created_at', new Date().toISOString().slice(0, 10)).limit(101),
+    readVoltAccount(userId).catch(() => null),
   ])
-  if (sparks.error || chats.error || usage.error) return json({ error: 'Private pilot storage is unavailable' }, 503)
+  if (sparks.error || chats.error || !account) return json({ error: 'Your VOLT account is temporarily unavailable' }, 503)
   const chatPage = (chats.data ?? []).slice(0, 100)
-  return json({ sparks: sparks.data, chats: chatPage, nextChatsBefore: (chats.data?.length ?? 0) > 100 ? chatPage.at(-1)?.updated_at : null, usage: summarizeUsage(usage.data as VoltRun[]), paidCredits: VOLT_PAID_CREDITS, providerReady: !!process.env.ANTHROPIC_API_KEY, canEvaluate: voltEvaluationEnabled() })
+  return json({ sparks: sparks.data, chats: chatPage, nextChatsBefore: (chats.data?.length ?? 0) > 100 ? chatPage.at(-1)?.updated_at : null, memberUsage: account.usage, preferences: { activeSparkId: account.account.active_spark_id, animated: account.account.animated }, paidCredits: VOLT_PAID_CREDITS, providerReady: !!process.env.ANTHROPIC_API_KEY })
 }
 export async function POST(request: Request) {
   const gate = await requireVoltAdmin(request); if (gate.error) return gate.error

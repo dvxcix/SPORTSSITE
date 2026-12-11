@@ -26,6 +26,7 @@ export async function getPaintIdentity(id:number){return makeBoard().players.fin
 export async function getPaintBoard(game:PaintGame=games[0]){return makeBoard(game)}
 export async function getPaintRoster(game:PaintGame){return makeBoard(game).players}
 export const getPaintMarketRoster=getPaintRoster
+export const getPaintResearchRoster=getPaintRoster
 export const getPaintSavedMarketRoster=getPaintRoster
 export async function getPaintMarketIds(game:PaintGame){return new Set(makeBoard(game).players.map(p=>p.id))}
 export async function getPaintFinalStats(){return {rows:makeBoard().players.map(p=>p.logs[0]),complete:true}}

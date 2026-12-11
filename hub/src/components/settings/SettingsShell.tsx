@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { SettingsSectionSelect } from './SettingsSectionSelect'
+import { VoltSettingsLink } from './VoltSettingsLink'
 import { ResearchSavedActions } from '@/components/research/ResearchSavedActions'
 import { AtSign, Bell, Compass, CreditCard, KeyRound, LayoutDashboard, LockKeyhole, Shield, SlidersHorizontal, Sparkles, UserRound, UserX } from 'lucide-react'
 
@@ -26,6 +27,7 @@ export function SettingsShell({ active, eyebrow, title, description, children }:
     <SettingsSectionSelect active={active} items={items.map(({ href, label }) => ({ href, label }))}/>
     <div className="ss-settings-layout">
       <nav className="ss-settings-nav" aria-label="Settings sections">
+        <VoltSettingsLink active={active}/>
         {items.map(item => { const Icon = item.icon; const current = active === item.href; return <Link key={item.href} href={item.href} aria-current={current ? 'page' : undefined} className={current ? 'is-active' : ''}><Icon size={17} /><span>{item.label}</span></Link> })}
       </nav>
       <section className="ss-settings-content" aria-labelledby="settings-page-title">{children}</section>

@@ -1,21 +1,34 @@
 /** Local UI fixtures only. This module is never imported by a production route. */
 import { NextRequest, NextResponse } from 'next/server'
 import { REVIEW_USER_ID, type ReviewRole } from './database'
-import { parseSpark, summarizeUsage, type Spark, type VoltChat, type VoltRun, type VoltSource } from '../src/lib/volt/types'
+import { parseSpark, type Spark, type VoltChat, type VoltRun, type VoltSource } from '../src/lib/volt/types'
+import { VOLT_OFFERS } from '../src/lib/volt/member'
 const sparks: Spark[] = [{ id: REVIEW_USER_ID, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }]
+let preferences={activeSparkId:REVIEW_USER_ID,animated:true}
+const memberUsage={status:'active',available:3250,extra:1000,monthly:{total:2500,remaining:2250,endsAt:'2030-12-20T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:VOLT_OFFERS}
 const chatId = '00000000-0000-4000-8000-000000000701'
 const source: VoltSource = { id: 'review-source', title: 'NYK at BOS · Rebounds', sport: 'nba', href: '/the-paint?date=2030-11-20&game=900001', observedAt: '2030-11-20T16:00:00Z', note: 'Local illustrative data · pregame research', rows: [{ name: 'Jayson Tatum', detail: 'BOS · 148 recorded picks · 12 captured prices', image: '/review-assets/tatum.png' }, { name: 'Jalen Brunson', detail: 'NYK · 64 recorded picks · 9 captured prices', image: '/review-assets/brunson.png' }] }
 const chats: VoltChat[] = [{ id: chatId, title: 'Where did the rebound interest move?', spark_id: REVIEW_USER_ID, updated_at: '2030-11-20T16:00:00Z' }]
 const runs: VoltRun[] = [{ id: '00000000-0000-4000-8000-000000000702', chat_id: chatId, prompt: 'Where did the rebound interest move?', answer: 'Tatum’s recorded rebound picks rose from 84 to 148. His share of Boston’s rebound picks fell, while rebounds became a larger part of his own market mix.\n\nThose are two different stories: more picks for him, but faster growth among his teammates. Open the source below to inspect the full board.\n\nThis is an illustrative local review response, not a live Claude analysis.', sources: [source], status: 'complete', error_message: null, created_at: '2030-11-20T16:00:00Z', input_tokens: 1420, output_tokens: 230, cost_usd: .00514, tool_calls: 2 }]
 export async function voltReview(request: NextRequest, role: ReviewRole) {
-  if (!request.nextUrl.pathname.startsWith('/api/volt')) return null
+  if (!request.nextUrl.pathname.startsWith('/api/volt') && request.nextUrl.pathname!=='/api/admin/volt') return null
   const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-SlipSurge-Review': 'local-fixtures-only' } })
   if (role !== 'admin') return json({ error: 'Private pilot' }, role === 'guest' ? 401 : 403)
+  if(request.nextUrl.pathname==='/api/admin/volt')return request.method==='GET'?json({members:[{user_id:REVIEW_USER_ID,requests:34,cost:.42,input:92000,output:8100,uncertain:0,remaining:3250,purchased:3500,today_requests:12,today_spend:.12,billing_hold:false,provider_status:'ready',provider_profile_id:'uprof_illustrative',topup_credits:1000,topup_purchases:1,user:{username:'review-member',display_name:'Your account',avatar_url:'/review-assets/tatum.png'}}],totals:{members:1,requests:34,cost:.42,uncertain:0},catalog:VOLT_OFFERS.map(o=>({offer_key:o.key,title:o.name,kind:o.kind,credits:o.credits,price_cents:o.priceCents,whop_variant_id:null,enabled:false})),paidCredits:false}):json({error:'External billing is disabled in this local review.'},403)
+  if(request.nextUrl.pathname==='/api/volt/plan'){
+    if(request.method==='GET')return json({renews:memberUsage.monthly.renews,endsAt:memberUsage.monthly.endsAt})
+    const body=await request.json();if(body.action!=='stop_renewal')return json({error:'Invalid action'},400);memberUsage.monthly.renews=false;return json({saved:true})
+  }
   if (request.method === 'GET') {
+    if(request.nextUrl.pathname==='/api/volt/preferences')return json({spark:sparks.find(s=>s.id===preferences.activeSparkId)??sparks[0],animated:preferences.animated})
     const id = request.nextUrl.searchParams.get('chat')
-    return json(id ? { runs: runs.filter(r => r.chat_id === id) } : { sparks, chats, usage: summarizeUsage(runs), paidCredits: false, providerReady: true })
+    return json(id ? { runs: runs.filter(r => r.chat_id === id) } : { sparks, chats, memberUsage, preferences, paidCredits: false, providerReady: true })
   }
   const body = await request.json()
+  if(request.nextUrl.pathname==='/api/volt/preferences'){
+    if(!sparks.some(s=>s.id===body.sparkId)||typeof body.animated!=='boolean')return json({error:'Spark unavailable'},404)
+    preferences={activeSparkId:body.sparkId,animated:body.animated};return json({saved:true})
+  }
   if (request.nextUrl.pathname === '/api/volt/run') {
     const run: VoltRun = { id: body.id, chat_id: body.chatId, prompt: body.prompt, answer: '', sources: [], status: 'running', error_message: null, created_at: new Date().toISOString(), input_tokens: 1200, output_tokens: 180, cost_usd: .0042, tool_calls: 1 }
     const chat = chats.find(c => c.id === body.chatId); if (chat) { chat.title = body.prompt.slice(0, 80); chat.updated_at = run.created_at }; runs.push(run)

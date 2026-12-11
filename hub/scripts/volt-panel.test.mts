@@ -14,6 +14,7 @@ const mocks: Record<string, string> = {
   '@/app/the-sideline/NflGameMarketCard': "import React from 'react';export function NflGameMarketCard(){return <article/>}",
   '@/app/the-paint/PaintPrice': "import React from 'react';export function PaintPriceValue(){return <span/>}",
   'next/navigation': "export const usePathname=()=>'/the-paint';export const useSearchParams=()=>new URLSearchParams('date=2026-12-10&game=24975417&market=points')",
+  'next/dynamic': "export default function dynamic(){return ()=>null}",
   'next/link': "import React from 'react';export default function Link(props){return <a {...props}/>}",
   '@/components/ui/ModalSurface': "import React from 'react';export function ModalSurface({open,children}){return open?<section role='dialog'>{children}</section>:null}",
   '@/components/ui/SafeImage': "import React from 'react';export function SafeImage(props){return <img {...props}/>}",
@@ -75,4 +76,18 @@ test('current-game shortcuts send structured research actions without duplicate 
     assert.equal(request.action, 'team_loss')
     assert.deepEqual(request.context, { sport: 'nba', date: '2026-12-10', game: '24975417', market: 'points' })
   } finally { await act(async () => root.unmount()); globalThis.fetch = original; dom.reconfigure({ url: 'https://www.slipsurge.com' }) }
+})
+
+test('member usage shows remaining allowance, not administrator costs or token accounting',async()=>{
+ const original=globalThis.fetch,root=createRoot(document.body),id='00000000-0000-4000-8000-000000000001'
+ globalThis.fetch=(async()=>Response.json({sparks:[{id,name:'VOLT',color:'#b4f64a',jersey:'nba',number:7}],chats:[],providerReady:true,paidCredits:false,memberUsage:{status:'active',available:3250,extra:1000,monthly:{total:2500,remaining:2250,endsAt:'2027-01-11T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:[{key:'topup',name:'1,000 credits',kind:'topup',credits:1000,priceCents:600}]}})) as typeof fetch
+ try{
+  await act(async()=>root.render(createElement(target.exports.VoltPanel,{open:true,onClose:()=>{}})))
+  const usage=[...document.querySelectorAll('button')].find(b=>b.textContent==='Usage')!;await act(async()=>usage.click())
+  assert.equal(document.querySelector('[role="meter"]')?.getAttribute('aria-valuenow'),'90')
+  assert.match(document.body.textContent??'',/90%/);assert.match(document.body.textContent??'',new RegExp(`${(2250).toLocaleString()} of ${(2500).toLocaleString()}`.replaceAll('.', '\\.')))
+  assert.doesNotMatch(document.body.textContent??'',/Provider|tokens|estimatedCost|Opus|Private evaluation|Research tools/)
+  await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Top-ups')!.click()})
+  assert.equal(([...document.querySelectorAll('button')].find(b=>b.textContent==='Add usage') as HTMLButtonElement).disabled,true)
+ }finally{await act(async()=>root.unmount());globalThis.fetch=original}
 })

@@ -3,47 +3,56 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { ArrowLeft, ArrowUp, Check, ChevronRight, Clock3, History, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
-import { SPARK_COLORS, parseVoltContext, type Spark, type VoltChat, type VoltEvent, type VoltRun, type VoltUsage } from '@/lib/volt/types'
+import { SPARK_COLORS, parseVoltContext, type Spark, type VoltChat, type VoltEvent, type VoltRun } from '@/lib/volt/types'
 import type { VoltQuickAction } from '@/lib/volt/direct'
 import { VoltCharacter } from './VoltCharacter'
 import { VoltResearchCard } from './VoltResearchCard'
 import { VoltAnswer } from './VoltAnswer'
-import { VoltEvaluation } from './VoltEvaluation'
+import { VoltUsageExperience } from './VoltUsageExperience'
+import type { VoltMemberUsage as MemberUsage, SparkMood } from '@/lib/volt/member'
 import styles from './pilot.module.css'
 
 const DEFAULT_SPARK: Spark = { id: '', name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }
-type Bootstrap = { sparks: Spark[]; chats: VoltChat[]; nextChatsBefore?: string | null; usage: VoltUsage; paidCredits: false; providerReady: boolean; canEvaluate?: boolean }
+type Bootstrap = { sparks: Spark[]; chats: VoltChat[]; nextChatsBefore?: string | null; memberUsage: MemberUsage; preferences?: { activeSparkId: string | null; animated: boolean }; paidCredits: false; providerReady: boolean }
 async function api(url: string, body?: unknown) {
   const response = await fetch(url, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) })
   const data = await response.json()
   if (!response.ok) throw new Error(data.error ?? 'VOLT is unavailable. Try again shortly.')
   return data
 }
-export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void }) {
+export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPresentationChange, startView = 'chat' }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void; onPresentationChange?: (value: {spark: Spark; mood: SparkMood; animated: boolean}) => void; startView?: 'chat' | 'spark' }) {
   const path = usePathname(), nba = path.startsWith('/the-paint') || path.startsWith('/nba')
   const query = useSearchParams(), pageScope = parseVoltContext({ sport: nba ? 'nba' : path.startsWith('/the-sideline') ? 'nfl' : '', date: query.get('date'), game: query.get('game'), market: query.get('market') })
-  const [data, setData] = useState<Bootstrap | null>(null), [view, setView] = useState<'chat' | 'history' | 'spark' | 'usage'>('chat')
+  const [data, setData] = useState<Bootstrap | null>(null), [view, setView] = useState<'chat' | 'history' | 'spark' | 'usage'>(startView)
   const [chatId, setChatId] = useState<string | null>(null), [sparkId, setSparkId] = useState(''), [runs, setRuns] = useState<VoltRun[]>([])
   const [draft, setDraft] = useState(''), [error, setError] = useState(''), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [activity, setActivity] = useState('')
   const [older, setOlder] = useState<string | null>(null), [paging, setPaging] = useState(false)
   const [sparkDraft, setSparkDraft] = useState<Spark>(DEFAULT_SPARK), [saving, setSaving] = useState(false)
+  const [reaction, setReaction] = useState<SparkMood>('idle'), reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abort = useRef<AbortController | null>(null), sending = useRef(false), list = useRef<HTMLDivElement>(null), follow = useRef(true), epoch = useRef(0), loaded = useRef(false)
+  const preferencesApplied = useRef(false)
   const spark = data?.sparks.find(s => s.id === sparkId) ?? data?.sparks[0] ?? DEFAULT_SPARK
-  const refresh = useCallback(async () => { const result: Bootstrap = await api('/api/volt'); setData(result); setSparkId(id => id || result.sparks[0]?.id || ''); return result }, [])
+  const refresh = useCallback(async () => { const result: Bootstrap = await api('/api/volt'); setData(result); setSparkId(id => id || result.preferences?.activeSparkId || result.sparks[0]?.id || ''); if (!loaded.current && startView === 'spark') setSparkDraft(result.sparks.find(s=>s.id===result.preferences?.activeSparkId)??result.sparks[0]??DEFAULT_SPARK); return result }, [startView])
+  const mood: SparkMood = busy ? activity === 'Writing' ? 'writing' : /Reading|Checking/.test(activity) ? 'reading' : 'thinking' : reaction
+  useEffect(() => { if (data) onPresentationChange?.({ spark, mood, animated }) }, [data, spark, mood, animated, onPresentationChange])
+  useEffect(() => { if (data?.preferences && !preferencesApplied.current) { preferencesApplied.current = true; onMotionChange?.(data.preferences.animated) } }, [data, onMotionChange])
+  useEffect(() => { const show=()=>{if(!busy&&data){setSparkDraft(spark);setView('spark')}};window.addEventListener('ss-volt-settings',show);return()=>window.removeEventListener('ss-volt-settings',show) }, [busy,data,spark])
   useEffect(() => {
     if (!open || loaded.current) return
     let active = true
     refresh().then(() => { if (active) { loaded.current = true; setError('') } }).catch(e => { if (active) setError(e.message) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [open, refresh])
-  useEffect(() => () => abort.current?.abort(), [])
+  useEffect(() => () => { abort.current?.abort(); if (reactionTimer.current) clearTimeout(reactionTimer.current) }, [])
+  function react(next: SparkMood) { if (reactionTimer.current) clearTimeout(reactionTimer.current); setReaction(next); reactionTimer.current = setTimeout(() => setReaction('idle'), 2400) }
+  async function activateSpark(next: Spark) { await api('/api/volt/preferences', { sparkId: next.id, animated }); newChat(); setSparkId(next.id); setView('chat') }
   useEffect(() => { if (open && follow.current && list.current) list.current.scrollTop = list.current.scrollHeight }, [runs, activity, open])
   const newChat = () => { if (busy) return; epoch.current++; setChatId(null); setRuns([]); setOlder(null); setLoading(false); setError(''); setView('chat'); follow.current = true }
   async function loadChat(chat: VoltChat) {
     if (busy) return
     const revision = ++epoch.current
     setLoading(true); setError(''); setView('chat')
-    try { const result = await api(`/api/volt?chat=${chat.id}`); if (revision !== epoch.current) return; setChatId(chat.id); setSparkId(chat.spark_id); setRuns(result.runs); setOlder(result.before ?? null); follow.current = true }
+    try { const result = await api(`/api/volt?chat=${chat.id}`); if (revision !== epoch.current) return; setChatId(chat.id); setSparkId(chat.spark_id); setRuns(result.runs); setOlder(result.before ?? null); follow.current = true; await api('/api/volt/preferences', { sparkId: chat.spark_id, animated }) }
     catch (e) { if (revision === epoch.current) setError(e instanceof Error ? e.message : 'Chat unavailable') }
     finally { if (revision === epoch.current) setLoading(false) }
   }
@@ -82,10 +91,10 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
             const line = buffer.slice(0, cut); buffer = buffer.slice(cut + 1); if (!line) continue
             const event: VoltEvent = JSON.parse(line)
             if (event.type === 'activity') setActivity(event.label)
-            if (event.type === 'text') setRuns(rows => rows.map(r => r.id === runId ? { ...r, answer: r.answer + event.text } : r))
+            if (event.type === 'text') { setActivity('Writing'); setRuns(rows => rows.map(r => r.id === runId ? { ...r, answer: r.answer + event.text } : r)) }
             if (event.type === 'source') setRuns(rows => rows.map(r => r.id === runId ? { ...r, sources: [...r.sources, event.source] } : r))
             if (event.type === 'error') { terminal = true; throw new Error(event.error) }
-            if (event.type === 'done') { terminal = true; setRuns(rows => rows.map(r => r.id === runId ? { ...r, status: 'complete' } : r)) }
+            if (event.type === 'done') { terminal = true; react('happy'); setRuns(rows => rows.map(r => r.id === runId ? { ...r, status: 'complete' } : r)) }
           }
         }
         if (!terminal) throw new Error('Connection interrupted. Reopen this chat to check the saved response.')
@@ -93,20 +102,22 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
     } catch (e) {
       const message = controller.signal.aborted ? 'Research stopped. Your conversation is saved.' : e instanceof Error ? e.message : 'Research unavailable'
       setError(message); setRuns(rows => rows.map(r => r.id === runId ? { ...r, status: controller.signal.aborted ? 'interrupted' : 'failed', error_message: message } : r)); setDraft(current => current || prompt)
+      react(controller.signal.aborted ? 'idle' : 'concerned')
     } finally { sending.current = false; setBusy(false); setActivity(''); abort.current = null; void refresh().catch(() => {}) }
   }
   async function saveSpark(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setError('')
     try {
       const result = await api('/api/volt', { action: sparkDraft.id ? 'save_spark' : 'create_spark', id: sparkDraft.id || crypto.randomUUID(), spark: sparkDraft })
-      await refresh(); if (!sparkDraft.id) { newChat(); setSparkId(result.spark.id) }; setView('chat')
+      await refresh(); if (result.spark.id === spark.id) { await api('/api/volt/preferences', { sparkId: result.spark.id, animated }); setView('chat') } else await activateSpark(result.spark)
+      window.dispatchEvent(new Event('ss-volt-preferences-changed'))
     } catch (e) { setError(e instanceof Error ? e.message : 'Spark could not be saved') }
     finally { setSaving(false) }
   }
   const title = view === 'history' ? 'Saved chats' : view === 'spark' ? 'Your Sparks' : view === 'usage' ? 'Usage' : spark.name
   return <ModalSurface open={open} onClose={onClose} label={`VOLT · ${title}`} backdropClassName={styles.backdrop} panelClassName={styles.panel}>
     <header className={styles.header}>
-      {view !== 'chat' ? <button className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></button> : <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={busy ? activity.includes('Checking') ? 'reading' : 'thinking' : 'idle'} /></span>}
+      {view !== 'chat' ? <button className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></button> : <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={mood} /></span>}
       <div className={styles.heading}><strong>{title}</strong></div>
       {view === 'chat' && <><button className={styles.icon} disabled={busy || loading || !data} onClick={() => { setView('history'); setError('') }} aria-label="Saved chats"><History size={18}/></button><button className={styles.icon} disabled={busy || loading || !data} onClick={() => { setSparkDraft(spark); setView('spark'); setError('') }} aria-label="Customize Sparks"><SlidersHorizontal size={18}/></button></>}
       <button className={styles.icon} onClick={onClose} aria-label="Minimize VOLT"><X size={19}/></button>
@@ -122,7 +133,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
           {!pageScope?.game && <div className={styles.prompts}>{(nba ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes'] : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']).map(text => <button key={text} onClick={() => { setDraft(text) }} disabled={!data || !data.providerReady}><span>{text}</span><ChevronRight size={16}/></button>)}</div>}
         </div>}
         {runs.map(run => <article className={styles.turn} key={run.id}><div className={styles.question}>{run.prompt}</div><div className={run.answer ? styles.answer : styles.cardAnswer}>{run.answer && <><span className={styles.author}>{spark.name}</span><div className={styles.prose}><VoltAnswer text={run.answer}/></div></>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.filter(source => source.artifact || !run.sources.some(item => item.artifact)).map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={prompt => void send(prompt)} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>)}
-        {busy && <div className={styles.activity} role="status"><span/>{activity}</div>}
+        {busy && <div className={styles.sparkActivity} role="status" aria-label={`${spark.name} is ${mood}`}><VoltCharacter {...spark} animated={animated} mood={mood}/><span className={styles.srOnly}>{spark.name} is {mood}</span></div>}
       </div>
       <footer className={styles.composerArea}>
         {error && runs.at(-1)?.error_message !== error && <div className={styles.error} role="alert">{error}{!data && <button onClick={() => { setLoading(true); refresh().then(() => { loaded.current = true; setError('') }).catch(e => setError(e.message)).finally(() => setLoading(false)) }}>Retry</button>}</div>}
@@ -142,14 +153,14 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { 
         <label>Spark name<input value={sparkDraft.name} maxLength={32} required onChange={e => setSparkDraft({ ...sparkDraft, name: e.target.value })}/></label>
         <fieldset><legend>Body color</legend><div className={styles.swatches}>{SPARK_COLORS.map(color => <button type="button" key={color} style={{ background: color }} aria-label={`Color ${color}`} aria-pressed={sparkDraft.color === color} onClick={() => setSparkDraft({ ...sparkDraft, color })}>{sparkDraft.color === color && <Check size={18}/>}</button>)}</div></fieldset>
         <div className={styles.formRow}><label>Jersey<select value={sparkDraft.jersey} onChange={e => setSparkDraft({ ...sparkDraft, jersey: e.target.value as Spark['jersey'] })}><option value="nba">Basketball</option><option value="nfl">Football</option></select></label><label>Number<input type="number" min="0" max="99" required value={sparkDraft.number} onChange={e => setSparkDraft({ ...sparkDraft, number: Number(e.target.value) })}/></label></div>
-        {onMotionChange && <label className={styles.motionOption}><input type="checkbox" checked={animated} onChange={e => onMotionChange(e.target.checked)}/><span>Animate Spark</span></label>}
+        {onMotionChange && <label className={styles.motionOption}><input type="checkbox" checked={animated} onChange={e => { const next = e.target.checked; void api('/api/volt/preferences', { sparkId: spark.id, animated: next }).then(() => onMotionChange(next)).catch(e => setError(e.message)) }}/><span>Animate Spark</span></label>}
         <label className={styles.memoryLabel}>Research memory<textarea rows={6} maxLength={3000} value={sparkDraft.research_memory ?? ''} placeholder="What should VOLT remember about how you research?" onChange={event => setSparkDraft({ ...sparkDraft, research_memory: event.target.value })}/></label>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <button className={styles.primary} disabled={saving}>{saving ? 'Saving…' : 'Save Spark & memory'}</button>
-        {sparkDraft.id && sparkDraft.id !== spark.id && <button type="button" className={styles.secondary} onClick={() => { newChat(); setSparkId(sparkDraft.id); setView('chat') }}>Start chat with {sparkDraft.name}</button>}
+        {sparkDraft.id && sparkDraft.id !== spark.id && <button type="button" className={styles.secondary} onClick={() => { void activateSpark(sparkDraft).catch(e => setError(e.message)) }}>Use {sparkDraft.name}</button>}
 
       </form>
     </div>}
-    {view === 'usage' && <div className={styles.body}><div className={styles.usageSummary}><span>Today<strong>${(data?.usage.estimatedCostUsd ?? 0).toFixed(4)}</strong></span><span>Requests<strong>{data?.usage.requests ?? 0}</strong></span></div><dl className={styles.usageList}><div><dt>Research tools</dt><dd>{data?.usage.toolCalls ?? 0}</dd></div><div><dt>Input / output tokens</dt><dd>{data?.usage.inputTokens.toLocaleString()} / {data?.usage.outputTokens.toLocaleString()}</dd></div><div><dt>Paid credits</dt><dd>Off</dd></div></dl>{data?.canEvaluate && <VoltEvaluation sparkId={spark.id} onSettled={() => { void refresh().catch(() => {}) }}/>}</div>}
+    {view === 'usage' && data?.memberUsage && <div className={styles.body}><VoltUsageExperience usage={data.memberUsage} onRefresh={refresh} onSettings={onClose}/></div>}
   </ModalSurface>
 }

@@ -10,6 +10,7 @@ import { alertPaymentOnCancelingMembership, alertUnexpectedChargeAfterCancel } f
 import { whopMembershipPeriodEnd } from '@/lib/whopMembershipAccess'
 import { resolveRepricedUltimatePlan } from '@/lib/whopRepricedUltimate'
 import { verifyConcurrentUpgrade } from '@/lib/whopConcurrentUpgrade'
+import { handleVoltWebhook } from '@/lib/volt/webhook'
 
 // Shared by both /api/webhooks/whop (the main tier-payments Whop business,
 // WHOP_WEBHOOK_KEY) and /api/webhooks/whop-addon (the entirely separate
@@ -100,31 +101,33 @@ export async function handleWhopWebhookRequest(
   const supabase = createAdminClient()
   const type = [event.action, event.type, event.event].find((value): value is string => typeof value === 'string')
 
-  const { data: existingReceipt } = await supabase
+  const { data: existingReceipt, error: existingReceiptError } = await supabase
     .from('provider_webhook_events')
     .select('id,status,updated_at,attempt_count')
     .eq('provider', 'whop')
     .eq('provider_event_id', id)
     .maybeSingle()
+  if (existingReceiptError) return NextResponse.json({ error: 'Webhook receipt unavailable' }, { status: 503 })
   if (existingReceipt?.status === 'succeeded' || existingReceipt?.status === 'ignored') {
     return NextResponse.json({ received: true, duplicate: true })
   }
   if (existingReceipt?.status === 'processing' && Date.now() - new Date(existingReceipt.updated_at).getTime() < 10 * 60_000) {
-    return NextResponse.json({ received: true, processing: true }, { status: source === 'creator' ? 503 : 200 })
+    return NextResponse.json({ received: true, processing: true }, { status: 503 })
   }
   if (existingReceipt) {
-    await supabase.from('provider_webhook_events').update({
+    const { error: claimError } = await supabase.from('provider_webhook_events').update({
       event_type: type ?? null,
       status: 'processing',
       attempt_count: Number(existingReceipt.attempt_count || 1) + 1,
       last_error: null,
       updated_at: new Date().toISOString(),
     }).eq('id', existingReceipt.id)
+    if (claimError) return NextResponse.json({ error: 'Webhook receipt unavailable' }, { status: 503 })
   } else {
     const { error: receiptError } = await supabase.from('provider_webhook_events').insert({
       provider: 'whop', provider_event_id: id, event_type: type ?? null,
     })
-    if (receiptError?.code === '23505') return NextResponse.json({ received: true, duplicate: true }, { status: source === 'creator' ? 503 : 200 })
+    if (receiptError?.code === '23505') return NextResponse.json({ received: true, processing: true }, { status: 503 })
     if (receiptError) return NextResponse.json({ error: 'Webhook receipt could not be recorded' }, { status: 500 })
   }
 
@@ -135,7 +138,7 @@ export async function handleWhopWebhookRequest(
       processed_at: status === 'failed' ? null : new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }).eq('provider', 'whop').eq('provider_event_id', id)
-    if (receiptError && source === 'creator') throw new Error('Creator webhook receipt could not be recorded')
+    if (receiptError) throw new Error('Webhook receipt could not be recorded')
   }
 
   try {
@@ -162,6 +165,10 @@ export async function handleWhopWebhookRequest(
     // event-type strings this switch matches against (dot-separated,
     // e.g. "membership.activated") were never confirmed against a real
     // payload either. One line, no payload contents, removed once confirmed.
+    if (source === 'main' && await handleVoltWebhook(supabase, id, type, data)) {
+      await finalizeReceipt('succeeded')
+      return NextResponse.json({ received: true })
+    }
     if (await handleCreatorWebhook(supabase, id, type, data)) {
       await finalizeReceipt('succeeded')
       return NextResponse.json({ received: true })
