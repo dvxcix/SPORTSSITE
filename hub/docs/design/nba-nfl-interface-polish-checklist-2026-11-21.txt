@@ -139,3 +139,15 @@ fixture lint findings documented separately). ChatGPT-browser1440x1000 and
 390x844, Light/Dark: inline rows, dialog, Escape/focus return and no document
 overflow. See docs/operations/court-public-player-market-counts-20261211.txt;
 the release PR records production verification.
+
+December11 NFL Public Share market stories
+[Checked locally] Under-name latest counts and signed count changes for the
+selected plus applicable recorded markets. Separate Team/Category pp changes;
+complete all-market Open/Now counts/shares with source times. Role priorities,
+passing-vs-personal TD distinction, counts-column alignment and replay guards.
+57 focused checks and scoped source/test lint pass. ChatGPT-browser390/1440,
+Light/Dark: market switching, counts agreement, modal scroll, Escape/focus,
+no document overflow. Broader old freeze harness remains5/29 on both this
+change and released-main source;24 baseline failures are documented, not hidden.
+See docs/operations/nfl-public-player-market-stories-20261211.txt and release PR
+for final TypeScript/deployment and production verification receipts.

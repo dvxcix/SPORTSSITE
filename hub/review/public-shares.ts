@@ -26,7 +26,7 @@ export function reviewPublicShares(game:string,players:{key:string;team:string}[
   const frames=reviewFrames(game,players,requested,observedAt),now=Date.parse(observedAt)
   return Object.fromEntries(requested.map(market=>[market,Object.fromEntries((includeMarkets?publicPickMarketResearch:publicPickShares)(frames,market,{game,end:now+1,asOf:now}))]))
 }
-export function reviewPickTotals(game:string,players:{key:string;team:string}[],requested:string[],observedAt:string) {
+export function reviewPickTotals(game:string,players:{key:string;team:string}[],requested:string[],observedAt:string,includeActivity=false) {
   const now=Date.parse(observedAt)
-  return publicPickTotals(reviewFrames(game,players,requested,observedAt),{game,end:now+1,asOf:now})
+  return publicPickTotals(reviewFrames(game,players,requested,observedAt),{game,end:now+1,asOf:now},includeActivity)
 }

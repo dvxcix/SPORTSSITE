@@ -1,7 +1,7 @@
 import 'server-only'
 import { createAdminClient } from './supabase/admin'
 import { nbaSharedCache } from './nbaSharedCache'
-import { nflBoardPublicShares, type NflShareCapture } from './nflBoardPublicShares'
+import { nflBoardPublicShares,nflBoardPublicResearch, type NflShareCapture } from './nflBoardPublicShares'
 
 /** Shared, source-only public history. Never starts a collector or reads a
  * mutable current table for an archived game. Optional failures hide no odds. */
@@ -17,6 +17,12 @@ export async function getNflBoardPublicShareMarkets(game:{id:string;gameday:stri
   const frames = await loadNflBoardPublicCaptures(game,cutoff,asOf)
   const now=asOf?Math.min(Date.now(),Date.parse(asOf)):Date.now()
   return Object.fromEntries(markets.map(market=>[market,Object.fromEntries(nflBoardPublicShares(frames,game,market,Date.parse(cutoff),now))]))
+}
+
+export async function getNflBoardPublicResearch(game:{id:string;gameday:string;away:{abbr:string};home:{abbr:string}},markets:string[],cutoff:string,asOf?:string) {
+  const frames=await loadNflBoardPublicCaptures(game,cutoff,asOf)
+  const now=asOf?Math.min(Date.now(),Date.parse(asOf)):Date.now()
+  return nflBoardPublicResearch(frames,game,markets,Date.parse(cutoff),now)
 }
 
 async function loadNflBoardPublicCaptures(game:{id:string},cutoff:string,asOf?:string) {

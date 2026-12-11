@@ -3,9 +3,20 @@
 .heading > span:first-child { display:inline-flex; align-items:center; gap:5px; }
 .heading svg { width:15px; height:15px; flex:none; }
 .inline { margin:0; display:grid; gap:3px; }
-.inline > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(36px,auto) minmax(62px,auto); align-items:center; gap:8px; padding:2px 0; }
+.inline > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(36px,auto) minmax(62px,auto); align-items:center; gap:2px 8px; padding:2px 0; }
 .inline dt { min-width:0; overflow-wrap:anywhere; }
 .inline dd { margin:0; text-align:right; min-width:0; }
+.inline .stories { grid-column:1 / -1; margin:0 0 3px; }
+.stories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; min-width:0; text-align:left; }
+.share { display:flex; flex-wrap:wrap; align-items:center; gap:3px 4px; min-width:0; font-size:10px; }
+.shareLabel { color:var(--text-2); font-weight:400; }
+.stories > :last-child { border-left:1px solid var(--border-2); padding-left:6px; }
+.share .change { font-size:10px; }
+.share[data-detailed] { display:grid; justify-content:start; }
+.shareValues { color:var(--text-2); font-size:11px; white-space:nowrap; }
+.shareValues b { color:var(--text-1); font-weight:650; }
+.mix { color:var(--text-2); font-size:10px; }
+.table .storyRow td { padding-top:0; }
 .inline [data-selected] dt { color:var(--text-1); font-weight:650; }
 .count,.now { color:var(--text-1); font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .change { display:inline-flex; align-items:center; justify-content:flex-end; gap:3px; color:var(--text-2); font-variant-numeric:tabular-nums; white-space:nowrap; font-size:11px; }
@@ -33,4 +44,5 @@
 .table tr[data-selected] { background:var(--surface-2); }
 .table td { white-space:nowrap; }
 .note { margin:12px 4px 0; color:var(--text-2); font-size:11px; line-height:1.5; }
+@media(max-width:480px) { .share { display:grid; justify-content:start; gap:2px; } }
 @media(min-width:480px) { .body { padding-inline:16px; } .table th,.table td { padding:12px 6px; } .table { font-size:13px; } }

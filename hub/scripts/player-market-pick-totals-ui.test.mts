@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import { act,createElement as h } from 'react'
+import type { PublicPickTotal } from '../src/lib/publicPickTotals'
 
 const require=createRequire(import.meta.url),{JSDOM}=require('jsdom')
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://www.slipsurge.com',pretendToBeVisual:true}),win=dom.window
@@ -52,5 +53,25 @@ test('loading, empty and delayed-update states are explicit without invented cou
   assert.match(m.host.textContent!,/Public picks unavailable/);assert.equal(m.host.querySelector('button'),null)
   await m.render({player:'Actual Player',market:'points',rows,error:true})
   assert.match(m.host.textContent!,/Update delayed/);assert.match(m.host.textContent!,/150/)
+ }finally{await m.close()}
+})
+
+test('NFL shows only applicable markets with separately labelled count and share changes',async()=>{
+ const stories:PublicPickTotal[]=[
+  {market:'anytime_td',current:{count:120,at:last},opening:{count:100,at:first},activity:['anytime_td',120,.3,.769,null,last,first,null,0,[.375,.667,null,last,first,null]]},
+  {market:'receptions',current:{count:200,at:last},opening:{count:10,at:first},activity:['receptions',200,.5,.077,null,last,first,null,0,[.286,.167,null,last,first,null]]},
+ ]
+ const m=await mount({player:'Actual Player',market:'anytime_td',rows:stories,sport:'nfl'})
+ try{
+  assert.equal(m.host.querySelectorAll('dt').length,2)
+  assert.doesNotMatch(m.host.textContent!,/Points|Rebounds|Rushing/)
+  assert.ok(m.host.querySelector('[aria-label="Gained 20 picks since opening"]'))
+  assert.ok(m.host.querySelector('[aria-label="Team share: 66.7% to 37.5%; lost 29.20 percentage points"]'))
+  assert.ok(m.host.querySelector('[aria-label="Category share: 76.9% to 30.0%; lost 46.90 percentage points"]'))
+  assert.match(m.host.textContent!,/−29.20 pp/)
+  await act(async()=>{m.host.querySelector('button')!.click();await new Promise(resolve=>setTimeout(resolve,30))})
+  const dialog=document.querySelector('[role="dialog"]')!
+  assert.match(dialog.textContent!,/66.7% → 37.5%/)
+  assert.match(dialog.textContent!,/Share changes use percentage points/)
  }finally{await m.close()}
 })

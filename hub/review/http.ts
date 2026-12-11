@@ -37,7 +37,8 @@ export async function reviewHttp(request:NextRequest){
  }
  if(path==='/the-sideline/public-shares'){
   const game=nflGames.find(game=>game.id===q.get('game'))??nflGames[0],board=makeNflOdds(game),markets=(q.get('markets')??'anytime_td').split(',')
-  return json({gameId:game.id,mode:'pregame',series:reviewPublicShares(game.id,board.players.map(player=>({key:nflPublicSharePlayer(player.name,player.team),team:player.team})),markets,q.get('at')??observedAt)})
+  const players=board.players.map(player=>({key:nflPublicSharePlayer(player.name,player.team),team:player.team})),at=q.get('at')??observedAt
+  return json({gameId:game.id,mode:'pregame',series:reviewPublicShares(game.id,players,markets,at),...(q.get('counts')==='1'?{pickTotals:reviewPickTotals(game.id,players,markets,at,true)}:{})})
  }
  const creatorResponse=await creatorJourneyHttp(request,role);if(creatorResponse)return creatorResponse
  if(path==='/api/review/community'&&request.method==='POST'){

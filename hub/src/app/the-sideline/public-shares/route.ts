@@ -3,7 +3,7 @@ import { requireNflAccess } from '@/lib/nflAccess'
 import { getSidelineGames } from '../data'
 import { sharedNflOddsBoardClocks } from '@/lib/nflOddsBoardClock'
 import { publicWorkspaceGames } from '@/lib/publicWorkspaceScope'
-import { getNflBoardPublicShareMarkets } from '@/lib/nflBoardPublicSharesData'
+import { getNflBoardPublicShareMarkets,getNflBoardPublicResearch } from '@/lib/nflBoardPublicSharesData'
 import { boardShareMarkets } from '@/lib/mainBoardPublicShares'
 
 export const dynamic='force-dynamic'
@@ -17,8 +17,9 @@ export async function GET(request:Request) {
     if(!game)return NextResponse.json({error:'Game not found'},{status:404})
     const proof=await sharedNflOddsBoardClocks(game.gameday,games),cutoff=proof.clocks.find(clock=>clock.id===id)?.cutoff
     if(!cutoff)throw new Error('Public observation cutoff unavailable')
-    const series=await getNflBoardPublicShareMarkets(game,markets,cutoff,at?new Date(at).toISOString():undefined)
-    const result={gameId:id,mode:'pregame',series}
+    const asOf=at?new Date(at).toISOString():undefined
+    const research=params.get('counts')==='1'?await getNflBoardPublicResearch(game,markets,cutoff,asOf):{series:await getNflBoardPublicShareMarkets(game,markets,cutoff,asOf)}
+    const result={gameId:id,mode:'pregame',...research}
     if(Buffer.byteLength(JSON.stringify(result))>1024*1024)throw new Error('Public research exceeds capacity')
     return NextResponse.json(result,{headers:{'Cache-Control':'private, no-store'}})
   } catch {return NextResponse.json({error:'Public shares are temporarily unavailable'},{status:503})}
