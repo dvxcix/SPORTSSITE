@@ -1,4 +1,5 @@
 import * as publicControl from '../src/lib/nbaPublicCaptureControl.ts'
+import * as startup from '../src/lib/nbaPikkitStartup.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -146,6 +147,7 @@ async function capture(scenario: string) {
     '@/lib/publicPickCoverageData': { readNbaPublicEvidence: async (ids:number[]) => new Map(ids.map(id=>[id,null])) },
     '@/lib/nbaPublicRecoveryData': { readNbaPublicRecoveries: async () => new Map() },
     '@/lib/nbaPublicMovementData': { readNbaPublicMovementCheckpoints: async () => new Map() },
+    '@/lib/nbaPikkitStartup':startup,
     '@/lib/nbaPublicRecovery': { nbaPublicRecoveryCheckpoint: () => undefined },
     '@/lib/supabase/admin': { createAdminClient: () => ({ from: () => query }) }, '@/lib/pikkitBrowserLease': { acquirePikkitBrowserLease: async () => ({ release: async () => { released++; return true } }) },
     '@/lib/browserbase': { openPikkitSession: async () => browser }, '@/lib/scrapers/gameMatch': { findAndClickPikkitGame: async () => { finds++; if (scenario !== 'league-only') openEvent(); return true } },
