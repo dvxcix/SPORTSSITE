@@ -2181,3 +2181,7 @@ html[data-theme="light"] .ss-member-chip.is-creator { color:#80500a; border-colo
 .ss-onboarding-book-picker summary span { color:var(--text-3); font-size:.8em; margin-inline-start:8px; }
 .ss-onboarding-book-picker[open] > div { margin-top:12px; max-height:240px; overflow:auto; overscroll-behavior:contain; }
 .ss-onboarding-book-picker button { min-height:44px; }
+
+.ss-attachment-retry { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-2); font-size: .8125rem; }
+.ss-attachment-retry:hover { color: var(--text-1); }
+.ss-attachment-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
