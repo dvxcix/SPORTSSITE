@@ -1,15 +1,17 @@
 import 'server-only'
 import { createAdminClient } from './supabase/admin'
-import { publicPickCoverage, type PublicPickHealthRow } from './publicPickCoverage'
+import { publicPickCoverage, nbaPublicMovementCoverage, type PublicPickHealthRow } from './publicPickCoverage'
 import { readNbaPublicRecoveries } from './nbaPublicRecoveryData'
 import { nbaPublicRecoveryCoverage } from './nbaPublicRecovery'
+import { readNbaPublicMovementCheckpoints } from './nbaPublicMovementData'
 
 export async function readPublicPickCoverage() {
   const { data, error } = await createAdminClient().rpc('read_public_pick_capture_health').abortSignal(AbortSignal.timeout(12_000))
   if (error || !Array.isArray(data)) throw new Error('Public capture health unavailable')
   const coverage = publicPickCoverage(data as PublicPickHealthRow[])
-  const recoveries = await readNbaPublicRecoveries(coverage.filter(row => row.sport === 'nba').map(row => Number(row.gameId)))
-  return coverage.map(row => nbaPublicRecoveryCoverage(row, recoveries.get(Number(row.gameId))))
+  const ids = coverage.filter(row => row.sport === 'nba').map(row => Number(row.gameId))
+  const [recoveries, movement] = await Promise.all([readNbaPublicRecoveries(ids), readNbaPublicMovementCheckpoints(ids)])
+  return coverage.map(row => nbaPublicRecoveryCoverage(nbaPublicMovementCoverage(row, movement.get(Number(row.gameId))), recoveries.get(Number(row.gameId))))
 }
 
 export async function readNbaPublicEvidence(ids: number[]) {

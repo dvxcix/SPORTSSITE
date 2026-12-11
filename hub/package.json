@@ -8,6 +8,7 @@
     "desktop"
   ],
   "scripts": {
+    "test:nba-cup": "node --import tsx --test scripts/nba-schedule-exact-date.test.mts scripts/nba-schedule-route.test.mts scripts/nba-ingestion.test.mts scripts/nba-public-control.test.mts scripts/nba-public-movement-data.test.mts scripts/nba-pikkit-recovery.test.mjs scripts/nba-public-event-identity.test.mts scripts/nba-full-odds-route.test.mts scripts/nba-research-freeze-cron.test.mts scripts/nba-board-public-data.test.mts scripts/nba-first-basket-public-data.test.mts scripts/nba-first-basket-public.test.mts scripts/nba-public-recovery-window.test.mts scripts/public-capture-watchdog.test.mts scripts/public-pick-coverage.test.mts && node --test scripts/nba-public-late-board-db.test.mjs scripts/nba-public-recovery-admission-db.test.mjs",
     "dev": "next dev",
     "dev:ui-review": "node scripts/start-ui-review.mjs",
     "build:ui-review": "node scripts/start-ui-review.mjs build",

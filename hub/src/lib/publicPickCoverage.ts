@@ -52,3 +52,15 @@ export function publicPickRecovery(coverage: readonly PublicPickCoverage[]) {
   // per check, then verify receipts; the next check drains remaining games.
   return sport ? { sport, games: due.filter(row => row.sport === sport).slice(0, sport === 'nba' ? 12 : 4).map(row => row.gameId) } : null
 }
+
+/** Use the same one-time, ledger-derived late-board checkpoint as admission.
+ * No per-game operator setting is needed, and NFL cadence is unchanged. */
+export function nbaPublicMovementCoverage(row: PublicPickCoverage, target: number | undefined, now = Date.now()): PublicPickCoverage {
+  const cutoff = Date.parse(row.cutoffAt ?? ''), observed = Date.parse(row.observedAt ?? '')
+  if (row.sport !== 'nba' || ['started', 'clock-unavailable', 'cutoff-conflict'].includes(row.status)
+    || target === undefined || !Number.isFinite(target) || target > now || target >= cutoff
+    || !Number.isFinite(cutoff) || cutoff <= now) return row
+  if (Number.isFinite(observed) && observed >= target && observed <= now) return row
+  return { ...row, targetAt: new Date(target).toISOString(), status: Number.isFinite(observed) ? 'stale' : 'missing',
+    overdue: now - target >= 10 * minute || cutoff - now <= 30 * minute, recoverable: cutoff - now > 330_000 }
+}

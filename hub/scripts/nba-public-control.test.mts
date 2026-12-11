@@ -161,7 +161,7 @@ async function compiled<T>(file:string,imports:Record<string,unknown>,globals:Re
   return fixture.exports as T
 }
 type Row={key:string;payload:unknown;fetched_at?:string}
-async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number;missingEvidence?:boolean;recovery?:recoveryControl.NbaPublicRecovery}={}){
+async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number;missingEvidence?:boolean;recovery?:recoveryControl.NbaPublicRecovery;movement?:number}={}){
   let now=options.now??tip-8*HOUR, opens=0,claims=0,releases=0,reads=0,writes=0,failRead=false,failWrite=false,failRelease=false,leaseBusy=false,auth=false,startupFails=false,startupError:Error|undefined,underLease:undefined|(()=>void)
   const rows=new Map<string,Row>()
   const query=()=>{
@@ -184,6 +184,7 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
       '@/lib/nbaPaintData':{getPaintSchedule:async()=>({games:options.games??[game],complete:options.complete??true})},'@/lib/nbaOddsClockData':{getNbaOddsGame:async(g:PaintGame)=>g},'@/lib/nbaPaint':{nbaToday:()=>game.date},'@/lib/nbaOddsMode':mode,
       '@/lib/nbaPublicCaptureControl':control,'@/lib/nbaPublicCaptureControlData':data,'@/lib/supabase/admin':{createAdminClient:()=>admin},
       '@/lib/nbaPublicRecoveryData':{readNbaPublicRecoveries:async()=>new Map(options.recovery?[[options.recovery.gameId,options.recovery]]:[])},'@/lib/nbaPublicRecovery':recoveryControl,
+      '@/lib/nbaPublicMovementData':{readNbaPublicMovementCheckpoints:async()=>new Map(options.movement===undefined?[]:[[game.id,options.movement]])},
       '@/lib/publicPickCoverageData':{readNbaPublicEvidence:async(ids:number[])=>new Map(ids.map(id=>{
         const selected=(options.games??[game]).find(item=>item.id===id)!
         const state=rows.get(control.nbaPublicGameControlKey(selected,parser))?.payload as control.NbaPublicControl|undefined
@@ -201,6 +202,26 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
   }
   return{rows,invoke,data,metrics:()=>({opens,claims,releases,reads,writes}),advance:(ms:number)=>{now+=ms},clock:()=>now,setReadFailure:(value:boolean)=>{failRead=value},setWriteFailure:(value:boolean)=>{failWrite=value},setAuth:()=>{auth=true},setStartupFailure:()=>{startupFails=true},setBudgetFailure:(code:import('../src/lib/nbaBrowserBudget.ts').NbaBrowserBudgetCode)=>{startupError=new budget.NbaBrowserBudgetError(code)},setSpoofedBudgetFailure:()=>{startupError=Object.assign(new Error('provider secret'),{name:'NbaBrowserBudgetError',code:'spend-limit'})},setReleaseFailure:()=>{failRelease=true},setLeaseBusy:()=>{leaseBusy=true},onLease:(fn:()=>void)=>{underLease=fn}}
 }
+test('a late-listed Cup game gets its movement follow-up without an operator opt-in, with a second ledger read under lease',async()=>{
+  const cup={...game,ist_stage:'Championship'},baseline=tip-40*60_000
+  const options={now:tip-20*60_000,games:[cup],movement:baseline+15*60_000 as number|undefined}
+  const seed=(f:Awaited<ReturnType<typeof fixture>>)=>{
+    const key=control.nbaPublicGameControlKey(cup,parser)
+    f.rows.set(key,{key,payload:control.nbaNextPublicControl(undefined,'captured',baseline,tip,new Date(baseline).toISOString())})
+  }
+  const f=await fixture(options);seed(f)
+  const result=await f.invoke()
+  assert.equal(f.metrics().opens,1)
+  assert.equal(result.body.results[0].game,game.id)
+  const saved=f.rows.get(control.nbaPublicGameControlKey(cup,parser))!.payload as control.NbaPublicControl
+  assert.equal(saved.checkpointAt,options.movement,'follow-up attempts use their own bounded checkpoint')
+  const raced=await fixture(options);seed(raced)
+  raced.onLease(()=>{options.movement=undefined})
+  await raced.invoke()
+  assert.equal(raced.metrics().opens,0,'a second observation saved by another instance cancels the follow-up')
+  assert.equal(raced.metrics().releases,1)
+})
+
 test('a service recovery window dispatches a fresh ordinary checkpoint and is reread under the context lease',async()=>{
   const at=tip-8*HOUR
   const options={now:at,recovery:{version:1 as const,gameId:game.id,startsAt:new Date(at).toISOString(),endsAt:new Date(tip).toISOString()} as recoveryControl.NbaPublicRecovery|undefined}
