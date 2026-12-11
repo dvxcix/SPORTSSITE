@@ -15,10 +15,14 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
   options.state.meter.usage_uncertain = true
   const response = await (options.fetcher ?? fetch)('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': options.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(body), signal: options.signal })
   if (!response.ok || !response.body) {
-    console.warn('[volt] provider response unavailable', { status: response.status, model: VOLT_MODEL, requestId: response.headers.get('request-id') })
+    const failure = await response.json().catch(() => null)
+    const diagnostic = typeof failure?.error?.message === 'string' ? failure.error.message : ''
+    const kind = /credit balance|insufficient.*credit|billing|payment required/i.test(diagnostic) ? 'billing' : /thinking/i.test(diagnostic) ? 'thinking' : /model/i.test(diagnostic) ? 'model' : response.status === 401 ? 'credentials' : 'request'
+    // Log a bounded category, never provider bodies, prompts or credential values.
+    console.warn('[volt] provider response unavailable', { status: response.status, model: VOLT_MODEL, kind, requestId: response.headers.get('request-id') })
     // A non-success HTTP response did not produce a message; no known usage.
     options.state.meter.usage_uncertain = false
-    throw new Error(response.status === 429 ? 'Claude is busy. Please try again shortly.' : 'Claude is temporarily unavailable. Your chat is saved.')
+    throw new Error(kind === 'billing' ? 'The Claude API account needs API credit before VOLT can answer. Paid member credits remain off.' : kind === 'credentials' ? 'Claude rejected the pilot API credential. Your chat is saved.' : response.status === 429 ? 'Claude is busy. Please try again shortly.' : 'Claude is temporarily unavailable. Your chat is saved.')
   }
   const blocks: Block[] = [], inputs = new Map<number, string>(), reader = response.body.getReader(), decoder = new TextDecoder()
   let buffer = '', input = 0, output = 0, stopped = false, finish = ''
