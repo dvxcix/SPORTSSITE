@@ -24,10 +24,10 @@ function SourceCard({ source, onClose }: { source: VoltSource; onClose: () => vo
     <div><span className={styles.league}>{source.sport.toUpperCase()}</span><strong>{source.title}</strong><ChevronRight size={15} /></div>
     <p>{source.note}</p>
     {source.rows?.slice(0, 3).map((row, i) => <div className={styles.sourceRow} key={i}>{row.image && <SafeImage src={row.image} alt="" width={28} height={28} />}<span><b>{row.name}</b><small>{row.detail}</small></span></div>)}
-    <small>{source.observedAt ? `Observed ${new Date(source.observedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'Schedule reference · no price observation'}</small>
+    <small>{source.observedAt ? `Observed ${new Date(source.observedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })}` : 'Schedule reference · no price observation'}</small>
   </Link>
 }
-export function VoltPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function VoltPanel({ open, onClose, animated = true, onMotionChange }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void }) {
   const path = usePathname(), nba = path.startsWith('/the-paint') || path.startsWith('/nba')
   const [data, setData] = useState<Bootstrap | null>(null), [view, setView] = useState<'chat' | 'history' | 'spark' | 'usage'>('chat')
   const [chatId, setChatId] = useState<string | null>(null), [sparkId, setSparkId] = useState(''), [runs, setRuns] = useState<VoltRun[]>([])
@@ -113,7 +113,7 @@ export function VoltPanel({ open, onClose }: { open: boolean; onClose: () => voi
   const title = view === 'history' ? 'Saved chats' : view === 'spark' ? 'Your Sparks' : view === 'usage' ? 'Pilot usage' : spark.name
   return <ModalSurface open={open} onClose={onClose} label={`VOLT · ${title}`} backdropClassName={styles.backdrop} panelClassName={styles.panel}>
     <header className={styles.header}>
-      {view !== 'chat' ? <button className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></button> : <span className={styles.headerCharacter}><VoltCharacter {...spark} mood={busy ? activity.includes('Checking') ? 'reading' : 'thinking' : 'idle'} /></span>}
+      {view !== 'chat' ? <button className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></button> : <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={busy ? activity.includes('Checking') ? 'reading' : 'thinking' : 'idle'} /></span>}
       <div className={styles.heading}><strong>{title}</strong><small><LockKeyhole size={10}/> Private pilot <span>· Claude</span></small></div>
       {view === 'chat' && <><button className={styles.icon} disabled={busy} onClick={() => { setView('history'); setError('') }} aria-label="Saved chats"><History size={18}/></button><button className={styles.icon} disabled={busy} onClick={() => { setSparkDraft(spark); setView('spark'); setError('') }} aria-label="Customize Sparks"><SlidersHorizontal size={18}/></button></>}
       <button className={styles.icon} onClick={onClose} aria-label="Minimize VOLT"><X size={19}/></button>
@@ -124,7 +124,7 @@ export function VoltPanel({ open, onClose }: { open: boolean; onClose: () => voi
         {older && <button className={styles.secondary} disabled={paging || busy} onClick={() => void loadMore()}>{paging ? 'Loading…' : 'Earlier messages'}</button>}
         {loading && <p className={styles.quiet} role="status">Loading your workspace…</p>}
         {!loading && runs.length === 0 && <div className={styles.welcome}>
-          <div className={styles.welcomeCharacter}><VoltCharacter {...spark}/></div>
+          <div className={styles.welcomeCharacter}><VoltCharacter {...spark} animated={animated}/></div>
           <h2>A second set of eyes.</h2><p>Bring the board into the conversation.<br/>Real research, with the source attached.</p>
           <div className={styles.prompts}>{(nba ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes'] : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']).map(text => <button key={text} onClick={() => { setDraft(text) }} disabled={!data || !data.providerReady}><span>{text}</span><ChevronRight size={16}/></button>)}</div>
           <small>AI research companion. Check sources before acting.</small>
@@ -146,10 +146,11 @@ export function VoltPanel({ open, onClose }: { open: boolean; onClose: () => voi
     {view === 'spark' && <div className={styles.body}>
       <div className={styles.sparkList}>{data?.sparks.map(s => <button key={s.id} aria-pressed={sparkDraft.id === s.id} onClick={() => setSparkDraft(s)}>{s.name}</button>)}{(data?.sparks.length ?? 0) < 8 && <button onClick={() => setSparkDraft({ ...DEFAULT_SPARK, name: 'My Spark', id: '' })}><Plus size={13}/> Add</button>}</div>
       <form className={styles.sparkForm} onSubmit={saveSpark}>
-        <div className={styles.sparkPreview}><VoltCharacter {...sparkDraft}/></div>
+        <div className={styles.sparkPreview}><VoltCharacter {...sparkDraft} animated={animated}/></div>
         <label>Spark name<input value={sparkDraft.name} maxLength={32} required onChange={e => setSparkDraft({ ...sparkDraft, name: e.target.value })}/></label>
         <fieldset><legend>Body color</legend><div className={styles.swatches}>{SPARK_COLORS.map(color => <button type="button" key={color} style={{ background: color }} aria-label={`Color ${color}`} aria-pressed={sparkDraft.color === color} onClick={() => setSparkDraft({ ...sparkDraft, color })}>{sparkDraft.color === color && <Check size={18}/>}</button>)}</div></fieldset>
         <div className={styles.formRow}><label>Jersey<select value={sparkDraft.jersey} onChange={e => setSparkDraft({ ...sparkDraft, jersey: e.target.value as Spark['jersey'] })}><option value="nba">Basketball</option><option value="nfl">Football</option></select></label><label>Number<input type="number" min="0" max="99" required value={sparkDraft.number} onChange={e => setSparkDraft({ ...sparkDraft, number: Number(e.target.value) })}/></label></div>
+        {onMotionChange && <label className={styles.motionOption}><input type="checkbox" checked={animated} onChange={e => onMotionChange(e.target.checked)}/><span>Animate Spark<small>Respects your system’s reduced-motion setting.</small></span></label>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         <button className={styles.primary} disabled={saving}>{saving ? 'Saving…' : 'Save Spark'}</button>
         {sparkDraft.id && sparkDraft.id !== spark.id && <button type="button" className={styles.secondary} onClick={() => { newChat(); setSparkId(sparkDraft.id); setView('chat') }}>Start chat with {sparkDraft.name}</button>}

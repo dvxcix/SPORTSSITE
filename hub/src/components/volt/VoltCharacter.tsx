@@ -2,10 +2,10 @@ import { useId } from 'react'
 import styles from './volt.module.css'
 
 /** The owner's VOLT silhouette with soft volume and a grounded idle shadow. */
-export function VoltCharacter({ jersey = 'nfl', color = '#b4f64a', number = 7, mood = 'idle' }: { jersey?: 'nfl' | 'nba'; color?: string; number?: number; mood?: 'idle' | 'thinking' | 'reading' | 'writing' }) {
+export function VoltCharacter({ jersey = 'nfl', color = '#b4f64a', number = 7, mood = 'idle', animated = true }: { jersey?: 'nfl' | 'nba'; color?: string; number?: number; mood?: 'idle' | 'thinking' | 'reading' | 'writing'; animated?: boolean }) {
   const id = `volt-${useId().replace(/:/g, '')}`
   const body = `url(#${id}-body)`, sleeve = `url(#${id}-sleeve)`
-  return <svg className={styles.character} viewBox="0 -8 200 212" aria-hidden="true" focusable="false" data-jersey={jersey} data-mood={mood}>
+  return <svg className={styles.character} viewBox="0 -8 200 212" aria-hidden="true" focusable="false" data-jersey={jersey} data-mood={mood} data-animate={animated}>
     <defs>
       <radialGradient id={`${id}-body`} cx="32%" cy="20%" r="88%">
         <stop stopColor={`color-mix(in srgb, ${color}, white 65%)`} /><stop offset=".3" stopColor={`color-mix(in srgb, ${color}, white 25%)`} /><stop offset=".58" stopColor={color} /><stop offset=".82" stopColor={`color-mix(in srgb, ${color}, black 18%)`} /><stop offset="1" stopColor={`color-mix(in srgb, ${color}, black 35%)`} />
