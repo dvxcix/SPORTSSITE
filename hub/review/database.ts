@@ -109,3 +109,5 @@ for(const group of table('groups'))if(!table('channels').some(channel=>channel.g
  group.channel_id=channelId
  table('channels').push({id:channelId,slug:'group-'+group.slug,name:'Member chat',description:'Community conversation.',group_id:group.id,channel_kind:'text',channel_type:'private',sort_order:0,created_at:now})
 }
+
+if(!table('messages').some(row=>row.id==='security-media-review'))table('messages').push({id:'security-media-review',sender_id:jordan.id,dm_recipient_id:REVIEW_USER_ID,content:'The image stays with this conversation.',media_urls:['/api/attachments/unavailable/review.jpg'],is_deleted:false,created_at:'2030-11-20T12:01:00Z',sender:jordan})

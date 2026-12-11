@@ -41,7 +41,7 @@ const bundled = await build({
   } }],
 })
 function route<T>(name: string): T {
-  const file = bundled.outputFiles.find(item => item.path.endsWith(`/${name}/route.js`))!
+  const file = bundled.outputFiles.find(item => item.path.replaceAll(String.fromCharCode(92), "/").endsWith(`/${name}/route.js`))!
   const module = { exports: {} }
   new Function('require', 'module', 'exports', file.text)(createRequire(import.meta.url), module, module.exports)
   return module.exports as T

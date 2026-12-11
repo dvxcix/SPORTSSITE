@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
-import sharp from 'sharp'
+import { validateUploadImage } from '@/lib/uploadImage'
+import { discordAdminActor } from '@/lib/discordAdminActor'
+import { ATTACHMENT_BUCKET, PROTECTED_MEDIA_KINDS, attachmentUrl } from '@/lib/attachments'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { consumeServerRateLimit } from '@/lib/serverRateLimit'
@@ -9,43 +11,6 @@ import { ownOnboardingComplete } from '@/lib/supabase/ownOnboarding'
 
 export const dynamic = 'force-dynamic'
 
-// Real incident: a WebP avatar crashed /api/share-image entirely (satori
-// can't decode WebP), and there's no reason to assume that's the only
-// WebP-hostile consumer an avatar/banner ever reaches. Normalizing to a
-// universally-supported format once, here, at upload time, fixes it for
-// every current and future consumer instead of adding a format guard to
-// each one individually. Scoped to avatars/banners only — post/story media
-// isn't rendered through anything with this limitation, and forcing those
-// through the same re-encode would cost real fidelity/file-size for no
-// benefit. Left untouched if animated (real animated avatars/banners are a
-// legitimate, already-working use of a plain <img> tag elsewhere on the
-// site; share-image never renders those anyway, animated or not).
-async function normalizeImage(input: Buffer): Promise<{ buffer: Buffer; contentType: string; ext: string } | null> {
-  let img: ReturnType<typeof sharp>
-  let meta: Awaited<ReturnType<ReturnType<typeof sharp>['metadata']>>
-  try {
-    img = sharp(input, { animated: true })
-    meta = await img.metadata()
-  } catch {
-    return null // Not an image sharp can parse — let the caller fall back to the raw upload.
-  }
-  if ((meta.pages ?? 1) > 1) return null // Animated — leave it exactly as uploaded.
-
-  if (meta.hasAlpha) {
-    return { buffer: await img.png().toBuffer(), contentType: 'image/png', ext: 'png' }
-  }
-  return { buffer: await img.jpeg({ quality: 88 }).toBuffer(), contentType: 'image/jpeg', ext: 'jpg' }
-}
-
-// Supabase Storage is currently rejecting valid, freshly-authenticated
-// browser sessions at the RLS layer (confirmed: PostgREST writes from the
-// same session succeed at the same moment Storage writes fail with "new row
-// violates row-level security policy") — a platform-side JWT verification
-// issue on Storage's end, not anything wrong with our policies or sessions.
-// Proxying the actual bytes through this route sidesteps it: the caller is
-// verified here (the same session-reading path PostgREST already trusts),
-// then the write happens with the service role, bypassing Storage's own
-// broken RLS check entirely.
 const ALLOWED_KINDS = new Set([
   'avatars', 'banners', 'posts', 'messages', 'stories', 'emojis', 'badges', 'badge-cards', 'social-platforms', 'changelog', 'discord-embeds',
 ])
@@ -58,7 +23,7 @@ const MIME_EXTENSIONS = new Map([
   ['image/avif', 'avif'],
 ])
 const USER_MAX_BYTES = 8 * 1024 * 1024
-const ADMIN_MAX_BYTES = 15 * 1024 * 1024
+const ADMIN_MAX_BYTES = 8 * 1024 * 1024
 
 export async function POST(req: Request) {
   const native = req.headers.has('authorization') ? await requireNativeAccount(req, { allowSetup: true }) : null
@@ -66,7 +31,10 @@ export async function POST(req: Request) {
   const user = native ? { id: native.userId } : (await (await createClient()).auth.getUser()).data.user
   if (!user) return NextResponse.json({ error: 'You must be signed in to upload.' }, { status: 401 })
 
-  const form = await req.formData()
+  const length = Number(req.headers.get('content-length'))
+  if (length > USER_MAX_BYTES + 64 * 1024) return NextResponse.json({ error: 'Upload an image under 8 MB.' }, { status: 413 })
+  let form: FormData
+  try { form = await req.formData() } catch { return NextResponse.json({ error: 'Invalid upload request.' }, { status: 400 }) }
   const file = form.get('file')
   const kind = form.get('kind')
   const expectedUserId = form.get('expectedUserId')
@@ -83,8 +51,8 @@ export async function POST(req: Request) {
   const admin = createAdminClient()
   const isAdminKind = ADMIN_KINDS.has(kind)
   if (isAdminKind) {
-    const { data: profile } = await admin.from('users').select('account_type').eq('id', user.id).maybeSingle()
-    if (profile?.account_type !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    const actor = await discordAdminActor(req)
+    if (actor.error) return actor.error
   }
 
   const extension = MIME_EXTENSIONS.get(file.type)
@@ -97,34 +65,25 @@ export async function POST(req: Request) {
   if (!rate.available) return NextResponse.json({ error: 'Uploads are temporarily unavailable.' }, { status: 503 })
   if (!rate.allowed) return NextResponse.json({ error: 'Upload limit reached. Try again later.' }, { status: 429 })
 
-  const input = Buffer.from(await file.arrayBuffer())
-  try {
-    const metadata = await sharp(input, { animated: true }).metadata()
-    if (!metadata.width || !metadata.height || metadata.width > 12_000 || metadata.height > 12_000) {
-      return NextResponse.json({ error: 'Image dimensions are not supported.' }, { status: 400 })
-    }
-  } catch {
-    return NextResponse.json({ error: 'The selected file is not a valid image.' }, { status: 400 })
-  }
-
-  let body: Buffer = input
-  let contentType = file.type
-  let outputExtension = extension
-  if (kind === 'avatars' || kind === 'banners') {
-    const normalized = await normalizeImage(input)
-    if (normalized) {
-      body = normalized.buffer
-      contentType = normalized.contentType
-      outputExtension = normalized.ext
-    }
-  }
-
-  // Path is built server-side from the verified session's user id, never
-  // from anything the client sends — same own-folder guarantee the old
-  // client-side RLS policy enforced, just applied here instead.
-  const path = `${kind}/${user.id}/${crypto.randomUUID()}.${outputExtension}`
-  const { error } = await admin.storage.from('media').upload(path, body, { upsert: false, contentType })
+  let normalized: Awaited<ReturnType<typeof validateUploadImage>>
+  try { normalized = await validateUploadImage(Buffer.from(await file.arrayBuffer()), file.type, maxBytes) }
+  catch { return NextResponse.json({ error: 'Choose a valid JPG, PNG, GIF, WebP or AVIF image under 8 MB.' }, { status: 400 }) }
+  const { buffer: body, contentType, ext: outputExtension } = normalized
+  const id = crypto.randomUUID()
+  const path = kind + '/' + user.id + '/' + id + '.' + outputExtension
+  const protectedMedia = PROTECTED_MEDIA_KINDS.has(kind)
+  const bucket = protectedMedia ? ATTACHMENT_BUCKET : 'media'
+  const { error } = await admin.storage.from(bucket).upload(path, body, { upsert: false, contentType, cacheControl: protectedMedia ? '0' : '3600' })
   if (error) return safeApiError('upload', error, 'Upload failed. Please try again.')
+  if (protectedMedia) {
+    const url = attachmentUrl(user.id, id, outputExtension)
+    const { error: saveError } = await admin.from('media_attachments').insert({ id, user_id: user.id, kind, storage_path: path, content_type: contentType, url })
+    if (saveError) {
+      await admin.storage.from(bucket).remove([path])
+      return safeApiError('upload', saveError, 'Upload failed. Please try again.')
+    }
+    return NextResponse.json({ publicUrl: url }, { headers: { 'Cache-Control': 'private, no-store' } })
+  }
 
   const { data: { publicUrl } } = admin.storage.from('media').getPublicUrl(path)
   return NextResponse.json({ publicUrl }, { headers: { 'Cache-Control': 'private, no-store' } })

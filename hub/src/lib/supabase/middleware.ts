@@ -87,6 +87,8 @@ export async function updateSession(request: NextRequest) {
   // none of whom carry a SlipSurge session cookie. Same problem as cron:
   // the proxy matcher covers /api too, so this got redirected to
   // /auth/login (HTML) before the route handler ever ran.
+  // Attachment reads authorize each image against the caller's row-level access.
+  if ((request.method === 'GET' || request.method === 'HEAD') && request.nextUrl.pathname.startsWith('/api/attachments/')) return NextResponse.next({ request })
   if (request.nextUrl.pathname.startsWith('/api/share-image/')) {
     return NextResponse.next({ request })
   }
@@ -282,7 +284,7 @@ export async function updateSession(request: NextRequest) {
       supabase.from('users').select('account_type').eq('id', userId).maybeSingle(),
       supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
     ])
-    if (profileError || assuranceError) return finish(authUnavailable(request))
+    if (profileError || assuranceError || !assurance) return finish(authUnavailable(request))
     if (profile?.account_type !== 'admin') {
       return finish(NextResponse.json({ error: 'Forbidden' }, { status: 403 }))
     }

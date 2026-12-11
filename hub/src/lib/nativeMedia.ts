@@ -7,6 +7,9 @@ export function isOwnedNativeMedia(value: unknown, userId: string,
   if (typeof value !== 'string' || value.length > 2048) return false
   try {
     const url = new URL(value)
+    if (!url.username && !url.password && ['posts','messages','stories'].includes(kind) && url.origin === 'https://www.slipsurge.com' &&
+      !url.search && !url.hash && url.pathname.startsWith('/api/attachments/' + userId + '/') &&
+      mediaName.test(url.pathname.slice(('/api/attachments/' + userId + '/').length))) return true
     const storage = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!)
     const path = `/storage/v1/object/public/media/${kind}/${userId}/`
     return url.protocol === 'https:' && url.origin === storage.origin && !url.username && !url.password &&
