@@ -10,7 +10,7 @@ const full=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'nu
 
 /** A research cell, not a quote-level pick estimate. Touch, focus and hover
  * expose the same source evidence without expanding a table row. */
-export function PublicShareCell({series,kind,loading=false,label,showLabel=false}:{series?:PublicShareSeries|null;kind:PublicShareKind;loading?:boolean;label?:string;showLabel?:boolean}) {
+export function PublicShareCell({series,kind,loading=false,label,showLabel=false,compact=false}:{series?:PublicShareSeries|null;kind:PublicShareKind;loading?:boolean;label?:string;showLabel?:boolean;compact?:boolean}) {
   const name=label??(kind==='team'?'Team share':'Category share'),current=series?.current[kind],before=series?.opening?.[kind],change=publicShareChange(series,kind)
   const coverageChanged=kind==='category'&&before&&current&&before.coverage!==current.coverage
   const description=!current?(loading?'Loading recorded public activity.':'No verified public observation for this market.'):
@@ -26,8 +26,8 @@ export function PublicShareCell({series,kind,loading=false,label,showLabel=false
       {showLabel&&<span className={styles.label}>{name}</span>}
       <span className={styles.pair}><span>{percent(before?.value)}</span><span aria-hidden="true">→</span><b>{percent(current?.value)}</b></span>
       <MarketMovement value={change} metric="share" precision={2}/>
-      {coverageChanged&&<small>Category mix changed</small>}
-      <small>{current?<time dateTime={current.at}>{clock.format(new Date(current.at))} ET</time>:loading?'Loading…':'Unavailable'}</small>
+      {!compact&&coverageChanged&&<small>Category mix changed</small>}
+      {!compact&&<small>{current?<time dateTime={current.at}>{clock.format(new Date(current.at))} ET</time>:loading?'Loading…':'Unavailable'}</small>}
     </button>
   </Tooltip>
 }

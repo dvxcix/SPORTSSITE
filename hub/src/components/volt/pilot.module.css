@@ -130,10 +130,15 @@
 .marketTable{max-width:100%;overflow:auto;overscroll-behavior:contain}.marketTable table{border-collapse:collapse;width:100%;font-size:10px;text-align:left;font-variant-numeric:tabular-nums}.marketTable th,.marketTable td{padding:10px 6px;border-bottom:1px solid var(--border-2);vertical-align:middle}.marketTable th{font-weight:550}.marketTable th small{display:block;font-size:9px;color:var(--text-2);font-weight:400;margin-top:4px}.marketTable td>span{font-size:10px}.marketTable td svg{width:12px}
 .memoryLabel textarea{width:100%;resize:vertical;min-height:120px;border:1px solid var(--border-2);border-radius:10px;padding:11px;background:var(--surface-2);color:var(--text-1);font:inherit;font-size:13px;line-height:1.6}.memoryLabel small{line-height:1.7}
 .sourceHeading:focus-visible,.playerHeading:focus-visible,.otherMarkets summary:focus-visible,.marketTable:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.sourceDetails{padding:0 12px 4px;color:var(--text-2);font-size:11px}
+.sourceDetails summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+.sourceDetails summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sourceDetails dl{margin:0 0 10px}.sourceDetails dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;padding:7px 0;border-top:1px solid var(--border-2)}.sourceDetails dd{margin:0}
 
 .backdrop{height:var(--ss-visible-height,100dvh);top:var(--ss-visible-top,0px)!important;bottom:auto!important}
 .panel{height:min(740px,calc(var(--ss-visible-height,100dvh) - 40px))}
 .prose{font-size:14px}
+.prose p{margin:0 0 12px}.prose p:last-child{margin-bottom:0}.prose ul,.prose ol{margin:0 0 12px;padding-left:20px;white-space:normal}.prose li+li{margin-top:7px}.prose code{font-size:.92em;overflow-wrap:anywhere;background:var(--surface-2);border-radius:4px;padding:1px 3px}
 .source>small{font-size:10px}
 .sourceRow small{font-size:11px}
 
@@ -150,6 +155,7 @@ to{opacity:1;transform:none}
 .panel{width:100%;max-width:480px;height:calc(var(--ss-visual-viewport-height,100dvh) - 16px);border-radius:18px}
 .loadingPanel{right:8px;left:8px;bottom:8px;width:auto;height:160px}
 .header{padding:10px 12px}
+.heading small{font-size:9px;white-space:nowrap;gap:3px}.heading small>span{white-space:nowrap}.headerCharacter{margin-right:0}
 .icon{width:40px;height:40px}
 .messages{padding:18px 16px}
 .welcome{padding-top:8px}
@@ -160,6 +166,7 @@ to{opacity:1;transform:none}
 .composerMeta button{min-height:36px}
 .body{padding:18px}
 .sparkForm input,.sparkForm select{font-size:16px}
+.sparkForm .memoryLabel textarea{font-size:16px}
 .sourceRow small{line-height:1.7}
 .send{width:40px;height:40px}
 .swatches button{width:40px;height:40px}

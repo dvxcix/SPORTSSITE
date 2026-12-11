@@ -14,7 +14,7 @@ export function VoltPilot() {
   if (!user || profile?.account_type !== 'admin' || path.startsWith('/auth/')) return null
   return <div key={user.id}>
     <button ref={launcher} className={styles.launcher} onClick={() => { setLoaded(true); setOpen(true) }} aria-label="Open VOLT private pilot" aria-haspopup="dialog" aria-expanded={open} hidden={open}>
-      <span className={styles.launcherLabel}>VOLT <small>Private pilot</small></span><span className={styles.launcherCharacter}><VoltCharacter animated={animated} jersey={path.startsWith('/the-paint') ? 'nba' : 'nfl'} /></span>
+      <span className={styles.launcherLabel}>VOLT</span><span className={styles.launcherCharacter}><VoltCharacter animated={animated} jersey={path.startsWith('/the-paint') ? 'nba' : 'nfl'} /></span>
     </button>
     {loaded && <Panel open={open} animated={animated} onMotionChange={value => { setAnimated(value); try { localStorage.setItem('ss-volt-motion', value ? 'on' : 'off') } catch { /* Browser storage is optional. */ } }} onClose={() => { setOpen(false); requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true })) }} />}
   </div>

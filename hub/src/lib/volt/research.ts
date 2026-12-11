@@ -3,6 +3,8 @@ import { artwork, getPaintGame, getPaintSchedule, getPaintPrices, getPaintResear
 import { nbaRosterPortraits } from '@/lib/nbaPlayerPortraits'
 import { nbaMarketUnavailable } from '@/lib/nbaMarketAvailability'
 import { getNbaOddsGame } from '@/lib/nbaOddsClockData'
+import { getNbaQuoteOpenings } from '@/lib/nbaOddsHistoryData'
+import { nbaAttachOpenings } from '@/lib/nbaOddsHistory'
 import { readNbaPregameResearch } from '@/lib/nbaPregameResearchData'
 import { nbaGameStart, nbaPregameOpen } from '@/lib/nbaOddsMode'
 import type { PaintBoard } from '@/lib/nbaPaint'
@@ -36,6 +38,11 @@ export function crossedAhead(player: ResearchRow, peers: ResearchRow[]) {
   }).sort((a, b) => b.teamShareNowPct - a.teamShareNowPct)
 }
 function direction(value: number | null, kind: unknown) { return !kind || kind === 'any' || value != null && (kind === 'gain' ? value > 0.000001 : value < -0.000001) }
+function quoteDistance(quote: Quote) {
+  const value = quote.current as Record<string, unknown> | null
+  const odds = value?.odds ?? value?.over_odds ?? value?.over
+  return typeof odds === 'number' && Number.isFinite(odds) && Math.abs(odds) >= 100 ? Math.abs((odds > 0 ? 100 / (odds + 100) : -odds / (-odds + 100)) - .5) : Infinity
+}
 export function selectResearchRows(rows: ResearchRow[], input: Record<string, unknown>) {
   const selected = rows.filter(r => (!input.player || r.name.toLowerCase().includes(String(input.player).toLowerCase())) && direction(r.shares ? publicShareChange(r.shares, 'team', 'opening') : null, input.team) && direction(r.shares ? publicShareChange(r.shares, 'category', 'opening') : null, input.category))
   const kind = String(input.sort).startsWith('team') ? 'team' : 'category', sign = String(input.sort).endsWith('loss') ? 1 : -1
@@ -64,7 +71,8 @@ export async function executeVoltTool(name: string, value: unknown): Promise<{ d
   if (name !== 'research_game' || !/^[\w-]{1,64}$/.test(String(input.gameId)) || !/^[a-z0-9_]{1,64}$/.test(String(input.market)) || input.book != null && !/^[a-z0-9_]{1,40}$/.test(String(input.book)) || input.player != null && (typeof input.player !== 'string' || input.player.length > 80) || input.offset != null && (!Number.isInteger(input.offset) || Number(input.offset) < 0 || Number(input.offset) > 200)) throw new Error('Invalid research scope')
   if (![undefined, 'any', 'gain', 'loss'].includes(input.team as undefined) || ![undefined, 'any', 'gain', 'loss'].includes(input.category as undefined) || ![undefined, 'name', 'team_gain', 'team_loss', 'category_gain', 'category_loss'].includes(input.sort as undefined)) throw new Error('Invalid research filters')
   const market = String(input.market), gameId = String(input.gameId)
-  let rows: ResearchRow[], cutoff: string, label: string, warnings: string[] = []
+  let rows: ResearchRow[], cutoff: string, label: string
+  const warnings: string[] = []
   const teamLogos = new Map<string, string | null>()
   const publicMarket = league === 'nba' && ['first_score', 'first_basket_including_ft'].includes(market) ? 'first_basket_including_ft' : market
   const quoteMarket = league === 'nba' && market === 'first_basket_including_ft' ? 'first_score' : market
@@ -75,13 +83,13 @@ export async function executeVoltTool(name: string, value: unknown): Promise<{ d
     cutoff = new Date(tip).toISOString(); label = `${game.visitor_team.abbreviation} at ${game.home_team.abbreviation}`
     for (const team of [game.visitor_team, game.home_team]) teamLogos.set(team.abbreviation, paintTeamLogo(team.abbreviation))
     const beganOpen = nbaPregameOpen(game)
-    const [prices, captures, roster] = await Promise.all([getPaintPrices(game, 'pregame'), getNbaBoardPublicCaptures(game, 'pregame'), beganOpen ? getPaintResearchRoster(game) : readNbaPregameResearch<PaintBoard>(game, 'board:v1').then(frame => { if (!frame) throw new Error('Saved roster unavailable'); return frame.value.players })])
+    const [prices, captures, roster, openings] = await Promise.all([getPaintPrices(game, 'pregame'), getNbaBoardPublicCaptures(game, 'pregame'), beganOpen ? getPaintResearchRoster(game) : readNbaPregameResearch<PaintBoard>(game, 'board:v1').then(frame => { if (!frame) throw new Error('Saved roster unavailable'); return frame.value.players }), getNbaQuoteOpenings(game.id, 'pregame').catch(() => { warnings.push('Opening prices unavailable'); return [] })])
     if (beganOpen && !nbaPregameOpen(game)) throw new Error('Game just started; retry for the archived observation')
-    const shares = nbaBoardPublicShares(captures, roster, game.id, publicMarket, 'pregame', tip), totals = nbaBoardPublicPickTotals(captures, roster, game.id, 'pregame', tip)
+    const shares = nbaBoardPublicShares(captures, roster, game.id, publicMarket, 'pregame', tip), totals = nbaBoardPublicPickTotals(captures, roster, game.id, 'pregame', tip, Date.now(), true)
     const art = await Promise.all([game.home_team, game.visitor_team].map(async team => { try { const images = await artwork(team.abbreviation); return nbaRosterPortraits(roster.filter(p => p.team.id === team.id), images.headshots) } catch { return new Map<number, string | null>() } }))
     const portraits = new Map(art.flatMap(map => [...map]))
-    const props = [...prices.props, ...prices.firstBasket]
-    warnings = prices.issues
+    const props = nbaAttachOpenings(game.id, [...prices.props, ...prices.firstBasket], [], openings).props
+    warnings.push(...prices.issues)
     rows = roster.map(p => ({ id: String(p.id), name: `${p.first_name} ${p.last_name}`, team: p.team.abbreviation, image: 'headshot' in p ? p.headshot as string | null : portraits.get(p.id) ?? null, status: p.injury, shares: shares.get(String(p.id)) ?? null, picks: totals[String(p.id)]?.find(t => t.market === publicMarket) ?? null, otherMarkets: totals[String(p.id)] ?? [], quotes: props.filter(q => q.player_id === p.id && q.prop_type === quoteMarket && (!input.book || q.vendor === input.book)).map(q => ({ book: q.vendor, line: q.line_value, type: q.market.type, current: q.market, opening: q.opening ?? null, at: q.updated_at })) }))
   } else {
     const slate = await getSidelineGames(day, gameId), game = slate.games.find(g => g.id === gameId && g.gameday === day)
@@ -97,6 +105,7 @@ export async function executeVoltTool(name: string, value: unknown): Promise<{ d
   const unavailable = (r: ResearchRow) => { const s = r.status as { status?: string; gameStatus?: string; active?: boolean | null; didNotPlay?: boolean | null } | null; return !!s && (nbaMarketUnavailable(s.status ?? s.gameStatus ?? '') || s.active === false || s.didNotPlay === true) }
   const unavailablePlayers = rows.filter(unavailable).map(r => ({ name: r.name, team: r.team, status: r.status }))
   const relevant = rows.filter(r => !unavailable(r) && (r.picks != null || r.quotes.length > 0)), selected = selectResearchRows(relevant, input), offset = Number(input.offset ?? 0)
+  for (const row of selected) row.quotes.sort((a, b) => quoteDistance(a) - quoteDistance(b) || a.book.localeCompare(b.book) || Number(a.line) - Number(b.line))
   const quoteLimit = input.player || input.book ? 32 : 4
   const page = selected.slice(offset, offset + 8).map(r => ({ ...r, crossedAhead: crossedAhead(r, relevant), otherMarkets: r.otherMarkets.map(t => ({ market: t.market, picksNow: t.current.count, picksOpen: t.opening?.count ?? null, pickChange: t.opening ? t.current.count - t.opening.count : null, at: t.current.at, openingAt: t.opening?.at ?? null, ...(t.activity ? { categoryShare: { nowPct: t.activity[2] == null ? null : t.activity[2] * 100, openPct: t.activity[3] == null ? null : t.activity[3] * 100, changePp: publicMarketActivityChange(t.activity, 'opening', 'category') }, teamShare: { nowPct: t.activity[9]?.[0] == null ? null : t.activity[9][0] * 100, openPct: t.activity[9]?.[1] == null ? null : t.activity[9][1] * 100, changePp: publicMarketActivityChange(t.activity, 'opening', 'team') } } : {}) })), quotes: r.quotes.slice(0, quoteLimit), quoteCount: r.quotes.length }))
   const latest = rows.flatMap(r => [r.picks?.current.at, ...r.quotes.map(q => q.at)]).filter((x): x is string => !!x && Number.isFinite(Date.parse(x))).sort().at(-1) ?? null

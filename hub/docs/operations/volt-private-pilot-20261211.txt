@@ -27,3 +27,12 @@ Live release/provider verification
 The optimized private Vercel branch build is READY. Production merge was rejected by automatic approval review because live provider/storage verification was still pending; PR 170 remains unmerged/draft. No public/member pilot is enabled.
 The owner explicitly authorized adding the Claude key directly. ANTHROPIC_API_KEY is stored as a Secret for Preview on codex/volt-private-pilot only; the secret is not stored in source, shell arguments or logs. A new private branch build picks up that environment change. The owner's separate redeploy refreshed unchanged main (0ff0473c), which does not include VOLT.
 Real Claude/source/storage verification remains pending the newly configured private preview. Record observed results here before calling the live pilot verified.
+
+Opus / rich-card update, 11 December 2026
+- Current model: claude-opus-5-5, adaptive thinking, medium effort; private thinking/signatures remain transient. New cost receipts use official $4/$20 per MTok rates. Prior Sonnet receipts are retained unchanged.
+- Additive memory/model migration reviewed with PGlite and applied once as 20261211110531_volt_opus_memory (local file 20261211105557_volt_opus_memory.sql). Do not replay. Spark memory remains service-only with existing RLS/owner constraints; privilege preflight and postflight passed.
+- Live Opus NBA moneyline run completed: two tool calls, 22839 input/1235 output tokens, cost $0.116056. NYK/CHA game 24975417: 92/8 bets and 96/4 money; sportsbook controls switch prices, spread and total in place.
+- Live Opus Brunson points run completed: one tool call, 11464 input/434 output tokens, cost $0.054536. Actual portrait, 1146 picks, team 70.2 to 54.0 and category 63.0 to 46.2 displayed. The browser check caught absent legacy milestone openings and other-market activity in the adapter; fixed with the existing opening-ledger attachment and opt-in detailed share totals.
+- NFL MIN/NE actual moneyline and Justin Jefferson card rendered, but the four-turn loop ended before synthesis. Replaced with a bounded six-turn loop whose last turn has no tools. Final NFL rerun pending.
+- Removed model/effort labels, record-count captions, visible source times and explanatory footers per owner direction. Source details remain available only on demand.
+- Expanded focused suite: 54/54 passed; full TypeScript passed. Final preview browser receipt follows below.

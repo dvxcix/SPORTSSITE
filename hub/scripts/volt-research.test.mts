@@ -13,6 +13,7 @@ const stubs: Record<string, string> = {
   '@/lib/nbaGameOverviewData': 'export const getNbaGameOverview=async()=>null;export const getNbaHeaderPrices=async()=>[]',
   '@/lib/nflGameOverviewData': 'export const getNflGameOverview=async()=>null',
   '@/lib/nbaPaintData': `const s=globalThis.voltResearchFixture;export const getPaintGame=async()=>s.game;export const getPaintSchedule=async()=>({date:s.game.date,games:[s.game]});export const getPaintResearchRoster=async()=>{s.rosterReads++;return s.players};export const getPaintPrices=async()=>{if(s.cross)s.open=false;return {props:[{player_id:1,vendor:'fanduel',prop_type:'points',line_value:'10',market:{type:'milestone',odds:120},updated_at:'${at}'}],firstBasket:[],issues:[]}};export const paintTeamLogo=()=>'/logo.png';export const artwork=async()=>({headshots:new Map()})`,
+  '@/lib/nbaOddsHistoryData': 'export const getNbaQuoteOpenings=async()=>[]',
   '@/lib/nbaOddsClockData': 'export const getNbaOddsGame=async game=>game',
   '@/lib/nbaPregameResearchData': `export async function readNbaPregameResearch(){const s=globalThis.voltResearchFixture;s.frozen=true;return {value:{players:s.players}}}`,
   '@/lib/nbaOddsMode': 'export const nbaGameStart=game=>Date.parse(game.datetime);export const nbaPregameOpen=()=>globalThis.voltResearchFixture.open',

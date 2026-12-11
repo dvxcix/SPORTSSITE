@@ -458,3 +458,6 @@ Basket/main-board behavior covered by83 tests;135 source checks pass.
 Phone390 and desktop1440 light/dark reviewed. Source/time/archive safeguards
 retained. See operations/public-share-comparison-2026-12-05.txt and audit012;
 associated release PR records exact production deployment/live verification.
+
+2026-12-11 VOLT private pilot follow-up
+Opus 5.5 medium; real shared NBA/NFL game cards and player/share/book cards in chat; explicit Spark research memory and owner-only saved-research recall. No product model labels, capture-count captions or explanatory footers. Details are opt-in. 54 focused checks and full TypeScript pass. Private branch preview only; final desktop/mobile theme evidence and remaining limits are recorded in docs/operations/volt-private-pilot-20261211.txt.

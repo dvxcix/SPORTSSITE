@@ -37,3 +37,11 @@ Direction read before implementation: retain the existing SlipSurge system and o
 - Functional checks: Stop resubmission corrected and regression tested; focus explicitly returns to the mascot, and auto-follow scrolls only the conversation rather than the research page.
 - Resilience: 390px mobile, short viewport, desktop and both existing themes reviewed. Loading/errors/aborted runs remain visible. Physical phone keyboard remains a separate verification limit.
 - Privacy: fresh database admin/MFA checks on every API, service-only pilot tables/RPC, owner constraints and no paid paths. Local fixtures remain visibly labelled and isolated by the existing review build guard.
+
+## Owner correction, 11 December 2026
+
+Use Opus 5.5 with medium effort internally. Do not expose the model, effort or private-pilot implementation labels in ordinary product views. The supplied Court moneyline screenshot is the concrete card target: reuse its real component, team/book assets, price movement and public bets/money measures. Player cards use real portraits, recorded picks, separate team/category changes, actual book quotes and expandable other-market research. Timestamps and source receipts belong behind Details; remove record-count captions and explanatory footer prose. This rule is saved in hub/AGENTS.md and in VOLT's response instructions. Do not repeat card tables in the answer; default to two concise sentences.
+
+Memory: each owned Spark has an editable research-preference field. Current chat context is bounded to twelve completed turns; a read-only owner-scoped recall tool retrieves older completed conversations. Preferences and recalled answers are not fresh price evidence. The research lens separates picks, team/category share, same-contract odds movement and genuine teammate crossings. Existing flagged players are retained when their metrics change; no predictive performance or manipulation claim is implied.
+
+Card provenance is server-created, not model-generated HTML. A saved answer retains its original observations; only a new research request reads newer pregame records. Private access and paid-credit-off constraints remain unchanged.

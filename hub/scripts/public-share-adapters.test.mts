@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nbaBoardPublicShares } from '../src/lib/nbaBoardPublicShares'
+import { nbaBoardPublicShares, nbaBoardPublicPickTotals } from '../src/lib/nbaBoardPublicShares'
 import { nflBoardPublicShares, nflPublicShareMarket, nflPublicSharePlayer } from '../src/lib/nflBoardPublicShares'
 import { publicShareChange } from '../src/lib/publicPickShares'
 
 const first='2026-11-30T10:00:00Z',last='2026-11-30T17:00:00Z',tip=Date.parse('2026-11-30T20:00:00Z')
+test('NBA optional detailed totals retain both other-market share histories without increasing default board payloads',()=>{
+  const view=(at:string,picks:number)=>({captured_at:at,snapshot:{gameId:12,capturedAt:at,rows:[{playerId:7,market:'points',picks,capturedAt:at},{playerId:8,market:'points',picks:80,capturedAt:at},{playerId:7,market:'assists',picks:80,capturedAt:at}],markets:['points','assists'],complete:true,coverage:{},normalizationVersion:'nba-public-v5'}})
+  const captures=[view(first,20),view(last,40)] as never,roster=[{id:7,team:{id:1}},{id:8,team:{id:1}}]
+  const compact=nbaBoardPublicPickTotals(captures,roster,12,'pregame',tip,tip-1)
+  const detailed=nbaBoardPublicPickTotals(captures,roster,12,'pregame',tip,tip-1,true)
+  assert.equal(compact['7'][0].activity,undefined)
+  const points=detailed['7'].find(row=>row.market==='points')!
+  assert.equal(points.current.count,40);assert.equal(points.activity?.[2],1/3)
+  assert.equal(points.activity?.[9]?.[0],1/3);assert.equal(points.activity?.[9]?.[1],.2)
+})
 test('NFL original category labels keep passing TDs, personal TDs, periods and defensive interceptions separate',()=>{
   const market=(propType:string,rawKey:string,rawLabel:string)=>nflPublicShareMarket({propType,rawKey,rawLabel,label:rawLabel})
   assert.equal(market('anytime_td_1h','passing:anytime_td_1h','Pass TDs - 1st Half'),'passing_tds_1h')

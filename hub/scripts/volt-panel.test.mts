@@ -30,6 +30,7 @@ test('stopping a streamed request never submits its restored draft as another pa
   }) as typeof fetch
   try {
     await act(async () => root.render(createElement(target.exports.VoltPanel, { open: true, onClose: () => {} })))
+    assert.doesNotMatch(document.querySelector('[role="dialog"]')!.textContent ?? '', /Opus|Medium|Private pilot|AI research companion|credits off/)
     const area = document.querySelector('textarea')!, descriptor = Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, 'value')!
     await act(async () => { descriptor.set!.call(area, 'Test interruption'); area.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
     await act(async () => { document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0)) })

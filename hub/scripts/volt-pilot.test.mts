@@ -56,8 +56,8 @@ test('provider billing setup is distinguished from purchasable member credits wi
 })
 test('repeated tools terminate at the turn boundary and never become an unbounded agent', async () => {
   const s = state(); let invoked = 0
-  await assert.rejects(runVoltAgent({ key: 'test', prompt: 'test', history: [], tools: [], signal: new AbortController().signal, state: s, emit: () => {}, execute: async () => { invoked++; throw new Error('Unavailable') }, fetcher: (async () => provider(tool, { reason: 'tool_use' })) as typeof fetch }), /Research limit/)
-  assert.equal(invoked, 4); assert.equal(s.meter.tool_calls, 4)
+  await assert.rejects(runVoltAgent({ key: 'test', prompt: 'test', history: [], tools: [], signal: new AbortController().signal, state: s, emit: () => {}, execute: async () => { invoked++; throw new Error('Unavailable') }, fetcher: (async () => provider(tool, { reason: 'tool_use' })) as typeof fetch }), /narrower question/)
+  assert.equal(invoked, 5); assert.equal(s.meter.tool_calls, 5)
 })
 test('request cancellation prevents further tool calls', async () => {
   const controller = new AbortController(); controller.abort(); let calls = 0
