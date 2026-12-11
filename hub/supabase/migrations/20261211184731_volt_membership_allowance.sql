@@ -133,8 +133,9 @@ grant execute on function public.volt_revoke_membership_allowance(text,text) to 
 create or replace function public.volt_member_balance(p_user uuid) returns jsonb language sql stable security invoker set search_path='' as $$
  with current_buckets as(select b.*,c.title from public.volt_credit_buckets b left join public.volt_credit_catalog c on c.offer_key=b.offer_key
  where b.user_id=p_user and not b.revoked and b.starts_at<=now() and (b.expires_at is null or b.expires_at>now())),
- monthly as(select jsonb_build_object('total',amount,'remaining',remaining,'endsAt',expires_at,'renews',renews,'name',title) value
- from current_buckets where kind='monthly' order by expires_at,created_at limit 1),
+ monthly as(select jsonb_build_object('total',sum(amount),'remaining',sum(remaining),'endsAt',min(expires_at),'renews',bool_or(renews),
+ 'name',case when count(*)=1 then max(title) else 'VOLT plans' end) value
+ from current_buckets where kind='monthly' having count(*)>0),
  included as(select jsonb_build_object('total',amount,'remaining',remaining,'endsAt',expires_at,'renews',renews,'retailCents',1000) value
  from current_buckets where kind='included' order by expires_at,created_at limit 1)
  select jsonb_build_object('available',(select coalesce(sum(remaining),0) from current_buckets),

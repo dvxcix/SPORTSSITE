@@ -4,6 +4,7 @@ import {voltWhop} from './commerce'
 import {handleVoltWebhook} from './webhook'
 import {voltWhopIdentity} from './whopIdentity'
 import {isTrustedWhopUrl} from '@/lib/whopUrl'
+import {VOLT_OFFERS} from './member'
 
 /** Only canonical payments belonging to an already owned checkout can recover
  * credits. No charge/retry/refund operation is ever invoked here. */
@@ -38,7 +39,7 @@ export async function recoverVoltCheckout(db:SupabaseClient,userId:string,id:str
 }
 
 export async function readOwnedVoltPlan(db:SupabaseClient,userId:string){
- const paid=await db.from('volt_purchases').select('membership_id,offer_key,grant_id').eq('user_id',userId).not('membership_id','is',null).order('created_at',{ascending:false}).limit(1).maybeSingle()
+ const paid=await db.from('volt_purchases').select('membership_id,offer_key,grant_id').eq('user_id',userId).in('offer_key',VOLT_OFFERS.filter(offer=>offer.kind==='monthly').map(offer=>offer.key)).not('membership_id','is',null).order('created_at',{ascending:false}).limit(1).maybeSingle()
  if(paid.error||!paid.data)throw new Error('No monthly plan is available.')
  const offer=await db.from('volt_credit_catalog').select('whop_account_id,whop_variant_id,kind').eq('offer_key',paid.data.offer_key).single()
  const id=paid.data.membership_id

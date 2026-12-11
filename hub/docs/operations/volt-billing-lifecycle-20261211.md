@@ -1,5 +1,7 @@
 # Private VOLT billing lifecycle verification
 
+Latest continuation: [actual sandbox receipts, repairs and pending genuine renewal tests](volt-billing-sandbox-20261211.md). The earlier identity/terms blockers below are historical and resolved.119 focused checks, real top-up/monthly/decline/3DS/cancellation/refund/recovery tests and the local responsive build pass. Genuine renewal and failed-renewal recovery remain pending the provider clock; final verification is scheduled for01:07Europe/Berlin on December12. Keep the draft and launch gates closed.
+
 ## December 11 continuation: included Ultimate allowance
 
 Current work: `codex/volt-billing-complete`, based on refreshed main and the saved billing branch. Still private, not provider-certified and not released. The owner confirmed **paid Ultimate only** and **$10 of retail VOLT credits**, not underlying provider spending. Historical Advanced plans do not qualify. No production grants, payments, schema changes or launch-gate changes were made in this continuation.
