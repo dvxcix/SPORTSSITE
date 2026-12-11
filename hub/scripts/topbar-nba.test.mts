@@ -3,6 +3,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 import { hasNbaAccess } from '../src/lib/nbaAccessPolicy.ts'
+import { navigationMatches } from '../src/components/layout/navigationSearch.ts'
 import { PRODUCT_EXPERIENCE_ROUTES } from '../src/lib/productExperienceAudit.ts'
 
 const player = { id: 447, name: 'Karl-Anthony Towns', position: 'C', teamId: 20, teamName: 'New York Knicks', headshot: 'https://a.espncdn.com/i/headshots/nba/players/full/3136195.png', teamLogo: 'https://a.espncdn.com/i/teamlogos/nba/500/ny.png' }
@@ -26,7 +27,9 @@ async function quickSearch(role: string, nbaResponse: Promise<{ players: typeof 
       useRef: (value: unknown) => ({ current: value }), useEffect: (effect: typeof effects[number]) => effects.push(effect), useMemo: (callback: () => unknown) => callback(),
     },
     'react/jsx-runtime': { jsx: () => null, jsxs: () => null },
-    'next/navigation': { useRouter: () => ({ push: () => null }) },
+    'next/navigation': { usePathname: () => '/feed', useRouter: () => ({ push: () => null }) },
+    '@/lib/useNflAccess': { useNflAccess: () => ({ allowed: true }) },
+    './navigationSearch': { navigationMatches },
     '@/context/AuthContext': { useAuth: () => ({ user: null, profile: { account_type: role, tier, admin_granted_tier: granted }, loading: false }) },
     '@/lib/supabase/client': { createClient: () => ({ from: () => query }) },
     '@/lib/emoji': { useCustomEmojis: () => [] },

@@ -12,7 +12,7 @@ const state = { role: 'user', tier: 'free', granted: null as string | null, beta
 const stubs: Record<string,string> = {
   'next/navigation': `export const usePathname=()=>globalThis.nbaNavFixture.path;export const useSearchParams=()=>new URLSearchParams('view='+globalThis.nbaNavFixture.view+'&game=123&mode='+globalThis.nbaNavFixture.mode);export const useRouter=()=>({push(){},back(){}});`,
   'next/link': `import React from 'react';export default function Link({prefetch,children,...props}){return <a {...props}>{children}</a>}`,
-  'next/image': `import React from 'react';export default function Image({priority,...props}){return <img {...props}/>}`,
+  'next/image': `import React from 'react';export default function Image({priority,preload,unoptimized,...props}){return <img {...props}/>}`,
   '@/components/ui/SafeImage': `import React from 'react';export function SafeImage({fallback,...props}){return <img {...props}/>}`,
   '@/components/social/MemberAvatar': `import React from 'react';export const MemberAvatar=()=> <span>Avatar</span>`,
   '@/components/layout/AccountMenu': `export const AccountMenu=()=>null`,
@@ -26,6 +26,16 @@ const compiled = {exports: {} as Record<string, React.ComponentType<Record<strin
 new Function('require','module','exports',bundled.outputFiles.find(file=>file.path.endsWith('.cjs'))!.text)(require,compiled,compiled.exports)
 const noop = () => {}
 const render = (name: string, props: Record<string,unknown> = {}) => renderToStaticMarkup(createElement(compiled.exports[name],props))
+test('expanded and phone menus use the horizontal brand; only the collapsed rail uses the symbol, with no second search field', () => {
+  try {
+    for (const collapsed of [false, true]) for (const open of [false, true]) {
+      state.collapsed = collapsed
+      const html = render('Sidebar', { open, onClose: noop })
+      assert.match(html, new RegExp(`data-brand-logo="${collapsed && !open ? 'symbol' : 'horizontal'}"`))
+      assert.doesNotMatch(html, /Find a page|Clear menu search|<input/)
+    }
+  } finally { state.collapsed = false }
+})
 async function renderClient(name: string, props: Record<string,unknown> = {}) {
   const {JSDOM}=require('jsdom')
   const dom=new JSDOM('<!doctype html><html><body><div id="fixture"></div></body></html>',{url:'https://www.slipsurge.com'+state.path})

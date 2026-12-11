@@ -20,6 +20,10 @@ import { useAuth } from '@/context/AuthContext'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { fetchVisiblePickRecords } from '@/lib/visiblePickRecords'
 import type { NbaSearchPlayer, NbaSearchTeam } from '@/lib/nbaEntities'
+import { useNflAccess } from '@/lib/useNflAccess'
+import { hasNbaAccess } from '@/lib/nbaAccessPolicy'
+import { navigationMatches } from '@/components/layout/navigationSearch'
+import { researchNavigationHref } from '@/components/layout/researchNavigation'
 
 type SearchTab = 'all' | 'users' | 'posts' | 'picks' | 'community' | 'mlb' | 'nfl' | 'nba'
 
@@ -36,6 +40,7 @@ type SavedSearch = { id: string; query: string; result_tab: SearchTab; last_used
 export function SearchClient() {
   const { user: activeUser, profile, loading: authLoading, authUnavailable } = useAuth()
   const mlbAccess = !MLB_HIBERNATING || profile?.account_type === 'admin'
+  const { allowed: nflAccess } = useNflAccess()
   const activeUserId = activeUser?.id ?? null
   // The topbar's search box links here with ?q= already filled in — read
   // it once on mount so landing here doesn't mean retyping what you just
@@ -247,7 +252,8 @@ export function SearchClient() {
   const visibleUsers = canShowSocial ? users.filter(user => !activeBlocked.has(user.id)) : []
   const visiblePosts = canShowSocial ? posts.filter(post => !activeBlocked.has(post.author_id) && (mlbAccess || post.sport?.toUpperCase() !== 'MLB')) : []
   const picks = visiblePosts.filter(p => p.post_type === 'pick' || p.post_type === 'parlay')
-  const hasResults = visibleUsers.length > 0 || visiblePosts.length > 0 || mlbAccess && (players.length > 0 || teams.length > 0) || nflPlayers.length > 0 || nflTeams.length > 0 || nbaAllowed && (nbaPlayers.length > 0 || nbaTeams.length > 0) || groups.length > 0 || channels.length > 0
+  const navigationResults = navigationMatches(q, { mlb: mlbAccess, nfl: nflAccess }, Infinity)
+  const hasResults = navigationResults.length > 0 || visibleUsers.length > 0 || visiblePosts.length > 0 || mlbAccess && (players.length > 0 || teams.length > 0) || nflPlayers.length > 0 || nflTeams.length > 0 || nbaAllowed && (nbaPlayers.length > 0 || nbaTeams.length > 0) || groups.length > 0 || channels.length > 0
   const showUsers = tab === 'all' || tab === 'users'
   const showPosts = tab === 'all' || tab === 'posts'
   const showPicks = tab === 'picks'
@@ -270,7 +276,7 @@ export function SearchClient() {
           onBlur={() => rememberSearch(q)}
           aria-label="Search SlipSurge"
           aria-busy={loading}
-          placeholder="Search players, teams, picks, users…"
+          placeholder="Search players, people, tools…"
           className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-10 pr-24 py-3 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] focus:ring-1 ring-green-500/20 transition-all"
         />
         {currentUserId && q.trim() ? <button type="button" className="ss-search-save" aria-label="Save search" disabled={savingSearch} onClick={saveSearch}>{savingSearch || loading ? <span aria-label={savingSearch ? 'Saving search' : 'Searching'} role="status" className="h-3.5 w-3.5 rounded-full border-2 border-[var(--border-2)] border-t-green-400 animate-spin"/> : savedSearches.some(item => item.query.toLowerCase() === q.trim().toLowerCase() && item.result_tab === tab) ? <BookmarkCheck size={14}/> : <Bookmark size={14}/>}<span>Save</span></button> : loading ? <div aria-label="Searching" role="status" className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-[var(--border-2)] border-t-green-400 rounded-full animate-spin"/> : null}
@@ -327,6 +333,7 @@ export function SearchClient() {
             ))}
           </div>
 
+          {tab === 'all' && navigationResults.length > 0 && <section className="ss-search-pages" aria-label="Pages and tools"><h2>Pages & tools</h2><div>{navigationResults.map(item => <Link key={item.href} href={researchNavigationHref(item.href, '/search', searchParams, hasNbaAccess(profile))}><span className="ss-topbar-destination-icon">{item.sport && sportLogoUrl(item.sport) ? <SafeImage src={sportLogoUrl(item.sport)} alt="" width={24} height={24}/> : <item.icon size={18}/>}</span><span>{item.shortLabel ?? item.label}{item.sport && <small>{item.sport.toUpperCase()}</small>}</span><ArrowRight size={15}/></Link>)}</div></section>}
           {/* MLB players & teams */}
           {showMlb && (players.length > 0 || teams.length > 0) && (
             <div className="mb-6">

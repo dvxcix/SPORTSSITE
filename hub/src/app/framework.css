@@ -176,6 +176,7 @@ body:has(.ss-review-ribbon) .ss-site-sidebar,body:has(.ss-review-ribbon) .ss-des
 .ss-sidebar-brand>button:hover{background:var(--surface-2);color:var(--text-1)}
 .ss-sidebar-brand[data-collapsed=true]{flex-direction:column;padding:10px 6px 6px;gap:3px}
 .ss-sidebar-brand[data-collapsed=true]>a{flex:0}.ss-sidebar-brand[data-collapsed=true] img{width:32px;height:32px}
+.ss-sidebar-brand{gap:6px}.ss-sidebar-brand[data-collapsed=false]>a{min-width:0;justify-content:flex-start}.ss-sidebar-brand[data-collapsed=false] [data-brand-logo=horizontal]{flex:none;max-width:100%}.ss-sidebar-brand>button{width:44px;height:44px;min-width:44px;min-height:44px}
 .ss-sidebar-footer{flex-shrink:0;padding:8px;border-top:1px solid var(--border);background:var(--surface)}
 .ss-site-sidebar .nav-item::before,.ss-site-sidebar .nav-item::after{display:none}
 .ss-site-sidebar .nav-item{transition:background-color 120ms ease,color 120ms ease!important}
