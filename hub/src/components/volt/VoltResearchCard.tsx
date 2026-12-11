@@ -13,25 +13,20 @@ import { PaintPriceValue } from '@/app/the-paint/PaintPrice'
 import { publicPickTotalChange } from '@/lib/publicPickTotals'
 import { publicMarketActivityChange } from '@/lib/publicPickShares'
 import type { VoltArtifact, VoltPlayerCard, VoltQuote, VoltSource } from '@/lib/volt/types'
+import { voltQuoteRows } from '@/lib/volt/quoteView'
 import nbaStyles from '@/app/the-paint/PaintGameSummary.module.css'
 import nflStyles from '@/app/the-sideline/NflGameSummary.module.css'
 import styles from './pilot.module.css'
 
 const marketName = (market: string) => ({ anytime_td: 'Anytime TD', first_td: 'First TD', threes: 'Threes', first_score: 'First basket' }[market] ?? market.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase()))
 const stamp = (at: string | null | undefined) => at && Number.isFinite(Date.parse(at)) ? new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' }) : 'Observation unavailable'
-const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
-const price = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value !== 0 ? value : null
 
-function CapturedQuote({ quote, identity }: { quote: VoltQuote; identity: string }) {
-  const current = record(quote.current), opening = record(quote.opening)
-  const sides = quote.type === 'milestone' ? ['yes'] : ['over', 'under']
+function CapturedQuote({ quote, identity, market }: { quote: VoltQuote; identity: string; market: string }) {
+  const binary = ['anytime_td', 'first_td', 'double_double', 'triple_double', 'first_score', 'first_basket_including_ft', 'first_field_goal'].includes(market)
   return <div className={styles.capturedQuote}>
     <div><BookLogo vendor={quote.book} size={22}/><span>{bookName(quote.book)}</span></div>
-    {sides.map(side => {
-      const before = record(opening[side]), at = typeof before.at === 'string' ? before.at : undefined
-      const now = price(current[side === 'yes' ? 'odds' : `${side}_odds`] ?? current[side])
-      const first = price(before.odds ?? opening[side === 'yes' ? 'odds' : side])
-      return <div className={styles.quoteSide} key={side}><span>{side === 'yes' ? `${quote.line ?? ''}+` : `${side === 'over' ? 'O' : 'U'} ${quote.line ?? '—'}`}</span><PaintPriceValue identity={`volt:${identity}:${quote.book}:${quote.type}:${quote.line}:${side}`} current={now} opening={first} at={at} comparable={quote.openingLine == null || Number(quote.openingLine) === Number(quote.line)} compact/></div>
+    {voltQuoteRows(quote).map(row => {
+      return <div className={styles.quoteSide} key={row.side}><span>{row.side === 'yes' ? binary ? 'Yes' : `${quote.line ?? ''}+` : `${row.side === 'over' ? 'O' : 'U'} ${quote.line ?? '—'}`}</span><PaintPriceValue identity={`volt:${identity}:${quote.book}:${quote.type}:${quote.line}:${row.side}`} current={row.current} opening={row.opening} at={row.at} compact/></div>
     })}
   </div>
 }
@@ -46,7 +41,7 @@ function PlayerCard({ player, market, href, onClose, onAsk, busy }: { player: Vo
     </Link>
     <div className={styles.pickHeadline}><PickCount value={player.picks?.current.count} observed/><span aria-label="Pick count change since open">{picksChange == null ? '—' : `${picksChange > 0 ? '+' : ''}${picksChange.toLocaleString()}`}</span></div>
     <div className={styles.playerShares}><PublicShareCell series={player.shares} kind="team" showLabel compact/><PublicShareCell series={player.shares} kind="category" showLabel compact/></div>
-    {player.quotes.length ? <div className={styles.quoteList}>{player.quotes.slice(0, more ? 32 : 2).map((quote, i) => <CapturedQuote key={`${quote.book}:${quote.type}:${quote.line}:${i}`} quote={quote} identity={player.id}/>)}</div> : <p className={styles.quiet}>No prices available.</p>}
+    {player.quotes.length ? <div className={styles.quoteList}>{player.quotes.slice(0, more ? 32 : 2).map((quote, i) => <CapturedQuote key={`${quote.book}:${quote.type}:${quote.line}:${i}`} quote={quote} identity={player.id} market={market}/>)}</div> : <p className={styles.quiet}>No prices available.</p>}
     {player.quotes.length > 2 && <button className={styles.inlineAction} onClick={() => setMore(value => !value)} aria-expanded={more}>{more ? 'Fewer prices' : 'More prices'}</button>}
     {player.otherMarkets.length > 0 && <details className={styles.otherMarkets}><summary>Other markets</summary><div className={styles.marketTable} role="region" aria-label={`${player.name} other market picks`} tabIndex={0}><table><caption className={styles.srOnly}>Market picks and team/category share changes since open</caption><thead><tr><th>Market</th><th>Picks</th><th>Team Δ</th><th>Category Δ</th></tr></thead><tbody>{player.otherMarkets.map(row => <tr key={row.market}><th scope="row">{marketName(row.market)}</th><td><PickCount value={row.current.count}/></td><td><MarketMovement value={row.activity ? publicMarketActivityChange(row.activity, 'opening', 'team') : null} metric="share" precision={2}/></td><td><MarketMovement value={row.activity ? publicMarketActivityChange(row.activity, 'opening', 'category') : null} metric="share" precision={2}/></td></tr>)}</tbody></table></div></details>}
     <button className={styles.inlineAction} disabled={busy} onClick={() => { const scope = new URLSearchParams(href.split('?')[1] ?? ''); onAsk(`For ${player.name}, game ${scope.get('game')} on ${scope.get('date')} and market ${market}, compare opening to latest team/category shares, other categories and odds movement. Identify confirmed teammates who crossed ahead.`) }}>Analyze <ChevronRight size={14}/></button>

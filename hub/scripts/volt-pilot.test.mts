@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseSpark, parseVoltContext, summarizeUsage, VOLT_PAID_CREDITS } from '../src/lib/volt/types.ts'
 import { claudeTurn, runVoltAgent, voltSystem, type VoltAgentState } from '../src/lib/volt/claude.ts'
+import { voltQuoteRows } from '../src/lib/volt/quoteView.ts'
 const state = (): VoltAgentState => ({ answer: '', sources: [], meter: { input_tokens: 0, output_tokens: 0, cost_usd: 0, tool_calls: 0, usage_uncertain: false } })
+test('cards display NBA milestone openings and NFL numeric prices without comparing different lines', () => {
+  const quote={book:'fanduel',line:30,type:'milestone',current:{odds:138},opening:{over:{odds:210,at:'2026-12-10T12:00:00Z'}},at:'2026-12-10T18:00:00Z'}
+  assert.equal(voltQuoteRows(quote)[0].opening,210)
+  assert.equal(voltQuoteRows({...quote,current:{odds:120},opening:{odds:140}})[0].opening,140)
+  assert.equal(voltQuoteRows({...quote,type:'over_under',current:{over:-108,under:-118},opening:{over:-118,under:-112}})[1].opening,-112)
+  assert.equal(voltQuoteRows({...quote,openingLine:25})[0].opening,null)
+})
 function provider(blocks: unknown[], options: { stop?: boolean; reason?: string } = {}) {
   const events = [{ type: 'message_start', message: { usage: { input_tokens: 100 } } }, ...blocks, { type: 'message_delta', delta: { stop_reason: options.reason ?? 'end_turn' }, usage: { output_tokens: 20 } }, ...(options.stop === false ? [] : [{ type: 'message_stop' }])]
   const bytes = new TextEncoder().encode(events.map(e => `event: ${(e as {type:string}).type}\r\ndata: ${JSON.stringify(e)}\r\n\r\n`).join(''))
