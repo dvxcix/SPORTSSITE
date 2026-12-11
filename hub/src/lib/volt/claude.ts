@@ -67,6 +67,7 @@ export async function runVoltAgent(options: { key: string; prompt: string; conte
   const system = voltSystem(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) + '\nOnly the last three completed turns are in context. Ask for clarification when older conversation details are missing.\n' + (options.context ? `Current page reference (not verified research; verify with tools): ${JSON.stringify(options.context)}` : 'No current research page scope was supplied.')
   for (let turn = 0; turn < 4; turn++) {
     options.signal.throwIfAborted()
+    if (turn && options.state.answer) { options.state.answer += '\n\n'; options.emit({ type: 'text', text: '\n\n' }) }
     options.emit({ type: 'activity', label: turn ? 'Reading the research' : 'Thinking' })
     const blocks = await claudeTurn({ ...options, messages, system })
     messages.push({ role: 'assistant', content: blocks })
@@ -86,7 +87,8 @@ export async function runVoltAgent(options: { key: string; prompt: string; conte
         results.push({ type: 'tool_result', tool_use_id: call.id, content: data })
       } catch (error) {
         options.signal.throwIfAborted()
-        results.push({ type: 'tool_result', tool_use_id: call.id, is_error: true, content: error instanceof Error ? error.message : 'Research unavailable' })
+        const message = error instanceof Error && error.message === 'Research response too large. Narrow the player or book filter.' ? error.message : 'SlipSurge research is unavailable for this exact scope. Verify the sport, date, game and market. Never substitute current data for a missing archive.'
+        results.push({ type: 'tool_result', tool_use_id: call.id, is_error: true, content: message })
       }
     }
     await options.checkpoint?.()

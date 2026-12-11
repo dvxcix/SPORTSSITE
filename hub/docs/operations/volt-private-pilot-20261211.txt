@@ -1,0 +1,27 @@
+VOLT private pilot - 11 December 2026
+
+Source: codex/volt-private-pilot, PR https://github.com/dvxcix/SPORTSSITE/pull/170.
+Baseline: verified main 0ff0473cca84db8bf0f6e018d473aed299c35bbd; required recovered NFL ancestry retained. Unrelated original checkout work was preserved in place.
+
+Scope
+- Administrator-only floating companion; fresh account_type and MFA verification on every API. No member/beta/tier shortcut.
+- Claude Sonnet 5.5 Messages API streaming; bounded read-only NBA/NFL tools, current-page references, source timestamps, original pregame archives and explicit missing data.
+- Account-owned saved chats with history pagination, up to eight named/color/jersey/number Sparks, internal per-run token/tool/cost records.
+- One active run, idempotency, 100 requests/$10 estimated-or-reserved provider usage per administrator per UTC day. Interrupted/uncertain usage keeps its reservation. These are pilot cost guards, not user charges.
+- Paid credits are hard-disabled. No checkout, Whop payment changes, public rollout, announcement, collector replay or schedule change.
+
+Database
+- Reviewed local migration: supabase/migrations/20261211095514_volt_private_pilot.sql.
+- Applied once in hkldweedwnxartkfhror as 20261211102427_volt_private_pilot. Do not replay either name or the historical migration tree.
+- New tables volt_sparks/volt_chats/volt_runs have RLS enabled, no anon/authenticated table privileges, and service-only access. Composite owner foreign keys and service-invoker bounded reservation RPC are tested.
+- Live privilege verification confirms no anonymous/member reads on all three tables. Existing member/creator records and feature flags were not modified.
+
+Validation
+- 29 focused checks pass: database ownership/privileges/idempotency/budget/recovery, fresh auth/MFA/origin gate, stream usage/Unicode/interruption, bounded tools, unsupported-rung preservation, archive boundary, Stop resubmission, modal keyboard and viewport behavior.
+- Full TypeScript and scoped lint pass. Subsequent narrow stream sanitation/separator changes are covered by the focused provider tests.
+- Four legacy volt-teaser tests fail because they still mount the unchanged UtilityDock expecting the old teaser. That mount is already retired on baseline main; no full-site certification is claimed.
+- Actual app review in the ChatGPT in-app browser: 1440x1000 and 390x844, light/dark, saved-chat reload, Spark validation/save, streaming/stop, usage, Escape/focus return, and guest/member launcher absence. 390x520 confirms composer remains within viewport. Physical phone keyboard is not certified.
+- Mobbin references and Uizze/AppLlama-derived playbooks/after-build anti-slop audit are recorded in docs/design/volt-private-pilot.md. No paid Uizze/AppLlama catalogue connector is claimed.
+
+Live release/provider verification
+Pending the admin-only production deployment and real Claude/source checks. This section must be updated with observed deployment/source/usage results before calling the live pilot verified.
