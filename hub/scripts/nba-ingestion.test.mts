@@ -137,3 +137,30 @@ test('NBA rollover discounts games forward dates and does not repeat already com
   await completeGames.seed()
   assert.equal(completeGames.states.has('games:tail:2025'), false)
 })
+
+test('completed game scans adopt Cup-inclusive schedules while statistical baselines and historical imports stay regular-only', async () => {
+  const games = recent('games', '2026-12-24')
+  games.endpoint += '&season_type=regular'
+  const f = await fixture([games], '2026-12-11T16:00:00Z')
+  await f.seed()
+  const params = new URLSearchParams(f.states.get(games.key)!.endpoint.split('?')[1])
+  assert.equal(params.get('season_type'), null, 'the provider default includes Cup games and excludes preseason')
+  assert.equal(params.get('start_date'), '2026-12-07', 'retain completed-scan correction overlap')
+  assert.equal(params.get('end_date'), '2026-12-25')
+  for (const key of ['stats:recent:2026', 'period1:recent:2026', 'games:2026', 'stats:2026', 'period1:2026']) {
+    assert.equal(new URLSearchParams(f.states.get(key)!.endpoint.split('?')[1]).get('season_type'), 'regular', key)
+  }
+})
+
+test('an unfinished regular game scan retains its exact cursor before adopting Cup-inclusive coverage', async () => {
+  const games = recent('games', '2026-12-24', false)
+  games.endpoint += '&season_type=regular'
+  const f = await fixture([games], '2026-12-11T16:00:00Z')
+  await f.seed()
+  assert.deepEqual(f.states.get(games.key), games)
+  f.states.get(games.key)!.complete = true
+  f.states.get(games.key)!.cursor = null
+  await f.seed()
+  assert.equal(new URLSearchParams(f.states.get(games.key)!.endpoint.split('?')[1]).get('season_type'), null)
+  assert.equal(f.states.get(games.key)!.cursor, null)
+})

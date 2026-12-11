@@ -53,7 +53,9 @@ export async function seedNbaIngestion() {
   const jobs = [
     { key: 'teams', endpoint: '/v1/teams?per_page=100', season: null },
     { key: 'players', endpoint: '/v1/players/active?per_page=100', season: null },
-    { key: `games:recent:${season}`, endpoint: `/v1/games?seasons[]=${season}&season_type=regular&start_date=${start.toISOString().slice(0, 10)}&end_date=${end.toISOString().slice(0, 10)}&per_page=100`, season },
+    // Match the visible schedule: include Cup/play-in/playoff games and exclude
+    // preseason. Statistical baselines below remain regular-season only.
+    { key: `games:recent:${season}`, endpoint: `/v1/games?seasons[]=${season}&start_date=${start.toISOString().slice(0, 10)}&end_date=${end.toISOString().slice(0, 10)}&per_page=100`, season },
     { key: `stats:recent:${season}`, endpoint: `/v1/stats?seasons[]=${season}&season_type=regular&start_date=${start.toISOString().slice(0, 10)}&end_date=${today}&per_page=100`, season },
     { key: `period1:recent:${season}`, endpoint: `/v1/stats?seasons[]=${season}&season_type=regular&start_date=${start.toISOString().slice(0, 10)}&end_date=${today}&period=1&per_page=100`, season },
     { key: `advanced:recent:${season}`, endpoint: `/nba/v2/stats/advanced?seasons[]=${season}&start_date=${start.toISOString().slice(0, 10)}&end_date=${today}&period=0&per_page=100`, season },
