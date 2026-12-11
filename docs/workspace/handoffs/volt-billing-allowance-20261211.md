@@ -1,0 +1,36 @@
+# VOLT billing and Ultimate allowance
+
+Status: implementation preserved; actual provider transaction verification incomplete. Do not mark the task done, merge to main, enable public VOLT, enable purchases or grant production allowances yet.
+
+Branch `codex/volt-billing-complete`; code commit `9ef9be67bd411742473ab2ac2630856e5e5caba5`. Continues draft PR173 / `codex/volt-billing-security-audit`; its old head31b657bf was merged into main514cf497 first. Concurrent main41a312dd is an NBA-only follow-up and must be retained. Required6c3811b0882e1b1a6694a30849273f3e210cd69c ancestry remains present. Original dirty checkout and unrelated work were preserved.
+
+## Confirmed policy
+
+Owner confirmed **$10 of retail VOLT credits, paid Ultimate only**. Advanced is retired and excluded. One account/month allocation, expiring monthly, with persistent purchased top-ups kept separate. The existing top-up rate yields1,667 whole credits after rounding up. Annual memberships get monthly anniversaries, not an annual lump sum; upgrades/concurrent subscriptions cannot refill that month's spent allocation. Free/Discord claims, editable tiers/admin grants and creator subscriptions do not qualify.
+
+## Changes and checks
+
+- Canonical paid receipt verifier, bounded owned-member recovery, separate included buckets, UTC anniversary/annual coverage, idempotent grants and receipt-to-bucket refund history.
+- Proposed `20261211184731_volt_membership_allowance.sql` is tested locally and **NOT APPLIED**. Service-only tables/RPCs; no grants, catalog activation or public permissions. Existing live preflight: catalog disabled,0 purchases/buckets. No historical migration replay.
+- Fixed checkout status selecting nonexistent `revoked_at`; now selects actual `revoked`, covered against PostgreSQL schema after fulfillment/refund.
+- Separate included, extra-plan and top-up balances; combined monthly dial. Included-only accounts never expose cancellation of the base membership as a VOLT plan. Clear purchases-off state.
+- Centered both billing dialogs using an explicit shared backdrop/layer. Phone gutters12px, actions44px, focus trap/Escape retained.
+-91 focused billing/account/access/budget/profile/efficiency/modal checks pass;80 Whop compatibility checks and3 shared theme contrast checks pass. Full TypeScript and scoped ESLint pass. Optimized credential-free private review build passed for code9ef9be67, including278 static pages; no production deployment occurred.
+-ChatGPT browser:1440x900 desktop and390x844 phone, light/dark; balance rows, tabs, disabled purchases, recovery, cancellation, retained top-ups, focus and Escape exercised with labelled local fixtures. Phone dialog366px wide, no horizontal overflow. New clean tab19 had no error logs after interactions; older edit session had a development HMR stylesheet-removal error. No new billing animation. Physical phones/provider embeds remain unverified.
+-Screenshots: original checkout `outputs/volt-billing-20261211/`, local JPEGs outside Git. Antislop evidence: `hub/docs/design/volt-billing-audit-20261211.md`.
+
+`VOLT_MEMBERSHIP_ALLOWANCE_ENABLED=false`, `VOLT_PAID_CREDITS=false`, administrator admission unchanged. No production deployment, schema mutation, secret change, customer billing action, sports import/replay, archive mutation or public enablement occurred.
+
+## Whop blocker and continuation
+
+Isolated **SlipSurge Sandbox**, `biz_58UDNpHn9Auso0`, at `sandbox.whop.com`. Owner approved the prepared sandbox-only API key,16 limited billing permissions, expiry January10,2027. Whop requires an email identity code before issuing it. Both owner-supplied codes were rejected by the visible form. **No key was created/revealed/stored and no sandbox transaction ran.** Do not reuse codes or print any future key.
+
+Complete the identity check manually in ChatGPT in-app browser tab15, then return control. If manual completion already created the key, inspect first; never create duplicates. Preserve only necessary billing scopes, including the canonical cancellation endpoint's required permission. Key creation is already approved; ask again only if scope materially expands.
+
+Official CLI: `npx --yes @whop/cli@1.5.0`; no saved CLI profile. Set `WHOP_API_BASE_URL=https://sandbox-api.whop.com/api/v1` on every QA command and put the key only in process environment, never arguments/output/files. Temporary memory-only named-pipe bridge was stopped without receiving a key. Its disposable helper is untracked under `hub/work/volt-billing/`; do not commit it or the preexisting upload QA fixtures.
+
+Sandbox and production share no accounts/keys/products/webhooks. Elements must explicitly use `environment="sandbox"`; changing only REST base URL is insufficient. Production checkout remains unchanged and disabled. Use isolated QA receipts/ledger; never put fake sandbox payments into production wallets.
+
+Remaining real-provider matrix: success, decline,3DS, monthly initial payment, actual recurring renewal, cancellation, full/partial refund, duplicate/missed signed delivery, original checkout return and payment/card recovery. Verify canonical receipts and exact ledger deltas after each; contract mocks do not certify provider transactions. Preserve the existing production-verified signature encoding; validate new sandbox secret encoding against real signed deliveries before changing shared code.
+
+No test-clock/simulation endpoint appears in the current official OpenAPI schema. Membership date edits require a date after today UTC. Do not call a one-time saved-card add-on an actual recurring renewal; determine a supported accelerated test or observe the genuine renewal before certification. Official docs and further details: `hub/docs/operations/volt-billing-lifecycle-20261211.md`.

@@ -16,7 +16,7 @@ Current work: `codex/volt-billing-complete`, based on refreshed main and the sav
 
 - 91 focused billing/account/access/budget/profile/efficiency/modal checks pass.
 - 80 Whop compatibility checks pass, preserving legacy membership/cancellation behavior and the disabled allowance boundary.
-- 3 shared light/dark contrast checks pass. Full TypeScript and scoped ESLint passed before the final bounded-read/scope follow-up; final rerun recorded in the handoff.
+- 3 shared light/dark contrast checks, final full TypeScript/scoped ESLint and optimized credential-free private review build pass.278 static pages generated; this is a private build, not a production release.
 - ChatGPT in-app browser, local illustrative fixtures: 1440x900 desktop and390x844 phone, light/dark; separate balances, tabs, disabled purchases, plan loading, recovery, cancellation, retained top-ups, Escape and focus navigation. Phone billing dialog366px wide with no horizontal overflow and44px controls. Screenshots are local `outputs/volt-billing-20261211/`, outside Git. One development HMR stylesheet-removal error was observed during source edits; do not describe that session as error-free.
 - Proposed migration `20261211184731_volt_membership_allowance.sql` is tested locally and **not applied**. It grants no public table/function access and creates no balance. `VOLT_MEMBERSHIP_ALLOWANCE_ENABLED=false`, `VOLT_PAID_CREDITS=false`, admin admission unchanged.
 
