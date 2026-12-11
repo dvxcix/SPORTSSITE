@@ -93,6 +93,9 @@
 .motionOption small{display:block;color:var(--text-2);font-size:10px;margin-top:4px}
 .panel button:focus-visible,.source:focus-visible,.launcher:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .panel button:disabled{cursor:default;opacity:.4}
+.panel button:not(:disabled):hover{filter:brightness(.95)}
+.panel button:not(:disabled):active{opacity:.82}
+.source:hover{border-color:var(--accent)}
 
 .backdrop{height:var(--ss-visible-height,100dvh);top:var(--ss-visible-top,0px)!important;bottom:auto!important}
 .panel{height:min(740px,calc(var(--ss-visible-height,100dvh) - 40px))}

@@ -29,6 +29,8 @@ Uizze ui-taste research, operation, mobile state/performance and visual-verifica
 
 ## After-build anti-slop audit
 
+Direction read before implementation: retain the existing SlipSurge system and owner-provided character; research and source evidence lead, with no replacement brand. After-mode audit dials formalize that direction: ENERGY 2 (friendly mascot, quiet data), RHYTHM 2 (conversation plus compact evidence), MOTION 1 (short entry and purposeful status; idle motion has a pause control and respects reduced motion).
+
 - Identity: owner-supplied VOLT silhouette, customizable body/jersey/number, existing SlipSurge palette and real source portraits. No generated brand assets.
 - Hierarchy: conversation first; history, Spark controls and internal usage are separate views. Source cards are evidence, not decorative metrics.
 - Depth: one panel shadow separates it from the board; nested messages and evidence use borders and existing surfaces. No layered glass, glow or background effects.
