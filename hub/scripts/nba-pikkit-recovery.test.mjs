@@ -1,5 +1,6 @@
 import * as publicControl from '../src/lib/nbaPublicCaptureControl.ts'
 import * as oddsMode from '../src/lib/nbaOddsMode.ts'
+import * as recoveryControl from '../src/lib/nbaPublicRecovery.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -57,6 +58,7 @@ async function capture(scenario) {
     '@/lib/nbaPaintData': { getPaintSchedule: async () => ({ games: [game] }) }, '@/lib/nbaPaint': { nbaToday: () => game.date }, '@/lib/supabase/admin': { createAdminClient: () => ({ from: () => query }) },
     '@/lib/nbaOddsClockData': { getNbaOddsGame: async game => game },
     '@/lib/publicPickCoverageData': { readNbaPublicEvidence: async ids => new Map(ids.map(id=>[id,null])) },
+    '@/lib/nbaPublicRecoveryData': { readNbaPublicRecoveries: async () => new Map() }, '@/lib/nbaPublicRecovery': recoveryControl,
     '@/lib/pikkitBrowserLease': { acquirePikkitBrowserLease: async () => ({ release: async () => { released++; return true } }) }, '@/lib/browserbase': { openPikkitSession: async () => browser },
     '@/lib/scrapers/gameMatch': { findAndClickPikkitGame: async () => { finds++; if (scenario === 'low-budget' && finds === 2) extraTime = 60_000; const found = ['recovered','partial-capture','empty-controls','all-zero','unavailable-markets'].includes(scenario) && reloads === 1; if (found) { eventOpened = true; const request = { url: () => eventUrl }; requestListener?.(request); responseListener?.({ url: () => eventUrl, status: () => 200, request: () => request, json: async () => event }) }; return found } },
     '@/lib/scrapers/pikkitLeagueDate': { observePikkitLeagueDates: () => ({ selectDate: async date => { assert.equal(date, game.date); return true }, dispose() {} }) },

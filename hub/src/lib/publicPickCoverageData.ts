@@ -1,11 +1,15 @@
 import 'server-only'
 import { createAdminClient } from './supabase/admin'
 import { publicPickCoverage, type PublicPickHealthRow } from './publicPickCoverage'
+import { readNbaPublicRecoveries } from './nbaPublicRecoveryData'
+import { nbaPublicRecoveryCoverage } from './nbaPublicRecovery'
 
 export async function readPublicPickCoverage() {
   const { data, error } = await createAdminClient().rpc('read_public_pick_capture_health').abortSignal(AbortSignal.timeout(12_000))
   if (error || !Array.isArray(data)) throw new Error('Public capture health unavailable')
-  return publicPickCoverage(data as PublicPickHealthRow[])
+  const coverage = publicPickCoverage(data as PublicPickHealthRow[])
+  const recoveries = await readNbaPublicRecoveries(coverage.filter(row => row.sport === 'nba').map(row => Number(row.gameId)))
+  return coverage.map(row => nbaPublicRecoveryCoverage(row, recoveries.get(Number(row.gameId))))
 }
 
 export async function readNbaPublicEvidence(ids: number[]) {

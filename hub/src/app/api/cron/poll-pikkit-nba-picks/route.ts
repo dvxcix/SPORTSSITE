@@ -18,6 +18,8 @@ import {importNbaPublic} from '@/lib/nbaPublicServer'
 import {NBA_PUBLIC_VERSION} from '@/lib/nbaPublic'
 import {nbaPublicControlsWithEvidence} from '@/lib/nbaPublicCaptureControl'
 import {readNbaPublicEvidence} from '@/lib/publicPickCoverageData'
+import {readNbaPublicRecoveries} from '@/lib/nbaPublicRecoveryData'
+import {nbaPublicRecoveryCheckpoint} from '@/lib/nbaPublicRecovery'
 import {nbaPublicResponseKind,nbaPublicEventIdentities,nbaVerifiedPublicEvent,nbaPublicEventUrl,nbaPublicEventPageMatches,nbaPublicTeamLabel,type NbaPublicEventIdentity} from '@/lib/nbaPublicEventIdentity'
 import {observePikkitGameOverview,savePikkitGameOverview} from '@/lib/pikkitGameOverviewServer'
 import {nbaSharedCache} from '@/lib/nbaSharedCache'
@@ -91,11 +93,16 @@ async function run(request:Request){
   const last=(id:number)=>evidence.get(id)??null
   const attempted=(id:number)=>checks?.find(p=>p.key===attemptKey(id))?.fetched_at??'1970-01-01'
   let controls:Awaited<ReturnType<typeof readNbaPublicControls>>
-  try{controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)}catch{return NextResponse.json({error:'Public capture controls unavailable'},{status:503})}
+  let recoveries:Awaited<ReturnType<typeof readNbaPublicRecoveries>>
+  try{
+    recoveries=await readNbaPublicRecoveries(upcoming.map(game=>game.id))
+    controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)
+  }catch{return NextResponse.json({error:'Public capture controls unavailable'},{status:503})}
+  const recoveryCheckpoint=(game:typeof upcoming[number],now=Date.now())=>nbaPublicRecoveryCheckpoint(recoveries.get(game.id),nbaGameStart(game)!,now)
   const contextCooldown=()=>{const control=controls.get(contextKey);return control&&Date.parse(control.nextAttemptAt)>Date.now()?control:null}
   const cooldownResponse=()=>{const control=contextCooldown();return NextResponse.json({stage:'deferred',reason:control?.outcome==='auth'?'NBA public authentication cooldown':'NBA public browser cooldown',retryAt:control?.nextAttemptAt,browserSessions:0,results:[]},{status:425})}
   if(contextCooldown())return cooldownResponse()
-  const eligible=()=>nbaPublicPrioritize(upcoming.filter(game=>nbaPublicCaptureDecision(game,last(game.id),controls.get(gameKey(game)),Date.now()).due),controls,NBA_PUBLIC_VERSION,attempted)
+  const eligible=()=>nbaPublicPrioritize(upcoming.filter(game=>nbaPublicCaptureDecision(game,last(game.id),controls.get(gameKey(game)),Date.now(),recoveryCheckpoint(game)).due),controls,NBA_PUBLIC_VERSION,attempted)
   const boundedIntermediate=(games:typeof upcoming)=>{
     const now=Date.now()
     // Limit only fresh first-attempt intermediate work. Never hide an already
@@ -109,7 +116,7 @@ async function run(request:Request){
     return games.length>6&&safe?games.slice(0,6):games
   }
   let due=eligible()
-  if(!due.length)return captureResponse({games:upcoming.length,due:0,browserSessions:0,skipped:'No captures due',...(clockIssues.length?{reason:'NBA public capture has unverified game clocks'}:{}),decisions:upcoming.map(game=>({gameId:game.id,...nbaPublicCaptureDecision(game,last(game.id),controls.get(gameKey(game)),Date.now())}))})
+  if(!due.length)return captureResponse({games:upcoming.length,due:0,browserSessions:0,skipped:'No captures due',...(clockIssues.length?{reason:'NBA public capture has unverified game clocks'}:{}),decisions:upcoming.map(game=>({gameId:game.id,...nbaPublicCaptureDecision(game,last(game.id),controls.get(gameKey(game)),Date.now(),recoveryCheckpoint(game))}))})
   const cohortHold=()=>selected||schedules.some(slate=>!slate.complete)?null:nbaPublicCohortHold(due,schedule.games,controls,NBA_PUBLIC_VERSION,last,Date.now())??nbaPublicIntermediateCohortHold(due,schedule.games,controls,NBA_PUBLIC_VERSION,last,Date.now())??nbaPublicFourHourCohortHold(due,schedule.games,controls,NBA_PUBLIC_VERSION,last,Date.now())
   const hold=cohortHold()
   if(hold!==null)return NextResponse.json({games:upcoming.length,due:due.length,browserSessions:0,skipped:'Waiting for the next scheduled group',retryAt:new Date(hold).toISOString()})
@@ -122,6 +129,7 @@ async function run(request:Request){
   // Re-read under the existing shared-context lease before any paid launch.
   try{
     evidence=await readNbaPublicEvidence(upcoming.map(game=>game.id))
+    recoveries=await readNbaPublicRecoveries(upcoming.map(game=>game.id))
     controls=nbaPublicControlsWithEvidence(await readNbaPublicControls(keys),upcoming,NBA_PUBLIC_VERSION,evidence)
     due=eligible()
     const held=due.length?cohortHold():null
@@ -155,8 +163,8 @@ async function run(request:Request){
         if(!nbaPregameOpen(game,Date.now()))continue
         const controlKey=gameKey(game),prior=controls.get(controlKey)
         let outcome:NbaPublicOutcome='failed',successAt:string|undefined
-        const gameStarted=Date.now()
-        await saveNbaPublicControl(controlKey,nbaNextPublicControl(prior,'running',gameStarted,nbaGameStart(game)!))
+        const gameStarted=Date.now(),checkpoint=recoveryCheckpoint(game,gameStarted)
+        await saveNbaPublicControl(controlKey,nbaNextPublicControl(prior,'running',gameStarted,nbaGameStart(game)!,undefined,gameStarted,checkpoint))
         const awaySourceName=nbaPublicTeamLabel(game.visitor_team),homeSourceName=nbaPublicTeamLabel(game.home_team)
         let captureExpired=false,emptyShellReloaded=false
         const gameBudget=Math.min(110000,remaining()-25000)
@@ -318,7 +326,7 @@ async function run(request:Request){
           archiveOverview()
           overview.dispose()
           observing=false;calendar.dispose();browser.page.off('request',observeRequest);browser.page.off('response',observe)
-          await saveNbaPublicControl(controlKey,nbaNextPublicControl(prior,outcome,Date.now(),nbaGameStart(game)!,successAt,gameStarted)).catch(()=>{progressFailed=true;cleanupIssues.push('NBA public attempt progress could not save')})
+          await saveNbaPublicControl(controlKey,nbaNextPublicControl(prior,outcome,Date.now(),nbaGameStart(game)!,successAt,gameStarted,checkpoint)).catch(()=>{progressFailed=true;cleanupIssues.push('NBA public attempt progress could not save')})
         }
       }
     }finally{await bounded(browser.close(),15000,'NBA browser close deadline').then(()=>{browserReleased=true}).catch(()=>cleanupIssues.push('Browser release could not be confirmed; automatic 300-second browser expiry remains enabled'))}

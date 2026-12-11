@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 import * as control from '../src/lib/nbaPublicCaptureControl.ts'
+import * as recoveryControl from '../src/lib/nbaPublicRecovery.ts'
 import * as mode from '../src/lib/nbaOddsMode.ts'
 import type { PaintGame } from '../src/lib/nbaPaint.ts'
 
@@ -160,7 +161,7 @@ async function compiled<T>(file:string,imports:Record<string,unknown>,globals:Re
   return fixture.exports as T
 }
 type Row={key:string;payload:unknown;fetched_at?:string}
-async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number;missingEvidence?:boolean}={}){
+async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number;missingEvidence?:boolean;recovery?:recoveryControl.NbaPublicRecovery}={}){
   let now=options.now??tip-8*HOUR, opens=0,claims=0,releases=0,reads=0,writes=0,failRead=false,failWrite=false,failRelease=false,leaseBusy=false,auth=false,startupFails=false,startupError:Error|undefined,underLease:undefined|(()=>void)
   const rows=new Map<string,Row>()
   const query=()=>{
@@ -182,6 +183,7 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
       'next/server':{NextResponse:{json:Response.json}},'@/lib/cron-auth':{requireBrowserbaseCronAuth:()=>null},'@/lib/pipelineHealth':{withPipelineHealth:(_name:string,run:unknown)=>run},
       '@/lib/nbaPaintData':{getPaintSchedule:async()=>({games:options.games??[game],complete:options.complete??true})},'@/lib/nbaOddsClockData':{getNbaOddsGame:async(g:PaintGame)=>g},'@/lib/nbaPaint':{nbaToday:()=>game.date},'@/lib/nbaOddsMode':mode,
       '@/lib/nbaPublicCaptureControl':control,'@/lib/nbaPublicCaptureControlData':data,'@/lib/supabase/admin':{createAdminClient:()=>admin},
+      '@/lib/nbaPublicRecoveryData':{readNbaPublicRecoveries:async()=>new Map(options.recovery?[[options.recovery.gameId,options.recovery]]:[])},'@/lib/nbaPublicRecovery':recoveryControl,
       '@/lib/publicPickCoverageData':{readNbaPublicEvidence:async(ids:number[])=>new Map(ids.map(id=>{
         const selected=(options.games??[game]).find(item=>item.id===id)!
         const state=rows.get(control.nbaPublicGameControlKey(selected,parser))?.payload as control.NbaPublicControl|undefined
@@ -199,6 +201,20 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
   }
   return{rows,invoke,data,metrics:()=>({opens,claims,releases,reads,writes}),advance:(ms:number)=>{now+=ms},clock:()=>now,setReadFailure:(value:boolean)=>{failRead=value},setWriteFailure:(value:boolean)=>{failWrite=value},setAuth:()=>{auth=true},setStartupFailure:()=>{startupFails=true},setBudgetFailure:(code:import('../src/lib/nbaBrowserBudget.ts').NbaBrowserBudgetCode)=>{startupError=new budget.NbaBrowserBudgetError(code)},setSpoofedBudgetFailure:()=>{startupError=Object.assign(new Error('provider secret'),{name:'NbaBrowserBudgetError',code:'spend-limit'})},setReleaseFailure:()=>{failRelease=true},setLeaseBusy:()=>{leaseBusy=true},onLease:(fn:()=>void)=>{underLease=fn}}
 }
+test('a service recovery window dispatches a fresh ordinary checkpoint and is reread under the context lease',async()=>{
+  const at=tip-8*HOUR
+  const options={now:at,recovery:{version:1 as const,gameId:game.id,startsAt:new Date(at).toISOString(),endsAt:new Date(tip).toISOString()} as recoveryControl.NbaPublicRecovery|undefined}
+  const fresh=new Date(at-60_000).toISOString(),f=await fixture(options)
+  f.rows.set(`public-success:${parser}:${game.id}`,{key:`public-success:${parser}:${game.id}`,payload:{},fetched_at:fresh})
+  await f.invoke(`?game=${game.id}`)
+  assert.equal(f.metrics().opens,1,'fresh ordinary checkpoints still get their authorized recovery capture')
+  const second=await fixture(options)
+  second.rows.set(`public-success:${parser}:${game.id}`,{key:`public-success:${parser}:${game.id}`,payload:{},fetched_at:fresh})
+  second.onLease(()=>{options.recovery=undefined})
+  await second.invoke(`?game=${game.id}`)
+  assert.equal(second.metrics().opens,0,'removing the opt-in before launch cancels the extra capture')
+})
+
 test('automatic launch caps a fifteen-game baseline and keeps the unvisited tail due',async()=>{
   const games=Array.from({length:15},(_,i)=>({...game,id:100+i}))
   const f=await fixture({now:tip-20*HOUR,games})

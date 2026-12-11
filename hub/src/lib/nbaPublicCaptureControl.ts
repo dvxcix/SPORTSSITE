@@ -53,14 +53,16 @@ export function nbaValidPublicControl(value: unknown): value is NbaPublicControl
         && Number.isInteger(row.checkpointAttempts) && Number(row.checkpointAttempts) >= 1 && Number(row.checkpointAttempts) <= 2)
 }
 
-export function nbaPublicCaptureDecision(game: Game, previousSuccess: string | null, control: NbaPublicControl | undefined, now = Date.now()) {
+export function nbaPublicCaptureDecision(game: Game, previousSuccess: string | null, control: NbaPublicControl | undefined, now = Date.now(), recoveryCheckpoint?: number) {
   const start = nbaGameStart(game)
   if (start == null || !nbaPregameOpen(game, now)) return { due: false, reason: 'started-or-invalid', targetAt: null, slotHours: null }
   if (control && Date.parse(control.nextAttemptAt) > now) return { due: false, reason: 'cooldown', targetAt: control.nextAttemptAt, slotHours: null }
   const success = Date.parse(control?.successAt ?? previousSuccess ?? '')
   // A late first capture satisfies every earlier checkpoint. Never replay missed
   // slots or rewrite their historical observation times.
-  const slot = NBA_PUBLIC_CHECKPOINT_HOURS.map(slotHours => ({ slotHours, at: start - slotHours * HOUR }))
+  const recovery = recoveryCheckpoint !== undefined && Number.isSafeInteger(recoveryCheckpoint) && recoveryCheckpoint <= now
+    && recoveryCheckpoint >= start - 24 * HOUR && recoveryCheckpoint < start
+  const slot = recovery ? { slotHours: 0, at: recoveryCheckpoint } : NBA_PUBLIC_CHECKPOINT_HOURS.map(slotHours => ({ slotHours, at: start - slotHours * HOUR }))
     .filter(slot => now >= slot.at).at(-1)
   if (!slot) return { due: false, reason: 'before-first-checkpoint', targetAt: new Date(start - 24 * HOUR).toISOString(), slotHours: null }
   if (Number.isFinite(success) && success >= slot.at && success < start && success <= now + MINUTE) {
@@ -84,7 +86,7 @@ export function nbaPublicCaptureDecision(game: Game, previousSuccess: string | n
   if (control && attempts >= 2 && ['running', 'partial', 'unavailable', 'failed', 'auth'].includes(control.outcome)) {
     return { due: false, reason: 'checkpoint-attempt-limit', targetAt: new Date(slot.at).toISOString(), slotHours: slot.slotHours }
   }
-  return { due: true, reason: `t-${slot.slotHours}h`, targetAt: new Date(slot.at).toISOString(), slotHours: slot.slotHours }
+  return { due: true, reason: recovery ? 'recovery-window' : `t-${slot.slotHours}h`, targetAt: new Date(slot.at).toISOString(), slotHours: slot.slotHours }
 }
 
 /** Group only first T−12h attempts with a verified earlier success. This is
@@ -195,7 +197,7 @@ export function nbaPublicPrioritize<T extends Game>(
   })
 }
 
-export function nbaNextPublicControl(prior: NbaPublicControl | undefined, outcome: NbaPublicOutcome, now: number, tipoff?: number, successAt?: string, attemptStartedAt = now): NbaPublicControl {
+export function nbaNextPublicControl(prior: NbaPublicControl | undefined, outcome: NbaPublicOutcome, now: number, tipoff?: number, successAt?: string, attemptStartedAt = now, recoveryCheckpoint?: number): NbaPublicControl {
   if (!Number.isFinite(now)) throw new Error('Invalid public capture clock')
   if (!Number.isFinite(attemptStartedAt) || attemptStartedAt > now) throw new Error('Invalid public attempt clock')
   const success = outcome === 'captured' ? successAt : prior?.successAt ?? null
@@ -207,7 +209,9 @@ export function nbaNextPublicControl(prior: NbaPublicControl | undefined, outcom
       : outcome === 'running' ? 30 * MINUTE
         : outcome === 'unavailable' && tipoff != null && tipoff - now > 4 * HOUR ? Math.min(4 * HOUR, HOUR * step)
           : Math.min(2 * HOUR, 30 * MINUTE * step)
-  const checkpoint = tipoff == null ? undefined : NBA_PUBLIC_CHECKPOINT_HOURS.map(hours => tipoff - hours * HOUR).filter(at => at <= attemptStartedAt).at(-1)
+  const recovery = tipoff != null && recoveryCheckpoint !== undefined && Number.isSafeInteger(recoveryCheckpoint)
+    && recoveryCheckpoint <= attemptStartedAt && recoveryCheckpoint >= tipoff - 24 * HOUR && recoveryCheckpoint < tipoff
+  const checkpoint = recovery ? recoveryCheckpoint : tipoff == null ? undefined : NBA_PUBLIC_CHECKPOINT_HOURS.map(hours => tipoff - hours * HOUR).filter(at => at <= attemptStartedAt).at(-1)
   const priorAt = Date.parse(prior?.attemptedAt ?? '')
   const previousAttempts = checkpoint === undefined ? 0 : prior?.checkpointAt !== undefined && prior.checkpointAt >= checkpoint ? prior.checkpointAttempts ?? 0
     : prior?.checkpointAt !== undefined ? 0 : Number.isFinite(priorAt) && priorAt >= checkpoint ? Math.min(2, prior?.failures || 1) : 0
