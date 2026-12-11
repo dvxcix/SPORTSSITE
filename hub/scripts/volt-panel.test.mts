@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { build } from 'esbuild'
+import { act, createElement } from 'react'
+const require = createRequire(import.meta.url), { JSDOM } = require('jsdom')
+const dom = new JSDOM('<html><body></body></html>', { url: 'https://www.slipsurge.com', pretendToBeVisual: true })
+Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true })
+dom.window.HTMLElement.prototype.scrollIntoView = () => {}
+const { createRoot } = await import('react-dom/client')
+const mocks: Record<string, string> = {
+  '@/app/the-paint/PaintGameMarketCard': "import React from 'react';export function PaintGameMarketCard(){return <article/>}",
+  '@/app/the-sideline/NflGameMarketCard': "import React from 'react';export function NflGameMarketCard(){return <article/>}",
+  '@/app/the-paint/PaintPrice': "import React from 'react';export function PaintPriceValue(){return <span/>}",
+  'next/navigation': "export const usePathname=()=>'/the-paint'",
+  'next/link': "import React from 'react';export default function Link(props){return <a {...props}/>}",
+  '@/components/ui/ModalSurface': "import React from 'react';export function ModalSurface({open,children}){return open?<section role='dialog'>{children}</section>:null}",
+  '@/components/ui/SafeImage': "import React from 'react';export function SafeImage(props){return <img {...props}/>}",
+}
+const built = await build({ stdin: { contents: "export {VoltPanel} from './src/components/volt/VoltPanel';export {VoltResearchCard} from './src/components/volt/VoltResearchCard'", resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'panel.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' }, plugins: [{ name: 'panel-fixture', setup(b) { b.onResolve({ filter: /.*/ }, args => args.path in mocks ? { path: args.path, namespace: 'stub' } : undefined); b.onLoad({ filter: /.*/, namespace: 'stub' }, args => ({ contents: mocks[args.path], loader: 'tsx' })) } }] })
+const target = { exports: {} as { VoltPanel: React.ComponentType<{ open: boolean; onClose: () => void }>; VoltResearchCard: React.ComponentType<{source:unknown;onClose:()=>void;onAsk:(prompt:string)=>void;busy:boolean}> } }
+new Function('module', 'exports', 'require', built.outputFiles.find(f => f.path.endsWith('.cjs'))!.text)(target, target.exports, require)
+test('stopping a streamed request never submits its restored draft as another paid provider call', async () => {
+  const original = globalThis.fetch, root = createRoot(document.body), sparkId = '00000000-0000-4000-8000-000000000001'; let requests = 0
+  globalThis.fetch = (async (url, init) => {
+    if (url === '/api/volt/run') { requests++; return new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('Stopped', 'AbortError')), { once: true })) }
+    if (init?.method === 'POST') return Response.json({ chat: { id: sparkId, spark_id: sparkId } })
+    return Response.json({ sparks: [{ id: sparkId, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }], chats: [], usage: { requests: 0, inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0, toolCalls: 0, uncertainRequests: 0 }, providerReady: true, paidCredits: false })
+  }) as typeof fetch
+  try {
+    await act(async () => root.render(createElement(target.exports.VoltPanel, { open: true, onClose: () => {} })))
+    assert.doesNotMatch(document.querySelector('[role="dialog"]')!.textContent ?? '', /Opus|Medium|Private pilot|AI research companion|credits off/)
+    const area = document.querySelector('textarea')!, descriptor = Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, 'value')!
+    await act(async () => { descriptor.set!.call(area, 'Test interruption'); area.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
+    await act(async () => { document.querySelector('form')!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0)) })
+    assert.equal(requests, 1)
+    await act(async () => { descriptor.set!.call(area, 'My next question'); area.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
+    const stop = document.querySelector('[aria-label="Stop research"]') as HTMLButtonElement
+    assert.equal(stop.type, 'button')
+    await act(async () => { stop.click(); await new Promise(resolve => setTimeout(resolve, 0)) })
+    assert.equal(requests, 1); assert.equal(document.querySelector('[aria-label="Stop research"]'), null); assert.equal((document.querySelector('textarea') as HTMLTextAreaElement).value, 'My next question')
+  } finally { await act(async () => root.unmount()); globalThis.fetch = original }
+})
+
+test('Analyze follows the card’s exact saved game and date, and source details stay closed by default', async()=>{
+  const root=createRoot(document.body),questions:string[]=[]
+  const source={id:'proof',sport:'nfl',title:'MIN at NE',href:'/the-sideline?date=2026-12-10&game=2026_14_MIN_NE',observedAt:'2026-12-11T01:00:00Z',note:'pregame research 1 matching players',artifact:{kind:'players',market:'receiving_yards',players:[{id:'one',name:'Test Receiver',team:'MIN',image:null,teamLogo:null,shares:null,picks:null,otherMarkets:[],quotes:[]}]}}
+  try{
+    await act(async()=>root.render(createElement(target.exports.VoltResearchCard,{source,onClose:()=>{},onAsk:prompt=>questions.push(prompt),busy:false})))
+    assert.equal(document.querySelector('details')?.open,false)
+    assert.doesNotMatch(document.body.textContent??'',/pregame research 1 matching players|Observed Dec/)
+    const analyze=[...document.querySelectorAll('button')].find(button=>button.textContent?.trim()==='Analyze')!
+    await act(async()=>analyze.click())
+    assert.equal(questions.length,1);assert.match(questions[0],/Test Receiver, game 2026_14_MIN_NE on 2026-12-10 and market receiving_yards/)
+  }finally{await act(async()=>root.unmount())}
+})

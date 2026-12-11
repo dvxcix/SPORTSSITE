@@ -1,0 +1,43 @@
+/** Local UI fixtures only. This module is never imported by a production route. */
+import { NextRequest, NextResponse } from 'next/server'
+import { REVIEW_USER_ID, type ReviewRole } from './database'
+import { parseSpark, summarizeUsage, type Spark, type VoltChat, type VoltRun, type VoltSource } from '../src/lib/volt/types'
+const sparks: Spark[] = [{ id: REVIEW_USER_ID, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }]
+const chatId = '00000000-0000-4000-8000-000000000701'
+const source: VoltSource = { id: 'review-source', title: 'NYK at BOS · Rebounds', sport: 'nba', href: '/the-paint?date=2030-11-20&game=900001', observedAt: '2030-11-20T16:00:00Z', note: 'Local illustrative data · pregame research', rows: [{ name: 'Jayson Tatum', detail: 'BOS · 148 recorded picks · 12 captured prices', image: '/review-assets/tatum.png' }, { name: 'Jalen Brunson', detail: 'NYK · 64 recorded picks · 9 captured prices', image: '/review-assets/brunson.png' }] }
+const chats: VoltChat[] = [{ id: chatId, title: 'Where did the rebound interest move?', spark_id: REVIEW_USER_ID, updated_at: '2030-11-20T16:00:00Z' }]
+const runs: VoltRun[] = [{ id: '00000000-0000-4000-8000-000000000702', chat_id: chatId, prompt: 'Where did the rebound interest move?', answer: 'Tatum’s recorded rebound picks rose from 84 to 148. His share of Boston’s rebound picks fell, while rebounds became a larger part of his own market mix.\n\nThose are two different stories: more picks for him, but faster growth among his teammates. Open the source below to inspect the full board.\n\nThis is an illustrative local review response, not a live Claude analysis.', sources: [source], status: 'complete', error_message: null, created_at: '2030-11-20T16:00:00Z', input_tokens: 1420, output_tokens: 230, cost_usd: .00514, tool_calls: 2 }]
+export async function voltReview(request: NextRequest, role: ReviewRole) {
+  if (!request.nextUrl.pathname.startsWith('/api/volt')) return null
+  const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-SlipSurge-Review': 'local-fixtures-only' } })
+  if (role !== 'admin') return json({ error: 'Private pilot' }, role === 'guest' ? 401 : 403)
+  if (request.method === 'GET') {
+    const id = request.nextUrl.searchParams.get('chat')
+    return json(id ? { runs: runs.filter(r => r.chat_id === id) } : { sparks, chats, usage: summarizeUsage(runs), paidCredits: false, providerReady: true })
+  }
+  const body = await request.json()
+  if (request.nextUrl.pathname === '/api/volt/run') {
+    const run: VoltRun = { id: body.id, chat_id: body.chatId, prompt: body.prompt, answer: '', sources: [], status: 'running', error_message: null, created_at: new Date().toISOString(), input_tokens: 1200, output_tokens: 180, cost_usd: .0042, tool_calls: 1 }
+    const chat = chats.find(c => c.id === body.chatId); if (chat) { chat.title = body.prompt.slice(0, 80); chat.updated_at = run.created_at }; runs.push(run)
+    let timer: ReturnType<typeof setTimeout>, canceled = false
+    return new Response(new ReadableStream({ start(controller) {
+      const emit = (e: unknown) => { if (!canceled) try { controller.enqueue(new TextEncoder().encode(JSON.stringify(e) + '\n')) } catch { canceled = true; run.status = 'interrupted' } }
+      emit({ type: 'run', id: run.id }); emit({ type: 'activity', label: 'Checking SlipSurge research · local fixture' })
+      timer = setTimeout(async () => {
+        if (canceled) return
+        run.sources = [{ ...source, id: crypto.randomUUID() }]; emit({ type: 'source', source: run.sources[0] })
+        const answer = 'This private preview uses local illustrative data. The live pilot reads the same guarded NBA/NFL sources as your boards, with recorded picks, separate team and category shares, actual supported prices and source timestamps.\n\nYour question and this conversation are saved. Paid credits are off.'
+        for (const word of answer.match(/[\s\S]{1,24}/g) ?? []) { if (canceled) break; run.answer += word; emit({ type: 'text', text: word }); await new Promise(resolve => setTimeout(resolve, 40)) }
+        if (!canceled) { run.status = 'complete'; emit({ type: 'done' }); controller.close() }
+      }, 700)
+    }, cancel() { canceled = true; clearTimeout(timer); run.status = 'interrupted'; run.error_message = 'Research stopped. Your conversation is saved.' } }), { headers: { 'Content-Type': 'application/x-ndjson' } })
+  }
+  if (body.action === 'create_chat') { const chat = { id: body.id, title: 'New research', spark_id: body.sparkId, updated_at: new Date().toISOString() }; chats.unshift(chat); return json({ chat }) }
+  if (body.action === 'save_spark' || body.action === 'create_spark') {
+    const parsed = parseSpark(body.spark); if (!parsed) return json({ error: 'Invalid Spark' }, 400)
+    const value = { ...parsed, id: body.id }, previous = sparks.findIndex(s => s.id === body.id)
+    if (previous >= 0) sparks[previous] = value; else sparks.push(value)
+    return json({ spark: value })
+  }
+  return json({ error: 'Unsupported local action' }, 400)
+}

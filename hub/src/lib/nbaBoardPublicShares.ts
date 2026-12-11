@@ -10,8 +10,8 @@ function nbaPublicFrames(captures: (NbaPublicView & {opening?:boolean})[], playe
       picks:nbaPublicVerifiedVersion(row.normalizationVersion??frame.snapshot.normalizationVersion)?row.picks:NaN,at:row.capturedAt??frame.captured_at}))}))
 }
 
-export function nbaBoardPublicPickTotals(captures: (NbaPublicView & {opening?:boolean})[], players: readonly { id:number;team:{id:number} }[], gameId:number, mode:'pregame'|'live', tip:number, now=Date.now()) {
-  return publicPickTotals(nbaPublicFrames(captures,players),{game:String(gameId),start:mode==='live'?tip:undefined,end:mode==='pregame'?tip:Infinity,asOf:now})
+export function nbaBoardPublicPickTotals(captures: (NbaPublicView & {opening?:boolean})[], players: readonly { id:number;team:{id:number} }[], gameId:number, mode:'pregame'|'live', tip:number, now=Date.now(),includeActivity=false) {
+  return publicPickTotals(nbaPublicFrames(captures,players),{game:String(gameId),start:mode==='live'?tip:undefined,end:mode==='pregame'?tip:Infinity,asOf:now},includeActivity)
 }
 
 export function nbaBoardPublicShares(captures: (NbaPublicView & {opening?:boolean})[], players: readonly { id:number;team:{id:number} }[], gameId:number, market:string, mode:'pregame'|'live', tip:number, now=Date.now(),includeMarkets=false) {

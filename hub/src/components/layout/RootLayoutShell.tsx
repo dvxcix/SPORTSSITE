@@ -29,11 +29,12 @@ const NflMatrixButton=dynamic(()=>import('@/components/sideline/NflMatrixButton'
 const DesktopExperience=dynamic(()=>import('@/components/desktop/DesktopExperience').then(module=>module.DesktopExperience),{ssr:false})
 const DesktopNavigation=dynamic(()=>import('@/components/desktop/DesktopNavigation').then(module=>module.DesktopNavigation),{ssr:false})
 const GlobalCommandPalette=dynamic(()=>import('./GlobalCommandPalette').then(module=>module.GlobalCommandPalette),{ssr:false})
+const VoltPilot=dynamic(()=>import('@/components/volt/VoltPilot').then(module=>module.VoltPilot),{ssr:false})
 
 export function RootLayoutShell({ children }: { children: React.ReactNode }) {
   // Keep context stable across streamed route changes, including transitions
   // from the admin panel. Sideline market cells consume this on first render.
-  return <WatchlistProvider><RootLayoutShellContent>{children}</RootLayoutShellContent></WatchlistProvider>
+  return <WatchlistProvider><RootLayoutShellContent>{children}</RootLayoutShellContent><VoltPilot /></WatchlistProvider>
 }
 
 function RootLayoutShellContent({ children }: { children: React.ReactNode }) {

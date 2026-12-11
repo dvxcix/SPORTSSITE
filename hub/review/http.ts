@@ -1,4 +1,5 @@
 import { reviewMarkets } from './markets'
+import { voltReview } from './volt'
 import { reviewPublicShares,reviewPickTotals } from './public-shares'
 import { nflPublicSharePlayer } from '../src/lib/nflBoardPublicShares'
 import {NextRequest,NextResponse} from 'next/server'
@@ -22,6 +23,7 @@ export async function reviewHttp(request:NextRequest){
  const path=request.nextUrl.pathname,q=request.nextUrl.searchParams
  if(path==='/api/markets')return reviewMarkets(request)
  const role=(request.cookies.get('ss_ui_review_role')?.value??'member') as ReviewRole
+ const volt=await voltReview(request,role);if(volt)return volt
  const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-SlipSurge-Review':'local-fixtures-only'}})
  if(path==='/the-paint/public-shares'){
   const board=makeBoard(games.find(game=>String(game.id)===q.get('game'))??games[0]),markets=(q.get('markets')??'points').split(',')

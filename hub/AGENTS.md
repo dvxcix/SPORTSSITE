@@ -4,6 +4,16 @@ Read ../AGENTS.md. Work from verified current GitHub main or a descendant.
 Retain recovered NFL ancestry 6c3811b0882e1b1a6694a30849273f3e210cd69c.
 Do not replay historical database migrations.
 
+## Product copy
+
+Show task content and necessary control labels. The owner explicitly rejects
+model/version/effort labels, implementation annotations, count captions such as
+"8 captured prices", generic AI caveats and repetitive explanatory footers.
+Keep provenance and freshness in an explicit Details control. Show blocking
+errors and stale-data warnings when they materially affect the user's decision.
+Research measures, meaningful labels, real logos and price/share changes remain
+part of the product. Apply this across SlipSurge, including VOLT.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
