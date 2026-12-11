@@ -1,0 +1,57 @@
+The Court / Public Share: player market pick totals
+December 11, 2026
+
+Problem and behavior
+The main Court Public Share view showed team/category percentages without
+the underlying player's totals across markets. Odds Board is a separate view.
+Under each player identity, Public Share now shows the selected market first,
+plus Points, Rebounds, Assists and 3PM. Each row has the latest recorded count
+and signed count change since the first public observation. These are counts,
+not probability points or percentages. Existing share cells remain separate.
+All market picks opens the remaining recorded markets, Open/Now/Change and
+the original observation times. This is available on desktop and phone cards.
+
+Data and performance
+An optional counts=1 flag adds compact totals to the existing public-shares
+request only in this view. The same shared captures and roster are reused.
+There are no per-player requests, extra source reads, collector jobs, schema
+changes or new refresh controls. Existing automatic polling/visibility refresh,
+game/phase request cancellation, membership/one-game guest scope and payload
+budget remain. Missing openings never become zero; recorded zero and count
+corrections remain valid. Complete verified observations, original row clocks,
+declared opening availability and earliest tip/live boundaries are preserved.
+The shared share builder now retains an independent opening count even when
+an all-zero denominator cannot establish a percentage.
+
+Validation
+64 focused tests passed across the new count adapter/component, existing route,
+hook, share calculations, First Basket, archive and modal keyboard suites.
+TypeScript noEmit passed. Scoped source/test lint passed, excluding the existing
+review/http.ts fixture's two pre-existing no-explicit-any findings (unchanged
+score/defense fixtures). No lint suppression was added.
+ChatGPT in-app browser: actual Court components at 1440x1000 and 390x844,
+both light and dark. Inline counts, selected-first order, all-market table,
+original source time, Escape/close and focus return were exercised. Document
+overflow was false; phone dialog width366px inside390px, scrollWidth365px.
+No nested buttons. Tool screenshots were inspected; no standalone screenshot
+files are claimed. Local review uses clearly labelled illustrative fixtures;
+production verification and deployment receipt are recorded on the release PR.
+
+Design / antislop delivery gate (task-scoped)
+Direction: extend the existing Court research table and mobile cards. Keep
+the team/book artwork, crowd mark, type and theme tokens. Selected-market
+emphasis and aligned integer columns make counts scannable; existing semantic
+green/red arrows distinguish count gain/loss. A single dialog supplies detail
+without putting every category in each player cell. ENERGY1/RHYTHM1/MOTION1,
+following this established research view; no new animation or artwork.
+PASS Hard gates: no new assets, claims or navigation; tested loading, missing,
+zero and delayed states; one real dialog trigger/close with44px targets and
+visible focus; keyboard return and both themes verified in browser. Em dash
+is the existing unavailable-data notation. No decorative stats or testimonials.
+PASS Purpose: unboxed aligned rows, bold selected market/current counts,
+semantic count arrows and existing modal elevation each serve reading order.
+PASS Liveliness: existing SlipSurge crowd/market typography and directional
+color remain the identity; player identity and selected market remain focal.
+PASS Craft/quality: scoped functional tests, typecheck, visual click-through,
+separate count/share units, no extra data requests, no horizontal overflow in
+the checked states. This gate covers the change, not a whole-site certification.

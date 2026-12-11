@@ -76,3 +76,20 @@ test('replay loads its exact bounded observation and does not start a recurring 
  }finally{await m.close()}
  assert.equal(requests[0].signal.aborted,true)
 })
+
+function CountHook({game='7',include=true}:{game?:string;include?:boolean}){const data=ui.useBoardPublicShares({sport:'nba',gameId:game,markets:['rebounds'],includePickTotals:include});return h('output',{},JSON.stringify(data))}
+test('all-market counts share one polling request, clear across games and clear on access denial',async()=>{
+ requests.length=0;const m=await mount(h(CountHook,{}));try{
+  assert.equal(requests.length,1);assert.equal(new URL(requests[0].url,'https://www.slipsurge.com').searchParams.get('counts'),'1')
+  const pickTotals={'7':[{market:'points',current:{count:150,at:'2026-12-03T18:00:00Z'},opening:null}]}
+  await act(async()=>requests[0].resolve(Response.json({gameId:'7',mode:'pregame',series:{rebounds:{}},pickTotals})))
+  assert.deepEqual(read(m.host).pickTotals,pickTotals)
+  await m.render(h(CountHook,{}));assert.equal(requests.length,1)
+  await m.render(h(CountHook,{game:'8'}));assert.deepEqual(read(m.host).pickTotals,{})
+  await act(async()=>requests[1].resolve(Response.json({gameId:'8',mode:'pregame',series:{},pickTotals})))
+  assert.deepEqual(read(m.host).pickTotals,pickTotals)
+  await act(async()=>{[...timers.values()][0]()})
+  await act(async()=>requests[2].resolve(new Response('',{status:403})))
+  assert.deepEqual(read(m.host).pickTotals,{})
+ }finally{await m.close()}
+})

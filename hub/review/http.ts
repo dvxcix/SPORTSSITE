@@ -1,5 +1,5 @@
 import { reviewMarkets } from './markets'
-import { reviewPublicShares } from './public-shares'
+import { reviewPublicShares,reviewPickTotals } from './public-shares'
 import { nflPublicSharePlayer } from '../src/lib/nflBoardPublicShares'
 import {NextRequest,NextResponse} from 'next/server'
 import {authUser,reviewProfile,table,REVIEW_DATE,type ReviewRole} from './database'
@@ -25,7 +25,8 @@ export async function reviewHttp(request:NextRequest){
  const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-SlipSurge-Review':'local-fixtures-only'}})
  if(path==='/the-paint/public-shares'){
   const board=makeBoard(games.find(game=>String(game.id)===q.get('game'))??games[0]),markets=(q.get('markets')??'points').split(',')
-  return json({gameId:String(board.game.id),mode:q.get('mode')??'pregame',series:reviewPublicShares(String(board.game.id),board.players.map(player=>({key:String(player.id),team:String(player.team.id)})),markets,observedAt)})
+  const players=board.players.map(player=>({key:String(player.id),team:String(player.team.id)}))
+  return json({gameId:String(board.game.id),mode:q.get('mode')??'pregame',series:reviewPublicShares(String(board.game.id),players,markets,observedAt),...(q.get('counts')==='1'?{pickTotals:reviewPickTotals(String(board.game.id),players,markets,observedAt)}:{})})
  }
  if(path==='/the-paint/first-basket/public-shares'){
   const activity=Object.fromEntries(games.map(game=>{

@@ -1,7 +1,8 @@
 import { publicPickShares, publicPickMarketResearch } from '../src/lib/publicPickShares'
+import { publicPickTotals } from '../src/lib/publicPickTotals'
 
 /** Illustrative data confined to the credential-free private review server. */
-export function reviewPublicShares(game:string,players:{key:string;team:string}[],requested:string[],observedAt:string,includeMarkets=false) {
+function reviewFrames(game:string,players:{key:string;team:string}[],requested:string[],observedAt:string) {
   const defaults=/^\d+$/.test(game)?['points','rebounds','assists','threes','first_score']:['first_td','anytime_td','passing_yards','rushing_yards','receiving_yards','receptions']
   const markets=[...new Set([...requested,...defaults])]
   const now=Date.parse(observedAt)
@@ -19,5 +20,13 @@ export function reviewPublicShares(game:string,players:{key:string;team:string}[
       frame.rows.push(...(i===0?[['threes',7],['points',76]]:[['threes',254],['points',2872],['steals',31]]).map(([market,picks])=>({player:player.key,team:player.team,market:String(market),picks:Number(picks),at})))
     })
   }
+  return frames
+}
+export function reviewPublicShares(game:string,players:{key:string;team:string}[],requested:string[],observedAt:string,includeMarkets=false) {
+  const frames=reviewFrames(game,players,requested,observedAt),now=Date.parse(observedAt)
   return Object.fromEntries(requested.map(market=>[market,Object.fromEntries((includeMarkets?publicPickMarketResearch:publicPickShares)(frames,market,{game,end:now+1,asOf:now}))]))
+}
+export function reviewPickTotals(game:string,players:{key:string;team:string}[],requested:string[],observedAt:string) {
+  const now=Date.parse(observedAt)
+  return publicPickTotals(reviewFrames(game,players,requested,observedAt),{game,end:now+1,asOf:now})
 }
