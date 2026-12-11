@@ -2,6 +2,7 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { WHOP_API_URL, whopApiHeaders } from '@/lib/whopApi'
 import { VOLT_OFFERS } from './member'
+import { voltWhopIdentity } from './whopIdentity'
 export const VOLT_WHOP_VERSION='2026-12-09-2'
 export function voltWhopAccountId(){const raw=process.env.WHOP_COMPANY_ID;if(!raw||!/^(?:biz_)?[A-Za-z0-9]+$/.test(raw))throw new Error('SlipSurge billing account is not configured.');return raw.startsWith('biz_')?raw:'biz_'+raw}
 export async function voltWhop(path:string,body?:unknown,idempotencyKey?:string,method='POST'){
@@ -12,8 +13,8 @@ export async function voltWhop(path:string,body?:unknown,idempotencyKey?:string,
 }
 export async function verifyVoltOffer(offer:(typeof VOLT_OFFERS)[number],accountId:string,productId:string,variantId:string){
  const verified=await voltWhop('/variants/'+variantId)
- if(verified.id!==variantId||verified.account_id!==accountId||verified.product_id!==productId||verified.billing_type!==(offer.kind==='monthly'?'renewal':'one_time')||verified.currency!=='usd')throw new Error('Whop offer scope verification failed.')
- const amount=(value:unknown)=>typeof value==='object'&&value?Number((value as {amount?:unknown}).amount):Number(value)
+ if(verified.id!==variantId||voltWhopIdentity(verified,'account')!==accountId||voltWhopIdentity(verified,'product')!==productId||verified.billing_type!==(offer.kind==='monthly'?'renewal':'one_time')||verified.currency!=='usd')throw new Error('Whop offer scope verification failed.')
+ const amount=(value:unknown)=>{if(typeof value==='object'&&value){const money=value as {amount?:unknown;currency?:unknown};if(money.currency!=='usd')throw new Error('Whop offer currency verification failed.');return Number(money.amount)}return Number(value)}
  if(Math.round(amount(offer.kind==='monthly'?verified.renewal_price:verified.initial_price)*100)!==offer.priceCents||offer.kind==='monthly'&&amount(verified.initial_price)!==0)throw new Error('Whop offer price verification failed.')
  return verified
 }
@@ -34,7 +35,7 @@ export async function prepareVoltBilling(){
  let productId=setup.whop_product_id
  if(!productId){
   const product=await voltWhop('/products',{account_id:accountId,title:'VOLT usage',description:'Usage for your SlipSurge Sparks.',visibility:'hidden',metadata:{slipsurge_product:'volt_usage',version:'1'}},`volt:${setup.provisioning_id}:product`)
-  if(!/^prod_[A-Za-z0-9]+$/.test(product.id)||product.account_id!==accountId)throw new Error('Whop product verification failed.')
+  if(!/^prod_[A-Za-z0-9]+$/.test(product.id)||voltWhopIdentity(product,'account')!==accountId)throw new Error('Whop product verification failed.')
   productId=product.id;const saved=await db.from('volt_credit_catalog').update({whop_product_id:productId,whop_account_id:accountId}).in('offer_key',VOLT_OFFERS.map(o=>o.key));if(saved.error)throw new Error('Whop product storage needs review.')
  }
  for(const offer of VOLT_OFFERS){

@@ -123,6 +123,16 @@ This is browser evidence, not a physical-phone test or real payment certificatio
 Final deployment, live provider/Whop readiness, source hashes and remaining
 limits are recorded in the release follow-up after the protected-preview check.
 
+Protected preview follow-up: the real member settings and administrative report
+load through the approved production schema. A color/number/motion change
+persisted into the launcher across reload and was restored to the owner's
+original appearance. The application Claude customer profile connected and a
+profile-attributed definition request completed successfully. Whop provisioning
+caught the current expanded account-reference response; the adapter now accepts
+documented nested identities while rejecting conflicting scalar identities.
+Its durable idempotency key is reused to recover the original hidden product.
+No second product creation attempt with a new key is allowed.
+
 References: [Claude user profiles](https://platform.claude.com/docs/en/manage-claude/user-profiles/attribute-requests),
 [Whop idempotency](https://docs.whop.com/developer/api/idempotency),
 [Whop payment retrieval](https://docs.whop.com/api-reference/payments/retrieve-payment),

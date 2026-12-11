@@ -1,3 +1,4 @@
+import { voltWhopIdentity } from '@/lib/volt/whopIdentity'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireVoltAdmin } from '@/lib/volt/access'
 import { voltWhop } from '@/lib/volt/commerce'
@@ -14,7 +15,7 @@ async function ownedPlan(userId:string){
  const id=paid.data.membership_id
  if(offer.error||offer.data.kind!=='monthly'||!/^mem_[A-Za-z0-9]+$/.test(id))throw new Error('Plan verification unavailable.')
  const member=await voltWhop('/memberships/'+id)
- if(member.id!==id||member.account_id!==offer.data.whop_account_id||member.variant_id!==offer.data.whop_variant_id)throw new Error('Plan ownership could not be verified.')
+ if(member.id!==id||voltWhopIdentity(member,'account')!==offer.data.whop_account_id||member.variant_id!==offer.data.whop_variant_id)throw new Error('Plan ownership could not be verified.')
  return {db,member,paid:paid.data}
 }
 export async function GET(request:Request){
@@ -34,7 +35,7 @@ export async function POST(request:Request){
   if(member.cancel_at_period_end!==true){
    await voltWhop('/memberships/'+member.id,{cancel_at_period_end:true},'volt:stop-renewal:'+member.id,'PATCH')
    const confirmed=await voltWhop('/memberships/'+member.id)
-   if(confirmed.id!==member.id||confirmed.account_id!==member.account_id||confirmed.variant_id!==member.variant_id||confirmed.cancel_at_period_end!==true)throw new Error('Cancellation not yet confirmed')
+   if(confirmed.id!==member.id||voltWhopIdentity(confirmed,'account')!==voltWhopIdentity(member,'account')||confirmed.variant_id!==member.variant_id||confirmed.cancel_at_period_end!==true)throw new Error('Cancellation not yet confirmed')
   }
   const saved=await db.from('volt_credit_buckets').update({renews:false}).eq('id',paid.grant_id).eq('user_id',gate.userId!)
   if(saved.error)throw new Error('Plan status could not be saved')

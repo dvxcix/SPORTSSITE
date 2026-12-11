@@ -1,4 +1,5 @@
 import { validId } from './types'
+import { voltWhopIdentity } from './whopIdentity'
 export type VoltPaymentOffer={offer_key:string;kind:string;price_cents:number;credits:number;whop_variant_id:string;whop_product_id:string;whop_account_id:string}
 export function moneyCents(value:unknown){
  if(!value||typeof value!=='object')return null
@@ -11,7 +12,7 @@ export function moneyCents(value:unknown){
  * an unverified webhook body. Names/emails/card data never enter our ledger. */
 export function verifiedVoltPayment(payment:Record<string,unknown>,offer:VoltPaymentOffer,membership?:Record<string,unknown>){
  const metadata=payment.metadata as Record<string,unknown>|undefined
- if(payment.account_id!==offer.whop_account_id||payment.variant_id!==offer.whop_variant_id||payment.product_id!==offer.whop_product_id||payment.currency!=='usd'||!/^pay_[A-Za-z0-9]+$/.test(String(payment.id))||moneyCents(payment.subtotal)!==offer.price_cents)throw new Error('VOLT payment scope mismatch')
+ if(voltWhopIdentity(payment,'account')!==offer.whop_account_id||payment.variant_id!==offer.whop_variant_id||voltWhopIdentity(payment,'product')!==offer.whop_product_id||payment.currency!=='usd'||!/^pay_[A-Za-z0-9]+$/.test(String(payment.id))||moneyCents(payment.subtotal)!==offer.price_cents)throw new Error('VOLT payment scope mismatch')
  if(!metadata||metadata.slipsurge_volt_offer_key!==offer.offer_key||!validId(metadata.internal_user_id)||!validId(metadata.slipsurge_volt_checkout))throw new Error('VOLT payment account link unavailable')
  const total=moneyCents(payment.total)
  if(payment.status!=='paid'||payment.substatus!=='succeeded'||total==null||total<=0)throw new Error('VOLT payment is not fully paid')
@@ -21,7 +22,7 @@ export function verifiedVoltPayment(payment:Record<string,unknown>,offer:VoltPay
  if(!Number.isFinite(paid)||paid>Date.now()+60000)throw new Error('VOLT payment time unavailable')
  let start=new Date(paid).toISOString(),end:string|null=null
  if(offer.kind==='monthly'){
-  if(!membership||membership.id!==payment.membership_id||membership.account_id!==offer.whop_account_id||membership.variant_id!==offer.whop_variant_id)throw new Error('VOLT membership scope mismatch')
+  if(!membership||membership.id!==payment.membership_id||voltWhopIdentity(membership,'account')!==offer.whop_account_id||membership.variant_id!==offer.whop_variant_id)throw new Error('VOLT membership scope mismatch')
   const before=Date.parse(String(membership.current_period_start)),after=Date.parse(String(membership.current_period_end))
   // A delayed old payment must never grant the newest month twice.
   if(!Number.isFinite(before)||!Number.isFinite(after)||after<=before||paid<before||paid>=after)throw new Error('VOLT paid period needs reconciliation')

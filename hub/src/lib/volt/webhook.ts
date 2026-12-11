@@ -2,6 +2,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { voltWhop } from './commerce'
 import { verifiedVoltPayment, type VoltPaymentOffer } from './payment'
+import { voltWhopIdentity } from './whopIdentity'
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'?value as Record<string,unknown>:{}
 const text=(value:unknown)=>typeof value==='string'?value:null
 
@@ -21,7 +22,7 @@ export async function handleVoltWebhook(db:SupabaseClient,eventId:string,type:st
  if(type?.startsWith('membership.')){
   const id=text(data.id);if(!id||!/^mem_[A-Za-z0-9]+$/.test(id))throw new Error('VOLT membership identity unavailable')
   const current=await voltWhop('/memberships/'+id)
-  if(current.id!==id||current.account_id!==catalog.data.whop_account_id||current.variant_id!==candidate)throw new Error('VOLT membership business mismatch')
+  if(current.id!==id||voltWhopIdentity(current,'account')!==catalog.data.whop_account_id||current.variant_id!==candidate)throw new Error('VOLT membership business mismatch')
   const purchases=await db.from('volt_purchases').select('grant_id').eq('membership_id',id)
   if(purchases.error)throw new Error('VOLT membership lookup failed')
   if(purchases.data.length){const updated=await db.from('volt_credit_buckets').update({renews:current.status==='active'&&current.cancel_at_period_end===false}).in('id',purchases.data.map(p=>p.grant_id));if(updated.error)throw new Error('VOLT renewal status unavailable')}
@@ -32,7 +33,7 @@ export async function handleVoltWebhook(db:SupabaseClient,eventId:string,type:st
  payment??=await voltWhop('/payments/'+paymentId)
  if(!payment||typeof payment!=='object'||Array.isArray(payment))throw new Error('VOLT payment response unavailable')
  const offer=catalog.data as VoltPaymentOffer
- if(payment.id!==paymentId||payment.account_id!==offer.whop_account_id||payment.variant_id!==offer.whop_variant_id)throw new Error('VOLT payment business mismatch')
+ if(payment.id!==paymentId||voltWhopIdentity(payment,'account')!==offer.whop_account_id||payment.variant_id!==offer.whop_variant_id)throw new Error('VOLT payment business mismatch')
  if(['refunded','auto_refunded'].includes(String(payment.substatus))){const revoked=await db.rpc('volt_revoke_payment_credits',{p_payment:paymentId,p_event:eventId});if(revoked.error)throw new Error('VOLT refund reconciliation failed');return true}
  if(refund||payment.substatus!=='succeeded'){
   const purchase=await db.from('volt_purchases').select('user_id').eq('payment_id',paymentId).maybeSingle()

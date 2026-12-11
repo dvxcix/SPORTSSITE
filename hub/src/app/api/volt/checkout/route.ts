@@ -1,3 +1,4 @@
+import { voltWhopIdentity } from '@/lib/volt/whopIdentity'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireVoltAdmin } from '@/lib/volt/access'
 import { readVoltAccount } from '@/lib/volt/accounts'
@@ -34,7 +35,7 @@ export async function POST(request:Request){
   if(offer.kind==='monthly'){
    const prior=await db.from('volt_purchases').select('membership_id').eq('user_id',gate.userId!).not('membership_id','is',null).order('created_at',{ascending:false}).limit(1).maybeSingle()
    if(prior.error)throw new Error('Membership lookup unavailable')
-   if(prior.data){const member=await voltWhop('/memberships/'+prior.data.membership_id);if(member.id!==prior.data.membership_id||member.account_id!==catalog.data.whop_account_id)throw new Error('Membership verification unavailable');if(['active','trialing','past_due','paused'].includes(member.status))return json({error:'Manage your existing monthly plan before starting another.'},409)}
+   if(prior.data){const member=await voltWhop('/memberships/'+prior.data.membership_id);if(member.id!==prior.data.membership_id||voltWhopIdentity(member,'account')!==catalog.data.whop_account_id)throw new Error('Membership verification unavailable');if(['active','trialing','past_due','paused'].includes(member.status))return json({error:'Manage your existing monthly plan before starting another.'},409)}
   }
   const opened=await db.rpc('volt_open_checkout',{p_user:gate.userId!,p_offer:offer.key,p_id:body.id})
   if(opened.error)return json({error:opened.error.message?.includes('monthly checkout already open')?'A monthly checkout is already open. Finish the original checkout or contact support.':'Checkout is unavailable. Please try again.'},409)
@@ -52,7 +53,7 @@ export async function POST(request:Request){
    if(saved.error)throw new Error('Checkout storage needs review.')
   }
   const configuration=await voltWhop('/checkout_configurations/'+configurationId)
-  if(configuration.variant_id!==catalog.data.whop_variant_id||configuration.account_id!==catalog.data.whop_account_id||configuration.metadata?.internal_user_id!==gate.userId!||configuration.metadata?.slipsurge_volt_checkout!==body.id||!isTrustedWhopUrl(configuration.purchase_url))throw new Error('Checkout ownership could not be verified.')
+  if(configuration.variant_id!==catalog.data.whop_variant_id||voltWhopIdentity(configuration,'account')!==catalog.data.whop_account_id||configuration.metadata?.internal_user_id!==gate.userId!||configuration.metadata?.slipsurge_volt_checkout!==body.id||!isTrustedWhopUrl(configuration.purchase_url))throw new Error('Checkout ownership could not be verified.')
   return json({checkoutId:body.id,configurationId,purchaseUrl:configuration.purchase_url})
  }catch{return json({error:'Checkout is temporarily unavailable. Please try again.'},503)}
 }
