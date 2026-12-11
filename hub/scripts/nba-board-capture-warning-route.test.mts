@@ -6,8 +6,9 @@ import { build } from 'esbuild'
 import { nbaUnpackFullBoard } from '../src/lib/nbaFullOddsBoard.ts'
 
 const originalNow=Date.now, base=originalNow(), tip=base+3600_000
+const gameDate=new Date(tip).toLocaleDateString('en-CA',{timeZone:'America/New_York'})
 const team={id:1,abbreviation:'AAA',full_name:'Alpha'},away={id:2,abbreviation:'BBB',full_name:'Beta'}
-const game={id:12,date:'2026-11-05',datetime:new Date(tip).toISOString(),status:'Scheduled',status_state:'scheduled',period:0,home_team:team,visitor_team:away}
+const game={id:12,date:gameDate,datetime:new Date(tip).toISOString(),status:'Scheduled',status_state:'scheduled',period:0,home_team:team,visitor_team:away}
 const player={id:4,first_name:'Alex',last_name:'Player',position:'G',team}
 const quote=(at:string,odds:number)=>({game_id:12,player_id:4,vendor:'draftkings',prop_type:'points',line_value:'20',market:{type:'milestone',odds},updated_at:at})
 const latest={captured_at:new Date(base-60_000).toISOString(),fingerprint:'a'.repeat(64),quotes:[quote(new Date(base-61_000).toISOString(),150)]}
@@ -37,7 +38,7 @@ const built=await build({stdin:{contents:"export {GET} from './src/app/the-paint
 }}]})
 const fixture={exports:{} as {GET:(request:{nextUrl:URL})=>Promise<Response>}}
 new Function('module','exports','require',built.outputFiles[0].text)(fixture,fixture.exports,createRequire(import.meta.url))
-const get=(market='points',book='draftkings',mode='pregame')=>fixture.exports.GET({nextUrl:new URL(`https://test/odds-board?date=2026-11-05&market=${market}&book=${book}&mode=${mode}`)})
+const get=(market='points',book='draftkings',mode='pregame')=>fixture.exports.GET({nextUrl:new URL(`https://test/odds-board?date=${gameDate}&market=${market}&book=${book}&mode=${mode}`)})
 
 test('shared slate returns only a generic warning and preserves exact quotes',async()=>{
  Date.now=()=>base

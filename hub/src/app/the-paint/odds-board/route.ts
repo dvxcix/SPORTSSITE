@@ -16,9 +16,10 @@ import { nbaBoardPublicShares } from '@/lib/nbaBoardPublicShares'
 import { nbaLiveFirstSeenConfident } from '@/lib/nbaLiveFirstSeenData'
 import { readNbaPregameResearch } from '@/lib/nbaPregameResearchData'
 import { nbaSharedCache } from '@/lib/nbaSharedCache'
+import { nbaOddsBoardCache } from '@/lib/nbaOddsBoardCache'
 import { nbaDate, nbaBinary, PAINT_MARKETS, type PaintBoard, type PaintGame, type PaintProp } from '@/lib/nbaPaint'
 import { nbaGameFinal, nbaGameStart, nbaOddsMode, nbaPregameOpen, nbaLiveOpen, nbaPhasePricesKey, nbaQuoteInMode, type NbaOddsMode } from '@/lib/nbaOddsMode'
-import { nbaBeforeCapture,nbaFullBoardCells,nbaFullBoardContract,nbaLiveBoardQuotes,nbaPackFullBoard,nbaPackFullBoardWithinLimit,nbaSelectPackedBoard,nbaTimestampNanoseconds, type NbaFullOddsBoard, type NbaPackedBoard } from '@/lib/nbaFullOddsBoard'
+import { nbaBeforeCapture,nbaFullBoardCells,nbaFullBoardContract,nbaLiveBoardQuotes,nbaPackFullBoard,nbaSelectPackedBoard,nbaTimestampNanoseconds, type NbaFullOddsBoard, type NbaPackedBoard } from '@/lib/nbaFullOddsBoard'
 import { nbaFullBoardPlayers } from '@/lib/nbaFullBoardPlayers'
 import { nbaBoardCaptureWarnings } from '@/lib/nbaBoardCaptureWarning'
 import { nbaSupplementalQuote } from '@/lib/nbaSupplementalProps'
@@ -59,18 +60,18 @@ export async function GET(request:NextRequest) {
     const games=schedule.complete?nbaBoardPhaseGames(schedule.games,await readPhase(fullSchedule)):await Promise.all(schedule.games.map(game=>getNbaOddsGame(game)))
     const {boundary,key:phaseKey}=phaseKeys(games,mode),key=binary?`${phaseKey}:binary:${selection!.side}`:phaseKey
     // Earlier cached boards predate the player availability check.
-    const version=binary?'v13-binary-market-activity':process.env.BESTBOOK_API_KEY?'v13-shared-market-activity':'v13-market-activity'
+    const version=binary?'v14-binary-complete-activity':process.env.BESTBOOK_API_KEY?'v14-shared-complete-activity':'v14-complete-activity'
     const partialKey=`odds-board-partial:${version}:${date}:${market}:${key}`
     const interval=60
     let cached:Awaited<ReturnType<typeof nbaSharedCache<NbaPackedBoard>>>
     try{
-      cached=await nbaSharedCache(`odds-board:${version}:${date}:${market}:${key}`,interval,mode==='live'?0:60,async()=>{
-        const loaded=await loadSlate(date,market!,mode,games,schedule.complete,selection),packed=nbaPackFullBoardWithinLimit(loaded)
-        if(packed.identities.length>1024||packed.books.length>64||packed.times.length>36000||Buffer.byteLength(JSON.stringify(packed))>1_048_576)throw new Error('NBA odds board exceeds capacity')
+      cached=await nbaOddsBoardCache(`odds-board:${version}:${date}:${market}:${key}`,interval,mode==='live'?0:60,async()=>{
+        const loaded=await loadSlate(date,market!,mode,games,schedule.complete,selection),packed=nbaPackFullBoard(loaded)
+        if(packed.identities.length>1024||packed.books.length>64||packed.times.length>36000)throw new Error('NBA odds board exceeds capacity')
         if(!loaded.complete){
           // Never overwrite the last verified complete slate with a partial
           // response. A separately cached partial serves other callers too.
-          await nbaSharedCache(partialKey,interval,0,async()=>packed,25)
+          await nbaOddsBoardCache(partialKey,interval,0,async()=>packed,25)
           throw new Error('NBA slate incomplete')
         }
         return packed
@@ -95,7 +96,7 @@ export async function GET(request:NextRequest) {
           break
         }catch{/* Try the older exact-phase cache. */}
       }
-      cached=prior??await nbaSharedCache(partialKey,interval,0,async()=>{throw new Error('NBA slate unavailable')},25)
+      cached=prior??await nbaOddsBoardCache(partialKey,interval,0,async()=>{throw new Error('NBA slate unavailable')},25)
     }
     // A phase crossing while a shared result was loading must not use the old
     // slate key. The next request loads the new boundary, never a live fallback.

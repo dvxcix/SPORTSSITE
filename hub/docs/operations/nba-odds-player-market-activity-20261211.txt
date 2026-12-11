@@ -1,0 +1,60 @@
+NBA Odds Board player market activity
+
+Problem and live diagnosis
+- The NBA and NFL boards already use the same PlayerMarketActivity component.
+- On the Dec 10 thirteen-game NBA slate, the v13 points and rebounds caches
+  contained observed pick totals but zero player marketRows. Other smaller
+  markets retained their lists, making the feature appear inconsistent.
+- nbaPackFullBoardWithinLimit deliberately discarded those rows once a full
+  all-book slate exceeded 1 MB. The streamed price overlay used the same
+  lossy packer, so even retained rows could disappear during live updates.
+
+Repair
+- Store the NBA board in a bounded gzip envelope using the existing shared
+  database lease/cache. The stored JSON remains under 1 MB; expansion is
+  independently capped at 8 MB, validated and performed server-side only.
+- Preserve every recorded market row, team/category share, observed count
+  and original timestamp. Browsers receive ordinary selected-book board JSON.
+- Keep all research through the already compressed/chunked live price cache.
+- New v14 board and v5 streamed keys prevent old stripped payloads from being
+  treated as fixed data. Exact-phase outage fallback remains available.
+- Existing shared cadence, phase proof, archive cutoff, participant eligibility,
+  source freshness, filters and book/line selection are unchanged.
+- No production database migration, collector replay or provider change.
+
+Checklist
+[x] Selected market recorded pick total under NBA player names.
+[x] Other-market category and team shares retain their own gains/losses.
+[x] Existing compact two-market preview and All market shares dialog reused.
+[x] Opening/Earlier comparisons and stacked filters remain separate.
+[x] Full slate retains activity past the previous 1 MB cliff.
+[x] A streamed quote update does not remove research.
+[x] Real quote/source times and pregame/Live/archive boundaries preserved.
+[x] Local actual component reviewed at 1440x1000 and 390x844, light and dark.
+[x] Dialog opening, Close/Escape and market switching exercised.
+[x] Phone page had no horizontal overflow in the measured dialog state.
+[x] Local illustrative review data includes market rows; NBA/NFL default
+    category fixtures are now sport-appropriate.
+
+Validation
+- 59 targeted checks passed: nba-odds-player-activity-cache,
+  public-pick-shares, nba-full-odds-board, nba-full-odds-route,
+  nba-board-capture-warning-route and bestbook-native.
+- TypeScript and scoped ESLint passed.
+- Historical fixed-date test fixtures now pair a generated future tip with
+  its real Eastern date, matching the stricter schedule validator.
+- Cold-cache outage fixture now uses the current cache namespace; no
+  assertions or archive checks were removed.
+- UI review used the ChatGPT in-app browser, illustrative local data and
+  actual production components. Screenshots were inspected in the tool
+  output; they were not saved as standalone image artifacts.
+- A final local handler restart caused a temporary debugger timeout; the
+  four theme/size inspections and dismissal checks preceded that restart.
+
+Design review
+- antislop after mode, using the owner's existing session preference.
+- Direction: preserve the existing NFL-style compact research summary.
+- No new product layout, CSS, assets, fonts, icons or decorative effects.
+- Distinct Category/Team columns, semantic up/down icons, recorded count
+  icon and the existing full-detail modal carry the player's market story.
+- No additional visual corrections requested by this scoped parity repair.

@@ -6,7 +6,7 @@ import { SPORTSBOOKS } from "./sportsbooks";
 import {
   nbaFullBoardCells,
   nbaFullBoardContract,
-  nbaPackFullBoardWithinLimit,
+  nbaPackFullBoard,
   nbaUnpackFullBoard,
   type NbaPackedBoard,
 } from "./nbaFullOddsBoard";
@@ -37,7 +37,7 @@ export async function nbaStreamedOddsBoard(
       : base;
   if (!process.env.BESTBOOK_API_KEY) return fallback();
   const key =
-    "nba-streamed-board:v4-binary-formats:" +
+    "nba-streamed-board:v5-complete-player-activity:" +
     createHash("sha256")
       .update(JSON.stringify([base, games, market, book, mode, format]))
       .digest("hex");
@@ -162,7 +162,9 @@ export async function nbaStreamedOddsBoard(
         )
         .concat(added);
     }
-    const packed = nbaPackFullBoardWithinLimit(board);
+    // This cache already compresses/chunks its payload. Keep every observed
+    // market share; the browser response is scoped to the selected book below.
+    const packed = nbaPackFullBoard(board);
     // Keep all shared book choices accessible even when a book has no current quote.
     packed.books = [
       ...new Set([...packed.books, ...SPORTSBOOKS.map((item) => item.key)]),

@@ -157,7 +157,7 @@ test('native quote updates animate in place, preserve the node, and respect redu
 
 const game = {
   id: 1,
-  date: '2026-12-02',
+  date: new Date(Date.now()+3600000).toLocaleDateString('en-CA',{timeZone:'America/New_York'}),
   datetime: new Date(Date.now() + 3600000).toISOString(),
   status: 'Scheduled',
   status_state: 'scheduled',
@@ -272,6 +272,21 @@ test('a cached native NBA roster receives fresh streamed prices without rewritin
     else process.env.BESTBOOK_API_KEY = configured;
   }
 });
+test('a large slate keeps all player market activity through a streamed quote update',async()=>{
+  process.env.BESTBOOK_API_KEY='fixture';fixture.age=0;fixture.available=true;fixture.unknown=false
+  const at=new Date().toISOString(),before=new Date(Date.now()-3600000).toISOString()
+  const players=Array.from({length:360},(_,i)=>({...base.players[0],id:7+i,gameId:game.id+Math.floor(i/30),
+    publicShares:{opening:null,previous:null,current:{team:null,category:null,picks:{count:100+i,at}},
+      markets:Array.from({length:24},(_,j)=>['market_'+j,100+i,.123456789012345,.234567890123456,null,at,before,null,0,[.234567890123456,.345678901234567,null,at,before,null]])}}))
+  const full=nbaPackFullBoard({...nbaUnpackFullBoard(base,'points'),players} as NbaFullOddsBoard)
+  assert.ok(Buffer.byteLength(JSON.stringify(full))>1_048_576)
+  try{
+    const updated=await compiled.exports.nbaStreamedOddsBoard(full,[game],'points','kalshi','pregame')
+    assert.deepEqual(updated.players,full.players,'streaming must never reapply the lossy 1MB packer')
+    assert.ok(nbaUnpackFullBoard(updated,'points').cells.some(cell=>cell.vendor==='kalshi'))
+  }finally{if(configured==null)delete process.env.BESTBOOK_API_KEY;else process.env.BESTBOOK_API_KEY=configured}
+})
+
 test('withdrawn, expired and unmatched streamed quotes cannot survive in native NBA cells', async () => {
   process.env.BESTBOOK_API_KEY = 'fixture';
   try {
