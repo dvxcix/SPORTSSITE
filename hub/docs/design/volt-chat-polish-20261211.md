@@ -89,3 +89,15 @@ inferred from fixture screenshots. The entire site has not been recertified.
 VOLT remains admin/MFA-only. Purchases stay off. No billing configuration,
 production database, capture job, research calculation or archive cutoff changes.
 The separate real renewal/recovery fixtures and overnight follow-up remain alive.
+
+## Live release
+
+Runtime source25e87a9d127ac1dabe0a11f212a31a21f5855917 pushed to canonical main.
+Production dpl_3Hd2DhLxvQyc1rkCT6P3AbderDVo is READY on www.slipsurge.com.
+ChatGPT browser verified real saved NBA player artifacts, the new history search,
+larger portraits/team gradients/book marks and contained390px phone chat.
+Visible artwork loaded; off-screen images remain lazy. Live tab console errors:
+zero. No new model run or payment was submitted for this check.
+Guest VOLT/admin/checkout endpoints each returned401. Live usage showed private
+pilot and disabled purchases. No schema/billing grants/source captures changed.
+Production screenshot: outputs/volt-ui-polish-20261211/production-phone-dark.jpg.

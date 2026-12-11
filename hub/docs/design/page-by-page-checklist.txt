@@ -475,7 +475,7 @@ Owner-approved publication after verification: PR170 merged; runtime source ad4b
 [Verified private production] PR172/main46075eeb6; dpl_8NFYnMMRj8NdWNR22TmgRyZLY2SB READY on www.slipsurge.com. Member allowance/settings and shared active Spark are separate from admin costs/profile/billing reporting.107 focused checks +74 Whop compatibility checks, scoped lint, TypeScript and optimized build pass.1440x900 desktop and390x844 phone Light/Dark reviewed; phone admin pagination clears floatingVOLT. Real application profile and attributed response, saved Spark reload, three hidden zero-stock Whop variants verified. Bootstrap strips internal usage; guest endpoints401. Admin/MFA-only, paid credits OFF;0 grants/purchases. Audit014 and operations/volt-member-experience-20261211.md record evidence and the remaining real-payment/public-launch gates.
 
 2026-12-11 VOLT visual identity and shared loading
-[Verified locally] Existing team primary/secondary gradients, larger real player
+[Live verified] Existing team primary/secondary gradients, larger real player
 headshots and team/book logos in research cards; readable dark portrait headers
 in both themes. Wider desktop conversation,44px controls, searchable saved chats,
 conversation title, preserved draft/stop behavior. Completed turns are memoized.
@@ -487,3 +487,7 @@ first-click drawers/focus and player navigation exercised. No dialog/page overfl
 See design/volt-chat-polish-20261211.md and audit016. VOLT admin/MFA-only;
 purchases off. Separate real renewal/recovery follow-up remains active for01:07
 Europe/Berlin December12. No production allowance migration or new grants.
+Runtime main25e87a9d / dpl_3Hd2DhLxvQyc1rkCT6P3AbderDVo READY; real saved
+production player cards/history/phone containment checked without new model runs.
+Anonymous VOLT/admin/checkout401; live purchases disabled. This scoped pass does
+not certify every site page or settle the overnight billing tests.
