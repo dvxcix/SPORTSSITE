@@ -24,4 +24,6 @@ Validation
 - Mobbin references and Uizze/AppLlama-derived playbooks/after-build anti-slop audit are recorded in docs/design/volt-private-pilot.md. No paid Uizze/AppLlama catalogue connector is claimed.
 
 Live release/provider verification
-Pending the admin-only production deployment and real Claude/source checks. This section must be updated with observed deployment/source/usage results before calling the live pilot verified.
+The optimized private Vercel branch build is READY. Production merge was rejected by automatic approval review because live provider/storage verification was still pending; PR 170 remains unmerged/draft. No public/member pilot is enabled.
+The owner explicitly authorized adding the Claude key directly. ANTHROPIC_API_KEY is stored as a Secret for Preview on codex/volt-private-pilot only; the secret is not stored in source, shell arguments or logs. A new private branch build picks up that environment change. The owner's separate redeploy refreshed unchanged main (0ff0473c), which does not include VOLT.
+Real Claude/source/storage verification remains pending the newly configured private preview. Record observed results here before calling the live pilot verified.
