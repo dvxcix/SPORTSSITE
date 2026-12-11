@@ -53,7 +53,7 @@ test('long chats retain historical player references and questions without carry
 })
 test('unknown and complex research stays on Opus; only definition explanations route to Sonnet', () => {
   assert.equal(chooseVoltModel('Explain team share vs category share'), 'claude-sonnet-5-5')
-  for (const p of ['Find hidden touchdown players', 'Explain why this player lost team share', 'What is the moneyline for every game?', 'Compare category share and teammate crossings', 'Show all players']) assert.equal(chooseVoltModel(p), 'claude-opus-5-5')
+  for (const p of ['Find hidden touchdown players', 'Explain why this player lost team share', 'Explain Brunson losing team share', 'What is the moneyline for every game?', 'Compare category share and teammate crossings', 'Show all players']) assert.equal(chooseVoltModel(p), 'claude-opus-5-5')
 })
 test('real streaming accounting treats message usage as cumulative, including mixed cache TTLs', async () => {
   const state = freshState()

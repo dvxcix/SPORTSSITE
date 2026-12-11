@@ -4,7 +4,7 @@ import { VOLT_EVAL_CASES, VOLT_EVAL_MODES, type VoltEvalMode } from '@/lib/volt/
 import styles from './pilot.module.css'
 type Result = { scenario: string; mode: string; ms: number; answer: string; grade: { passed: boolean }; meter: { cost_usd: number; input_tokens: number; output_tokens: number; usage_details?: { calls: { read: number; input: number }[] } }; error?: string | null }
 const labels: Record<VoltEvalMode, string> = { baseline: 'Opus · uncached', opus: 'Opus · cached', sonnet: 'Sonnet · cached', haiku: 'Haiku · cached', database: 'Database cards' }
-export function VoltEvaluation({ sparkId }: { sparkId: string }) {
+export function VoltEvaluation({ sparkId, onSettled }: { sparkId: string; onSettled: () => void }) {
   const [results, setResults] = useState<Result[]>([]), [running, setRunning] = useState(false), [error, setError] = useState('')
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
@@ -23,7 +23,7 @@ export function VoltEvaluation({ sparkId }: { sparkId: string }) {
         setResults(rows => [...rows, result])
       }
     } catch (e) { setError(controller.signal.aborted ? 'Stopped. Completed receipts are saved.' : e instanceof Error ? e.message : 'Evaluation failed') }
-    finally { setRunning(false); abort.current = null }
+    finally { setRunning(false); abort.current = null; onSettled() }
   }
   return <section className={styles.evaluation} aria-label="Private cost evaluation">
     <h3>Private evaluation</h3>

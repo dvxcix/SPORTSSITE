@@ -52,6 +52,5 @@ export function voltHistory(history: HistoryTurn[]) {
 export function chooseVoltModel(prompt: string): VoltModel {
   // Unknown, broad and comparative research retains Opus. A cheaper model may
   // explain definitions; it does not calculate the research measures.
-  return /^(?:please\s+)?(?:explain|what (?:is|are|does)|how (?:is|are|does|do))\b/i.test(prompt) && /\b(team share|category share|moneyline|odds movement)\b/i.test(prompt)
-    && !/\b(player|game|hidden|cross|rank|compare|lost|gained|today|tonight|all|every)\b/i.test(prompt) ? 'claude-sonnet-5-5' : 'claude-opus-5-5'
+  return /^(?:please\s+)?(?:explain\s+(?:the difference between\s+)?|what (?:is|are)\s+(?:a |the )?)(?:team share(?:\s+(?:vs\.?|versus|and)\s+category share)?|category share|moneyline|odds movement)[?.!\s]*$/i.test(prompt) ? 'claude-sonnet-5-5' : 'claude-opus-5-5'
 }
