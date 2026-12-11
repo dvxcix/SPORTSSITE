@@ -26,6 +26,8 @@ An isolated SlipSurge Sandbox business was created. A16-permission sandbox-only 
 
 Official schemas expose no test-clock/simulation endpoint. Membership date edits require a date after today UTC; do not label a one-time saved-card charge as a successful recurring renewal. Determine the provider-supported renewal test or observe its actual renewal before certification. Public purchase/allowance activation remains off until the complete matrix passes.
 
+Protected Git preview4b5b2075 is READY (`dpl_BoQEJKHaqSeS3TmBAYWwW9q7M75y`); PR173 remains draft. Current main41a312dd/security releases are preserved. Anonymous production VOLT, admin usage and checkout requests returned401; final live database read:0 purchases,0 buckets,0 enabled offers, allowance schema unapplied. No public activation or production release was performed.
+
 Status: work in progress on codex/volt-billing-security-audit, based on main f7a0b0256. Administrator/MFA access and hard-disabled public/paid purchases remain unchanged. No production schema, catalog activation, customer charge, refund or cancellation was performed.
 
 ## Implemented repairs

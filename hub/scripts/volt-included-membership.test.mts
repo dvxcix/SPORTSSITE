@@ -31,7 +31,7 @@ test('included wallet database: replay, monthly expiry, upgrade, refund and acce
   for(const name of ['20261211095514_volt_private_pilot.sql','20261211105557_volt_opus_memory.sql','20261211121322_volt_efficiency_accounting.sql','20261211132011_volt_member_accounts.sql','20261211184731_volt_membership_allowance.sql'])await db.exec(await readFile('supabase/migrations/'+name,'utf8'))
   await db.exec('set role service_role')
   const start=new Date(Date.now()-10*86400000).toISOString(),end=new Date(Date.now()+365*86400000).toISOString()
-  const grant=(owner=user,pay='pay_included',membership='mem_ultimate',finish=end)=>db.query<{id:string}>(`select volt_sync_membership_allowance($1,$2,$3,'biz_owned','${plan}',$4,$5,$4,true) id`,[owner,pay,membership,start,finish])
+  const grant=(owner=user,pay='pay_included',membership='mem_ultimate',finish=end,renews=true)=>db.query<{id:string}>(`select volt_sync_membership_allowance($1,$2,$3,'biz_owned','${plan}',$4,$5,$4,$6) id`,[owner,pay,membership,start,finish,renews])
   let bucket=''
   await t.test('grant is fixed, separate from paid plans, and replay cannot refill spent usage',async()=>{
    bucket=(await grant()).rows[0].id
@@ -52,6 +52,9 @@ test('included wallet database: replay, monthly expiry, upgrade, refund and acce
    await db.exec("set timezone='Pacific/Honolulu'");assert.equal((await grant()).rows[0].id,bucket);await db.exec("set timezone='UTC'")
    const duration=(await db.query<{days:number}>('select extract(epoch from expires_at-starts_at)/86400 days from volt_credit_buckets where id=$1',[bucket])).rows[0].days
    assert.ok(Number(duration)<=31)
+   await grant(user,'pay_included','mem_ultimate',end,false)
+   const annual=(await db.query<{v:any}>('select volt_member_balance($1) v',[user])).rows[0].v
+   assert.equal(annual.included.renews,true,'A paid annual membership still resets monthly after stopping next year’s renewal')
   })
   await t.test('another Ultimate subscription or upgrade cannot create a second allowance that month',async()=>{
    assert.equal((await grant(user,'pay_upgrade','mem_new')).rows[0].id,bucket)
