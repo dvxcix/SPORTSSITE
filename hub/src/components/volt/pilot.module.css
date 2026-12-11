@@ -52,7 +52,7 @@
 .composer:focus-within{border-color:var(--accent)}
 .composer textarea{flex:1;min-width:0;max-height:130px;resize:vertical;border:0;background:transparent;color:var(--text-1);font:inherit;font-size:13px;line-height:1.6;outline:none;padding:2px}
 .composer textarea::placeholder{color:var(--text-2)}
-.send{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:0;border-radius:11px;background:var(--accent);color:var(--accent-ink,#172207);cursor:pointer}
+.send{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:0;border-radius:11px;background:var(--accent-fill);color:var(--accent-fg);cursor:pointer}
 .send:disabled{opacity:.35}
 .composerMeta{display:flex;justify-content:space-between;margin-top:8px}
 .composerMeta button{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--text-2);font-size:10px;min-height:26px;padding:2px 4px;cursor:pointer}
@@ -60,7 +60,7 @@
 .error button{margin-left:8px;text-decoration:underline}
 .interrupted{display:block;font-size:11px;line-height:1.6;color:var(--text-2);margin-top:10px}
 .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px}
-.primary,.secondary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;padding:12px;font-size:13px;font-weight:550;background:var(--accent);color:var(--accent-ink,#172207);cursor:pointer}
+.primary,.secondary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;padding:12px;font-size:13px;font-weight:550;background:var(--accent-fill);color:var(--accent-fg);cursor:pointer}
 .secondary{background:var(--surface-2);border-color:var(--border-2);color:var(--text-1)}
 .sectionLabel{font-size:10px;color:var(--text-2);margin:22px 0 8px}
 .chatItem{display:flex;align-items:center;gap:12px;width:100%;padding:15px 0;border:0;border-bottom:1px solid var(--border-2);background:transparent;color:var(--text-1);text-align:left;cursor:pointer}
