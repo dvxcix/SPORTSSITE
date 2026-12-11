@@ -130,7 +130,8 @@ export function publicPickShares(frames: PublicPickFrame[], market: string, wind
   return new Map([...latest].map(([player, current]) => {
     const team=firstFrames.map(frame=>frame.get(player)?.team).find(point=>point!=null)??null
     const category=firstFrames.map(frame=>frame.get(player)?.category).find(point=>point!=null)??null
-    return [player,{current,opening:team||category?{team,category}:null,previous:previous?.get(player)??null}]
+    const picks=firstFrames.map(frame=>frame.get(player)?.picks).find(point=>point!=null)??null
+    return [player,{current,opening:team||category||picks?{team,category,picks}:null,previous:previous?.get(player)??null}]
   }))
 }
 

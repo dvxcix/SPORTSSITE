@@ -128,3 +128,14 @@ ChatGPT-browser component review at390x844 and1440x1000, both themes, passed
 modal width/no horizontal overflow,44px targets, Escape and focus restoration.
 Production integrated-board receipts are recorded on the release PR.
 See docs/operations/player-category-team-stories-2026-12-06.txt.
+
+December11 Court / Public Share player market totals
+[Checked locally] Selected market plus Points/Rebounds/Assists/3PM recorded
+pick totals beneath each name, signed count changes from Open, and All market
+picks with complete recorded categories, opening/latest counts and source times.
+Desktop table and phone cards; existing team/category share cells retained.
+64 focused checks, TypeScript and scoped lint pass (two existing review/http.ts
+fixture lint findings documented separately). ChatGPT-browser1440x1000 and
+390x844, Light/Dark: inline rows, dialog, Escape/focus return and no document
+overflow. See docs/operations/court-public-player-market-counts-20261211.txt;
+the release PR records production verification.

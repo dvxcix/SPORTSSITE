@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requirePaintAccess } from '@/lib/paintAccess'
 import { getPaintGame,getPaintRoster } from '@/lib/nbaPaintData'
 import { getNbaBoardPublicCaptures } from '@/lib/nbaBoardPublicData'
-import { nbaBoardPublicShares } from '@/lib/nbaBoardPublicShares'
+import { nbaBoardPublicShares,nbaBoardPublicPickTotals } from '@/lib/nbaBoardPublicShares'
 import { readNbaPregameResearch } from '@/lib/nbaPregameResearchData'
 import { nbaGameStart,nbaPregameOpen,nbaOddsMode } from '@/lib/nbaOddsMode'
 import { nbaSharedCache } from '@/lib/nbaSharedCache'
@@ -30,7 +30,7 @@ export async function GET(request:Request) {
       return {captures,roster:roster.map(player=>({id:player.id,team:{id:player.team.id}}))}
     },5)).value
     const series=Object.fromEntries(markets.map(market=>[market,Object.fromEntries(nbaBoardPublicShares(source.captures,source.roster,game.id,market,mode,tip))]))
-    const result={gameId:id,mode,series}
+    const result={gameId:id,mode,series,...(params.get('counts')==='1'?{pickTotals:nbaBoardPublicPickTotals(source.captures,source.roster,game.id,mode,tip)}:{})}
     if(Buffer.byteLength(JSON.stringify(result))>1024*1024)throw new Error('Public research exceeds capacity')
     return NextResponse.json(result,{headers:{'Cache-Control':'private, no-store'}})
   } catch {return NextResponse.json({error:'Public shares are temporarily unavailable'},{status:503})}

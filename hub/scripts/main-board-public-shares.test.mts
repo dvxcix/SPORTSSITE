@@ -80,3 +80,14 @@ test('local illustrative source includes valid zero, unavailable and current-onl
  assert.equal(result['4'].opening,null)
  assert.equal(result['5'],undefined)
 })
+
+test('NBA optional pick totals cover every captured market in the same source read and frozen phase',async()=>{
+ reset();state.open=false
+ const capture=(at:string,points:number,rebounds:number,opening=false)=>({captured_at:at,opening,snapshot:{gameId:7,complete:true,normalizationVersion:'nba-public-v5',rows:[{playerId:7,market:'points',picks:points},{playerId:7,market:'rebounds',picks:rebounds}]}})
+ state.frames=[capture('2026-12-03T17:00:00Z',10,20,true),capture('2026-12-03T18:00:00Z',25,15),capture('2026-12-03T19:00:00Z',999,999)]
+ const response=await call('nba','game=7&markets=rebounds&counts=1');assert.equal(response.status,200)
+ const result=await response.json();assert.deepEqual(Object.keys(result.series),['rebounds'])
+ assert.deepEqual(result.pickTotals['7'].map((row:{market:string;current:{count:number};opening:{count:number}})=>[row.market,row.opening.count,row.current.count]),[['points',10,25],['rebounds',20,15]])
+ assert.equal(state.sourceReads,1);assert.equal(state.currentReads,0);assert.equal(state.frozenReads,1)
+ const ordinary=await(await call('nba','game=7&markets=rebounds')).json();assert.equal(ordinary.pickTotals,undefined);assert.equal(state.sourceReads,1)
+})
