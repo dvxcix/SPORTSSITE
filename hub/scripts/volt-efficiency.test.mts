@@ -80,3 +80,8 @@ test('evaluation is unavailable on production and invalid answers cannot be scor
   assert.equal(gradeEvaluation('{"crossedAhead":["B","A"]}', { crossedAhead: ['A', 'B'] }, false, 1).passed, true)
   assert.equal(gradeEvaluation('{"crossedAhead":["B"]}', { crossedAhead: ['A', 'B'] }, false, 1).passed, false)
 })
+test('a provider stream without final billing metadata keeps its reservation rather than claiming free success', async () => {
+  const state = freshState()
+  await assert.rejects(claudeTurn({ key: 'test', messages: [], tools: [], system: 'test', state, signal: new AbortController().signal, emit: () => {}, fetcher: (async () => new Response('data: {"type":"message_stop"}\n\n')) as typeof fetch }), /usage confirmation/)
+  assert.equal(state.meter.usage_uncertain, true); assert.equal(state.meter.usage_details?.calls[0].complete, false)
+})

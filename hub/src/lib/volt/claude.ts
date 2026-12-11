@@ -29,7 +29,7 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
     throw new Error(kind === 'billing' ? 'The Claude API account needs API credit before VOLT can answer. Paid member credits remain off.' : kind === 'credentials' ? 'Claude rejected the pilot API credential. Your chat is saved.' : response.status === 429 ? 'Claude is busy. Please try again shortly.' : 'Claude is temporarily unavailable. Your chat is saved.')
   }
   const blocks: Block[] = [], inputs = new Map<number, string>(), reader = response.body.getReader(), decoder = new TextDecoder()
-  let buffer = '', usage: ProviderUsage = {}, stopped = false, finish = ''
+  let buffer = '', usage: ProviderUsage = {}, stopped = false, finish = '', reportedUsage = false, finalUsage = false
   try {
     while (true) {
       const { value, done } = await reader.read()
@@ -43,7 +43,7 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
         if (!data) continue
         const e = JSON.parse(data)
         if (e.type === 'error') throw new Error('Claude interrupted the response. Please try again.')
-        if (e.type === 'message_start') usage = { ...usage, ...e.message?.usage }
+        if (e.type === 'message_start') { usage = { ...usage, ...e.message?.usage }; reportedUsage = typeof e.message?.usage?.input_tokens === 'number' }
         if (e.type === 'content_block_start') { blocks[e.index] = e.content_block; if (e.content_block.type === 'tool_use') inputs.set(e.index, '') }
         if (e.type === 'content_block_delta' && e.delta?.type === 'text_delta') {
           const text = String(e.delta.text ?? '')
@@ -56,7 +56,7 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
         // turn. They never enter user-visible text, saved chats or our logs.
         if (e.type === 'content_block_delta' && e.delta?.type === 'thinking_delta' && blocks[e.index]) blocks[e.index].thinking = String(blocks[e.index].thinking ?? '') + String(e.delta.thinking ?? '')
         if (e.type === 'content_block_delta' && e.delta?.type === 'signature_delta' && blocks[e.index]) blocks[e.index].signature = String(blocks[e.index].signature ?? '') + String(e.delta.signature ?? '')
-        if (e.type === 'message_delta') { usage = { ...usage, ...e.usage }; finish = e.delta?.stop_reason ?? finish }
+        if (e.type === 'message_delta') { usage = { ...usage, ...e.usage }; finish = e.delta?.stop_reason ?? finish; if (finish && typeof e.usage?.output_tokens === 'number') finalUsage = true }
         if (e.type === 'message_stop') stopped = true
       }
     }
@@ -67,10 +67,11 @@ export async function claudeTurn(options: { key: string; messages: Message[]; to
     meter.cost_usd = Math.round((meter.cost_usd + cost.usd) * 1e6) / 1e6
     meter.model = model
     meter.usage_details ??= { version: 1, route: 'agent', calls: [] }
-    meter.usage_details.calls.push({ model, ...cost, complete: stopped, ms: Date.now() - started })
-    options.state.meter.usage_uncertain = !stopped
+    meter.usage_details.calls.push({ model, ...cost, complete: stopped && reportedUsage && finalUsage, ms: Date.now() - started })
+    options.state.meter.usage_uncertain = !stopped || !reportedUsage || !finalUsage
   }
   if (!stopped) throw new Error('Connection interrupted. Partial research was saved.')
+  if (!reportedUsage || !finalUsage) throw new Error('Provider usage confirmation was incomplete. Your research was saved.')
   if (finish === 'max_tokens') throw new Error('Response limit reached. Partial research was saved; ask a narrower follow-up.')
   for (const [index, raw] of inputs) blocks[index].input = raw ? JSON.parse(raw) : blocks[index].input
   return blocks

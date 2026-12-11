@@ -190,4 +190,8 @@ to{opacity:1;transform:none}
 .source p,.source>small{font-size:11px}
 .primary,.secondary{min-height:44px}
 .composerMeta button{font-size:11px}
+.icon,.send{width:44px;height:44px}
+.inlineAction,.otherMarkets summary,.sourceDetails summary,.cardControls button{min-height:44px}
+.playerHeading strong{font-size:14px}.pickHeadline{font-size:12px}.quoteSide{font-size:13px}
+.capturedQuote>div:first-child{font-size:12px}.sourceHeading strong{font-size:13px}
 }
