@@ -56,3 +56,4 @@ next-env.d.ts
 /public/ocr/
 /.next-ui-build-check/
 /.next-private-ui-review/
+/supabase/.temp/

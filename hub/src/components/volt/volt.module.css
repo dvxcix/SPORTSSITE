@@ -6,6 +6,10 @@
 .hover { animation: volt-float 6s ease-in-out infinite; }
 .trim { fill: none; stroke: #0a0a0b; stroke-linecap: round; }
 .eyes, .mouth { fill: #0a0a0b; }
+.character[data-mood='thinking'] .eyes { transform: translate(-3px, -2px); }
+.character[data-mood='thinking'] .mouth { transform: translateX(3px); }
+.character[data-mood='reading'] .eyes { transform: translateY(3px); }
+.character[data-mood='writing'] .mouth { rx: 10px; }
 .number { font: 900 46px 'Arial Black', 'Helvetica Neue', Impact, sans-serif; fill: #0a0a0b; text-anchor: middle; letter-spacing: -2px; }
 .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: volt-breathe 3.2s ease-in-out infinite; }
 .eyes rect { transform-box: fill-box; transform-origin: center; animation: volt-blink 4.2s infinite; }
