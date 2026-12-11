@@ -28,10 +28,12 @@ import { handleVoltWebhook } from '@/lib/volt/webhook'
 // specifically), base64-encoded result, compared against the "v1,<sig>"
 // value(s) in the signature header (space-separated if there are multiple).
 function verifyWhopSignature(rawBody: string, id: string, timestamp: string, signatureHeader: string, secret: string): boolean {
+  if (!/^\d+$/.test(timestamp) || !Number.isSafeInteger(Number(timestamp)) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false
   const secretBytes = Buffer.from(secret.startsWith('whsec_') ? secret.slice('whsec_'.length) : secret, 'utf8')
   const expected = createHmac('sha256', secretBytes).update(`${id}.${timestamp}.${rawBody}`).digest('base64')
   const expectedBuf = Buffer.from(expected)
   return signatureHeader.split(' ').some(part => {
+    if (!part.startsWith('v1,')) return false
     const sig = part.split(',')[1]
     if (!sig) return false
     const sigBuf = Buffer.from(sig)
