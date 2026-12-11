@@ -111,6 +111,13 @@ distillation decision would require evidence of a benefit, provider capability
 review, data permissions and its own authorization; it is not part of this
 release. Private member/creator research is not a shared training corpus.
 
+Production verification checkpoint: 12 total receipts, eight completed, no
+uncertain usage; 124,387 input / 7,295 output tokens, 20 tool calls and estimated
+provider total $0.643448. Completed-request mean $0.069406. The final smoke
+request completed with two tools, 12,637 input / 616 output tokens and cost
+$0.062868. The earlier scenario table deliberately retains its labelled original
+five-answer sample so its arithmetic remains reproducible.
+
 Pilot controls remain unchanged: authoritative admin/MFA access, service-only
 storage, one active run per owner, bounded tools/context, 100 requests and $10
 estimated-or-reserved provider usage per administrator per UTC day. Paid credits

@@ -1,13 +1,34 @@
-# Private VOLT pilot handoff
+# VOLT production pilot handoff
 
-Branch: codex/volt-private-pilot. Draft PR: https://github.com/dvxcix/SPORTSSITE/pull/170.
-Preview: https://hub-git-codex-volt-private-pilot-slipsurge.vercel.app.
-Runtime source verified: 1efa88c1041e25a7d9e7f0d9770dbe87e5db1995. Later handoff/test-only commits do not change runtime bytes.
+Production: https://www.slipsurge.com. PR170 merged as 76f1aa42d. Corrective runtime
+source ad4bd3f752945b4509b2b51cd640230518b6171b; deployment
+dpl_BxpWZzLLxniK2Lw3Gt5txh2wvBE1 READY. Canonical source is GitHub main.
+Task branch: codex/volt-private-pilot. The original dirty checkout is preserved.
 
-Read hub/docs/operations/volt-private-pilot-20261211.txt and hub/docs/design/volt-private-pilot.md for the implemented scope, source invariants and test evidence. The latest owner copy rule is in hub/AGENTS.md: keep implementation labels and explanatory footers out of product views; provenance goes behind Details.
+Read hub/docs/operations/volt-private-pilot-20261211.txt for scope, release proof,
+applied migration names and limits. Read hub/docs/operations/volt-usage-planning-20261211.md
+for measured costs, monthly scenarios and future credit design. The latest copy
+rule is in hub/AGENTS.md: keep implementation labels and explanatory footers out
+of product views; provenance goes behind Details.
 
-The pilot is administrator-only. Paid credits and public rollout remain off. Preserve authoritative admin/MFA gates, owner-scoped storage, recorded source clocks and pregame/archive boundaries. The two applied migration records are listed in the operations note; do not replay them. The Anthropic secret is stored in Vercel Preview for this branch only, never in source.
+The owner explicitly approved production publication after verification. VOLT
+remains administrator-only; paid credits and public/member rollout are OFF.
+Preserve fresh admin/MFA gates, owner-scoped storage, original source clocks,
+pregame/archive boundaries and existing pilot spend/concurrency limits. The two
+pilot migrations are already applied; do not replay them. Anthropic secrets
+are in Vercel Production and branch-scoped Preview, never in source.
 
-56 focused checks, full TypeScript, scoped lint and optimized Preview passed. Real NBA/NFL agent requests, saved chats, Spark memory, usage, actual cards and drawer links were verified in the ChatGPT in-app browser. Desktop/mobile light/dark captures and their hashes are in the original task's ignored outputs/volt-private-pilot directory; they are not checked into Git.
+57 focused checks, full TypeScript, scoped lint and optimized deployments pass.
+Actual production Claude/card controls, saved chats, usage, guest denial and
+desktop/mobile Light/Dark were checked in the ChatGPT in-app browser. Local
+production captures are in outputs/volt-private-pilot in the original task
+workspace; screenshots/browser sessions are not Git data. No non-admin runs
+exist; anon/authenticated have no pilot table/RPC access.
 
-Production merge was not performed. Earlier automatic approval review rejected it during verification; no bypass was attempted. Continue private testing or obtain task-specific authorization before member enablement, paid credits or production rollout. Physical phone/native iOS verification and additional non-pricing tool adapters are separate work.
+Next: owner production testing, response concision/caveat consistency and UI
+polish; representative quality/latency/cost evaluations, caching with complete
+usage accounting, model-routing comparisons and a reviewed credit-wallet plan.
+Saved Spark preferences/recall are memory, not model-weight training. Do not
+enable public access, paid credits or scheduled agents without new approval.
+Physical phone/native iOS certification and additional tool adapters remain
+separate work. Old saved answers retain their original observations and prose.

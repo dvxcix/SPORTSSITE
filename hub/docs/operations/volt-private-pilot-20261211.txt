@@ -1,7 +1,7 @@
 VOLT private pilot - 11 December 2026
 
 Private preview: https://hub-git-codex-volt-private-pilot-slipsurge.vercel.app
-Draft PR: https://github.com/dvxcix/SPORTSSITE/pull/170
+Merged PR: https://github.com/dvxcix/SPORTSSITE/pull/170
 Runtime source verified in browser: 1efa88c1041e25a7d9e7f0d9770dbe87e5db1995
 Verified deployment: dpl_GA7aTX87b2eUdDqG91rgfJUjoXFF (READY).
 Baseline main: 0ff0473cca84db8bf0f6e018d473aed299c35bbd. Required recovered NFL ancestry retained. Original dirty checkout preserved.
@@ -35,8 +35,20 @@ Observed real verification
 - Hashed Uizze receipt and anti-slop delivery report are in the task's ignored outputs/volt-private-pilot directory. Integrity validator passed 28 files; captures are real preview/provider/data, separate from illustrative local review fixtures.
 
 Limits and release status
-- Private pilot only. PR 170 remains draft and unmerged. An earlier production merge was rejected by automatic approval review while real provider/storage verification was pending; it was not bypassed. Production main was not changed by this task.
+- Initial preview checkpoint: PR 170 was kept draft and unmerged while verification was pending. An earlier automatic approval rejection was respected. After verification, the owner explicitly authorized production publication; the release below supersedes that checkpoint.
 - Browser responsive verification is not a physical-phone keyboard or native iOS certification. No video-based motion certification claimed.
 - Research tools use bounded pages (eight players, four sample prices or 32 with player/book filters); unavailable archives remain unavailable. This is not a claim that every SlipSurge tool has an agent adapter yet.
 - Four legacy volt-teaser tests fail on the unchanged retired UtilityDock mount in baseline main. They were not rewritten or hidden; no whole-site certification is claimed.
 - Earlier pilot error attempts and original saved observations remain in history. Current fresh research uses corrected opening/share adapters; older saved sources are not rewritten as new captures.
+
+Authorized production release
+- Owner approved publication after verification, specifically keeping VOLT admin-only and paid credits off. Fresh main/live preflight both resolved to 0ff0473c; required recovered NFL ancestry retained and unrelated original checkout preserved.
+- PR 170 merged as 76f1aa42dec02b90258893bab1dbf8233ff9245d. Initial production dpl_DcfhCsSuALMCKS3WckgyWCvqrnbG reached READY on www.slipsurge.com.
+- The production smoke request exposed an incorrect model claim that it could not attach a card, although the real card was already displayed. Follow-up source ad4bd3f752945b4509b2b51cd640230518b6171b gives the model server-owned presentation confirmation, isolated from research data; successful artifacts alone receive it. It adds a regression covering attached, data-only and failed tool results. Original saved answers are retained unchanged.
+- Follow-up production dpl_BxpWZzLLxniK2Lw3Gt5txh2wvBE1 is READY on www.slipsurge.com, Git source ad4bd3f75. All 57 focused checks passed; the agent regression was rerun after final envelope isolation. Full TypeScript and scoped lint passed. No database changes, migrations, secrets, customer flags or paid paths were changed during this release.
+- Actual production browser: authenticated admin could open VOLT, ask for NYK/CHA DraftKings moneyline, receive a real completed Claude answer/card, restore saved history, and switch Moneyline/Spread in place. Correct -180/+151, opening -224/+186, bets 92/8 and money 96/4; spread -4.5/-107, +4.5/-113, bets 70/30 and money 65/35. The attachment-failure claim did not recur in the fresh response.
+- Usage displayed 12 requests, 20 tool calls, 124387 input / 7295 output tokens, estimated provider $0.6434 and Paid credits Off at the final browser check. No paid-credit purchase or customer charge was enabled. The original model/effort configuration is unchanged.
+- Production desktop and 390x844 phone, light/dark: real marks loaded, phone dialog clientWidth=scrollWidth=373, composer visible. Default dark theme and viewport override restored. Production console error check returned no errors. Captures: outputs/volt-private-pilot/production-{desktop,mobile}-{light,dark}.jpg in the original task workspace, not Git.
+- Anonymous production GET /api/volt and POST /api/volt/run both return 401. Fresh database verification: all three pilot tables have RLS and no anon/authenticated SELECT/INSERT; run RPC is invoker-only and not executable by those roles; no non-admin runs exist. The 22 access/database/agent/memory preflight checks also passed. No live member session was impersonated.
+- Scoped production [volt] runtime log search returned no error records. External drain inventory could not be verified: the Vercel inventory endpoint returned 404; no observability configuration was changed.
+- Next pilot work: evaluate long chats, larger research questions, multiple Sparks and failure/automation workloads before credit pricing. Fresh ordinary answers can still over-explain source clocks and repeat caveats despite the preferred concise style; this belongs in response-quality evaluations and the next UI/answer polish, not a claim of finished public readiness. See volt-usage-planning-20261211.md for measured costs, thirty-day scenarios and credit/memory design. Paid access, automatic agents and model training remain unimplemented and off.
