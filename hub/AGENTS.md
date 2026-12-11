@@ -14,6 +14,16 @@ errors and stale-data warnings when they materially affect the user's decision.
 Research measures, meaningful labels, real logos and price/share changes remain
 part of the product. Apply this across SlipSurge, including VOLT.
 
+## Visual identity
+
+Use the real brand kit, player headshots, team/league marks and sportsbook logos.
+Team primary/secondary gradients and grounded portrait depth are part of the
+owner's design direction. Keep readable text over them in both themes. VOLT
+answers should reuse actual research cards with those assets, not text-only
+substitutes. Spacing cleanup alone does not satisfy a request to make the site
+beautiful. Inspect the rendered, data-filled component on desktop and phones.
+Do not invent or generate replacement logos, player images or brand artwork.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

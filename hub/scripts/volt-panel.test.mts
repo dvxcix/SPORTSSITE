@@ -91,3 +91,43 @@ test('member usage shows remaining allowance, not administrator costs or token a
   assert.equal(([...document.querySelectorAll('button')].find(b=>b.textContent==='Add usage') as HTMLButtonElement).disabled,true)
  }finally{await act(async()=>root.unmount());globalThis.fetch=original}
 })
+
+test('saved chats filter by title and open without waiting for a preference write', async () => {
+  const original = globalThis.fetch, root = createRoot(document.body), id = '00000000-0000-4000-8000-000000000001'
+  globalThis.fetch = (async (url, init) => {
+    if (url === '/api/volt/preferences' && init?.method === 'POST') return new Promise(() => {})
+    if (String(url).includes('?chat=')) return Response.json({ runs: [{ id, chat_id: id, prompt: 'Who gained rebounds?', answer: 'The saved answer.', sources: [], status: 'complete' }] })
+    return Response.json({ sparks: [{ id, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }], chats: [{ id, spark_id: id, title: 'Rebound movement', updated_at: '2026-12-11T12:00:00Z' }], providerReady: true })
+  }) as typeof fetch
+  try {
+    await act(async () => root.render(createElement(target.exports.VoltPanel, { open: true, onClose: () => {} })))
+    await act(async () => (document.querySelector('[aria-label="Saved chats"]') as HTMLButtonElement).click())
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
+    const value = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!
+    await act(async () => { value.set!.call(search, 'no match'); search.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
+    assert.match(document.body.textContent ?? '', /No matching conversations/)
+    await act(async () => { value.set!.call(search, 'rebound'); search.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
+    await act(async () => [...document.querySelectorAll('button')].find(button => button.textContent?.includes('Rebound movement'))!.click())
+    assert.match(document.body.textContent ?? '', /The saved answer/)
+    assert.doesNotMatch(document.body.textContent ?? '', /Opening your conversation/)
+    assert.equal((document.querySelector('textarea') as HTMLTextAreaElement).disabled, false)
+  } finally { await act(async () => root.unmount()); globalThis.fetch = original }
+})
+
+test('NFL research cards retain the real portrait/team identity and expand exact book prices', async () => {
+  const root = createRoot(document.body)
+  const source = { id: 'nfl-books', sport: 'nfl', title: 'KC at BUF · Anytime TD', href: '/the-sideline?date=2026-12-11&game=2026_14_KC_BUF&market=anytime_td', artifact: { kind: 'players', market: 'anytime_td', players: [{ id: 'qb', name: 'Patrick Mahomes', team: 'KC', image: '/review-assets/mahomes.png', teamLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/kc.png', shares: null, picks: null, otherMarkets: [], quotes: ['fanduel', 'draftkings', 'caesars'].map((book, i) => ({ book, line: 1, type: 'milestone', current: { odds: 500 + i * 10 }, opening: { odds: 600 }, at: '2026-12-11T12:00:00Z' })) }] } }
+  try {
+    await act(async () => root.render(createElement(target.exports.VoltResearchCard, { source, onClose: () => {}, onAsk: () => {}, busy: false })))
+    assert.equal(document.querySelector('img[alt="Patrick Mahomes"]')?.getAttribute('src'), '/review-assets/mahomes.png')
+    assert.ok(document.querySelector('img[alt="KC logo"]'))
+    assert.match(document.querySelector('[aria-label="Patrick Mahomes Anytime TD research"]')?.getAttribute('style') ?? '', /#E31837/)
+    assert.doesNotMatch(document.body.textContent ?? '', /Caesars/)
+    const more = [...document.querySelectorAll('button')].find(button => button.textContent === 'More prices')!
+    await act(async () => more.click())
+    assert.match(document.body.textContent ?? '', /Caesars/)
+    assert.equal(more.getAttribute('aria-expanded'), 'true')
+    await act(async () => more.click())
+    assert.doesNotMatch(document.body.textContent ?? '', /Caesars/)
+  } finally { await act(async () => root.unmount()) }
+})

@@ -110,12 +110,12 @@ function WatchlistRow({ item, wl, selectMode, selected, onToggleSelect, onPostSi
   )
 }
 
-export function WatchlistButton() {
+export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean }) {
   const wl = useWatchlist()
   const { profile } = useAuth()
   const mlbAccess = !MLB_HIBERNATING || profile?.account_type === 'admin'
   const fab = useDraggableFab('wl-fab-pos')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialOpen)
   const [selectMode, setSelectMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [modalLegs, setModalLegs] = useState<WatchlistItem[] | null>(null)
