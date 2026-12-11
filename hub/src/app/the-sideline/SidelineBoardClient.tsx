@@ -52,6 +52,7 @@ import { useSidelineFinals } from './useSidelineFinals'
 import { MATCHUP_METRICS, TRACKING_METRICS, playerMetricValue } from './playerMetrics'
 import { NflGameSummary } from './NflGameSummary'
 import { PublicShareCell } from '@/components/research/PublicShareCell'
+import { PlayerMarketPickTotals } from '@/components/research/PlayerMarketPickTotals'
 import { useBoardPublicShares } from '@/components/research/useBoardPublicShares'
 import { publicShareChange,type PublicShareKind } from '@/lib/publicPickShares'
 import { nflPublicSharePlayer } from '@/lib/nflBoardPublicShares'
@@ -647,7 +648,7 @@ function mergePlayerIdentity(player: SidelinePlayer, market: NflOddsPlayer | nul
   }
 }
 
-function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedKeys, onToggleSaved,publicShares,shareLoading }: { markets: MarketSpec[]; pickMarkets: PublicPickSpec[]; books: BookSpec[]; board: SidelineOddsBoard; game: SidelineGame; savedKeys: Set<string>; onToggleSaved: (player: PlayerRow, marketKey: string, vendor: string) => void; publicShares:MainBoardPublicShares;shareLoading:boolean }) {
+function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedKeys, onToggleSaved,publicShares,shareLoading,publicShareView }: { markets: MarketSpec[]; pickMarkets: PublicPickSpec[]; books: BookSpec[]; board: SidelineOddsBoard; game: SidelineGame; savedKeys: Set<string>; onToggleSaved: (player: PlayerRow, marketKey: string, vendor: string) => void; publicShares:MainBoardPublicShares;shareLoading:boolean;publicShareView:boolean }) {
   return useMemo<ColumnDefinition[]>(() => {
     const metric = (id: string, label: string, title: string, group: ColumnGroup, width: number, get: (row: PlayerRow) => number | null, suffix = '', decimals = 0): ColumnDefinition => ({
       id,
@@ -894,6 +895,7 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
           render:row=><PublicShareCell series={series(row)} kind={kind} loading={shareLoading} label={`${market.label} ${kind==='team'?'team':'category'} share`}/>,
         })
       }
+      const countFor=(row:PlayerRow)=>publicShareView?publicShares[market.propType]?.[nflPublicSharePlayer(row.name,row.team)]?.current.picks?.count??null:publicPickCount(row.market,market.propType)
       columns.push({
         id: `picks:${market.propType}`,
         label: `${market.label} PICKS`,
@@ -902,9 +904,9 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
         width: market.width,
         propType: market.propType,
         heat: 'high',
-        value: row => publicPickCount(row.market, market.propType),
+        value: countFor,
         render: row => {
-          const count = publicPickCount(row.market, market.propType)
+          const count = countFor(row)
           return <PickCount value={count} observed/>
         },
       })
@@ -1008,7 +1010,7 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
       return groupRank[column.group] + columns.indexOf(column)
     }
     return [...columns].sort((a, b) => rank(a) - rank(b))
-  }, [board, books, game.home.abbr, markets, onToggleSaved, pickMarkets, savedKeys,publicShares,shareLoading])
+  }, [board, books, game.home.abbr, markets, onToggleSaved, pickMarkets, savedKeys,publicShares,shareLoading,publicShareView])
 }
 
 function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedCount, collapsed, onToggle, onSelectWindow, onSelectPlayer }: { team: SidelineTeam; opponent: SidelineTeam; rows: PlayerRow[]; board: SidelineOddsBoard; selectedWindow: SidelineWindow; side: 'away' | 'home'; savedCount: number; collapsed: boolean; onToggle: () => void; onSelectWindow: (window: SidelineWindow) => void; onSelectPlayer: (player: PlayerRow) => void }) {
@@ -1419,7 +1421,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const sourceBoards = useMemo(() => (currentBoard === board ? [board] : [currentBoard, board]), [currentBoard, board])
   const availableMarkets = useMemo(() => marketCatalog(sourceBoards), [sourceBoards])
   const availablePickMarkets = useMemo(() => publicPickCatalog(sourceBoards), [sourceBoards])
-  const publicShares=useBoardPublicShares({sport:'nfl',gameId:selectedId,markets:view==='all'||view==='custom'?availablePickMarkets.map(market=>market.propType):['first_td','anytime_td',shareProp],at:marketStory.selectedCapture,enabled:view!=='odds-board'&&view!=='props',revision:board.picksCapturedAt})
+  const publicPickLabels=useMemo(()=>Object.fromEntries(availablePickMarkets.map(market=>[market.propType,market.label])),[availablePickMarkets])
+  const publicShares=useBoardPublicShares({sport:'nfl',gameId:selectedId,markets:view==='all'||view==='custom'?availablePickMarkets.map(market=>market.propType):['first_td','anytime_td',shareProp],at:marketStory.selectedCapture,enabled:view!=='odds-board'&&view!=='props',revision:board.picksCapturedAt,includePickTotals:view==='public-share'})
   const availableBooks = useMemo(() => sportsbookCatalog(sourceBoards), [sourceBoards])
   const bookFilter = useResearchBooks(availableBooks.map(book=>book.id),initialBook ? [] : initialPreferences.books)
   const savedItems = useMemo(() => watchlistItems.filter(item => item.status === 'pending' && item.sport.toLowerCase() === 'nfl' && item.game_pk === selected.id), [selected.id, watchlistItems])
@@ -1458,7 +1461,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
     game: selected,
     savedKeys,
     onToggleSaved: toggleSavedMarket,
-    publicShares:publicShares.series,shareLoading:publicShares.loading,
+    publicShares:publicShares.series,shareLoading:publicShares.loading,publicShareView:view==='public-share',
   })
   const columnSignature = columns.map(column => column.id).join('|')
   const defaultOrder = useMemo(() => columnSignature.split('|'), [columnSignature])
@@ -2071,6 +2074,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                   </span>
                                 ) : null}
                                 {column.id === 'player' ? (
+                                  <>
                                   <div className={styles.playerCell}>
                                     <span className={styles.depth}>{player.eligible === false ? '—' : index + 1}</span>
                                     <PlayerAvatar player={player} team={section.team} rookie={player.rookieSeason===selected.season} />
@@ -2114,6 +2118,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                       <ChevronDown size={14} />
                                     </button>
                                   </div>
+                                  {view==='public-share'&&<PlayerMarketPickTotals sport="nfl" position={player.position} player={player.name} market={shareProp} rows={publicShares.pickTotals[nflPublicSharePlayer(player.name,player.team)]} labels={publicPickLabels} loading={publicShares.loading} error={publicShares.error}/>}
+                                  </>
                                 ) : (
                                   player.eligible === false && ['index', 'mm'].includes(column.id) ? '—' : column.render(player)
                                 )}

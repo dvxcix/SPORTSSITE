@@ -1,0 +1,74 @@
+NFL Public Share: player market counts and share stories
+December 11, 2026
+
+Extends the owner-requested Court Public Share totals to The Sideline's Public
+Share view. Each player shows the selected market plus up to three other
+recorded markets, with latest picks, signed count change, team-share change
+and category-share change. Categories are prioritized by position: QB passing
+yards/passing TDs/rushing; RB rushing/receiving/receptions; WR/TE receiving/
+receptions/first TD. Only recorded categories are added. All market picks
+retains every observed category with Open/Now counts, both share comparisons,
+original source times, and category-mix disclosure when applicable.
+
+Counts and shares intentionally have separate labels/units. A player can gain
+picks while losing team/category share. Passing touchdowns stay separate from
+personal Anytime TDs. There is no invented overall share or unique-bet total.
+The existing selected-market PICKS column now uses the same public observation
+in this view, avoiding disagreement with the under-name total when its older
+board payload has different counts. Other board views retain their behavior.
+
+Data and scope
+One optional counts=1 response reuses the existing batched capture load.
+Normalization/identity checks, exact game/team matching, Rush+Rec mirror
+deduplication and invalid-count handling are shared with the existing readers.
+All category research includes unpriced source players. No per-player reads,
+new collectors, database changes or refresh controls. Existing automatic
+polling, replay asOf, earliest kickoff, archive-only sources, source clocks,
+membership and one-game guest scope remain. Unavailable observations are not
+zero; unavailable comparison is not unchanged. Response size remains bounded.
+
+Checks
+57 focused tests pass: raw counts, corrections/zero/missing opening, category
+and team shares, extra-market activity, mixed count/share directions, role
+priorities, QB TD distinction, exact replay/cutoff, API/hook scope, NBA regression,
+modal keyboard/focus behavior, NFL count allocation and customer copy.
+Scoped source/test ESLint passes. The two old review/http.ts no-explicit-any
+findings remain confined to unrelated score/defense fixture lines. TypeScript
+and deployment receipts are recorded on the release PR.
+
+Broader suite limitation, not concealed as certification
+scripts/nfl-pregame-freeze.test.mts:5/29 pass,24 fail. The exact same tests and
+errors recur against released-main source26e1535f. A temporary copy used git
+show HEAD:hub/<source> for its dynamic harness inputs; that copy was removed.
+Failures include old mm/value/score fixture expectations and missing mocked
+nflHasCurrentMarket, @/lib/nflQuoteScopes and React imports. No assertions were
+disabled or rewritten. This release's explicit public-source replay/cutoff
+tests pass; the unrelated legacy harness is not represented as a passing suite.
+
+Visual / interaction review
+ChatGPT in-app browser, actual Sideline components with clearly labelled local
+fixtures:1440x1000 and390x844, Light/Dark. Count/share units are distinct;
+positive count plus negative shares verified. Modal Open/Now, all categories,
+source clocks, close/Escape and focus restoration checked. Market selection
+moves the selected category first and updates both displayed counts together.
+QB summaries prioritize passing/rushing while TE summaries prioritize receiving.
+Document overflow false, no nested buttons; phone dialog366px inside390px,
+internal scroll width365px. No browser console errors observed in these checks.
+Screenshots inspected through the tool; no standalone media files claimed.
+
+Task-scoped antislop delivery gate
+Direction: extend the existing Court/Sideline research language, not a new
+screen. Existing team/player/book assets, crowd mark, type and theme colors.
+ENERGY1/RHYTHM1/MOTION1: aligned data, restrained directional emphasis, no new
+animation. Role-specific ordering keeps each summary about that player's role.
+PASS Hard gates: real bounded observations, explicit missing/loading/delayed
+states, labelled working dialog controls,44px targets, visible focus, both
+themes, no document overflow or fabricated claims/assets/navigation.
+PASS Purpose: count row plus separated Team/Category deltas prevent unit
+confusion; full observations live in one existing modal pattern. Phone share
+labels stack above deltas so they do not wrap unevenly across columns.
+PASS Identity/liveliness: SlipSurge crowd/market typography, existing portraits
+and team context, red/green movement remain specific to the research board.
+PASS Craft/quality: focused tests, source lint, browser click-through, scoped
+archive/access checks. The limits of the broader old freeze harness are above.
+This is a scoped change review, not a whole-site or full-accessibility claim.

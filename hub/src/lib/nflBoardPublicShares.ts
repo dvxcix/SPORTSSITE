@@ -2,6 +2,7 @@ import { canonicalizeNflPikkitMarket, type NflPikkitMarket, type NflPikkitSnapsh
 import { nflMatchupTeam } from './nflMatchupBoard'
 import { normalizeNflPlayerName } from './nflPlayerName'
 import { publicPickShares, publicPickMarketResearch, packPublicMarketActivity, type PublicPickFrame } from './publicPickShares'
+import { publicPickTotals } from './publicPickTotals'
 
 export const nflPublicSharePlayer = (name:string,team:string) => JSON.stringify([nflMatchupTeam(team),normalizeNflPlayerName(name)])
 export type NflShareCapture = { captured_at:string;snapshot:NflPikkitSnapshot;opening?:boolean }
@@ -24,9 +25,10 @@ export function nflPublicShareMarket(category:Pick<NflPikkitMarket,'propType'|'r
   return period?`${contract}_${period}`:contract
 }
 
-export function nflBoardPublicShares(captures:NflShareCapture[], game:{id:string;gameday:string;away:{abbr:string};home:{abbr:string}}, market:string, cutoff:number, now=Date.now(),includeMarkets=false) {
+type NflPublicGame = {id:string;gameday:string;away:{abbr:string};home:{abbr:string}}
+function nflPublicFrames(captures:NflShareCapture[], game:NflPublicGame):PublicPickFrame[] {
   const expected=[game.away.abbr,game.home.abbr].map(nflMatchupTeam).sort()
-  const frames:PublicPickFrame[]=captures.flatMap(({snapshot,captured_at:at,opening})=>{
+  return captures.flatMap(({snapshot,captured_at:at,opening})=>{
     const actual=[snapshot?.awayTeam,snapshot?.homeTeam].map(team=>typeof team==='string'?nflMatchupTeam(team):'').sort()
     if(snapshot?.gameId!==game.id||snapshot.gameDate!==game.gameday||actual.some((team,index)=>team!==expected[index])||!Array.isArray(snapshot.markets)||snapshot.markets.length>200)return []
     const mirrors=new Map<string,{signature:string;origins:Set<string>}>()
@@ -50,6 +52,19 @@ export function nflBoardPublicShares(captures:NflShareCapture[], game:{id:string
       return rows
     })}]
   })
+}
+
+/** Count totals and cross-market shares from one verified, phase-bounded source. */
+export function nflBoardPublicResearch(captures:NflShareCapture[],game:NflPublicGame,markets:string[],cutoff:number,now=Date.now()) {
+  const frames=nflPublicFrames(captures,game),window={game:game.id,end:cutoff,asOf:now}
+  const series=Object.fromEntries(markets.map(market=>{
+    return [market,Object.fromEntries(publicPickShares(frames,market,window))]
+  }))
+  return {series,pickTotals:publicPickTotals(frames,window,true)}
+}
+
+export function nflBoardPublicShares(captures:NflShareCapture[], game:NflPublicGame, market:string, cutoff:number, now=Date.now(),includeMarkets=false) {
+  const frames=nflPublicFrames(captures,game)
   const result=(includeMarkets?publicPickMarketResearch:publicPickShares)(frames,market,{game:game.id,end:cutoff,asOf:now})
   return includeMarkets?new Map([...result].map(([player,series])=>[player,packPublicMarketActivity(series)])):result
 }

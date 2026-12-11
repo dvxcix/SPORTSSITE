@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { inlinePickMarkets, publicPickTotals, publicPickTotalChange } from '../src/lib/publicPickTotals'
+import { inlinePickMarkets,nflInlinePickMarkets, publicPickTotals, publicPickTotalChange } from '../src/lib/publicPickTotals'
 import { nbaBoardPublicPickTotals } from '../src/lib/nbaBoardPublicShares'
+import { nflBoardPublicResearch,nflPublicSharePlayer,type NflShareCapture } from '../src/lib/nflBoardPublicShares'
+import { publicMarketActivityChange } from '../src/lib/publicPickShares'
 import type { PublicPickFrame } from '../src/lib/publicPickShares'
 
 const first='2026-12-10T18:00:00Z',last='2026-12-10T19:00:00Z',tip=Date.parse('2026-12-11T00:00:00Z')
@@ -43,4 +45,46 @@ test('NBA totals accept verified normalization only, retain raw observation time
 test('inline markets put the selected category first without hiding the four core categories',()=>{
   assert.deepEqual(inlinePickMarkets('rebounds'),['rebounds','points','assists','threes'])
   assert.deepEqual(inlinePickMarkets('steals'),['steals','points','rebounds','assists','threes'])
+})
+
+test('NFL market stories retain a pick gain alongside team/category share losses and gains elsewhere',()=>{
+ const game={id:'nfl-game',gameday:'2026-12-10',away:{abbr:'NE'},home:{abbr:'MIN'}}
+ const capture=(at:string,latest:boolean):NflShareCapture=>({captured_at:at,opening:!latest,snapshot:{gameId:game.id,gameDate:game.gameday,awayTeam:'NE',homeTeam:'MIN',capturedAt:at,markets:[
+  ['anytime_td','Anytime TD Scorer',latest?120:100,latest?200:50],['receptions','Receptions',latest?200:10,latest?500:50],['receiving_yards','Receiving Yards',latest?80:20,latest?90:40],
+ ].map(([propType,label,picks,other])=>({propType,rawKey:propType,label,rawLabel:label,players:[{playerName:'Actual Tight End',team:'NE',picks},{playerName:'Actual Teammate',team:'NE',picks:other}]}))} as never})
+ const research=nflBoardPublicResearch([capture(first,false),capture(last,true)],game,['anytime_td'],tip,tip-1),key=nflPublicSharePlayer('Actual Tight End','NE'),rows=research.pickTotals[key]
+ assert.deepEqual(Object.keys(research.series),['anytime_td'])
+ const td=rows.find(row=>row.market==='anytime_td')!,rec=rows.find(row=>row.market==='receptions')!
+ assert.equal(publicPickTotalChange(td),20)
+ assert.ok(publicMarketActivityChange(td.activity!,'opening','team')!<0)
+ assert.ok(publicMarketActivityChange(td.activity!)!<0)
+ assert.ok(publicMarketActivityChange(rec.activity!)!>0)
+ assert.ok(publicMarketActivityChange(rec.activity!,'opening','team')!>0)
+ assert.equal(td.current.at,last);assert.equal(td.activity?.[5],last)
+ assert.deepEqual(nflInlinePickMarkets(rows,'receptions'),['receptions','anytime_td','receiving_yards'])
+ assert.equal(rows.some(row=>row.market==='rushing_yards'),false)
+})
+test('NFL counts honor replay/earliest kickoff and keep passing TDs separate from personal TDs',()=>{
+ const game={id:'nfl-game',gameday:'2026-12-10',away:{abbr:'NE'},home:{abbr:'MIN'}}
+ const capture=(at:string,picks:number)=>({captured_at:at,opening:at===first,snapshot:{gameId:game.id,gameDate:game.gameday,awayTeam:'NE',homeTeam:'MIN',markets:[
+  {propType:'anytime_td',rawKey:'player_touchdown:anytime_td',label:'Anytime TD Scorer',rawLabel:'Anytime TD Scorer',players:[{playerName:'Actual QB',team:'NE',picks}]},
+  {propType:'passing_tds',rawKey:'passing:passing_tds',label:'Pass TDs',rawLabel:'Pass TDs',players:[{playerName:'Actual QB',team:'NE',picks:500}]},
+ ]}})
+ const key=nflPublicSharePlayer('Actual QB','NE'),frames=[capture(first,10),capture(last,30),capture(new Date(tip).toISOString(),999)]
+ const rows=nflBoardPublicResearch(frames as never,game,['anytime_td'],tip,tip+1000).pickTotals[key]
+ assert.equal(rows.find(row=>row.market==='anytime_td')?.current.count,30)
+ assert.equal(rows.find(row=>row.market==='passing_tds')?.current.count,500)
+ const replay=nflBoardPublicResearch(frames as never,game,['anytime_td'],tip,Date.parse(first)).pickTotals[key]
+ assert.equal(replay.find(row=>row.market==='anytime_td')?.current.count,10)
+ assert.equal(publicPickTotalChange(replay.find(row=>row.market==='anytime_td')),null)
+ assert.deepEqual(nflInlinePickMarkets(rows,'anytime_td'),['anytime_td','passing_tds'])
+})
+
+test('NFL inline priorities follow the player role while every recorded market remains available',()=>{
+ const rows=['anytime_td','receiving_yards','receptions','rushing_yards','passing_yards','passing_tds','first_td'].map(market=>({market,current:{count:10,at:last},opening:null}))
+ assert.deepEqual(nflInlinePickMarkets(rows,'anytime_td','QB'),['anytime_td','passing_yards','passing_tds','rushing_yards'])
+ assert.deepEqual(nflInlinePickMarkets(rows,'anytime_td','RB'),['anytime_td','rushing_yards','receiving_yards','receptions'])
+ assert.deepEqual(nflInlinePickMarkets(rows,'anytime_td','WR'),['anytime_td','receiving_yards','receptions','first_td'])
+ assert.deepEqual(nflInlinePickMarkets(rows,'receptions','QB'),['receptions','anytime_td','passing_yards','passing_tds'])
+ assert.equal(rows.length,7)
 })

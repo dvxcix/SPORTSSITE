@@ -17,7 +17,7 @@ const stubs:Record<string,string>={
  '@/lib/paintAccess':`export const requirePaintAccess=async()=>globalThis.mainSharesRoute.denied?{error:new Response('',{status:globalThis.mainSharesRoute.denied})}:{userId:'fixture'}`,
  '../data':`export const getSidelineGames=async()=>({date:'2026-12-03',games:[{id:'nfl-game',gameday:'2026-12-03',away:{abbr:'KC'},home:{abbr:'LA'}}]})`,
  '@/lib/nflOddsBoardClock':`export const sharedNflOddsBoardClocks=async()=>({clocks:[{id:'nfl-game',cutoff:globalThis.mainSharesRoute.clock?'2026-12-04T01:15:00Z':null}]})`,
- '@/lib/nflBoardPublicSharesData':`export const getNflBoardPublicShareMarkets=async(...args)=>{globalThis.mainSharesRoute.requests.push(args);return Object.fromEntries(args[1].map(m=>[m,{}]))}`,
+ '@/lib/nflBoardPublicSharesData':`export const getNflBoardPublicShareMarkets=async(...args)=>{globalThis.mainSharesRoute.requests.push(args);return Object.fromEntries(args[1].map(m=>[m,{}]))};export const getNflBoardPublicResearch=async(...args)=>({series:await getNflBoardPublicShareMarkets(...args),pickTotals:{}})`,
  '@/lib/nbaPaintData':`export const getPaintGame=async(id)=>({id,datetime:'2026-12-03T19:00:00Z'});export const getPaintRoster=async()=>{const s=globalThis.mainSharesRoute;s.currentReads++;if(s.closeDuringRoster)s.open=false;return[{id:7,team:{id:1}},{id:8,team:{id:1}}]}`,
  '@/lib/nbaOddsMode':`export const nbaGameStart=()=>Date.parse('2026-12-03T19:00:00Z');export const nbaPregameOpen=()=>globalThis.mainSharesRoute.open;export const nbaOddsMode=m=>m==='live'?'live':'pregame'`,
  '@/lib/nbaBoardPublicData':`export const getNbaBoardPublicCaptures=async(...args)=>{const s=globalThis.mainSharesRoute;s.sourceReads++;s.requests.push(args);return s.frames}`,
@@ -43,6 +43,13 @@ test('NFL batches markets in one source call with canonical earliest cutoff and 
  assert.equal(response.status,200);assert.equal(state.requests.length,1)
  assert.deepEqual(state.requests[0].slice(1),[['anytime_td','first_td'],'2026-12-04T01:15:00Z','2026-12-02T18:00:00.000Z'])
  assert.deepEqual((await response.json()).series,{anytime_td:{},first_td:{}})
+})
+
+test('NFL count/story requests use the same scoped source and exact replay without changing ordinary responses',async()=>{
+ reset();const response=await call('nfl','game=nfl-game&markets=anytime_td&counts=1&at=2026-12-02T18:00:00Z')
+ assert.equal(response.status,200);assert.deepEqual((await response.json()).pickTotals,{})
+ assert.equal(state.requests.length,1);assert.deepEqual(state.requests[0].slice(1),[['anytime_td'],'2026-12-04T01:15:00Z','2026-12-02T18:00:00.000Z'])
+ reset();const ordinary=await(await call('nfl','game=nfl-game&markets=anytime_td')).json();assert.equal(ordinary.pickTotals,undefined)
 })
 test('NFL unknown game, missing cutoff, invalid/future replay fail closed',async()=>{
  reset();assert.equal((await call('nfl','game=other&markets=anytime_td')).status,404)

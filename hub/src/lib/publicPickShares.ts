@@ -66,16 +66,20 @@ export function publicPickMarketResearch(frames:PublicPickFrame[],market:string,
   const markets=[...new Set(frames.flatMap(frame=>frame.game===window.game&&frame.complete&&Array.isArray(frame.rows)&&frame.rows.length<=12000?frame.rows.flatMap(row=>typeof row.market==='string'&&/^[a-z0-9_]{1,80}$/.test(row.market)?[row.market]:[]):[]))].sort().slice(0,200)
   for(const key of markets)for(const [player,series] of key===market?selected:publicPickShares(frames,key,window)){
     if(!selected.has(player))continue
-    const current=series.current.category,first=series.opening?.category,previous=series.previous?.category
+    const current=series.current.category
     const count=series.current.picks?.count??current?.count??series.current.team?.count??null
     if(count==null&&current==null)continue
     const list=byPlayer.get(player)??[]
-    list.push([key,count,current?.value??null,first?.value??null,previous?.value??null,current?.at??series.current.picks?.at??null,first?.at??null,previous?.at??null,
-      Number(!!current&&!!first&&current.coverage!==first.coverage)+2*Number(!!current&&!!previous&&current.coverage!==previous.coverage),
-      [series.current.team?.value??null,series.opening?.team?.value??null,series.previous?.team?.value??null,series.current.team?.at??null,series.opening?.team?.at??null,series.previous?.team?.at??null]])
+    list.push(publicShareMarketActivity(key,series))
     byPlayer.set(player,list)
   }
   return new Map([...selected].map(([player,series])=>[player,{...series,markets:byPlayer.get(player)??[]}]))
+}
+export function publicShareMarketActivity(market:string,series:PublicShareSeries):PublicMarketActivity {
+  const current=series.current.category,first=series.opening?.category,previous=series.previous?.category
+  return [market,series.current.picks?.count??current?.count??series.current.team?.count??null,current?.value??null,first?.value??null,previous?.value??null,current?.at??series.current.picks?.at??null,first?.at??null,previous?.at??null,
+    Number(!!current&&!!first&&current.coverage!==first.coverage)+2*Number(!!current&&!!previous&&current.coverage!==previous.coverage),
+    [series.current.team?.value??null,series.opening?.team?.value??null,series.previous?.team?.value??null,series.current.team?.at??null,series.opening?.team?.at??null,series.previous?.team?.at??null]]
 }
 export function publicMarketActivityChange(row:PublicMarketActivity,baseline:'opening'|'previous'='opening',kind:PublicShareKind='category') {
   const team=row[9],current=kind==='team'?team?.[0]:row[2],before=kind==='team'?team?.[baseline==='opening'?1:2]:row[baseline==='opening'?3:4]
