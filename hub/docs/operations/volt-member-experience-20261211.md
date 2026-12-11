@@ -139,3 +139,5 @@ References: [Claude user profiles](https://platform.claude.com/docs/en/manage-cl
 [Whop membership retrieval](https://docs.whop.com/api-reference/memberships/retrieve-membership).
 Official CLI 1.7.0 schema/help was inspected; no saved local Whop login exists.
 Provisioning uses existing application-side credentials without pulling secrets.
+
+Final private readiness: real Whop preparation verified all three hidden, zero-stock variants under one product. Database postflight:3 ready,0 enabled,0 credit buckets,0 purchases,1 connected application profile.107 focused checks and74 existing Whop compatibility checks pass; scoped lint passes. Latest optimized preview65c75283b was READY; final mobile pager fix is source-only CSS, verified in local Light/Dark. Audit014 and hashed browser evidence cover the member/admin separation. Actual payment, renewal, refund, hosted-return and missed-webhook recovery remain mandatory gates before any paid activation.
