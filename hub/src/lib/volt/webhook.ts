@@ -44,6 +44,17 @@ export async function handleVoltWebhook(db:SupabaseClient,eventId:string,type:st
  const prior=await db.from('volt_purchases').select('payment_id,offer_key').eq('payment_id',paymentId).maybeSingle()
  if(prior.error)throw new Error('VOLT purchase lookup failed')
  if(prior.data){if(prior.data.offer_key!==offer.offer_key)throw new Error('VOLT purchase conflict');return true}
+ // Recurring charges may omit checkout metadata. Bind them only through an
+ // existing verified membership purchase; conflicting metadata is never replaced.
+ if(offer.kind==='monthly'&&payment.billing_reason==='subscription_cycle'){
+  const membershipId=text(payment.membership_id)
+  if(!membershipId||!/^mem_[A-Za-z0-9]+$/.test(membershipId))throw new Error('VOLT renewal membership unavailable')
+  const bound=await db.from('volt_purchases').select('user_id,checkout_id,offer_key').eq('membership_id',membershipId).eq('offer_key',offer.offer_key).order('created_at').limit(1).maybeSingle()
+  if(bound.error||!bound.data)throw new Error('VOLT renewal needs the original verified purchase')
+  const expected={internal_user_id:bound.data.user_id,slipsurge_volt_checkout:bound.data.checkout_id,slipsurge_volt_offer_key:bound.data.offer_key},metadata=object(payment.metadata)
+  for(const [key,value] of Object.entries(expected))if(metadata[key]!=null&&metadata[key]!==value)throw new Error('VOLT renewal identity conflict')
+  payment={...payment,metadata:{...metadata,...expected}}
+ }
  const membership=offer.kind==='monthly'&&/^mem_[A-Za-z0-9]+$/.test(String(payment.membership_id))?await voltWhop('/memberships/'+payment.membership_id):undefined
  const verified=verifiedVoltPayment(payment,offer,membership)
  const fulfilled=await db.rpc('volt_fulfill_purchase',{p_user:verified.userId,p_offer:offer.offer_key,p_payment:verified.paymentId,p_checkout:verified.checkoutId,p_configuration:typeof verified.configurationId==='string'?verified.configurationId:null,p_membership:text(payment.membership_id),p_start:verified.start,p_end:verified.end,p_renews:verified.renews})

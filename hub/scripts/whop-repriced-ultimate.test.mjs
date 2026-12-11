@@ -141,7 +141,7 @@ function database(initial = stored, conflict = false, otherOwner = null) {
   return { db, user, receipts, updates }
 }
 
-async function webhook({ providerOptions, owner, source = 'main', eventType = 'payment.succeeded', eventPlan = planId, eventMembership = membershipId, metadataUser = 'member-owner', eventPeriodEnd = later, conflict = false, replay = false, otherOwner = null, upgradeMember = null, upgradeFailure = false } = {}) {
+async function webhook({ providerOptions, owner, source = 'main', eventType = 'payment.succeeded', eventPlan = planId, eventMembership = membershipId, metadataUser = 'member-owner', eventPeriodEnd = later, conflict = false, replay = false, otherOwner = null, upgradeMember = null, upgradeFailure = false, signedTimestamp = String(Math.floor(Date.now()/1000)) } = {}) {
   const state = database(owner, conflict, otherOwner)
   const remote = provider(providerOptions)
   const alerts = []
@@ -166,7 +166,7 @@ async function webhook({ providerOptions, owner, source = 'main', eventType = 'p
   imports['@/lib/volt/webhook'] = { handleVoltWebhook: async () => false }
   const mod = await compile('../src/lib/whopWebhook.ts', imports, { process: { env: { WHOP_API_KEY: 'secret', ADDON_WHOP_KEY: 'addon-secret' } } })
   const payload = JSON.stringify({ action: eventType, data: { plan_id: eventPlan, membership: eventMembership, metadata: { internal_user_id: metadataUser } } })
-  const timestamp = '12345', id = 'evt_test', secret = 'secret-webhook'
+  const timestamp = signedTimestamp, id = 'evt_test', secret = 'secret-webhook'
   const signature = createHmac('sha256', secret).update(`${id}.${timestamp}.${payload}`).digest('base64')
   const request = () => new Request('https://example.test', { method: 'POST', body: payload, headers: { 'webhook-id': id, 'webhook-timestamp': timestamp, 'webhook-signature': `v1,${signature}` } })
   const response = await mod.handleWhopWebhookRequest(request(), secret, source)
@@ -445,3 +445,5 @@ test('an older cancellation event cannot shorten the already stored paid-through
   assert.equal(result.user.tier_current_period_end, previous)
   assert.equal(result.user.tier_cancel_at_period_end, true)
 })
+
+test('signed but stale or future webhook requests are rejected before receipts or grants',async()=>{for(const signedTimestamp of ['12345',String(Math.floor(Date.now()/1000)+3600),'not-a-time']){const result=await webhook({signedTimestamp});assert.equal(result.response.status,400);assert.equal(result.updates.length,0);assert.equal(result.providerCalls.length,0)}})

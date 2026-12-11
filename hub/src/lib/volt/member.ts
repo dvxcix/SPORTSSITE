@@ -9,7 +9,7 @@ export const VOLT_OFFERS: VoltOffer[] = [
 export type VoltMemberUsage = {
   status: 'pilot' | 'active' | 'inactive'; available: number; extra: number; pending?: number;
   monthly: { total: number; remaining: number; endsAt: string; renews: boolean; name: string } | null;
-  checkoutEnabled: boolean; offers: VoltOffer[];
+  pendingCheckout?: {id:string;offerKey:string} | null; billingHold?: boolean; hasMonthlyPlan?: boolean; checkoutEnabled: boolean; offers: VoltOffer[];
 }
 export function remainingPercent(usage: VoltMemberUsage) {
   const m = usage.monthly

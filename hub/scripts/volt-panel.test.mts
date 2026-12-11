@@ -19,8 +19,8 @@ const mocks: Record<string, string> = {
   '@/components/ui/ModalSurface': "import React from 'react';export function ModalSurface({open,children}){return open?<section role='dialog'>{children}</section>:null}",
   '@/components/ui/SafeImage': "import React from 'react';export function SafeImage(props){return <img {...props}/>}",
 }
-const built = await build({ stdin: { contents: "export {VoltPanel} from './src/components/volt/VoltPanel';export {VoltResearchCard} from './src/components/volt/VoltResearchCard'", resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'panel.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' }, plugins: [{ name: 'panel-fixture', setup(b) { b.onResolve({ filter: /.*/ }, args => args.path in mocks ? { path: args.path, namespace: 'stub' } : undefined); b.onLoad({ filter: /.*/, namespace: 'stub' }, args => ({ contents: mocks[args.path], loader: 'tsx' })) } }] })
-const target = { exports: {} as { VoltPanel: React.ComponentType<{ open: boolean; onClose: () => void }>; VoltResearchCard: React.ComponentType<{source:unknown;onClose:()=>void;onAsk:(prompt:string)=>void;busy:boolean}> } }
+const built = await build({ stdin: { contents: "export {VoltPanel} from './src/components/volt/VoltPanel';export {VoltAnswer} from './src/components/volt/VoltAnswer';export {VoltResearchCard} from './src/components/volt/VoltResearchCard'", resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'panel.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' }, plugins: [{ name: 'panel-fixture', setup(b) { b.onResolve({ filter: /.*/ }, args => args.path in mocks ? { path: args.path, namespace: 'stub' } : undefined); b.onLoad({ filter: /.*/, namespace: 'stub' }, args => ({ contents: mocks[args.path], loader: 'tsx' })) } }] })
+const target = { exports: {} as { VoltAnswer: React.ComponentType<{text:string}>; VoltPanel: React.ComponentType<{ open: boolean; onClose: () => void }>; VoltResearchCard: React.ComponentType<{source:unknown;onClose:()=>void;onAsk:(prompt:string)=>void;busy:boolean}> } }
 new Function('module', 'exports', 'require', built.outputFiles.find(f => f.path.endsWith('.cjs'))!.text)(target, target.exports, require)
 test('stopping a streamed request never submits its restored draft as another paid provider call', async () => {
   const original = globalThis.fetch, root = createRoot(document.body), sparkId = '00000000-0000-4000-8000-000000000001'; let requests = 0
@@ -90,4 +90,29 @@ test('member usage shows remaining allowance, not administrator costs or token a
   await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Top-ups')!.click()})
   assert.equal(([...document.querySelectorAll('button')].find(b=>b.textContent==='Add usage') as HTMLButtonElement).disabled,true)
  }finally{await act(async()=>root.unmount());globalThis.fetch=original}
+})
+
+
+test('hosted return reconciles the owned checkout and refreshes credits only after server confirmation',async()=>{
+ const original=globalThis.fetch,root=createRoot(document.body),id='00000000-0000-4000-8000-000000000001';let verified=false,reconciled=false
+ dom.reconfigure({url:'https://www.slipsurge.com/settings/volt?checkout='+id+'&keep=1'})
+ globalThis.fetch=(async(url,init)=>{
+  if(url==='/api/volt/reconcile'){assert.equal(JSON.parse(String(init?.body)).checkoutId,id);reconciled=true;return Response.json({checked:true})}
+  if(String(url).startsWith('/api/volt/checkout?')){assert.equal(reconciled,true);verified=true;return Response.json({status:'fulfilled'})}
+  return Response.json({sparks:[{id,name:'VOLT',color:'#b4f64a',jersey:'nba',number:7}],chats:[],providerReady:true,paidCredits:false,memberUsage:{status:'active',available:verified?1000:0,extra:verified?1000:0,monthly:null,checkoutEnabled:false,offers:[]}})
+ }) as typeof fetch
+ try{await act(async()=>root.render(createElement(target.exports.VoltPanel,{open:true,onClose:()=>{}})));await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Usage')!.click()});assert.equal(verified,true);assert.match(document.body.textContent??'',/Usage added/);assert.equal(window.location.search,'?keep=1');assert.doesNotMatch(document.body.textContent??'',/Provider cost|tokens/)}finally{await act(async()=>root.unmount());globalThis.fetch=original;dom.reconfigure({url:'https://www.slipsurge.com'})}
+})
+test('expired monthly allocation still offers owned payment management and a failed cancellation stays retryable',async()=>{
+ const original=globalThis.fetch,root=createRoot(document.body),id='00000000-0000-4000-8000-000000000001';let canceled=false
+ globalThis.fetch=(async(url,init)=>{
+  if(url==='/api/volt/plan'&&init?.method==='POST'){canceled=true;return Response.json({error:'Renewal change could not be confirmed.'},{status:503})}
+  if(url==='/api/volt/plan')return Response.json({status:'past_due',renews:true,endsAt:'2026-01-11T00:00:00Z',manageUrl:'https://whop.com/billing/manage/mber_owned'})
+  return Response.json({sparks:[{id,name:'VOLT',color:'#b4f64a',jersey:'nba',number:7}],chats:[],providerReady:true,paidCredits:false,memberUsage:{status:'inactive',available:0,extra:0,monthly:null,hasMonthlyPlan:true,checkoutEnabled:false,offers:[]}})
+ }) as typeof fetch
+ try{await act(async()=>root.render(createElement(target.exports.VoltPanel,{open:true,onClose:()=>{}})));await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Usage')!.click()});await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Manage monthly plan')!.click()});assert.match(document.body.textContent??'',/renewal payment needs attention/);assert.ok(document.querySelector('a[href="https://whop.com/billing/manage/mber_owned"]'));await act(async()=>{[...document.querySelectorAll('button')].find(b=>b.textContent==='Stop monthly renewal')!.click()});assert.equal(canceled,true);assert.match(document.body.textContent??'',/could not be confirmed/);assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='Stop monthly renewal')?.disabled,false)}finally{await act(async()=>root.unmount());globalThis.fetch=original}
+})
+test('model and saved text cannot render executable HTML or model-supplied links',async()=>{
+ const root=createRoot(document.body)
+ try{await act(async()=>root.render(createElement(target.exports.VoltAnswer,{text:'<img src=x onerror=alert(1)>\n\n<script>alert(1)</script>\n\n**javascript:alert(1)**'})));assert.equal(document.querySelectorAll('img,script,a,iframe').length,0);assert.match(document.body.textContent??'',/<script>/)}finally{await act(async()=>root.unmount())}
 })
