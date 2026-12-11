@@ -53,7 +53,7 @@ Card provenance is server-created, not model-generated HTML. A saved answer reta
 - [x] Raster decoding, MIME checks, decoded-size limits, safe re-encoding and direct-storage write restrictions.
 - [x] Preserve legitimate forwarding, public avatars and animated images.
 - [x] Desktop/phone browser checks in light/dark for attachment recovery and admin repair controls. File chooser automation stalled; upload APIs verified independently.
-- [ ] Production build, migration receipt, existing-image move and final access verification.
+- [x] Production build and guarded migration receipt verified; all 100 existing images moved with SHA-256 verification. All 100 old public links denied; guest-visible NBA/NFL artwork still loads; content privacy fingerprint unchanged.
 - [ ] Real Whop sandbox top-ups, monthly plans, renewal, cancellation, refunds and recovery. Billing work stays separate in draft PR 173.
 - [ ] Before member launch: implement and verify the owner-requested included $10 monthly allowance tied to active paid membership. No blanket credit grant.
 - [x] VOLT stays admin-only; public purchases remain off.

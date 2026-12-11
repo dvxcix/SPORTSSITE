@@ -14,6 +14,7 @@ export function attachmentUrl(userId: string, id: string, ext: string) {
  */
 export async function canReadAttachment(client: SupabaseClient, userId: string | null, asset: Attachment) {
   if (userId === asset.user_id) return true // Own upload preview before sending.
+  if (!userId && asset.kind === 'messages') return false // Anonymous callers cannot invoke private message helpers.
   const scopes = asset.kind === 'messages'
     ? [{ table: 'messages', author: 'sender_id', field: 'media_urls', deleted: true }, { table: 'group_messages', author: 'sender_id', field: 'media_urls', deleted: true }]
     : asset.kind === 'posts' ? [{ table: 'posts', author: 'author_id', field: 'media_urls', deleted: false }]
