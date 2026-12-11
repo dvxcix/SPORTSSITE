@@ -1,0 +1,32 @@
+NBA Pikkit startup recovery
+
+Repeated pre-navigation browser startup failures were closing their provider
+session and resolving its reservation, then returning only a generic failure.
+The collector could not distinguish confirmed closure from uncertain shutdown,
+so intermittent failures repeatedly entered its long context cooldown.
+
+For automated NBA Pikkit only, a startup failure now carries fixed diagnostic
+categories (connection/context/page) and proof of closure. That proof is emitted
+only after provider COMPLETED and durable reservation resolution both succeed.
+No raw provider URL, credentials or page contents enter the diagnostic.
+
+The collector may retry an ordinary open exactly once after confirmed closure.
+It retains the existing shared context lease, waits the normal eight-second
+context sync interval, rechecks pregame/time remaining, and resumes the SAME
+configured Pikkit context in us-east-1. Every open still passes normal active
+session checks and fresh atomic budget admission. It never creates or resets a
+persistent context, changes identity/proxy configuration, signs in or fabricates
+source history. Two startup failures end the attempt; existing circuits remain.
+
+Uncertain session creates/releases, unresolved reservations, budget denials,
+usage stops, authentication failures and deadlines do not authorize a retry.
+NFL, MLB, direct sportsbook and manual-auth startup behavior is unchanged.
+The existing 300-second browser and 300-second NBA route limits are unchanged.
+The original 75-second route startup bound also remains; late opens are released.
+Connected and confirmed-closed startup sessions are counted in browserSessions;
+sanitized startupRecovery/startupClosedSessions are retained in pipeline receipts.
+
+Run npm run test:nba-pikkit-startup. Tests cover exact context/region, provider
+and reservation closure proof, one retry under one lease, sync gap, deadline/tip
+crossing, exhausted retries, unknown shutdown and unchanged authentication/budget
+gates. No deliberate failures or synthetic captures are inserted in production.

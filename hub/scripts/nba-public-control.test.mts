@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 import * as control from '../src/lib/nbaPublicCaptureControl.ts'
 import * as recoveryControl from '../src/lib/nbaPublicRecovery.ts'
+import * as startup from '../src/lib/nbaPikkitStartup.ts'
 import * as mode from '../src/lib/nbaOddsMode.ts'
 import type { PaintGame } from '../src/lib/nbaPaint.ts'
 
@@ -164,6 +165,7 @@ type Row={key:string;payload:unknown;fetched_at?:string}
 async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean;gotoAdvanceMs?:number;missingEvidence?:boolean;recovery?:recoveryControl.NbaPublicRecovery;movement?:number}={}){
   let now=options.now??tip-8*HOUR, opens=0,claims=0,releases=0,reads=0,writes=0,failRead=false,failWrite=false,failRelease=false,leaseBusy=false,auth=false,startupFails=false,startupError:Error|undefined,underLease:undefined|(()=>void)
   const rows=new Map<string,Row>()
+  let verifiedStartupFailures=0,syncGaps=0
   const query=()=>{
     let keys:string[]=[],write:Row|undefined
     const answer=async()=>{
@@ -185,6 +187,7 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
       '@/lib/nbaPublicCaptureControl':control,'@/lib/nbaPublicCaptureControlData':data,'@/lib/supabase/admin':{createAdminClient:()=>admin},
       '@/lib/nbaPublicRecoveryData':{readNbaPublicRecoveries:async()=>new Map(options.recovery?[[options.recovery.gameId,options.recovery]]:[])},'@/lib/nbaPublicRecovery':recoveryControl,
       '@/lib/nbaPublicMovementData':{readNbaPublicMovementCheckpoints:async()=>new Map(options.movement===undefined?[]:[[game.id,options.movement]])},
+      '@/lib/nbaPikkitStartup':startup,
       '@/lib/publicPickCoverageData':{readNbaPublicEvidence:async(ids:number[])=>new Map(ids.map(id=>{
         const selected=(options.games??[game]).find(item=>item.id===id)!
         const state=rows.get(control.nbaPublicGameControlKey(selected,parser))?.payload as control.NbaPublicControl|undefined
@@ -193,15 +196,32 @@ async function fixture(options:{now?:number;games?:PaintGame[];complete?:boolean
       '@/lib/pikkitGameOverviewServer': { observePikkitGameOverview: () => ({ find: () => null, dispose() {} }) },
       '@/lib/nbaBrowserBudget':budget,
       '@/lib/pikkitBrowserLease':{acquirePikkitBrowserLease:async()=>{claims++;underLease?.();return leaseBusy?null:{release:async()=>{releases++;return !failRelease}}}},
-      '@/lib/browserbase':{openPikkitSession:async()=>{if(startupError)throw startupError;opens++;if(startupFails)throw Error('startup fixture');return{page:{setDefaultTimeout(){},setDefaultNavigationTimeout(){},on(){},off(){},goto:async()=>{now+=options.gotoAdvanceMs??0},url:()=>auth?'https://app.pikkit.com/login':'https://app.pikkit.com/leagues/nba',waitForFunction:async()=>{},waitForTimeout:async()=>{},evaluate:async(_fn:unknown,arg?:unknown)=>arg?{bodyLength:0,signIn:false,awayTeamMentioned:false,selectCount:0,eventCount:0}:false},close:async()=>{}}}},
+      '@/lib/browserbase':{openPikkitSession:async(context:string)=>{assert.equal(context,'private-context-identity');if(startupError)throw startupError;opens++;if(verifiedStartupFailures>0){verifiedStartupFailures--;throw new startup.NbaPikkitStartupError('connection',true,'connection')}if(startupFails)throw Error('startup fixture');return{page:{setDefaultTimeout(){},setDefaultNavigationTimeout(){},on(){},off(){},goto:async()=>{now+=options.gotoAdvanceMs??0},url:()=>auth?'https://app.pikkit.com/login':'https://app.pikkit.com/leagues/nba',waitForFunction:async()=>{},waitForTimeout:async()=>{},evaluate:async(_fn:unknown,arg?:unknown)=>arg?{bodyLength:0,signIn:false,awayTeamMentioned:false,selectCount:0,eventCount:0}:false},close:async()=>{}}}},
       '@/lib/scrapers/gameMatch':{findAndClickPikkitGame:async()=>false},'@/lib/scrapers/pikkitLeagueDate':{observePikkitLeagueDates:()=>({selectDate:async()=>true,dispose(){}})},'@/lib/scrapers/nbaPikkitScraper':{},'@/lib/nbaPublicServer':{},'@/lib/nbaPublic':{NBA_PUBLIC_VERSION:parser},
       '@/lib/nbaPublicEventIdentity':{nbaPublicTeamLabel:(team:{full_name:string})=>team.full_name,nbaVerifiedPublicEvent:()=>null},'@/lib/nbaSharedCache':{},
-    },{Date:Clock,process:{env:{PIKKIT_CONTEXT_ID:'private-context-identity'}}})
+    },{Date:Clock,process:{env:{PIKKIT_CONTEXT_ID:'private-context-identity'}},setTimeout:(fn:()=>void,delay:number)=>setTimeout(()=>{if(delay===8000){syncGaps++;now+=8000}fn()},delay===8000?0:delay)})
     const response=await route.GET(new Request(`https://fixture.test/capture${params}`))
     return{status:response.status,body:await response.json()}
   }
-  return{rows,invoke,data,metrics:()=>({opens,claims,releases,reads,writes}),advance:(ms:number)=>{now+=ms},clock:()=>now,setReadFailure:(value:boolean)=>{failRead=value},setWriteFailure:(value:boolean)=>{failWrite=value},setAuth:()=>{auth=true},setStartupFailure:()=>{startupFails=true},setBudgetFailure:(code:import('../src/lib/nbaBrowserBudget.ts').NbaBrowserBudgetCode)=>{startupError=new budget.NbaBrowserBudgetError(code)},setSpoofedBudgetFailure:()=>{startupError=Object.assign(new Error('provider secret'),{name:'NbaBrowserBudgetError',code:'spend-limit'})},setReleaseFailure:()=>{failRelease=true},setLeaseBusy:()=>{leaseBusy=true},onLease:(fn:()=>void)=>{underLease=fn}}
+  return{rows,invoke,data,metrics:()=>({opens,claims,releases,reads,writes,syncGaps}),advance:(ms:number)=>{now+=ms},clock:()=>now,setReadFailure:(value:boolean)=>{failRead=value},setWriteFailure:(value:boolean)=>{failWrite=value},setAuth:()=>{auth=true},setStartupFailure:()=>{startupFails=true},setVerifiedStartupFailures:(count:number)=>{verifiedStartupFailures=count},setBudgetFailure:(code:import('../src/lib/nbaBrowserBudget.ts').NbaBrowserBudgetCode)=>{startupError=new budget.NbaBrowserBudgetError(code)},setSpoofedBudgetFailure:()=>{startupError=Object.assign(new Error('provider secret'),{name:'NbaBrowserBudgetError',code:'spend-limit'})},setReleaseFailure:()=>{failRelease=true},setLeaseBusy:()=>{leaseBusy=true},onLease:(fn:()=>void)=>{underLease=fn}}
 }
+
+test('collector recovers one confirmed closed startup under the same lease and reports both sessions',async()=>{
+  const f=await fixture();f.setVerifiedStartupFailures(1)
+  const result=await f.invoke()
+  assert.equal(f.metrics().opens,2);assert.equal(f.metrics().claims,1);assert.equal(f.metrics().releases,1)
+  assert.equal(f.metrics().syncGaps,1);assert.equal(result.body.browserSessions,2)
+  assert.deepEqual(result.body.startupRecovery,{phase:'connection',kind:'connection',retried:true})
+  assert.equal(result.body.startupClosedSessions,1)
+})
+
+test('two failed startups stop without capture history or an unbounded retry',async()=>{
+  const f=await fixture();f.setVerifiedStartupFailures(2)
+  const result=await f.invoke()
+  assert.equal(result.status,503);assert.equal(f.metrics().opens,2);assert.equal(f.metrics().syncGaps,1)
+  assert.deepEqual(result.body.results,[]);assert.equal(result.body.startupClosedSessions,2)
+  assert.equal(f.metrics().releases,0,'existing conservative shutdown circuit remains after exhausted attempts')
+})
 test('a late-listed Cup game gets its movement follow-up without an operator opt-in, with a second ledger read under lease',async()=>{
   const cup={...game,ist_stage:'Championship'},baseline=tip-40*60_000
   const options={now:tip-20*60_000,games:[cup],movement:baseline+15*60_000 as number|undefined}

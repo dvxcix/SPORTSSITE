@@ -1,5 +1,6 @@
 import Browserbase from '@browserbasehq/sdk'
 import { chromium, type Browser, type Page } from 'playwright-core'
+import { NbaPikkitStartupError, nbaPikkitStartupKind, type NbaPikkitStartupPhase } from './nbaPikkitStartup'
 import { acquirePikkitBrowserLease } from '@/lib/pikkitBrowserLease'
 import { NbaBrowserBudgetError } from '@/lib/nbaBrowserBudget'
 import { reserveBrowserbaseAtomicAdmission, checkBrowserbaseAtomicUsage } from '@/lib/browserbaseAtomicAdmission'
@@ -279,6 +280,7 @@ export async function openSession(opts: { contextId?: string; stealth?: boolean;
   // CDP connection or page setup is still pending.
   monitorTimer = setTimeout(() => { void monitor() }, 5000)
   let page: Page
+  let startupPhase: NbaPikkitStartupPhase = 'connection'
   try {
     browser = opts.requestTimeoutMs ? await chromium.connectOverCDP(session.connectUrl, { timeout: opts.requestTimeoutMs }) : await chromium.connectOverCDP(session.connectUrl)
     if (monitorStopped) {
@@ -286,9 +288,11 @@ export async function openSession(opts: { contextId?: string; stealth?: boolean;
       await close()
       throw new Error('Cloud browser stopped during connection')
     }
+    startupPhase = 'context'
     const existingContext = browser.contexts()[0]
     if (!existingContext && opts.contextId) throw new Error('The persisted browser context was not restored')
     const context = existingContext ?? await browser.newContext()
+    startupPhase = 'page'
     page = context.pages()[0] ?? await context.newPage()
     if (monitorStopped) {
       await boundedClose(browser).catch(() => {})
@@ -296,7 +300,12 @@ export async function openSession(opts: { contextId?: string; stealth?: boolean;
       throw new Error('Cloud browser stopped during setup')
     }
   } catch (failure) {
-    await close()
+    try { await close() }
+    catch (cleanup) {
+      if (nba && opts.contextId && opts.metadata?.book === 'pikkit') throw new NbaPikkitStartupError(startupPhase, false, nbaPikkitStartupKind(failure, startupPhase))
+      throw cleanup
+    }
+    if (nba && opts.contextId && opts.metadata?.book === 'pikkit') throw new NbaPikkitStartupError(startupPhase, true, nbaPikkitStartupKind(failure, startupPhase))
     throw failure
   }
   return {
