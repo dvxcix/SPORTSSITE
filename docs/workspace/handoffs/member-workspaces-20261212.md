@@ -24,4 +24,13 @@ Real Whop renewal/recovery certification belongs to unmerged PR173 and its
 preserved sandbox bridge, ledger, tunnel, preview and scheduled follow-up.
 This UI release does not claim that certification or enable any public purchases.
 
-Production deployment and post-release verification are recorded after READY.
+Production source main1e9a3082ef58723adac8b4cc1a7d72f1de4df98a.
+Vercel dpl_ELWtnjtU1MGscHE4wczxoxj25GNd READY; www.slipsurge.com assigned.
+ChatGPT browser verified real owner inbox views/search/empty groups, settings
+identity/connected accounts, creator overview/products and branded mobile menu,
+admin category/search with six genuine member-related results. Phone league
+selection navigated to actual NFL/NBA boards; complete six/17 tool catalogs opened.
+390px live settings document width380px; no console errors on the final page.
+Original pipeline-health tab, dark theme and normal viewport restored. Private
+billing tabs and processes retained. No real message, purchase or member change.
+Live settings screenshot is retained in outputs/member-workspaces-20261212.

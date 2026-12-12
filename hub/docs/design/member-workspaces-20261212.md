@@ -106,6 +106,14 @@ changes or skipped assertions. Existing unrelated lint suppressions were retaine
 
 ## Release boundaries
 
+Live verification: main1e9a3082, dpl_ELWtnjtU1MGscHE4wczxoxj25GNd READY on
+www.slipsurge.com. Actual owner account inbox/search/group empty state, settings
+identity/connections, Studio overview/products/mobile navigation and admin exact
+search exercised without sending real messages or modifying account/payment state.
+Phone NBA/NFL switching opens the real board and its full17/six-tool catalog.
+Final phone settings document width380px at390px viewport; console errors absent.
+Owner's original pipeline-health page, dark theme and normal viewport restored.
+
 No database mutation, capture replay, secret change, source math or archive-rule
 change. VOLT stays admin/MFA-only, purchases off. Private Whop billing branch,
 running sandbox services and the 01:07 Europe/Berlin December12 renewal/recovery

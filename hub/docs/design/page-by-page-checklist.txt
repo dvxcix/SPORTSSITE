@@ -513,7 +513,7 @@ VOLT remains admin/MFA-only, purchases off; overnight renewal/recovery stays
 separate. Release verification is recorded with the GitHub main deployment.
 
 2026-12-12 Messages, settings, Creator Studio and admin
-[Verified local] Browser sidebar now leads with Feed, Communities, Messages and
+[Live verified] Browser sidebar now leads with Feed, Communities, Messages and
 Picks, followed by league choice and a short discovery menu. NBA/NFL selection
 opens its actual board; All tools and global Search retain complete catalogs
 and access/context guards. Other destinations remain under More. Desktop topbar
@@ -531,7 +531,11 @@ preserved MFA/access controls. Desktop1440x900, phone390x844 light/dark and tabl
 reviewed with actual components/labelled fixtures. 248 checks, TypeScript, scoped
 lint and optimized278-route build pass. Audit018 and design/member-workspaces-
 20261212.md record scope. VOLT admin/MFA-only, purchases off; separate overnight
-Whop renewal/recovery work preserved. Live release evidence follows in the handoff.
+Whop renewal/recovery work preserved. Runtime main1e9a3082 /
+dpl_ELWtnjtU1MGscHE4wczxoxj25GNd READY on www.slipsurge.com. Real owner inbox,
+settings/connections, Studio and admin phone/search reviewed. NBA17/NFL6 tools
+opened live; phone containment and clean final console verified. Release handoff
+records evidence and preservation of the independent Whop test services.
 
 2026-12-11 shared navigation correction
 [Verified local] Expanded desktop and phone menu use the finished horizontal
