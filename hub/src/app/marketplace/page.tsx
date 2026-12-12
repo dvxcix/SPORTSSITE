@@ -1,3 +1,4 @@
+import { LeagueMark } from '@/components/sports/LeagueMark'
 import type { Metadata } from 'next'
 import { MatrixMarketplaceClient } from '@/components/marketplace/MatrixMarketplaceClient'
 import { SportMatrixMarketplace } from '@/components/marketplace/SportMatrixMarketplace'
@@ -24,7 +25,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const sport = params.sport === 'nba' || params.sport === 'nfl' ? params.sport : canViewMlb ? 'mlb' : 'nfl'
   return <>
     <nav className={styles.sportTabs} aria-label="Matrix sport">
-      {(['mlb', 'nfl', 'nba'] as const).filter(value => value !== 'mlb' || canViewMlb).map(value => <Link key={value} href={`/marketplace?sport=${value}`} aria-current={sport === value ? 'page' : undefined}>{value.toUpperCase()}</Link>)}
+      {(['mlb', 'nfl', 'nba'] as const).filter(value => value !== 'mlb' || canViewMlb).map(value => <Link key={value} href={`/marketplace?sport=${value}`} aria-current={sport === value ? 'page' : undefined}><LeagueMark sport={value} />{value.toUpperCase()}</Link>)}
     </nav>
     {sport === 'mlb' ? <MatrixMarketplaceClient initialShareMatrixId={params.share || null} initialAuthorId={params.author || null} /> : <SportMatrixMarketplace key={sport} sport={sport} />}
   </>

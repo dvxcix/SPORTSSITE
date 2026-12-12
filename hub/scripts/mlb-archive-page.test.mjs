@@ -54,7 +54,17 @@ function fixture({ role = 'admin', signedIn = true, cutoff = '2026-10-28T00:00:0
   }
   const helpers = compile(helpersSource, {})
   const reader = compile(readerSource, { 'server-only': {}, '@/lib/mlbArchiveView': helpers })
+  const matchup = compile(fs.readFileSync(new URL('../src/components/sports/MlbMatchup.tsx', import.meta.url), 'utf8'), {
+    'react/jsx-runtime': require('react/jsx-runtime'),
+    '@slipsurge/core/mlbTeamColors': { getTeamLogoUrl: code => code && `https://example.invalid/${code}.svg` },
+    '@/components/ui/SafeImage': { SafeImage: props => react.createElement('img', props) },
+  })
   const page = compile(pageSource, {
+    '@/components/sports/MlbMatchup': matchup,
+    '@/components/settings/workspaceFields.module.css': { default: { nativeField: 'nativeField' } },
+    '@/components/motion/button': { Button: ({ children, type }) => react.createElement('button', { type }, children) },
+    '@/components/ui/SiteSelect': { SiteSelect: ({ options, ...props }) => react.createElement('select', props,
+      options.map(({ value, label }) => react.createElement('option', { key: value, value }, label))) },
     'react/jsx-runtime': require('react/jsx-runtime'), 'next/link': { __esModule: true, default: ({ children, ...props }) => react.createElement('a', props, children) },
     'next/navigation': { notFound: () => { throw Error('not-found') }, redirect: () => { throw Error('redirect') } },
     '@/lib/supabase/server': { createClient: async () => client }, '@/lib/supabase/admin': { createAdminClient: () => db }, '@/lib/mlbArchiveReader': reader,
@@ -79,6 +89,7 @@ test('archive verifies admin and MFA before reading saved data', async () => {
 test('earliest genuine frame remains available when more than thirty later frames exist', async () => {
   const f = fixture({ manyFrames: true })
   const html = renderToStaticMarkup(await f.page.default({ searchParams: Promise.resolve({ date: '2026-10-27', game: '849803', frame: '1' }) }))
+  assert.match(html, /MIL\.svg.*TB\.svg/)
   assert.match(html, /Saved player/)
   assert.match(html, /2026-10-27T23:00:00Z/)
   assert.match(html, /2026-10-27T23:35:00Z/)

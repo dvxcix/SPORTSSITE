@@ -1,3 +1,4 @@
+import { LeagueMark } from '@/components/sports/LeagueMark'
 import { getScoreboard, getGameStatus } from '@slipsurge/core/espn-api'
 import { getMLBSchedule, mlbGameIsLive } from '@slipsurge/core/mlb-api'
 import { GameCard } from '@/components/sports/GameCard'
@@ -71,9 +72,9 @@ export default async function SportsPage({ searchParams }: { searchParams: Promi
       </section>
 
       <nav className="ss-scores-sport-nav" aria-label="Sports on this date">
-        {mlbActive && <a href="#scores-mlb">MLB <span>{mlbGames.length}</span></a>}
+        {mlbActive && <a href="#scores-mlb"><LeagueMark sport="MLB" />MLB <span>{mlbGames.length}</span></a>}
         {activeNonMLB.map(({ key, label }, i) => (
-          <a key={key} href={`#scores-${key}`}>{label} <span>{espnResults[i]?.length ?? 0}</span></a>
+          <a key={key} href={`#scores-${key}`}><LeagueMark sport={label} />{label} <span>{espnResults[i]?.length ?? 0}</span></a>
         ))}
       </nav>
 
@@ -134,7 +135,7 @@ export default async function SportsPage({ searchParams }: { searchParams: Promi
 function LeagueHeader({ label, name, live, games }: { label: string; name: string; live: number; games: number }) {
   return (
     <div className="ss-scores-league-header">
-      <div className="ss-scores-league-mark"><Trophy size={16} /></div>
+      <div className="ss-scores-league-mark"><LeagueMark sport={label} size={24} fallback={<Trophy size={16} />} /></div>
       <div><h2>{label}</h2><p>{name}</p></div>
       {live > 0 && <span className="ss-scores-live-count"><i />{live} live</span>}
       <span className="ss-scores-game-count">{games} game{games === 1 ? '' : 's'}</span>

@@ -37,9 +37,25 @@ async function mount(existing:ComposedPick[]=[]) {
 test('reading produces a reviewable exact pick and never posts or adds it automatically',async()=>{
  fixture.text=sample;fixture.delay=false;fixture.game=game;const ui=await mount()
  try{await ui.choose();assert.equal(ui.added.length,0);assert.ok(document.body.textContent?.includes('1 of 1 ready'))
+  assert.ok(document.querySelector('button[aria-label^="League"] img[src$="/nba.png"]'))
+  assert.ok(document.querySelector('button[aria-label^="Sportsbook"] img[src="/sportsbooks/fanduel.ico"]'))
   assert.equal(button('Add 1 selection to draft').disabled,false)
   await act(async()=>button('Add 1 selection to draft').click());assert.equal(ui.added.length,1);assert.equal(ui.added[0][0].numeric_line,25)
   assert.ok(fixture.requests.every(request=>request.method==='GET'));assert.equal(fixture.requests.length,1)
+ }finally{await ui.close()}
+})
+test('edit shows the saved matchup and book on the real pick selectors', async()=>{
+ fixture.text=sample; fixture.game=game; const ui=await mount()
+ try {
+  await ui.choose()
+  await act(async()=>button('Edit selection').click())
+  const editor=document.querySelector('[aria-label="Review screenshot selection"]')!
+  const teams=editor.querySelectorAll<HTMLImageElement>('button[aria-label^="Game"] img')
+  assert.equal(teams.length,2)
+  assert.match(teams[0].src,/\/nba\/500\/ny(k)?\.png/)
+  assert.match(teams[1].src,/\/nba\/500\/bos\.png/)
+  assert.ok(editor.querySelector('button[aria-label^="Sportsbook"] img[src="/sportsbooks/fanduel.ico"]'))
+  assert.equal(ui.added.length,0)
  }finally{await ui.close()}
 })
 test('a changed screenshot price requires explicit current-listing confirmation',async()=>{

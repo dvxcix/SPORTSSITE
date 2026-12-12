@@ -461,13 +461,14 @@ function LeagueBatterTable({
         }}>{league === 'AL' ? 'AMERICAN LEAGUE' : 'NATIONAL LEAGUE'}</span>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{rows.length} batters</span>
         <SelectField
+          branding="mlb" aria-label="Opposing pitcher"
           value={manualPitcherId}
           onChange={e => setManualPitcherId(e.target.value ? Number(e.target.value) : '')}
           className="ss-input"
           style={{ fontSize: 12, padding: '5px 8px', maxWidth: 260 }}
         >
-          <option value="">{livePitcher ? `🔴 Live: ${livePitcher.name}` : `vs ${hand === 'R' ? 'RHP' : 'LHP'} (season avg)…`}</option>
-          {opposingPitchers.map(p => <option key={p.mlb_id} value={p.mlb_id}>{p.name} ({p.throws}HP){live?.currentPitcherId === p.mlb_id ? ' 🔴 LIVE' : ''}</option>)}
+          <option value="" data-team={livePitcher?.teamId != null ? ID_TO_ABBR[livePitcher.teamId] : undefined}>{livePitcher ? `Live · ${livePitcher.name}` : `vs ${hand === 'R' ? 'RHP' : 'LHP'} (season avg)…`}</option>
+          {opposingPitchers.map(p => <option key={p.mlb_id} value={p.mlb_id} data-team={p.teamId != null ? ID_TO_ABBR[p.teamId] : undefined}>{p.name} ({p.throws}HP){live?.currentPitcherId === p.mlb_id ? ' · Live' : ''}</option>)}
         </SelectField>
         {selectedPitcher && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

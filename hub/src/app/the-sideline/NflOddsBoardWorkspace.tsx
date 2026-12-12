@@ -16,7 +16,6 @@ export function NflOddsBoardWorkspace({ game, preferences, initialBook, children
   const [book, setBook] = useState(() => initialResearchBook(initialBook, preferences, 'fanduel'))
   const { oddsBoardPhase } = useSidelineMarket(game.id, EMPTY_SIDELINE_ODDS, null, null, [], undefined, true)
   return <div className={styles.page} data-nfl-workspace="odds-board">
-    {children}
-    <NflOddsBoard date={game.gameday} phase={oddsBoardPhase} market={market} onMarket={setMarket} vendor={book} onVendor={setBook} />
+    <NflOddsBoard summary={children} date={game.gameday} phase={oddsBoardPhase} market={market} onMarket={setMarket} vendor={book} onVendor={setBook} />
   </div>
 }

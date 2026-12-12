@@ -1,5 +1,5 @@
 'use client'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { OddsBoardLoading } from '@/components/research/OddsBoardLoading'
 import grid from '@/components/research/OddsMatrix.module.css'
 import { SelectField } from '@/components/ui/SelectField'
@@ -8,7 +8,7 @@ import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 import { watchBookUpdates } from '@/lib/watchBookUpdates'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { BookLogo, bookName } from '@/components/BookLogo'
+import { bookName } from '@/components/BookLogo'
 import { SidelinePlayerAvatar } from './SidelinePlayerAvatar'
 import { nflBoardIdentityKey,nflBoardImage,type NflBoardIdentity } from '@/lib/nflOddsBoardIdentity'
 import { NFL_ODDS_BOARD_SCORER_MARKETS, nflOddsBoardMove, nflOddsBoardScorerLabel, type NflOddsBoardQuote } from '@/lib/nflOddsBoard'
@@ -20,7 +20,7 @@ import { PublicShareMovement } from '@/components/research/PublicShareMovement'
 import { PlayerMarketActivity } from '@/components/research/PlayerMarketActivity'
 import { OddsResearchFilters, PublicShareSortOptions } from '@/components/research/OddsResearchFilters'
 import { EMPTY_ODDS_RESEARCH_FILTERS, compareOddsResearch, oddsResearchMatches, publicShareChange, publicSharePlayerKey, shareDirectionMatches, type OddsResearchSort, type PublicShareSeries } from '@/lib/publicPickShares'
-import { Check, X } from 'lucide-react'
+import { Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { nflBoardFinalMap, type NflBoardFinal } from '@/lib/nflOddsBoardResults'
 import { oddsContractResult, oddsLineLabel, type OddsFormat, type OddsContract } from '@/lib/oddsContractFormat'
 import styles from './nflOddsBoard.module.css'
@@ -35,7 +35,7 @@ const label=(name:string)=>name.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpper
 const marketLabels={anytime_td:'Anytime TD',first_td:'First TD',tds:'Total TDs',passing_tds:'Passing TDs',rushing_receiving_yards:'Rush + rec yards',passing_rushing_yards:'Pass + rush yards'}
 const unpack=(q:Quote):NflOddsBoardQuote=>({gameId:q[0],playerId:q[1],player:q[2],team:q[3],position:q[4],market:q[5],label:'',vendor:q[6],line:q[7],current:q[8],updatedAt:q[9],previous:q[10],previousAt:q[11],opening:q[12]??null,openingConflict:q[13]===true})
 
-export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{date:string;phase?:NflOddsBoardPhase|null;market:string;onMarket:(market:string)=>void;vendor:string;onVendor:(vendor:string)=>void}){
+export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,summary}:{summary?:ReactNode;date:string;phase?:NflOddsBoardPhase|null;market:string;onMarket:(market:string)=>void;vendor:string;onVendor:(vendor:string)=>void}){
   const [game,setGame]=useState('all'),[team,setTeam]=useState('all'),[sort,setSort]=useState<OddsResearchSort>('shortened'),[sortLine,setSortLine]=useState('all'),[search,setSearch]=useState(''),[comparison,setComparison]=useState<'opening'|'earlier'>('opening')
   const [shareFilters,setShareFilters]=useState(EMPTY_ODDS_RESEARCH_FILTERS)
   const [preferredFormat,setFormat]=useState<OddsFormat>('auto')
@@ -172,26 +172,34 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
   }
   return <section className={styles.panel} aria-label="NFL odds board" data-verification-state={waitingForClock?'clock-wait':trust?.reason??'loading'}>
     <h1 className="sr-only">NFL Odds Board</h1>
+    <div className={styles.overview} data-with-summary={!!summary}>
+    {summary}
+    <div className={styles.filterPane}>
     <div className={`${styles.controls} ${styles.primaryControls} ${grid.selectors}`}>
       <label><span className={styles.controlLabel}>Market</span><SelectField aria-label="Odds board market" value={shownMarket} onChange={e=>{onMarket(e.target.value);setSortLine('all')}}>{marketOptions.map(item=><option key={item} value={item}>{nflOddsBoardScorerLabel(item) ?? label(item)}</option>)}</SelectField></label>
-      <label><span className={styles.controlLabel}>Sportsbook</span><span className={styles.book}><BookLogo vendor={shownBook||'fanduel'} size={20}/><SelectField aria-label="Odds board sportsbook" value={shownBook} onChange={e=>{onVendor(e.target.value);setSortLine('all')}}>{[...new Set([vendor,...(catalog?.books??[])])].map(item=><option key={item} value={item}>{bookName(item)}</option>)}</SelectField></span></label>
+      <label><span className={styles.controlLabel}>Sportsbook</span><SelectField aria-label="Odds board sportsbook" branding="book" value={shownBook} onChange={e=>{onVendor(e.target.value);setSortLine('all')}}>{[...new Set([vendor,...(catalog?.books??[])])].map(item=><option key={item} value={item}>{bookName(item)}</option>)}</SelectField></label>
       <label><span className={styles.controlLabel}>Sort</span><SelectField aria-label="Sort odds board" value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="shortened">Most shortened</option><option value="lengthened">Most lengthened</option><option value="player">Player A–Z</option><PublicShareSortOptions/></SelectField></label>
       <label><span className={styles.controlLabel}>Player</span><input data-ss-research-field="" aria-label="Find odds board player" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a player"/></label>
     </div>
+    <div className={styles.filterFooter}>
     <details className={styles.options}>
-      <summary>Filters{filterCount>0&&<span> · {filterCount} active</span>}</summary>
+      <summary><SlidersHorizontal size={15} aria-hidden="true"/>Filters{filterCount>0&&<span>{filterCount} active</span>}<ChevronDown size={14} aria-hidden="true"/></summary>
       <div className={styles.controls}>
-      <label>Game<SelectField aria-label="Odds board game" value={game} onChange={e=>{setGame(e.target.value);setTeam('all')}}><option value="all">All games</option>{payload?.games.map(item => {
+      <label>Game<SelectField aria-label="Odds board game" branding="nfl" value={game} onChange={e=>{setGame(e.target.value);setTeam('all')}}><option value="all">All games</option>{payload?.games.map(item => {
         const coverage = !pricedGames.has(item.id) ? ' · no saved prices' : item.status !== 'ready' ? ' · partial source coverage' : ''
-        return <option key={item.id} value={item.id}>{item.away} @ {item.home}{coverage}</option>
+        return <option key={item.id} value={item.id} data-team={item.away} data-opponent={item.home}>{item.away} @ {item.home}{coverage}</option>
       })}</SelectField></label>
-      <label>Team<SelectField aria-label="Odds board team" value={team} onChange={e=>setTeam(e.target.value)}><option value="all">All teams</option>{teams.map(t=><option key={t} value={t}>{t}</option>)}</SelectField></label>
+      <label>Team<SelectField aria-label="Odds board team" branding="nfl" value={team} onChange={e=>setTeam(e.target.value)}><option value="all">All teams</option>{teams.map(t=><option key={t} value={t}>{t}</option>)}</SelectField></label>
       <label>Compare<SelectField aria-label="Compare odds to" value={comparison} onChange={e=>setComparison(e.target.value as typeof comparison)}><option value="opening">Opening</option><option value="earlier">Earlier</option></SelectField></label>
       {!scorerMarket && <label>Market format<SelectField aria-label="Odds board market format" value={format} onChange={e=>{setFormat(e.target.value as OddsFormat);setSortLine('all')}}><option value="auto">Book’s markets</option><option value="milestone">Milestones · N+</option><option value="over">Over lines</option><option value="under">Under lines</option></SelectField></label>}
       {!scorerLabel && <label>Sort line<SelectField aria-label="Sort odds board milestone" value={sortLine} onChange={e=>setSortLine(e.target.value)}><option value="all">Any line</option>{sortLine!=='all'&&!lines.includes(Number(sortLine))&&<option value={sortLine}>{lineLabel(Number(sortLine))} · not posted</option>}{lines.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</SelectField></label>}
       <OddsResearchFilters value={shareFilters} onChange={setShareFilters}/>
       </div>
     </details>
+    {!!rows.length&&<OddsBoardGuide players={rows.length} className={styles.boardMeta}/>}
+    </div>
+    </div>
+    </div>
     {accessDenied&&<p role="status">Odds Board access unavailable.</p>}
     {lastSeen&&<p role="status">Showing last verified prices while game times are checked.</p>}
     {!accessDenied&&!lastSeen&&errorKey===requestKey&&<p role="status">{payload?'Latest update unavailable. Showing saved observations.':'Odds board unavailable.'}</p>}
@@ -200,7 +208,6 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     {!!payload?.availabilityUnavailable?.length && <p role="status">Checking player availability for {payload.games.filter(item=>payload.availabilityUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}. Prices are withheld until verified.</p>}
     {!!payload?.resultsUnavailable?.length && <p role="status">Final results are being verified for {payload.games.filter(item=>payload.resultsUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length && !!gamesWithoutPrices.length && <p role="status">No saved prices for this market and sportsbook in {gamesWithoutPrices.map(item => `${item.away} @ ${item.home}`).join(', ')}.</p>}
-    {!!rows.length&&<OddsBoardGuide players={rows.length} className={styles.boardMeta}/>}
     {!!rows.length&&<div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={`${styles.scroll} ${grid.matrix}`} role="region" aria-label={scorerLabel ? `${scorerLabel} odds and movement` : "NFL milestone odds and movement"} tabIndex={0}>
       <table><thead><tr><th scope="col">Player</th>{lines.map(line=><th scope="col" key={line}>{scorerLabel ?? lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}>
         {playerCard(row)}{lines.map(line=>{

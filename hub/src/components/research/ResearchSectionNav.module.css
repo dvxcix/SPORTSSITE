@@ -16,3 +16,8 @@
 
 .root .rail{position:relative}
 .root[data-presentation=rail]{display:flex;align-items:center;gap:4px;min-width:0}.root[data-presentation=rail] .rail{flex:1;min-width:0}.root .scrollControl{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;border:1px solid var(--control-border);border-radius:13px;background:var(--surface-2);color:var(--text-2);cursor:pointer}.root .scrollControl:hover{color:var(--text-1);background:var(--surface-3)}.root .scrollControl:active{background:var(--selected-bg);color:var(--accent)}
+
+@media (min-width:768px) and (hover:hover) and (pointer:fine) {
+  .root .rail button,.root[data-presentation=rail] .rail button { min-height:34px; padding:6px 10px; gap:6px; border-radius:8px }
+  .root[data-presentation=rail] .rail button svg { width:16px; height:16px }
+}

@@ -8,7 +8,7 @@ import styles from './FeedSportFilter.module.css'
 export function FeedSportFilter({ sport, filter, mlbAccess }: { sport?: string; filter: string; mlbAccess: boolean }) {
   const router = useRouter()
   return <div className={`ss-feed-sport-select ${styles.filter}`}>
-    <SiteSelect value={sport ?? 'All'} aria-label="Feed sport" onValueChange={value => {
+    <SiteSelect value={sport ?? 'All'} aria-label="Feed sport" branding="sport" onValueChange={value => {
       const query = new URLSearchParams({ filter })
       if (value !== 'All') query.set('sport', value)
       router.push(`/feed?${query}`)

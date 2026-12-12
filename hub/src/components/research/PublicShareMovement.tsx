@@ -13,7 +13,10 @@ export function PublicShareMovement({series,baseline='opening'}:{series?:PublicS
   const points=[series.current.team,series.current.category].filter(point=>point!=null)
   const at=points.map(point=>point.at).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]
   return <div className={styles.root}>
-    <span className={styles.caption}>Public · {baseline==='opening'?'Open':'Earlier'} → Latest</span>
+    <div className={styles.caption}>
+      <span><span className="sr-only">Public · </span>{baseline==='opening'?'Open':'Earlier'} → Latest</span>
+      {at&&<time dateTime={at} title={`Public picks observed ${full.format(new Date(at))} ET`}>{clock.format(new Date(at))} ET</time>}
+    </div>
     <dl>{(['team','category'] as const).map(kind=>{
       const current=series.current[kind],before=series[baseline]?.[kind],change=publicShareChange(series,kind,baseline)
       const coverageChanged=kind==='category'&&before&&current&&before.coverage!==current.coverage
@@ -24,6 +27,5 @@ export function PublicShareMovement({series,baseline='opening'}:{series?:PublicS
         {coverageChanged&&<small className={styles.coverage}>Category mix changed</small>}
       </div>
     })}</dl>
-    {at&&<time dateTime={at} title={`Public picks observed ${full.format(new Date(at))} ET`}>Public {clock.format(new Date(at))} ET</time>}
   </div>
 }

@@ -1,5 +1,6 @@
 'use client'
 import { Pressable } from '@/components/ui/Pressable'
+import { sportsbookName } from '@/lib/sportsbooks'
 import { SelectField } from '@/components/ui/SelectField'
 import { publicWorkspaceFetch as fetch, currentPublicWorkspace, publicWorkspaceAccessOr } from '@/lib/publicWorkspaceClient'
 
@@ -65,8 +66,8 @@ function FactorEditor({ factor, pipeline, onChange, onRemove }: {
       {factor.category === 'market' ? (
         <div className={styles.factorGrid}>
           <SelectField aria-label="Sportsbook market" value={factor.propType ?? 'anytime_td'} onChange={event => onChange({ ...factor, propType: event.target.value })}>{NFL_MATRIX_PROP_TYPES.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</SelectField>
-          <SelectField aria-label="Sportsbook" value={factor.vendor ?? 'fanduel'} onChange={event => onChange({ ...factor, vendor: event.target.value })}>{NFL_MATRIX_BOOKS.map(book => <option value={book} key={book}>{book}</option>)}</SelectField>
-          <SelectField aria-label="Market value" value={factor.marketValue ?? 'current'} onChange={event => onChange({ ...factor, marketValue: event.target.value as NflMatrixFactor['marketValue'] })}><option value="current">Current odds</option><option value="opening">Opening odds</option><option value="move">Current - open odds</option><option value="line">Prop line</option><option value="probability_move">Implied probability change (pp)</option><option value="ratio">ATD / contract ratio</option><option value="ratio_move">ATD / contract ratio change</option><option value="estimated_picks">Estimated OVER picks · model v1</option></SelectField>
+          <SelectField aria-label="Sportsbook" branding="book" value={factor.vendor ?? 'fanduel'} onChange={event => onChange({ ...factor, vendor: event.target.value })}>{NFL_MATRIX_BOOKS.map(book => <option value={book} key={book}>{sportsbookName(book)}</option>)}</SelectField>
+          <SelectField aria-label="Market value" value={factor.marketValue ?? 'current'} onChange={event => onChange({ ...factor, marketValue: event.target.value as NflMatrixFactor['marketValue'] })}><option value="current">Current odds</option><option value="opening">Opening odds</option><option value="move">Current - open odds</option><option value="line">Prop line</option><option value="probability_move">Implied probability change (pp)</option><option value="ratio">ATD / contract ratio</option><option value="ratio_move">ATD / contract ratio change</option><option value="estimated_picks">Estimated over picks</option></SelectField>
         </div>
       ) : factor.category === 'picks' ? (
         <div className={styles.factorGrid}>

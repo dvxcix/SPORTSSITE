@@ -1,5 +1,6 @@
 'use client'
 
+import { LeagueMark } from '@/components/sports/LeagueMark'
 import { Pressable } from '@/components/ui/Pressable'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
@@ -26,8 +27,8 @@ export function PublicWorkspaceFrame({ sport, game, date, children }: { sport: P
   }
   const pricing = '/pricing?' + new URLSearchParams({ preview: sport, game, date })
   return <div className={styles.page} onClickCapture={navigate}>
-    <header className={styles.header}><Link className={styles.brand} href="/" aria-label="SlipSurge home"><SlipSurgeLogo width={130} decorative priority/></Link><nav aria-label="Research previews"><Link href="/preview/nba" aria-current={sport === 'nba' ? 'page' : undefined}>NBA</Link><Link href="/preview/nfl" aria-current={sport === 'nfl' ? 'page' : undefined}>NFL</Link></nav><div className={styles.actions}><ThemeToggle/><Link href="/auth/login">Sign in</Link></div></header>
-    <div className={styles.notice}><span><strong>One game unlocked</strong><span>Use the actual {sport === 'nba' ? 'Court' : 'Sideline'} boards and player research.</span></span><Link href={pricing}>Unlock the full slate</Link></div>
+    <header className={styles.header}><Link className={styles.brand} href="/" aria-label="SlipSurge home"><SlipSurgeLogo width={130} decorative priority/></Link><nav aria-label="Research previews"><Link href="/preview/nba" aria-current={sport === 'nba' ? 'page' : undefined}><LeagueMark sport="NBA" />NBA</Link><Link href="/preview/nfl" aria-current={sport === 'nfl' ? 'page' : undefined}><LeagueMark sport="NFL" />NFL</Link></nav><div className={styles.actions}><ThemeToggle/><Link href="/auth/login">Sign in</Link></div></header>
+    <div className={styles.notice}><strong>One game unlocked</strong><Link href={pricing}>Unlock the full slate</Link></div>
     <main id="main-content" className={styles.workspace}>{children}</main>
     <ModalSurface open={access} onClose={() => setAccess(false)} labelledBy="preview-access-title" backdropClassName={styles.backdrop}>
       <section className={styles.dialog}><header><h2 id="preview-access-title">Take your research further</h2><Pressable type="button" aria-label="Close membership details" onClick={() => setAccess(false)}><X size={20}/></Pressable></header><p>This matchup is open to explore. Membership unlocks the full slate and your saved tools.</p><Link href={pricing}>See membership options</Link><Pressable type="button" onClick={() => setAccess(false)}>Keep researching this game</Pressable></section>

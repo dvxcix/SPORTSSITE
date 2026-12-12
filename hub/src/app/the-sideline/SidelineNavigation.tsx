@@ -5,7 +5,7 @@ import { publicWorkspaceHref } from '@/lib/publicWorkspaceClient'
 
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useState, useTransition, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from 'react'
 import type { SidelineGame, SidelineTeam } from './types'
 import styles from './sidelineNavigation.module.css'
 import { scheduleWeekKey, scheduleWeekLabel, type SidelineScheduleDay } from './scheduleNavigation'
@@ -32,6 +32,17 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
   const router = useRouter()
   const searchParams = useSearchParams()
   const [pending, startTransition] = useTransition()
+  const gamesRail = useRef<HTMLDivElement>(null)
+  const daysRail = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // Restore the selected tile on long slates without moving the page.
+    for (const rail of [gamesRail.current, daysRail.current]) {
+      const current = rail?.querySelector('[aria-pressed=true],[aria-current=date]')
+      if (!current || !rail) continue
+      const tile = current.getBoundingClientRect(), bounds = rail.getBoundingClientRect()
+      if (tile.left < bounds.left || tile.right > bounds.right) rail.scrollLeft += tile.left - bounds.left - (bounds.width - tile.width) / 2
+    }
+  }, [selected.id])
   const workspace = !mode && searchParams.get('view') === 'odds-board' ? 'odds-board' : mode
   const href = (section: string, game = selected.id, date = selected.gameday, reference = sample) => `/the-sideline?${new URLSearchParams({ game, date, sample: reference, ...(section === 'odds-board' ? { view: 'odds-board' } : section ? { mode: section } : {}) })}`
   const change = (url: string) => startTransition(() => router.push(publicWorkspaceHref(url), { scroll: false }))
@@ -61,7 +72,12 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
     </header>
 
     <div className={styles.schedulePicker}>
-      <nav className={styles.dayRail} aria-label="NFL game days">
+      <div className={styles.dayMenu}>
+        <SelectField aria-label="NFL game day" value={selected.gameday} disabled={pending || weekDays.length < 2} onChange={event => change(href(workspace, '', event.target.value))}>
+          {weekDays.map(day => <option key={day.date} value={day.date}>{shortDay(day.date)}</option>)}
+        </SelectField>
+      </div>
+      <nav ref={daysRail} className={styles.dayRail} aria-label="NFL game days">
         {weekDays.map(day => {
           const [weekday, date] = shortDay(day.date).split(', ')
           return <Pressable key={day.date} type="button" aria-current={day.date === selected.gameday ? 'date' : undefined} disabled={pending} onClick={() => change(href(workspace, '', day.date))}><small>{weekday}</small><strong>{date}</strong></Pressable>
@@ -69,10 +85,10 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
       </nav>
       <div className={styles.gamePicker}>
         <div className={styles.gamePickerTitle}><span>Games</span><b>{games.length}</b></div>
-        <div className={styles.gameCards}>
+        <div ref={gamesRail} className={styles.gameCards}>
           {games.map(game => <Pressable key={game.id} type="button" className={game.id === selected.id ? styles.gameActive : ''} disabled={pending} aria-pressed={game.id === selected.id} onClick={() => change(href(workspace, game.id, game.gameday))} style={{ '--away-color': game.away.color, '--home-color': game.home.color } as CSSProperties}>
             <span className={styles.matchupTeam} data-side="away"><NavigationTeamLogo team={game.away} /><strong>{game.away.abbr}</strong></span>
-            <span className={styles.matchupCenter}><i>AT</i><small>{gameStatus(game)}</small></span>
+            <span className={styles.matchupCenter}><i>at</i><small>{gameStatus(game)}</small></span>
             <span className={styles.matchupTeam} data-side="home"><NavigationTeamLogo team={game.home} /><strong>{game.home.abbr}</strong></span>
           </Pressable>)}
         </div>

@@ -5,7 +5,7 @@
   color: var(--text-1);
 }
 .sportTabs { display: flex; gap: 8px; width: min(1460px, 100%); margin: 0 auto; padding: 20px 24px 0; }
-.sportTabs a { padding: 10px 22px; border: 1px solid rgba(var(--line-rgb),0.12549019607843137); border-radius: 11px; color: var(--text-2); font-weight: 700; text-decoration: none; }
+.sportTabs a { gap: 6px; justify-content: center; padding: 8px clamp(8px,2vw,16px); border: 1px solid rgba(var(--line-rgb),0.12549019607843137); border-radius: 11px; color: var(--text-2); font-weight: 700; text-decoration: none; }
 .sportTabs a[aria-current] { color: var(--accent); background: #a6ff4b14; border-color: #a6ff4b70; }
 .sportControls { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
 .sportControls label { display: grid; gap: 6px; color: var(--text-2); font-size: 12px; font-weight: 700; }
@@ -20,7 +20,8 @@
 .sportCard button:disabled { opacity: .65; cursor: default; }
 .sportStatus { padding: 36px 10px; color: var(--text-2); }
 .sportStatus button { margin-left: 10px; background: none; border: 0; color: var(--accent); cursor: pointer; }
-@media(max-width:640px) { .sportTabs { padding: 16px 12px 0; } .sportControls label:first-child { flex-basis: 100%; } .sportControls input { width: 100%; } }
+@media(max-width:640px) { .sportTabs { gap: 5px; padding: 12px 10px 0; }
+  .sportTabs a { flex: 1 1 0; font-size: 13px; } .sportControls label:first-child { flex-basis: 100%; } .sportControls input { width: 100%; } }
 .mobilePublishButton {
   display: none;
 }

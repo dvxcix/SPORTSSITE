@@ -11,7 +11,6 @@ const require = createRequire(import.meta.url)
 const stubs: Record<string, string> = {
   'next/navigation': 'export const useRouter=()=>({push(){}})',
   'next/link': 'export default function Link({children,href}){return <a href={href}>{children}</a>}',
-  'motion/react': 'export const motion={article:({children})=><article>{children}</article>,button:({children})=><button>{children}</button>}',
   '@/lib/supabase/client': 'export const createClient=()=>({})',
   '@/lib/notify': 'export const notify=()=>{}',
   '@/lib/mentions': 'export const notifyMentions=()=>{}',
@@ -32,11 +31,11 @@ const stubs: Record<string, string> = {
   './SlateEdgeEvidenceCard': 'export const SlateEdgeEvidenceCard=()=>null',
   '@/lib/slateEdgeEvidence': 'export const isSlateEdgeEvidence=()=>false',
   '@/components/ui/tooltip-card': 'export const Tooltip=({children})=><span>{children}</span>',
-  '@/components/BookLogo': 'export const BookLogo=()=>null',
+  '@/components/BookLogo': 'export const BookLogo=()=>null;export const bookName=book=>book',
 }
 const bundle = await build({
   stdin: { contents: 'export * from "./src/lib/sportTeamArtwork"; export {PlayerAvatar} from "./src/components/sports/PlayerAvatar"; export {PostCardClient} from "./src/components/social/PostCardClient"; export {TeamMark} from "./src/components/sports/TeamMark";', resolveDir: resolve('.'), loader: 'tsx' },
-  bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'],
+  bundle: true, write: false, outfile: 'sport-team-artwork.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom', 'motion/react'],
   tsconfig: 'tsconfig.json', plugins: [{ name: 'artwork-fixture', setup(builder) {
     builder.onResolve({ filter: /^@slipsurge\/core\// }, args => ({ path: resolve('packages/core/src', args.path.replace('@slipsurge/core/', '') + '.ts') }))
     builder.onResolve({ filter: /.*/ }, args => args.path in stubs ? { path: args.path, namespace: 'stub' } : undefined)

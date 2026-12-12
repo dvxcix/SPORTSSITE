@@ -117,9 +117,10 @@ test('same-game sidebar navigation replaces the internally selected tool without
   const ui = await harness('ladders', 'over', null, false, 'points', '&contract=milestone&mode=live')
   try {
     assert.ok(ui.host.querySelector('[aria-label="Ladder player"]'))
-    const workspace = ui.host.querySelector<HTMLSelectElement>('[aria-label="NBA research workspace"]')!
+    await ui.click(ui.host.querySelector('button[aria-label^="NBA tools:"]'))
+    const workspace = ui.host.querySelector('[role="dialog"][aria-label="NBA research tools"]')!
     assert.ok(workspace)
-    await act(async()=>{workspace.value='first-basket';workspace.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})
+    await ui.click([...workspace.querySelectorAll('button')].find(button=>/First basket/i.test(button.textContent??'')))
     assert.ok(ui.host.querySelector('[aria-label="First Basket fixture"]'))
     assert.equal(new URL(window.location.href).searchParams.get('view'), 'first-basket')
     const sidebar = new URL(window.location.href)

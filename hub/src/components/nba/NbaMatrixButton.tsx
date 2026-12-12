@@ -1,5 +1,6 @@
 'use client'
 import { Pressable } from '@/components/ui/Pressable'
+import { bookName } from '@/components/BookLogo'
 import { SelectField } from '@/components/ui/SelectField'
 import { publicWorkspaceFetch as fetch, currentPublicWorkspace, publicWorkspaceAccessOr } from '@/lib/publicWorkspaceClient'
 import { nbaModeHref } from '@/lib/nbaModeHref'
@@ -70,7 +71,7 @@ function FactorEditor({ factor, pipeline, onChange, onRemove, trackingFields }: 
       </div>}
       {(contracts || factor.category === 'picks') && <div className={styles.factorGrid}>
         <SelectField aria-label="NBA market" value={factor.propType ?? 'points'} onChange={e => setMarket(e.target.value)}>{NBA_MATRIX_PROP_TYPES.filter(([key]) => factor.category === 'market' || PAINT_MARKETS.some(m => m.key === key && !key.endsWith('first3min'))).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</SelectField>
-        {contracts && <SelectField aria-label="Sportsbook" value={factor.vendor ?? ''} onChange={e => onChange({ ...factor, vendor: e.target.value || null })}><option value="">Best available</option>{NBA_MATRIX_BOOKS.map(b => <option key={b} value={b}>{b}</option>)}</SelectField>}
+        {contracts && <SelectField branding="book" aria-label="Sportsbook" value={factor.vendor ?? ''} onChange={e => onChange({ ...factor, vendor: e.target.value || null })}><option value="">Best available</option>{NBA_MATRIX_BOOKS.map(b => <option key={b} value={b}>{bookName(b)}</option>)}</SelectField>}
         {factor.category === 'market' && <SelectField aria-label="Market value" value={factor.marketValue ?? 'probability_move'} onChange={e => onChange({ ...factor, marketValue: e.target.value as NbaMatrixFactor['marketValue'] })}><option value="probability_move">Movement · probability pp</option><option value="current">Current American odds</option><option value="opening">Opening American odds</option><option value="move">American odds change</option><option value="probability">Implied probability %</option><option value="line">Target line</option>{!isFirst && !factor.propType?.endsWith('first3min') && <option value="hit_rate">Hit rate %</option>}</SelectField>}
       </div>}
       {contracts && <div className={styles.factorGrid}>
@@ -183,7 +184,7 @@ export function NbaMatrixButton({ gameId, initialOpen = false }: { gameId?: numb
   }
   return (
     <>
-      <Pressable type="button" className={extra.inlineButton} onClick={() => publicWorkspaceAccessOr(() => setOpen(true))}><Grid3X3 size={15} /> NBA Matrix{matrices.length ? <span>{matrices.length}</span> : null}</Pressable>
+      <Pressable type="button" className={extra.inlineButton} title="NBA Matrix" onClick={() => publicWorkspaceAccessOr(() => setOpen(true))}><Grid3X3 size={15} /> NBA Matrix{matrices.length ? <span>{matrices.length}</span> : null}</Pressable>
       <ModalSurface open={open && !editor} onClose={() => setOpen(false)} label="NBA Matrices" backdropClassName={styles.backdrop} backdropStyle={{ display: 'grid' }} panelClassName={styles.drawer}>
         <header><div><small>THE COURT</small><h2>NBA Matrices</h2></div><Pressable type="button" aria-label="Close NBA Matrices" onClick={() => setOpen(false)}><X size={18} /></Pressable></header>
         <nav aria-label="NBA Matrix views"><Pressable type="button" aria-pressed={tab === 'mine'} className={tab === 'mine' ? styles.active : ''} onClick={() => setTab('mine')}>My NBA Matrices</Pressable><Pressable type="button" aria-pressed={tab === 'community'} className={tab === 'community' ? styles.active : ''} onClick={() => setTab('community')}>NBA Community</Pressable></nav>

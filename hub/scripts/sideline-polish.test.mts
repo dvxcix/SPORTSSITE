@@ -35,9 +35,22 @@ test('NFL game header separates bets and money, changes books, and retains the c
   const split=(label:string)=>ui.host.querySelector(`[aria-label="${label}"]`)!
   assert.ok(split(`Moneyline bets: ${game.away.abbr} 20%, ${game.home.abbr} 80%`))
   assert.ok(split(`Moneyline money: ${game.away.abbr} 70%, ${game.home.abbr} 30%`))
+  const reveal=[...ui.host.querySelectorAll('button')].find(button=>button.textContent==='Game lines')!
+  assert.equal(reveal.getAttribute('aria-expanded'),'false')
+  await act(async()=>reveal.click())
+  assert.equal(reveal.getAttribute('aria-expanded'),'true')
+  assert.equal(document.getElementById(reveal.getAttribute('aria-controls')!)?.getAttribute('aria-label'),'Moneyline, spread and total')
+  const bookTrigger=ui.host.querySelector('select[aria-label="Game market sportsbook"]')!.parentElement!.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')!
+  assert.equal(bookTrigger.querySelectorAll('.ss-choice-art img').length,1)
+  assert.match(bookTrigger.textContent!,/FanDuel/)
   const moneyline=ui.host.querySelector('article[aria-label="Moneyline"]')!,before=moneyline.textContent
   const select=ui.host.querySelector<HTMLSelectElement>('select[aria-label="Game market sportsbook"]')!
   await act(async()=>{select.value='draftkings';select.dispatchEvent(new win.Event('change',{bubbles:true}))})
+  assert.match(bookTrigger.textContent!,/DraftKings/)
+  assert.equal(bookTrigger.querySelectorAll('.ss-choice-art img').length,1)
+  await act(async()=>reveal.click())
+  assert.equal(reveal.getAttribute('aria-expanded'),'false')
+  assert.equal(ui.host.querySelector('article[aria-label="Moneyline"]'),moneyline,'toggling the compact rail retains the market and chosen book')
   assert.notEqual(moneyline.textContent,before,'book switching changes its actual prices')
   assert.ok(split(`Moneyline money: ${game.away.abbr} 70%, ${game.home.abbr} 30%`),'public shares do not change with a book')
   await act(async()=>[...ui.host.querySelectorAll('button')].find(button=>button.textContent?.includes('Compare books'))!.click())

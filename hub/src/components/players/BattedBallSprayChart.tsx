@@ -213,8 +213,8 @@ export function BattedBallSprayChart({ rows, playerName, projection, compact = f
       <div className={styles.toolbar}>
         {!projection && <label className={styles.selectWrap}>
           <span>Ballpark</span>
-          <SelectField value={currentPark.key} onChange={event => setParkKey(event.target.value)}>
-            {parks.map(park => <option key={park.key} value={park.key}>{park.name} · {park.count}</option>)}
+          <SelectField branding="mlb" aria-label="Ballpark" value={currentPark.key} onChange={event => setParkKey(event.target.value)}>
+            {parks.map(park => <option key={park.key} value={park.key} data-team={park.teamAbbr}>{park.name} · {park.count}</option>)}
           </SelectField>
         </label>}
         {!projection && <div className={styles.segment} aria-label="Game window">

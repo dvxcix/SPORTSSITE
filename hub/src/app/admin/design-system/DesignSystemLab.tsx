@@ -1,5 +1,6 @@
 'use client'
 
+import { BookLogo } from '@/components/BookLogo'
 import { useState } from 'react'
 import { Bell, Check, Eye, Plus, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -50,7 +51,7 @@ export function DesignSystemLab() {
         <div className="mt-4 flex flex-wrap gap-2">
           {BOOKS.map(([label, color]) => (
             <span key={label} className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text-2)]">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />{label}
+              <span aria-hidden="true"><BookLogo vendor={label} size={19} /></span>{label}<span className="size-2 rounded-full" style={{ background: color }} />
             </span>
           ))}
         </div>

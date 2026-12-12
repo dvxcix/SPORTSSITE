@@ -39,7 +39,19 @@
 .beui-animated-dropdown { z-index:var(--layer-critical); background:var(--surface-overlay); color:var(--text-1); border-color:var(--border-2); box-shadow:var(--shadow-overlay); }
 .beui-animated-dropdown [data-beui-dropdown-item] { min-height:40px; }
 .ss-select-menu { z-index:var(--layer-critical); background:var(--surface-overlay); color:var(--text-1); border:1px solid var(--border-2); border-radius:16px; box-shadow:var(--shadow-overlay); }
-.ss-select-menu [role=option] { min-height:40px; padding:10px 12px; border-radius:9px; }
+.ss-select-menu [role=option] { min-height:36px; padding:7px 10px; border-radius:9px; font-size:13px; line-height:1.35; }
+.ss-choice { display:flex; align-items:center; min-width:0; max-width:100%; gap:8px; text-align:left; }
+.ss-choice-art { display:inline-flex; align-items:center; flex:none; gap:3px; }
+.ss-choice-art img { display:block; width:21px; height:21px; object-fit:contain; filter:drop-shadow(0 1px 1px #101c3020); }
+.ss-choice-text { min-width:0; }
+.ss-select .ss-choice { gap:6px; }
+.ss-select .ss-choice-art img { width:19px; height:19px; }
+.ss-select .ss-choice-text { overflow:hidden; text-overflow:ellipsis; }
+.ss-select-menu .ss-choice-text { white-space:normal; overflow-wrap:anywhere; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .ss-select-menu .ss-choice-art { transition:transform 150ms ease-out; }
+  .ss-select-menu [data-active] .ss-choice-art { transform:scale(1.08); }
+}
 .ss-select-menu [role=option][aria-selected=true] { color:var(--accent); }
 .ss-input { min-width:0; width:100%; }
 div.ss-input { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
@@ -54,6 +66,9 @@ textarea[data-ss-research-field] { max-width:100%; border-color:var(--border-2);
 .ss-modal-viewport { animation:ss-backdrop-enter 150ms ease-out both; }
 @keyframes ss-panel-enter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
 @keyframes ss-backdrop-enter { from { opacity:0; } to { opacity:1; } }
+@media(min-width:901px) and (hover:hover) and (pointer:fine) {
+  .ss-select { min-height:36px; padding:7px 10px; line-height:1.35; }
+}
 @media(hover:hover) { .ss-select:hover { border-color:var(--border-3); background:var(--surface-3); } }
 @media(max-width:900px),(pointer:coarse) {
   .ss-select,.ss-select-menu [role=option],.ss-input-field { min-height:44px; }

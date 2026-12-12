@@ -10,7 +10,6 @@ import { ChevronDown, Search, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { ADMIN_NAV_GROUPS, adminRouteForPath } from '@/components/admin/adminNavigation'
 import { SafeImage } from '@/components/ui/SafeImage'
-import { sportLogoUrl } from '@/lib/sportLogos'
 import { DiscordLogo } from '@/components/brand/DiscordLogo'
 import { cn } from '@/lib/utils'
 import { ModalSurface } from '@/components/ui/ModalSurface'
@@ -94,7 +93,7 @@ function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSea
                             )}
                           >
                             <span className={styles.destinationMark}>
-                              {/\bNBA\b/.test(link.label) ? <SafeImage src={sportLogoUrl('NBA')} alt="" width={22} height={22}/> : /\bNFL\b/.test(link.label) ? <SafeImage src={sportLogoUrl('NFL')} alt="" width={22} height={22}/> : /Discord/.test(link.label) ? <DiscordLogo size={20}/> : <Icon size={17} aria-hidden="true" />}
+                              {link.logo ? <SafeImage src={link.logo} alt="" className="size-5 shrink-0 object-contain" fallback={<Icon size={17} aria-hidden="true" />} /> : /Discord/.test(link.label) ? <DiscordLogo size={20}/> : <Icon size={17} aria-hidden="true" />}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-xs font-semibold">{link.label}</span>

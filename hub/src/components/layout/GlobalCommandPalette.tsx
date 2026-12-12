@@ -16,6 +16,8 @@ import { NBA_UPGRADE_HREF, researchNavigationHref, researchSportForPath } from '
 import styles from './GlobalCommandPalette.module.css'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { navigationDestinations } from './navigationSearch'
+import { mlbHeadshot } from '@slipsurge/core/mlb-api'
+import { sportTeamLogoUrl } from '@/lib/sportTeamArtwork'
 import { sportLogoUrl } from '@/lib/sportLogos'
 
 type CommandItem = { id: string; label: string; detail: string; href: string; icon: typeof Search; image?: string | null; keywords?: string; locked?: boolean }
@@ -42,7 +44,7 @@ const destinations: CommandItem[] = navigationDestinations.map(item => ({
   keywords: `${item.area} ${item.shortLabel ?? ''} ${productAreaMeta[item.area].eyebrow}`,
 }))
 type SportsResults = { players?: Array<{ mlbId: number; name: string; position?: string | null; teamName?: string | null }>; teams?: Array<{ id: number; name: string; abbr: string }> }
-type NflResults = { players?: Array<{ gsis_id: string; display_name: string; position?: string | null; latest_team?: string | null }>; teams?: Array<{ team_abbr: string; team_name: string }> }
+type NflResults = { players?: Array<{ gsis_id: string; display_name: string; position?: string | null; latest_team?: string | null; headshot?: string | null; team_logo_espn?: string | null }>; teams?: Array<{ team_abbr: string; team_name: string; team_logo_espn?: string | null }> }
 type NbaResults = { players?: NbaSearchPlayer[]; teams?: NbaSearchTeam[] }
 
 export function GlobalCommandPalette() {
@@ -87,11 +89,11 @@ export function GlobalCommandPalette() {
       ])
       if (cancelled) return
       setSports({ query: value, items: [
-        ...(mlb.players ?? []).slice(0, 4).map(player => ({ id: `mlb-${player.mlbId}`, label: player.name, detail: [player.teamName, player.position, 'MLB'].filter(Boolean).join(' · '), href: `/players/${player.mlbId}`, icon: UserRound })),
-        ...(nfl.players ?? []).slice(0, 4).map(player => ({ id: `nfl-${player.gsis_id}`, label: player.display_name, detail: [player.latest_team, player.position, 'NFL'].filter(Boolean).join(' · '), href: `/nfl/players/${player.gsis_id}`, icon: UserRound })),
+        ...(mlb.players ?? []).slice(0, 4).map(player => ({ id: `mlb-${player.mlbId}`, label: player.name, detail: [player.teamName, player.position, 'MLB'].filter(Boolean).join(' · '), href: `/players/${player.mlbId}`, icon: UserRound, image: mlbHeadshot(player.mlbId) })),
+        ...(nfl.players ?? []).slice(0, 4).map(player => ({ id: `nfl-${player.gsis_id}`, label: player.display_name, detail: [player.latest_team, player.position, 'NFL'].filter(Boolean).join(' · '), href: `/nfl/players/${player.gsis_id}`, icon: UserRound, image: player.headshot ?? player.team_logo_espn ?? sportTeamLogoUrl('nfl', player.latest_team) })),
         ...(nba.players ?? []).slice(0, 4).map(player => ({ id: `nba-${player.id}`, label: player.name, detail: [player.teamName, player.position, 'NBA'].filter(Boolean).join(' · '), href: `/nba/players/${player.id}`, icon: UserRound, image: player.headshot ?? player.teamLogo })),
-        ...(mlb.teams ?? []).slice(0, 2).map(team => ({ id: `mlb-team-${team.id}`, label: team.name, detail: `${team.abbr} · MLB`, href: `/search?q=${encodeURIComponent(team.name)}`, icon: ShieldCheck })),
-        ...(nfl.teams ?? []).slice(0, 2).map(team => ({ id: `nfl-team-${team.team_abbr}`, label: team.team_name, detail: `${team.team_abbr} · NFL`, href: `/search?q=${encodeURIComponent(team.team_name)}`, icon: ShieldCheck })),
+        ...(mlb.teams ?? []).slice(0, 2).map(team => ({ id: `mlb-team-${team.id}`, label: team.name, detail: `${team.abbr} · MLB`, href: `/search?q=${encodeURIComponent(team.name)}`, icon: ShieldCheck, image: sportTeamLogoUrl('mlb', team.abbr) })),
+        ...(nfl.teams ?? []).slice(0, 2).map(team => ({ id: `nfl-team-${team.team_abbr}`, label: team.team_name, detail: `${team.team_abbr} · NFL`, href: `/search?q=${encodeURIComponent(team.team_name)}`, icon: ShieldCheck, image: sportTeamLogoUrl('nfl', team.team_abbr) ?? team.team_logo_espn })),
         ...(nba.teams ?? []).slice(0, 2).map(team => ({ id: `nba-team-${team.id}`, label: team.name, detail: 'NBA team', href: `/nba/teams/${team.id}`, icon: ShieldCheck, image: team.logo })),
       ] })
     }, 180)

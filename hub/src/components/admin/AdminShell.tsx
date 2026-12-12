@@ -54,7 +54,7 @@ export function AdminShell({ email, children }: { email: string; children: React
           <label className={styles.location}>
             <span>{group.label}</span>
             <span className="sr-only">Admin workspace section</span>
-            <SiteSelect aria-label="Admin workspace section" value={String(route?.href ?? '/admin')} onValueChange={nextValue => router.push(nextValue)} options={[...(group.links.map(link => ({ value: String(link.href), label: (String(link.label)).trim() })))]}/>
+            <SiteSelect aria-label="Admin workspace section" value={String(route?.href ?? '/admin')} onValueChange={nextValue => router.push(nextValue)} options={group.links.map(link => ({ value: link.href, label: link.label, logo: link.logo }))}/>
           </label>
           <WorkspaceButton variant="plain" type="button" onClick={() => setCommandOpen(true)} className={`${styles.toolButton} ${styles.search}`}>
             <Search size={15} aria-hidden="true" /><span>Search admin tools</span><kbd>Ctrl K</kbd>

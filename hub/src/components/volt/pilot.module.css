@@ -94,14 +94,14 @@
 .sparkList button[aria-pressed=true]{border-color:var(--accent)}
 .sparkPreview{width:105px;height:116px;margin:4px auto 10px}
 .sparkForm{display:grid;gap:17px;margin-top:20px}
-.sparkForm label{display:grid;gap:7px;font-size:11px;color:var(--text-2)}
+.sparkForm label{display:grid;min-width:0;gap:7px;font-size:11px;color:var(--text-2)}
 .sparkForm input,.sparkForm select{width:100%;min-width:0;border:1px solid var(--border-2);border-radius:10px;background:var(--surface-2);color:var(--text-1);padding:11px;font-size:13px;outline-offset:3px}
 .sparkForm fieldset{border:0;padding:0;margin:0}
 .sparkForm legend{font-size:11px;color:var(--text-2);margin-bottom:10px}
 .swatches{display:flex;gap:12px}
 .swatches button{width:44px;height:44px;border:2px solid transparent;border-radius:50%;display:grid;place-items:center;color:#142010;cursor:pointer}
 .swatches button[aria-pressed=true]{outline:2px solid var(--text-1);outline-offset:3px}
-.formRow{display:grid;grid-template-columns:1fr 100px;gap:14px}
+.formRow{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px}
 .usageIntro{margin:4px 0 28px}
 .usageIntro>svg{color:var(--accent);margin-bottom:20px}
 .usageList{margin:0 0 22px}
@@ -127,10 +127,10 @@
 .embeddedGame>article{width:100%;margin:0;flex:none;min-width:0}
 .cardControls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .cardControls>div{display:flex;gap:2px;max-width:100%;border:1px solid var(--border-2);border-radius:9px;padding:2px}
-.cardControls button{background:transparent;color:var(--text-2);border:0;padding:9px 7px;font:inherit;font-size:11px;border-radius:6px;cursor:pointer}
+.cardControls>div button{background:transparent;color:var(--text-2);border:0;padding:9px 7px;font:inherit;font-size:11px;border-radius:6px;cursor:pointer}
 .cardControls button[aria-pressed=true]{background:var(--surface-2);color:var(--text-1);font-weight:600}
 .cardControls>label{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
-.cardControls select{font:inherit;font-size:11px;max-width:140px;padding:8px 0;background:var(--surface);color:var(--text-1);border:0}
+.cardControls :global(.ss-select){width:auto;max-width:100%;padding-inline:9px;font-size:12px}
 .cardReceipt{display:flex;flex-wrap:wrap;gap:8px 12px;padding:12px 3px 2px;color:var(--text-2);font-size:11px;line-height:1.5}
 .cardReceipt>span{display:flex;align-items:center;gap:6px}.cardReceipt small{flex-basis:100%;font-size:10px}
 .playerCards{display:grid;gap:16px;padding:12px}

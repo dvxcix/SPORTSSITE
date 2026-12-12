@@ -147,6 +147,15 @@ test('projection failure can retry without reopening the player', async () => {
 test('matchup spread lines display their spread prices rather than moneylines', async () => {
   const ui = await harness('PaintMatchup', { board: { ...board, gameOdds: [{ id: 1, vendor: 'draftkings', spread_away_value: '4.5', spread_home_value: '-4.5', spread_away_odds: -111, spread_home_odds: -109, moneyline_away_odds: 250, moneyline_home_odds: -300, total_value: '220.5', updated_at: '2026-10-20T12:00:00Z' }] } }, {})
   try {
+    const lines=ui.host.querySelector<HTMLButtonElement>('[aria-label="Game markets and public activity"] button[aria-expanded]')!
+    assert.equal(lines.getAttribute('aria-expanded'),'true')
+    const rail=ui.host.querySelector('[aria-label="Moneyline, spread and total"]')!
+    assert.equal(lines.getAttribute('aria-controls'),rail.id)
+    await act(async()=>lines.click())
+    assert.equal(lines.getAttribute('aria-expanded'),'false')
+    await act(async()=>lines.click())
+    assert.equal(lines.getAttribute('aria-expanded'),'true')
+    assert.equal(ui.host.querySelector('[aria-label="Moneyline, spread and total"]'),rail)
     assert.ok(ui.host.textContent?.includes('+4.5'))
     assert.ok(ui.host.textContent?.includes('-111'))
     assert.ok(ui.host.textContent?.includes('-109'))

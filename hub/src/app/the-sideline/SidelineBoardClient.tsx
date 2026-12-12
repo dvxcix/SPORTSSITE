@@ -1015,7 +1015,7 @@ function useColumnDefinitions({ markets, pickMarkets, books, board, game, savedK
   }, [board, books, game.home.abbr, markets, onToggleSaved, pickMarkets, savedKeys,publicShares,shareLoading,publicShareView])
 }
 
-function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedCount, collapsed, onToggle, onSelectWindow, onSelectPlayer }: { team: SidelineTeam; opponent: SidelineTeam; rows: PlayerRow[]; board: SidelineOddsBoard; selectedWindow: SidelineWindow; side: 'away' | 'home'; savedCount: number; collapsed: boolean; onToggle: () => void; onSelectWindow: (window: SidelineWindow) => void; onSelectPlayer: (player: PlayerRow) => void }) {
+function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedCount, collapsed, onToggle, onSelectPlayer }: { team: SidelineTeam; opponent: SidelineTeam; rows: PlayerRow[]; board: SidelineOddsBoard; selectedWindow: SidelineWindow; side: 'away' | 'home'; savedCount: number; collapsed: boolean; onToggle: () => void; onSelectPlayer: (player: PlayerRow) => void }) {
   const topScore = [...rows].filter(row => row.hasTracking && row.eligible !== false && !row.unavailableMetrics?.includes('index')).sort((a, b) => b.index - a.index)[0]
   const contextLabels = Array.from(new Set(rows.map(row => row.contextLabel).filter(Boolean)))
   const contextLabel = contextLabels.length === 1 ? contextLabels[0]! : 'Role'
@@ -1065,17 +1065,8 @@ function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedC
         </div>
       </div>
       <div className={styles.teamSummaryControls}>
-        <div className={styles.teamWindows}>
-          <small>WINDOW</small>
-          <span>
-            {WINDOW_OPTIONS.map(option => (
-              <Pressable type="button" key={option.id} aria-pressed={selectedWindow===option.id} className={selectedWindow === option.id ? styles.teamWindowActive : ''} onClick={() => onSelectWindow(option.id)}>
-                {option.label.replace('Last ', 'L')}
-              </Pressable>
-            ))}
-          </span>
-        </div>
         <div className={styles.teamSummaryMeta}>
+          <span className={styles.sampleLabel}>{WINDOW_OPTIONS.find(option => option.id === selectedWindow)?.label}</span>
           <span className={styles.inlineMarket} aria-label={`${fanduel?.vendor ?? 'FanDuel'} team moneyline`}><BookLogo vendor={fanduel?.vendor ?? 'fanduel'} size={18} /> ML <b>{oddsLabel(moneyline)}</b></span>
           <span>Saved <b>{savedCount}</b></span>
         </div>
@@ -1403,6 +1394,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const [eraser, setEraser] = useState(false)
   const [highlights, setHighlights] = useState<Record<string, HighlightColor>>({})
   const [erased, setErased] = useState<Set<string>>(new Set())
+  const [conditionsOpen, setConditionsOpen] = useState(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [slateEdgeOpen, setSlateEdgeOpen] = useState(false)
   const [columnsOpen, setColumnsOpen] = useState(false)
@@ -1793,31 +1785,33 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
     : 'Awaiting markets'
   const statusCopy = gameStatusCopy(selected, marketStory.gameState)
   const periodScores = periodScoreCopy(marketStory.gameState)
+  const gameSummary = <NflGameSummary key={selected.id} game={selected} board={board} preferredBooks={initialPreferences.books} at={marketStory.selectedCapture} loadingPrices={marketStory.loading}/>
   return (
     <NflScorerProvider gameId={selectedId} events={marketStory.touchdowns}><div className={`${styles.page} ${view === 'core' ? styles.compactBoard : ''}`} data-nfl-workspace={view}>{view!=='odds-board'&&<h1 className="sr-only">The Sideline · NFL research</h1>}
       {view!=='odds-board' && board.availabilityStale ? <p role="status">Checking current player availability. Rankings and prices are paused until the report is verified. <Pressable type="button" onClick={marketStory.retry}>Retry</Pressable></p> : null}
-      <section className={styles.controlBar}>
-        <div className={styles.matchupMini}>
-          <TeamLogo team={selected.away} size={28} />
-          <b>{selected.away.abbr}</b>
-          <span>@</span>
-          <TeamLogo team={selected.home} size={28} />
-          <b>{selected.home.abbr}</b>
+      <div className={styles.workspaceGrid}>
+      {view !== 'odds-board' && gameSummary}
+      <div className={styles.controlPanel}>
+      <section className={styles.controlBar} aria-label="Board tools">
+        <div className={styles.windowPicker}>
+          <SelectField aria-label="NFL analysis window" value={windowId} onChange={event => setWindowId(event.target.value as SidelineWindow)}>
+            {WINDOW_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+          </SelectField>
         </div>
         <div className={styles.windowTabs}>
           {WINDOW_OPTIONS.map(option => (
-            <Pressable key={option.id} type="button" aria-pressed={windowId===option.id} className={windowId === option.id ? styles.activeControl : ''} onClick={() => setWindowId(option.id)}>
-              {option.label}
+            <Pressable key={option.id} type="button" aria-pressed={windowId===option.id} className={windowId === option.id ? styles.activeControl : ''} aria-label={option.label} onClick={() => setWindowId(option.id)}>
+              {option.label.replace('Last ', 'L')}
             </Pressable>
           ))}
         </div>
-        <Pressable type="button" onClick={() => setColumnsOpen(true)}>
+        <Pressable type="button" aria-label="Columns" title="Columns" onClick={() => setColumnsOpen(true)}>
           <Columns3 size={15} /> Columns
         </Pressable>
-        <Pressable type="button" className={toolsOpen ? styles.activeControl : ''} onClick={() => setToolsOpen(value => !value)}>
+        <Pressable type="button" aria-label="Tools" title="Tools" aria-expanded={toolsOpen} className={toolsOpen ? styles.activeControl : ''} onClick={() => setToolsOpen(value => !value)}>
           <Sparkles size={15} /> Tools
         </Pressable>
-        <Pressable type="button" className={styles.slateEdgeButton} onClick={() => setSlateEdgeOpen(true)}>
+        <Pressable type="button" aria-label="Slate Edge" title="Slate Edge" className={styles.slateEdgeButton} onClick={() => setSlateEdgeOpen(true)}>
           <Crosshair size={15} /> Slate Edge
         </Pressable>
         <NflTouchdownTracker
@@ -1833,9 +1827,11 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         </Pressable>)}
       </div> : null}
 
-      <NflGameSummary key={selected.id} game={selected} board={board} preferredBooks={initialPreferences.books} at={marketStory.selectedCapture} loadingPrices={marketStory.loading}/>
 
-      {view !== 'odds-board' && <section className={`${styles.storyGrid} ${styles.marketContext}`}>
+      {view !== 'odds-board' && <section className={`${styles.storyGrid} ${styles.marketContext}`} data-expanded={conditionsOpen}>
+        <Pressable className={styles.conditionsToggle} type="button" aria-expanded={conditionsOpen} aria-label="Game status and conditions" onClick={() => setConditionsOpen(value => !value)}>
+          <span>{statusCopy.headline}</span><ChevronDown size={15}/>
+        </Pressable>
         <article className={styles.stadiumCard} style={{ '--home-color': selected.home.color } as CSSProperties}>
           <small>Conditions</small>
           <strong>{selected.stadium ?? 'Stadium TBD'}</strong>
@@ -1863,7 +1859,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
           ) : null}
           <input data-ss-research-field="" aria-label="Market Story capture" type="range" min={0} max={Math.max(0, history.length - 1)} value={frameIndex} disabled={history.length < 2} onChange={event => setFrameIndex(Number(event.target.value))} />
           <span className={marketStory.loading ? styles.captureLoading : undefined}>
-            {history.length} captures · {capturedLabel}
+            {capturedLabel}
             {board.picksCapturedAt ? ` · Picks ${new Date(board.picksCapturedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET` : ''}
           </span>
         </article>
@@ -1932,8 +1928,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
       ) : null}
 
       {!['core','props','odds-board'].includes(view) && <ResearchBookFilter available={availableBooks.map(book=>book.id)} selected={bookFilter.books} onChange={bookFilter.setBooks}/>}
-      {view !== 'odds-board' && <ResearchSectionNav className={styles.boardSections} label="NFL board column groups" value={view} onChange={setView} items={VIEW_OPTIONS.filter(option=>option.id!=='odds-board').map(option=>({value:option.id,label:option.label}))}/>}
-      {view==='public-share'&&<div className={shareStyles.controls}><label>Public market<SelectField aria-label="NFL public share market" value={shareProp} onChange={event=>setShareProp(event.target.value)}>{availablePickMarkets.map(market=><option key={market.propType} value={market.propType}>{market.label}</option>)}</SelectField></label><p>First recorded → latest public activity. Click a share for its observations.</p></div>}
+      {view !== 'odds-board' && <ResearchSectionNav presentation="rail" className={styles.boardSections} label="NFL board column groups" value={view} onChange={setView} items={VIEW_OPTIONS.filter(option=>option.id!=='odds-board').map(option=>({value:option.id,label:option.label}))}/>}
+      {view==='public-share'&&<div className={shareStyles.controls}><label>Public market<SelectField aria-label="NFL public share market" value={shareProp} onChange={event=>setShareProp(event.target.value)}>{availablePickMarkets.map(market=><option key={market.propType} value={market.propType}>{market.label}</option>)}</SelectField></label></div>}
       {publicShares.error&&view!=='odds-board'&&view!=='props'&&<p className={shareStyles.note} role="status">Public shares could not update. Displayed observations retain their recorded times.</p>}
       {view !== 'odds-board' && <nav className={styles.roleTabs} aria-label="NFL position lanes">
         {ROLE_OPTIONS.map(option => (
@@ -1943,7 +1939,9 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         ))}
       </nav>}
 
-      {view === 'odds-board' ? <NflOddsBoard date={selected.gameday} phase={marketStory.oddsBoardPhase} market={activeProp} onMarket={setActiveProp} vendor={activeBook} onVendor={setActiveBook}/> : view === 'props' ? (
+      </div>
+      </div>
+      {view === 'odds-board' ? <NflOddsBoard summary={gameSummary} date={selected.gameday} phase={marketStory.oddsBoardPhase} market={activeProp} onMarket={setActiveProp} vendor={activeBook} onVendor={setActiveBook}/> : view === 'props' ? (
         <LadderBoard
               teams={[selected.away,selected.home]}
           board={board}
@@ -1995,7 +1993,6 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                   return next
                 })
               }
-              onSelectWindow={setWindowId}
               onSelectPlayer={setExpanded}
             />
             {!collapsedTeams.has(section.team.abbr) ? (

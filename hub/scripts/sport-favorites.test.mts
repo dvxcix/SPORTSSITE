@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
+import * as sportsbooks from '../src/lib/sportsbooks.ts'
 import * as favorites from '../src/lib/sportFavorites.ts'
 import { hasNbaAccess } from '../src/lib/nbaAccessPolicy.ts'
 import * as jsxRuntime from 'react/jsx-runtime'
@@ -163,6 +164,8 @@ test('onboarding persists MLB, NFL and NBA favorites for every account tier', as
     const profile = { id: 'owner', ...entitlement, favorite_teams: ['NYY'], favorite_players: [mlb], notification_settings: { dm: true }, interest_settings: {} }
     const imports: Record<string, unknown> = {
       'server-only': {},
+      './sportsbooks': sportsbooks,
+      './researchPreferencesServer': { readResearchPreferences: () => assert.fail('No book edits were submitted') },
       'next/server': { NextResponse: { json: (body: unknown, options?: { status?: number }) => ({ body, status: options?.status ?? 200 }) } },
       '@/lib/supabase/server': { createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'owner' } } }) } }) },
       '@/lib/supabase/admin': { createAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile }) }) }), update: (value: Record<string, unknown>) => ({ eq: async () => { saved = value; return { error: null } } }) }) }) },

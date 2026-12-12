@@ -2,6 +2,7 @@
 
 ﻿'use client'
 
+import { LeagueMark } from '@/components/sports/LeagueMark'
 import { Pressable } from '@/components/ui/Pressable'
 
 import { useState } from 'react'
@@ -279,7 +280,7 @@ export function LeaderboardClient({ users, allSports }: { users: UserRow[]; allS
             role="tab"
             aria-selected={tab === t.id}
           >
-            {t.label}
+            <LeagueMark sport={t.id} />{t.label}
           </Pressable>
         ))}
       </div>

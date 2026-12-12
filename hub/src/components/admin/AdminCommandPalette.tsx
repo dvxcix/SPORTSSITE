@@ -1,5 +1,6 @@
 'use client'
 
+import { SafeImage } from '@/components/ui/SafeImage'
 import { SiteInput } from '@/components/ui/SiteInput'
 
 import { Button as WorkspaceButton } from '@/components/motion/button'
@@ -44,7 +45,7 @@ export function AdminCommandPalette({ open, onClose }: { open: boolean; onClose:
           if (event.key === 'Home') next = 0
           if (event.key === 'End') next = matches.length - 1
           if (next !== undefined) { event.preventDefault(); (resultRefs.current[next] ?? inputRef.current)?.focus() }
-        }}><Icon size={18} aria-hidden="true" /><span><strong>{link.label}</strong><small>{link.group} · {link.description}</small></span></WorkspaceButton>
+        }}><SafeImage src={link.logo} alt="" className="size-5 shrink-0 object-contain" fallback={<Icon size={18} aria-hidden="true" />} /><span><strong>{link.label}</strong><small>{link.group} · {link.description}</small></span></WorkspaceButton>
       })}
       {!matches.length && <div className={styles.noResults} role="status"><p>No admin tools match “{query}”.</p><p>Try a task such as members, payments or releases.</p></div>}
     </div>

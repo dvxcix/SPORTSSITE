@@ -1,3 +1,4 @@
+import { LeagueMark } from '@/components/sports/LeagueMark'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -85,8 +86,8 @@ export function LandingPage({ previews, showcase }: { previews?: Record<PreviewS
             <p>Move from a price to a player, a matchup and a conversation.</p>
           </div>
           <div className={styles.workspaceLinks}>
-            <DiscoveryLink href="/preview/nba" destination="nba_preview"><span><strong>The Court</strong><span>NBA player trends, game logs and odds boards.</span></span><span>NBA <ArrowRight size={16} aria-hidden="true" /></span></DiscoveryLink>
-            <DiscoveryLink href="/preview/nfl" destination="nfl_preview"><span><strong>The Sideline</strong><span>NFL usage, matchups and odds boards.</span></span><span>NFL <ArrowRight size={16} aria-hidden="true" /></span></DiscoveryLink>
+            <DiscoveryLink href="/preview/nba" destination="nba_preview"><span><strong>The Court</strong><span>NBA player trends, game logs and odds boards.</span></span><span><LeagueMark sport="NBA" />NBA <ArrowRight size={16} aria-hidden="true" /></span></DiscoveryLink>
+            <DiscoveryLink href="/preview/nfl" destination="nfl_preview"><span><strong>The Sideline</strong><span>NFL usage, matchups and odds boards.</span></span><span><LeagueMark sport="NFL" />NFL <ArrowRight size={16} aria-hidden="true" /></span></DiscoveryLink>
           </div>
         </div>
       </section>

@@ -2,3 +2,9 @@
 @media(max-width:767px){.controls{padding:8px 12px;gap:8px}.controls label{width:100%;justify-content:space-between}.controls select{flex:1;min-width:0}.column{min-width:144px!important;width:152px}.cell{min-height:72px}}
 
 .observations{display:grid;gap:8px;margin:0 0 10px}.observations div{display:grid;grid-template-columns:1fr;gap:2px}.observations dt{font-size:10px;color:var(--text-3)}.observations dd{margin:0;color:var(--text-1);font-size:11px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+
+@media (min-width:768px) and (hover:hover) and (pointer:fine) {
+  .cell { min-height:52px; gap:2px; padding:6px 8px; }
+  .controls { gap:8px; padding:8px 12px; }
+  .controls :global(.ss-select) { min-height:35px; padding:6px 9px; }
+}

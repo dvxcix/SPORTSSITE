@@ -1,5 +1,6 @@
 'use client'
 
+import { LeagueMark } from '@/components/sports/LeagueMark'
 import { Button as WorkspaceButton } from '@/components/motion/button'
 
 import { useRef, useState } from 'react'
@@ -73,7 +74,7 @@ export function InterestSettingsForm({ favoriteSports, favoriteTeams, favoritePl
   return <div className="ss-interest-settings">
     <fieldset disabled={saving} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
     <PreferenceSection title="Sports" description="Choose the leagues that shape your home and discovery views.">
-      <ChoiceGrid>{SPORTS.filter(sport => (allowNba || sport !== 'NBA') && (!MLB_HIBERNATING || profile?.account_type === 'admin' || sport !== 'MLB')).map(sport => <Choice key={sport} selected={sports.includes(sport)} onClick={() => toggle(sport, sports, setSports)}>{sport}</Choice>)}</ChoiceGrid>
+      <ChoiceGrid>{SPORTS.filter(sport => (allowNba || sport !== 'NBA') && (!MLB_HIBERNATING || profile?.account_type === 'admin' || sport !== 'MLB')).map(sport => <Choice key={sport} selected={sports.includes(sport)} onClick={() => toggle(sport, sports, setSports)}><LeagueMark sport={sport} />{sport}</Choice>)}</ChoiceGrid>
     </PreferenceSection>
 
     <PreferenceSection title="Teams & players" description="Keep your favorites close."><FavoritePicker teams={teams} players={players} sports={sports} allowNba={allowNba} onTeamsChange={setTeams} onPlayersChange={setPlayers}/></PreferenceSection>

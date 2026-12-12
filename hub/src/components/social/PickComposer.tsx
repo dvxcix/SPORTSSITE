@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Image from 'next/image'
 import { Check, ChevronLeft, ChevronRight, Plus, ScanLine, Search, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
@@ -23,10 +22,6 @@ const PickScreenshotImport=dynamic(()=>import('./PickScreenshotImport').then(mod
 
 type RawMlbPlayer = { mlb_id?: number; name: string; team: string; position: string; props?: Record<string, Record<string, unknown>> }
 type RawMlbGame = Omit<Game, 'gamePk' | 'gameDate' | 'players'> & { gamePk: string | number; homeLineup?: RawMlbPlayer[]; awayLineup?: RawMlbPlayer[] }
-
-function TeamLogo({ src, abbr }: { src?: string | null; abbr: string }) {
-  return src ? <Image src={src} alt="" width={24} height={24} unoptimized className={styles.teamLogo} /> : <span className={styles.teamFallback}>{abbr}</span>
-}
 
 function normalizeMlbGames(payload: RawMlbGame[], date: string): Game[] {
   return payload.map(game => ({
@@ -239,14 +234,9 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose
       <div className={styles.steps}>
         <label className={styles.field}>
           <span>Game <small>{gameDate}</small></span>
-          <SiteSelect aria-label="Game" value={gameKey} onValueChange={chooseGame} disabled={loading || !games.length}
-            options={[{ value: '', label: loading ? 'Loading schedule…' : games.length ? 'Choose a matchup' : 'No available games' }, ...games.map(item => ({ value: item.gameKey, disabled: item.status !== 'Preview', label: `${item.awayAbbr} @ ${item.homeAbbr}${item.gameTime ? ` · ${item.gameTime}` : ''}${item.status !== 'Preview' ? ' · Started' : ''}` }))]} />
+          <SiteSelect aria-label="Game" branding={sport === 'NBA' ? 'nba' : sport === 'NFL' ? 'nfl' : 'mlb'} value={gameKey} onValueChange={chooseGame} disabled={loading || !games.length}
+            options={[{ value: '', label: loading ? 'Loading schedule…' : games.length ? 'Choose a matchup' : 'No available games' }, ...games.map(item => ({ value: item.gameKey, team: item.awayAbbr, opponent: item.homeAbbr, disabled: item.status !== 'Preview', label: `${item.awayAbbr} @ ${item.homeAbbr}${item.gameTime ? ` · ${item.gameTime}` : ''}${item.status !== 'Preview' ? ' · Started' : ''}` }))]} />
         </label>
-
-        {game && <div className={styles.matchupCard}>
-          <TeamLogo src={sportTeamLogoUrl(sport, game.awayAbbr) ?? game.awayLogo} abbr={game.awayAbbr} /><strong>{game.awayAbbr}</strong><span>@</span>
-          <TeamLogo src={sportTeamLogoUrl(sport, game.homeAbbr) ?? game.homeLogo} abbr={game.homeAbbr} /><strong>{game.homeAbbr}</strong>
-        </div>}
 
         {game && <div className={styles.field} ref={playerRef}>
           <span>Player</span>
@@ -269,7 +259,7 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose
         {player && <div className={styles.marketGrid}>
           <label className={styles.field}><span>Market</span><SiteSelect aria-label="Market" value={marketId} onValueChange={chooseMarket} options={[{ value: '', label: 'Choose a market' }, ...player.markets.map(item => ({ value: selectionKey(item), label: `${item.label}${item.line == null ? '' : ` · ${item.line}`}` }))]} /></label>
           {market && sides.length > 1 && <label className={styles.field}><span>Side</span><SiteSelect aria-label="Side" value={side} onValueChange={value => chooseSide(value as Offer['side'])} options={sides.map(item => ({ value: item, label: item === 'over' ? 'Over' : item === 'under' ? 'Under' : 'To happen' }))} /></label>}
-          {market && <label className={styles.field}><span>Sportsbook</span><SiteSelect aria-label="Sportsbook" value={book} onValueChange={setBook} disabled={!offers.length} options={[{ value: '', label: offers.length ? 'Choose a book' : `Not available${lockedBook ? ` on ${lockedBook}` : ''}` }, ...offers.map(offer => ({ value: offer.vendor, label: `${bookName(offer.vendor)} · ${offer.odds > 0 ? '+' : ''}${offer.odds}` }))]} /></label>}
+          {market && <label className={styles.field}><span>Sportsbook</span><SiteSelect aria-label="Sportsbook" branding="book" value={book} onValueChange={setBook} disabled={!offers.length} options={[{ value: '', label: offers.length ? 'Choose a book' : `Not available${lockedBook ? ` on ${bookName(lockedBook)}` : ''}` }, ...offers.map(offer => ({ value: offer.vendor, label: `${bookName(offer.vendor)} · ${offer.odds > 0 ? '+' : ''}${offer.odds}` }))]} /></label>}
         </div>}
       </div>
 

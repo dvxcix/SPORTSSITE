@@ -4,15 +4,14 @@
 .controls label { min-width: 0; font-size: 12px; font-weight: 600; }
 .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .controls select { width: 100%; min-width: 0; min-height: 44px; font-size: 14px; padding: 10px 28px 10px 12px; }
-.bookSelect { position: relative; display: flex; align-items: center; min-width: 0; }
-.bookSelect > :first-child { position: absolute; left: 12px; pointer-events: none; }
-.bookSelect select { padding-left: 44px; }
 .options { border-top: 1px solid var(--border-2); }
 .options summary { padding: 12px 14px; min-height: 44px; color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer; }
 .options summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .options[open] summary { color: var(--accent); }
 @media (min-width: 900px) { .options .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 430px) { .panel > .controls { grid-template-columns: 1fr; } }
+.panel .controls { gap: 6px 10px; padding: 6px 10px; }
+.panel .controls :global(.ss-select) { min-width: 0; padding: 5px 8px; font-size: 13px; }
+.panel .controls :global(.ss-select) > span:first-child > span { white-space: normal; overflow-wrap: anywhere; }
 .scroll { overscroll-behavior-x: contain; overscroll-behavior-y: auto; touch-action: pan-x pan-y pinch-zoom; }
 @media (max-width: 1024px), (any-pointer: coarse) {
   .scroll { height: auto; max-height: none; overflow-x: auto; overflow-y: hidden; }
@@ -59,3 +58,12 @@
 .panel .sortButton{font-size:12px;min-height:44px}
 .scroll{scrollbar-width:thin;scrollbar-color:var(--border-3) transparent}
 @media(max-width:767px){.controls select{font-size:16px}.panel header{padding:12px}.panel td:first-child,.panel th:first-child{min-width:176px;max-width:176px}.panel td{padding:10px}.player b{font-size:12px}.panel footer{flex-wrap:wrap;justify-content:center}.panel footer>button{flex:1}}
+
+.panel header { margin:0; padding:6px 10px }
+.panel header>div { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px }
+.panel h2 { margin:0; font-size:14px }
+.panel td { height:76px; padding:7px }
+.panel .options summary { min-height:44px; padding:10px }
+@media(min-width:821px) and (pointer:fine) {
+  .panel .options summary, .panel .controls button[aria-haspopup=listbox] { min-height:35px; padding-block:5px }
+}

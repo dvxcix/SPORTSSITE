@@ -158,3 +158,43 @@
   .market,.mark img,.track i { transition:none }
   .outcome:hover .mark img { transform:none }
 }
+
+/* In the board toolbar, keep the same two outcomes and split positions as
+   the larger card. A narrow card can wrap a comparison below its opener. */
+:global([data-compact-markets]) .market { border-radius:12px }
+:global([data-compact-markets]) .market .heading { padding:7px 10px 0; min-height:24px }
+:global([data-compact-markets]) .market .heading h3 { font-size:12px }
+:global([data-compact-markets]) .market .outcomes { padding:6px 10px 7px; gap:7px }
+:global([data-compact-markets]) .market .outcome { gap:3px }
+:global([data-compact-markets]) .market .outcome+.outcome { padding-inline-start:7px }
+:global([data-compact-markets]) .market .side { min-height:22px; font-size:12px; gap:5px }
+:global([data-compact-markets]) .market .mark { width:22px; height:22px; border-radius:6px }
+:global([data-compact-markets]) .market .mark img { width:18px!important; height:18px!important; object-fit:contain }
+:global([data-compact-markets]) .market .mark svg { width:14px; height:14px }
+:global([data-compact-markets]) .market .quote { gap:2px 5px; line-height:1.2 }
+:global([data-compact-markets]) .market .quote>strong,
+:global([data-compact-markets]) .market .quote>b:first-child,
+:global([data-compact-markets]) .market .quote>[data-compact]:first-child>span:first-child b { font-size:16px }
+:global([data-compact-markets]) .market .quote>strong+b,
+:global([data-compact-markets]) .market .quote>strong+[data-compact]>span:first-child b { font-size:12px }
+:global([data-compact-markets]) .market .quote>[data-compact] { gap:2px; min-width:0 }
+:global([data-compact-markets]) .market .quote>[data-compact]>span:last-child { gap:1px 6px; min-width:0 }
+:global([data-compact-markets]) .market .quote>[data-compact]>span:last-child :is(span,small),
+:global([data-compact-markets]) .market .quote>small { font-size:11px; line-height:1.25 }
+:global([data-compact-markets]) .market .splits { padding:6px 10px 8px; gap:5px; border-radius:0 0 11px 11px }
+:global([data-compact-markets]) .market .labels { margin-bottom:3px }
+:global([data-compact-markets]) .market .metric { font-size:11px; gap:4px }
+:global([data-compact-markets]) .market .metric svg { width:13px; height:13px }
+:global([data-compact-markets]) .market .share { gap:3px }
+:global([data-compact-markets]) .market .share b { font-size:12px }
+:global([data-compact-markets]) .market .track { height:4px }
+@container (max-width:264px) {
+  :global([data-compact-markets]) .market .heading,
+  :global([data-compact-markets]) .market .outcomes,
+  :global([data-compact-markets]) .market .splits { padding-inline:8px }
+  :global([data-compact-markets]) .market .share small { display:none }
+  :global([data-compact-markets]) .market .quote { column-gap:3px }
+  :global([data-compact-markets]) .market .quote>strong { font-size:15px }
+  :global([data-compact-markets]) .market .quote>strong+b,
+  :global([data-compact-markets]) .market .quote>strong+[data-compact]>span:first-child b { font-size:11px }
+}

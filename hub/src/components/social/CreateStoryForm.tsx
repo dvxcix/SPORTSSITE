@@ -89,7 +89,7 @@ export function CreateStoryForm({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       <label className="block text-xs font-bold text-[var(--text-2)]">Sport
-        <SiteSelect aria-label="Story sport" value={sport} onValueChange={setSport} className="mt-2" options={[{ value: '', label: 'All sports' }, ...[...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'].map(league => ({ value: league, label: league }))]} />
+        <SiteSelect aria-label="Story sport" branding="sport" value={sport} onValueChange={setSport} className="mt-2" options={[{ value: '', label: 'All sports' }, ...[...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'].map(league => ({ value: league, label: league }))]} />
       </label>
       {/* Toggle */}
       <div className="flex gap-2 p-1 bg-[var(--surface)] border border-[var(--border)] rounded-xl">

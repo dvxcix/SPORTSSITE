@@ -3,7 +3,7 @@ import { Pressable } from '@/components/ui/Pressable'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Banknote, ChevronLeft, ChevronRight, Info, Minimize2, Maximize2 } from 'lucide-react'
+import { Banknote, ChevronDown, ChevronLeft, ChevronRight, Info, Minimize2, Maximize2 } from 'lucide-react'
 import { nbaModeHref } from '@/lib/nbaModeHref'
 import { nbaGameStart, nbaPregameOpen } from '@/lib/nbaOddsMode'
 import type { NbaOddsBoardPhaseCheck } from '@/lib/nbaOddsBoardPhase'
@@ -14,6 +14,7 @@ import { bookName } from '@/components/BookLogo'
 import { type PaintBoard, type PaintGameOdds } from '@/lib/nbaPaint'
 import { nbaGameHeaderClock, type NbaGameOverview } from '@/lib/nbaGameOverview'
 import { TeamLogo } from './PaintVisuals'
+import { useCompactBoard } from './PaintBoardControls'
 import { PaintBookSelect } from './PaintEntitySelect'
 import { PaintGameMarketCard } from './PaintGameMarketCard'
 import styles from './PaintGameSummary.module.css'
@@ -24,6 +25,9 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 export function PaintGameSummary({ board, teamControl, refreshPrices = false, phaseCheck, initialBook = 'draftkings' }: { board: Pick<PaintBoard, 'game' | 'gameOdds'>; teamControl?: ReactNode; refreshPrices?: boolean; phaseCheck?: NbaOddsBoardPhaseCheck | null; initialBook?: string }) {
   const mode = useNbaOddsMode(), id = useId(), rail = useRef<HTMLDivElement>(null)
   const [compact, setCompact] = useState(true)
+  const narrow = useCompactBoard()
+  const [showLines, setShowLines] = useState<boolean | null>(null)
+  const expanded = showLines ?? !narrow
   const [book, setBook] = useState(initialBook==='all'?'draftkings':initialBook)
   const [edges, setEdges] = useState({ start: true, end: true }), [retry, setRetry] = useState(0)
   const [state, setState] = useState<{ key: string; overview: NbaGameOverview | null; error: boolean; gameOdds?: PaintGameOdds[]; pricesError?: boolean } | null>(null)
@@ -77,13 +81,13 @@ export function PaintGameSummary({ board, teamControl, refreshPrices = false, ph
   }, [])
   const move = (direction: number) => {
     const element = rail.current
-    if (element) element.scrollBy({ left: direction * ((element.firstElementChild?.getBoundingClientRect().width ?? element.clientWidth) + 12), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    if (element) element.scrollBy({ left: direction * ((element.firstElementChild?.getBoundingClientRect().width ?? element.clientWidth) + (parseFloat(getComputedStyle(element).columnGap) || 0)), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
-  return <section className={styles.summary} data-density={compact?'compact':'comfortable'} aria-label="Game markets and public activity">
+  return <section className={styles.summary} data-expanded={expanded} data-auto={showLines === null} data-compact-markets={compact ? '' : undefined} data-density={compact?'compact':'comfortable'} aria-label="Game markets and public activity">
     <header className={styles.toolbar}>
-      <div className={styles.matchup}><TeamLogo abbr={teams[0].abbreviation} size={23}/><strong>{teams[0].abbreviation}<span>at</span>{teams[1].abbreviation}</strong><TeamLogo abbr={teams[1].abbreviation} size={23}/></div>
-      <div className={styles.actions}><Pressable type="button" aria-label="Compact game market cards" aria-pressed={compact} onClick={()=>setCompact(value=>!value)} title={compact?'Use detailed market cards':'Use compact market cards'}>{compact?<Maximize2 size={15}/>:<Minimize2 size={15}/>}</Pressable>{selectedBook && <PaintBookSelect label="Header sportsbook" value={selectedBook} onChange={setBook} books={books} allowAll={false}/>}{teamControl}<div className={styles.arrows}><Pressable type="button" aria-label="Previous game market" aria-controls={id} disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></Pressable><Pressable type="button" aria-label="Next game market" aria-controls={id} disabled={edges.end} onClick={() => move(1)}><ChevronRight size={17}/></Pressable></div></div>
+      <Pressable type="button" className={styles.matchup} aria-controls={id} aria-expanded={expanded} onClick={() => setShowLines(!expanded)}><TeamLogo abbr={teams[0].abbreviation} size={23}/><strong>{teams[0].abbreviation}<span>at</span>{teams[1].abbreviation}</strong><TeamLogo abbr={teams[1].abbreviation} size={23}/><span>Game lines</span><ChevronDown size={14} aria-hidden="true"/></Pressable>
+      <div className={styles.actions}><Pressable type="button" className={styles.density} aria-label="Compact game market cards" aria-pressed={compact} onClick={()=>setCompact(value=>!value)} title={compact?'Use detailed market cards':'Use compact market cards'}>{compact?<Maximize2 size={15}/>:<Minimize2 size={15}/>}</Pressable>{selectedBook && <PaintBookSelect label="Header sportsbook" value={selectedBook} onChange={setBook} books={books} allowAll={false}/>}{teamControl}<div className={styles.arrows}><Pressable type="button" aria-label="Previous game market" aria-controls={id} disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></Pressable><Pressable type="button" aria-label="Next game market" aria-controls={id} disabled={edges.end} onClick={() => move(1)}><ChevronRight size={17}/></Pressable></div></div>
     </header>
     <div className={styles.rail} ref={rail} id={id} role="region" aria-label="Moneyline, spread and total" tabIndex={0} onKeyDown={event => { if (event.target === event.currentTarget && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1) } }}>
       {(['moneyline', 'spread', 'total'] as const).map(market => {
@@ -92,9 +96,9 @@ export function PaintGameSummary({ board, teamControl, refreshPrices = false, ph
     </div>
     <footer className={styles.footer}>
       {refreshPrices && state?.key === key && state.pricesError && <Pressable className={styles.retry} type="button" onClick={() => setRetry(value => value + 1)}>Game prices unavailable · Retry</Pressable>}
-      {overview ? <><div className={styles.publicMeta}><span title="Recorded community activity for this game; exact side counts are unavailable"><PickCount value={overview.totalBets}/></span>{overview.totalHandleDollars != null && <span className={styles.handle} title={`Total recorded wagers: ${overview.totalHandleDollars.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}`}><Banknote size={16}/>{dollars.format(overview.totalHandleDollars)}</span>}<time dateTime={overview.observedAt}>Pregame public · {captured.format(new Date(overview.observedAt))} ET</time></div></> : <span className={styles.status} role="status">{mode === 'live' ? 'Live public splits unavailable' : error ? 'Public activity could not refresh' : state?.key !== key ? 'Loading public activity…' : 'Public splits not captured'}{error && <Pressable type="button" onClick={() => setRetry(value => value + 1)}>Retry</Pressable>}</span>}
+      {overview ? <><div className={styles.publicMeta}><span title="Recorded community activity for this game; exact side counts are unavailable"><PickCount value={overview.totalBets}/></span>{overview.totalHandleDollars != null && <span className={styles.handle} title={`Total recorded wagers: ${overview.totalHandleDollars.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}`}><Banknote size={16}/>{dollars.format(overview.totalHandleDollars)}</span>}</div></> : <span className={styles.status} role="status">{mode === 'live' ? 'Live public splits unavailable' : error ? 'Public activity could not refresh' : state?.key !== key ? 'Loading public activity…' : 'Public splits not captured'}{error && <Pressable type="button" onClick={() => setRetry(value => value + 1)}>Retry</Pressable>}</span>}
       {error && overview && <Pressable type="button" className={styles.retry} onClick={() => setRetry(value => value + 1)}>Last loaded · Retry</Pressable>}
-      <details className={styles.guide}><summary aria-label="About game markets and public activity"><Info size={16}/></summary><div><p>Prices: {quote ? bookName(quote.vendor) : 'unavailable'}{quote ? ` · ${captured.format(new Date(quote.updated_at))} ET` : ''}. Open and movement compare captured prices for this book.</p><p>Public shares and game activity are separate community observations. They are not this book’s wagers or exact side counts. A dash means unavailable.</p></div></details>
+      <details className={styles.guide}><summary aria-label="About game markets and public activity"><Info size={16}/></summary><div>{overview && <p><time dateTime={overview.observedAt}>Pregame public · {captured.format(new Date(overview.observedAt))} ET</time></p>}<p>Prices: {quote ? bookName(quote.vendor) : 'unavailable'}{quote ? ` · ${captured.format(new Date(quote.updated_at))} ET` : ''}. Open and movement compare captured prices for this book.</p><p>Public shares and game activity are separate community observations. They are not this book’s wagers or exact side counts. A dash means unavailable.</p></div></details>
     </footer>
   </section>
 }

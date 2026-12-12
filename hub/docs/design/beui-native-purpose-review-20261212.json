@@ -243,7 +243,7 @@
     },
     {
       "file": "src/app/admin/matrix-backtest/MatrixBacktestForm.tsx",
-      "sourceSha256": "5e45ecb729dcd3d9fe0e8eab34344cf9bbdad1c85b6f28a2286dfc0acfd77649",
+      "sourceSha256": "04e952da19c0aaebb76903b5dd9bde6075ccf26ec358ea2097a0e4e155c772d2",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
@@ -252,7 +252,7 @@
       },
       "controls": [
         {
-          "line": 120,
+          "line": 121,
           "tag": "input",
           "type": "date",
           "controlSha256": "5456deeaf4e218de81054ad649a1e80bb42982608ac1019b3fcae071fb5f1e76",
@@ -262,7 +262,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 124,
+          "line": 125,
           "tag": "input",
           "type": "date",
           "controlSha256": "0776df85a4c442e8c5837b887c02e8ed6704b0a0912c9a9031ebe4a3b5f7ab98",
@@ -317,7 +317,7 @@
     },
     {
       "file": "src/app/admin/mlb-archive/page.tsx",
-      "sourceSha256": "6f8acf93b2a2a61e4f327d965cdc90761325da211ff64042e444f8bc13a52a1f",
+      "sourceSha256": "1fc4d53a45d7ed413aefbf4e00880b9cd199908f99758ade24bda521d5aece55",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
@@ -325,7 +325,7 @@
       },
       "controls": [
         {
-          "line": 37,
+          "line": 38,
           "tag": "input",
           "type": "date",
           "controlSha256": "dc48c030abd0de730bce648ff864bca0f54a06d548afa1e321f5737469f0f811",
@@ -492,7 +492,7 @@
     },
     {
       "file": "src/app/creators/studio/ScheduledPostPlanner.tsx",
-      "sourceSha256": "bf59f81630fb740a747f981b943424cfee51cbc5dd8f3e7a268e52ab28403bc5",
+      "sourceSha256": "edc618841a80727336e821b27ac3bc40cdd08af9c5e0b59f5050f2a1886e52ac",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
@@ -713,7 +713,7 @@
     },
     {
       "file": "src/app/the-paint/PaintBoardClient.tsx",
-      "sourceSha256": "76f9aed7edde76f9a2300563aaa3a98df5302ee6f3182eb65b58adad27cf5f4a",
+      "sourceSha256": "09bc2635d36b337c42379efb2b0f8cf6e54d52e94a1c26ae2d17da064ceb5fa2",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -753,7 +753,7 @@
     },
     {
       "file": "src/app/the-paint/PaintFirstBasket.tsx",
-      "sourceSha256": "c4cf0bd74b2b83467a8da8482198395957619cb0b8a44dfac683169a0bf1559f",
+      "sourceSha256": "facb8cafb9269c5fb8acf7885dd44cb9f3858debf23f67e66dc07c807cfff557",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -773,7 +773,7 @@
     },
     {
       "file": "src/app/the-paint/PaintFirstBasketOdds.tsx",
-      "sourceSha256": "e6553641c1eca7c2e24371f7cf77cfe5f07dbcaf95528490d7e3e386e04bd6d9",
+      "sourceSha256": "9f30cb3592dba1df9919708907833c328cd95268d67e76c4b76c092d0a5faa08",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -793,14 +793,14 @@
     },
     {
       "file": "src/app/the-paint/PaintFullOddsBoard.tsx",
-      "sourceSha256": "17d95c44c8bf5702d2b78a1365983242a064e40c873be34e1f14fa63bc58a95d",
+      "sourceSha256": "5372c8208d06b209d10b34360e5c9657cfddcbfd50faaed05bb2b6800c461d65",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 177,
+          "line": 180,
           "tag": "input",
           "type": null,
           "controlSha256": "9ee007e50530495961c355c4a3892c9b91d042213e380ea464c52f95dd0157af",
@@ -893,7 +893,7 @@
     },
     {
       "file": "src/app/the-paint/PaintSlate.tsx",
-      "sourceSha256": "df6861fdbaf8d424351dcc738c6490a26914616d73eb3f0a52b9a9249bbfa83a",
+      "sourceSha256": "c6e69ae80470240ef4e9ef2a4ca574fafbc8107a5158a9efe4e805faa52105de",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -933,14 +933,14 @@
     },
     {
       "file": "src/app/the-sideline/NflOddsBoard.tsx",
-      "sourceSha256": "ea1044cd56aeaea85bd11d158093139537be2e0c8907cf9be6c1cdfa972caedb",
+      "sourceSha256": "9d134515003adf8fdd8003618573a4f127751aa35beebff790891f9635596bf8",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 179,
+          "line": 182,
           "tag": "input",
           "type": null,
           "controlSha256": "d832ef7e14582dd85994cda8793e811d484ebf53362577189ea6c6cea57a2f12",
@@ -973,21 +973,21 @@
     },
     {
       "file": "src/app/the-sideline/SidelineBoardClient.tsx",
-      "sourceSha256": "1d6f6291340eb754593e37a4501c9ce67e33d6a293a6ba9743f77b2c05865f9c",
+      "sourceSha256": "08ab443f8d32c61686771866f449c08985274f2f89726cbaf70113ce75c492eb",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",
         "referencedSources": [
           {
             "file": "src/app/the-sideline/sidelineBoard.module.css",
-            "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f"
+            "sha256": "4ef4f61f7df8c815a11474ff31c7251763fdc50ce5d61efacc2ccb75efd5d7a3"
           }
         ],
-        "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Final tablet/coarse market-save and view/role target rules were read; they do not alter the range or checkbox contracts. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
+        "targetFollowup": "The compact Market Story timeline keeps a 44px native range on narrow and coarse-pointer screens. Reviewed its native range and checkbox handlers and keyboard behavior in source. No data or archive rules changed."
       },
       "controls": [
         {
-          "line": 1224,
+          "line": 1215,
           "tag": "input",
           "type": "checkbox",
           "controlSha256": "38a233485d11f371b80d565ad54aab63bb5af00ee3b2473e354f3b2650dde40a",
@@ -997,7 +997,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 1864,
+          "line": 1860,
           "tag": "input",
           "type": "range",
           "controlSha256": "06505b6c5981993d121ac8d3b3940a4e200cefa61dd29016e08a44ca5500418a",
@@ -1010,7 +1010,7 @@
     },
     {
       "file": "src/app/the-sideline/SidelineCheatsheets.tsx",
-      "sourceSha256": "084f81f5e8a14f1f86f7d0cf9af4570cddf1fa1d708bc4b62b23dc794f6588c4",
+      "sourceSha256": "260999f13b4e667c4d8367a2e7f08aacb8b8f271114204b3a9758d9d27e0ec24",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -1030,7 +1030,7 @@
     },
     {
       "file": "src/app/the-sideline/SidelineClient.tsx",
-      "sourceSha256": "27f352e3ec94d5846509af59b748f4e2c33f193ad76ff3ce110c063b6c7b32e2",
+      "sourceSha256": "9316a2acdd60de8d4d1421ee9242e7942f5b35924339a2e4aab841e5db4fbfcd",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -1070,7 +1070,7 @@
     },
     {
       "file": "src/app/the-sideline/SidelineResearchClient.tsx",
-      "sourceSha256": "f8cb5d1ad8ebd27811bd441c178c649f450edb0feededacab516260846e3b1ee",
+      "sourceSha256": "246d43f9b573e30518aed1b3570ba15a6375b8ad864c72d31874bf1419318d36",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -1131,7 +1131,7 @@
     },
     {
       "file": "src/components/blog/AIBlogWriter.tsx",
-      "sourceSha256": "d5d12852c9663844b9c0de01aeac425b8eaf4252d89d5e68f02590ed32f8a422",
+      "sourceSha256": "347531ff1483e7684d1a9098b74e20e2739aa218d4d03b0ebe9658f8fada7e5b",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "configured legacy redirect plus source import audit",
@@ -1143,7 +1143,7 @@
       },
       "controls": [
         {
-          "line": 81,
+          "line": 82,
           "tag": "textarea",
           "type": null,
           "controlSha256": "c86faa8deddebb4750c91bb57d903fcdc9a2e8361d07c9a6a307747ba318c500",
@@ -1153,27 +1153,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 88,
-          "tag": "select",
-          "type": null,
-          "controlSha256": "48611bbe0f79219b71e4711b8391718014f92351b4132fec31c5ca0279a06f6d",
-          "decision": "excluded: configured legacy redirect",
-          "purpose": "Retained legacy blog component has only same-family or redirected route imports in current source. next.config redirects the family before page rendering; source is excluded from active-route cosmetic certification and must not be revived. Exact control: sport; native action host. Bindings: {\"value\":\"sport\"}. Handler references: onChange:setSport.",
-          "implementationStatus": "excluded retained source; no visual pass",
-          "requiredSourceWork": []
-        },
-        {
-          "line": 96,
-          "tag": "select",
-          "type": null,
-          "controlSha256": "bacd81331ec3053aafab04157284a8c164172a1f589bc6eb2a596ff6bc29794e",
-          "decision": "excluded: configured legacy redirect",
-          "purpose": "Retained legacy blog component has only same-family or redirected route imports in current source. next.config redirects the family before page rendering; source is excluded from active-route cosmetic certification and must not be revived. Exact control: tone; native action host. Bindings: {\"value\":\"tone\"}. Handler references: onChange:setTone.",
-          "implementationStatus": "excluded retained source; no visual pass",
-          "requiredSourceWork": []
-        },
-        {
-          "line": 111,
+          "line": 112,
           "tag": "button",
           "type": null,
           "controlSha256": "cef458d48974a3950671ed0d5957173a28038a70d5a42f8b50225e1bcc2c872e",
@@ -1183,7 +1163,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 119,
+          "line": 120,
           "tag": "button",
           "type": null,
           "controlSha256": "36ae5a808e480b9377808c2c243c8b3716641457e74badcbfc417b008a95dd96",
@@ -1193,7 +1173,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 130,
+          "line": 131,
           "tag": "input",
           "type": null,
           "controlSha256": "d5c3e717e148d329453d73348cf02d4f12f01daf7de72b769e51397f52b656f7",
@@ -1203,7 +1183,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 132,
+          "line": 133,
           "tag": "input",
           "type": null,
           "controlSha256": "8282c78e86fcdc31801796efbb06f1f1f996093b10f1df83182b0bb025358fec",
@@ -1213,7 +1193,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 135,
+          "line": 136,
           "tag": "textarea",
           "type": null,
           "controlSha256": "2fbed0b51b567f01fb16fc5692ec5dd844ea2cc1dd878c576babde8e3dee1610",
@@ -1223,7 +1203,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 143,
+          "line": 144,
           "tag": "button",
           "type": null,
           "controlSha256": "1f0a9c7baeac27c5af35322cabc3dfcf6c0996ebc2b4aa6ef6d6f32a8de9c46a",
@@ -1233,7 +1213,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 146,
+          "line": 147,
           "tag": "button",
           "type": null,
           "controlSha256": "ea89cfe2ac8513f9f894ded469d65978b39be8669ecaa488b9417ab2bea8c04d",
@@ -1246,7 +1226,7 @@
     },
     {
       "file": "src/components/blog/BlogEditor.tsx",
-      "sourceSha256": "b8aa2e984356e6dc2491cfdee39135965c32804ca7046b3dbf8c9d428396a740",
+      "sourceSha256": "bfb5c5c0ddc081101444be73714179122f2a9dc594d97f45775d441e3d9df73d",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "configured legacy redirect plus source import audit",
@@ -1258,7 +1238,7 @@
       },
       "controls": [
         {
-          "line": 78,
+          "line": 79,
           "tag": "button",
           "type": "button",
           "controlSha256": "84777721a3eac66859399df2c8b2223fa0cce5c105b647d6c2b7ef6b569e62b6",
@@ -1268,7 +1248,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 79,
+          "line": 80,
           "tag": "button",
           "type": "button",
           "controlSha256": "7b8e07b890564a354f3accb61c1bded66b962d534d640304b4fd1cb6dd1fd04a",
@@ -1278,7 +1258,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 87,
+          "line": 88,
           "tag": "input",
           "type": null,
           "controlSha256": "4ea244b14c1162aaab6118f82afd8322a3214e5bf4357b5b1a587d7b6b458cbf",
@@ -1288,27 +1268,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 90,
-          "tag": "select",
-          "type": null,
-          "controlSha256": "ad6200cb2bfd34f9fa128eb9da0a4a15e36d3c261ee2f28bb058ea7909537068",
-          "decision": "excluded: configured legacy redirect",
-          "purpose": "Retained legacy blog component has only same-family or redirected route imports in current source. next.config redirects the family before page rendering; source is excluded from active-route cosmetic certification and must not be revived. Exact control: form.category; native action host. Bindings: {\"value\":\"form.category\"}. Handler references: onChange:setForm.",
-          "implementationStatus": "excluded retained source; no visual pass",
-          "requiredSourceWork": []
-        },
-        {
-          "line": 91,
-          "tag": "select",
-          "type": null,
-          "controlSha256": "382c2056696d97b729adda8b0b1471382a51aaaeb005a96bfdce15b791bbe5ff",
-          "decision": "excluded: configured legacy redirect",
-          "purpose": "Retained legacy blog component has only same-family or redirected route imports in current source. next.config redirects the family before page rendering; source is excluded from active-route cosmetic certification and must not be revived. Exact control: form.sport; native action host. Bindings: {\"value\":\"form.sport\"}. Handler references: onChange:setForm.",
-          "implementationStatus": "excluded retained source; no visual pass",
-          "requiredSourceWork": []
-        },
-        {
-          "line": 94,
+          "line": 95,
           "tag": "input",
           "type": null,
           "controlSha256": "860f7ddf91104e965a646a84edbdd3705034bffa101e2b2fb6a346400c6491cc",
@@ -1318,7 +1278,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 96,
+          "line": 97,
           "tag": "input",
           "type": "url",
           "controlSha256": "12e7b8a0eae12de64d77ef1b1941bd64c9a7f4f9dd6b17ab433499c34964cb41",
@@ -1328,7 +1288,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 99,
+          "line": 100,
           "tag": "textarea",
           "type": null,
           "controlSha256": "65333ce7ebc0f88a492904c25e95b00e1fe4c7ad416cd932f60931d0885ba43a",
@@ -1338,7 +1298,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 103,
+          "line": 104,
           "tag": "button",
           "type": "button",
           "controlSha256": "29c76344d4a326dcbafcebd0b350b96abfdd39b903461e92d69a3415bec88538",
@@ -1348,7 +1308,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 107,
+          "line": 108,
           "tag": "button",
           "type": "button",
           "controlSha256": "cc9c44323577df6e4db68035da94ae798d9894b9e9bde5480a5c4efa2ad29805",
@@ -2292,14 +2252,14 @@
     },
     {
       "file": "src/components/layout/GlobalCommandPalette.tsx",
-      "sourceSha256": "755c35c2879df5f41ce14fd5e531681a5d6b1aa242596851e5713ad44403a410",
+      "sourceSha256": "a14b5e52e21e061e33f928e8ac77c036de0c9ece621621c2a95d79059b34300f",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 122,
+          "line": 124,
           "tag": "input",
           "type": null,
           "controlSha256": "3586937f4a5e7e90e96d54fd68063646590adc16d7c1721cd712febf3c26c13f",
@@ -2436,14 +2396,14 @@
     },
     {
       "file": "src/components/nba/NbaMatrixButton.tsx",
-      "sourceSha256": "15429e4a2095d8a77ce950a187d5437205cce5ad4b3b4b043239cb4d00505a52",
+      "sourceSha256": "c08498a8a9395014e75205983ad7a7e1cee24d00d077ac063a39e2ef800d8b4a",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 77,
+          "line": 78,
           "tag": "input",
           "type": "number",
           "controlSha256": "8c4e22d4be19c1bf3a5216a9fbeda6ae4ab56dea7b9da84e1cbbe82e86306f6e",
@@ -2453,7 +2413,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 81,
+          "line": 82,
           "tag": "input",
           "type": "number",
           "controlSha256": "d0ba9ba5ed92bd6b0417094b674b18a86b2b185a574080b075da024a800a7486",
@@ -2463,7 +2423,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 85,
+          "line": 86,
           "tag": "input",
           "type": "number",
           "controlSha256": "76712b209d83eaa800dd564e7c68ff0776d7dd8dae47f1917d38b67d03c6783f",
@@ -2473,7 +2433,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 118,
+          "line": 119,
           "tag": "input",
           "type": null,
           "controlSha256": "cfd19c68c524ff45195278b5e5b90745b24b16e01065892cb54d7aa8afdac3c1",
@@ -2483,7 +2443,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 120,
+          "line": 121,
           "tag": "input",
           "type": "number",
           "controlSha256": "0c894d0e69936eca9b009228792b9e334505aea5fbfe5749f86b969381ad7e79",
@@ -2493,7 +2453,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 195,
+          "line": 196,
           "tag": "input",
           "type": null,
           "controlSha256": "f7becde8d1c38862e21833fe5f4f09a662fe4a1c67015ddaebe6d3336e74cc96",
@@ -2821,7 +2781,7 @@
     },
     {
       "file": "src/components/profile/FavoritePicker.tsx",
-      "sourceSha256": "9446dbf9ae96729cc260867bb84d6421931d525bfb824de52aa27bde91754d40",
+      "sourceSha256": "1f2a5fd17d0fd88902f642312295116b9ff435c884b2b99346a7014574e449a9",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -2829,7 +2789,7 @@
       },
       "controls": [
         {
-          "line": 80,
+          "line": 82,
           "tag": "input",
           "type": null,
           "controlSha256": "2990de185e15f319650a56fd2f23604c665f5a9bc64fcc964751fb714b8ab601",
@@ -2872,7 +2832,7 @@
     },
     {
       "file": "src/components/research/ResearchWorkspaceClient.tsx",
-      "sourceSha256": "e7b709b24f89171b60ce331d67973f51aab3c09aae2075b6b5fe4f020f3740f1",
+      "sourceSha256": "0eacbb030d29021a550a15310148fddd5f5815b7c9bddc81270a1bdde7c7a816",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -3143,7 +3103,7 @@
     },
     {
       "file": "src/components/settings/ResearchPreferencesForm.tsx",
-      "sourceSha256": "6a422359351d2a8dee0bb6b7db419478e4b3d92f295b71a31e4a4dc9fa2ed667",
+      "sourceSha256": "ecbbf0c7c368cf7c362cd6fb3bbb56d9b8cbb32cf62f404c8497c6e5eaf8f2dd",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
@@ -3151,7 +3111,7 @@
       },
       "controls": [
         {
-          "line": 57,
+          "line": 58,
           "tag": "input",
           "type": "checkbox",
           "controlSha256": "5a3903c7772bb284be1d8b50d00bfded0c2733d9af3f6ad6a0fbaca703779136",
@@ -3164,14 +3124,14 @@
     },
     {
       "file": "src/components/sideline/NflMatrixButton.tsx",
-      "sourceSha256": "f831967e0c8c81074e78bf0c8ada50ef57182fde282043a78a7d4ac261c99895",
+      "sourceSha256": "82faca8d3dd4083a491fcd2deb7268413f61634b4607b17694a5410590ec4579",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 83,
+          "line": 84,
           "tag": "input",
           "type": "number",
           "controlSha256": "7b95324fdbca11465e7e1f0f5f543d77ffa31dd4ac7ff31587ec3be0b053ec95",
@@ -3181,7 +3141,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 88,
+          "line": 89,
           "tag": "input",
           "type": "number",
           "controlSha256": "a7ed7cb257d9e84ea2e40a72dff3b6a87a28ee9ec239894f0de37ac619592605",
@@ -3191,7 +3151,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 93,
+          "line": 94,
           "tag": "input",
           "type": "number",
           "controlSha256": "0db09710aec83aa26cf9be8b4339c8a8fcc57e8435e1a48d712ef6dd49d3d406",
@@ -3201,7 +3161,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 123,
+          "line": 124,
           "tag": "input",
           "type": null,
           "controlSha256": "b208a755cafa6e46905a0c132c4042a4b547ef66a508aea50117fc83fdf4d075",
@@ -3211,7 +3171,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 191,
+          "line": 192,
           "tag": "input",
           "type": null,
           "controlSha256": "d4697c74a37f7c15d5933cad9ef721dcd7eb1eefa43786190c96d78a59854cdb",
@@ -3245,7 +3205,7 @@
     },
     {
       "file": "src/components/social/CreateStoryForm.tsx",
-      "sourceSha256": "7ffe4930a0f8ec435b11af5c6659425ce76291017542fee243e19666aef1edec",
+      "sourceSha256": "61102dc227c5262e950ec8eb23e965060e79c9119d94b4bf04196b5014aeb3b2",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -3318,7 +3278,7 @@
     },
     {
       "file": "src/components/social/PickScreenshotImport.tsx",
-      "sourceSha256": "9dc29704723d1cecdf69c481c5284f891ca644966318a8525ed870ce96de58db",
+      "sourceSha256": "82ee5f8089c337870c9d7c8c63f2f2083faac75f255eda24e0a4fc65a2eb4228",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -3524,7 +3484,7 @@
     },
     {
       "file": "src/components/volt/VoltPanel.tsx",
-      "sourceSha256": "b7f7dfaccf734049062c380a6f97cdd48937be479b869d64ad8be08b8226ef0a",
+      "sourceSha256": "084f88bca2a04c722ba9bf73d90e604fdd58dc5b86162a88318b81f9a6a073f5",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"

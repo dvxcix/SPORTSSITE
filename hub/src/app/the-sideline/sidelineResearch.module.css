@@ -61,3 +61,34 @@
 .identity .playerName small{white-space:normal;line-height:1.4}
 .gameStatus { display: block; width: fit-content; max-width: 100%; margin-top: 4px; padding: 2px 5px; border: 1px solid var(--border-2); border-radius: 4px; color: var(--text-2); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
 .gameStatus[data-status='out'] { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
+
+.root[data-nfl-tool] { padding:8px clamp(8px,1.2vw,24px) 110px; background:var(--bg) }
+.root[data-nfl-tool]>header { max-width:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0; margin:0; border:0 }
+.root[data-nfl-tool]>header h1 { font-size:19px; margin:4px 0 }
+.root[data-nfl-tool]>header>a,.captureTimes summary { display:grid; place-items:center; min-width:44px; min-height:44px; color:var(--text-2); border-radius:9px; cursor:pointer }
+.root[data-nfl-tool]>header>a:hover,.captureTimes summary:hover { background:var(--selected-bg); color:var(--accent) }
+.root[data-nfl-tool]>header p { margin:0; font-size:12px }
+.captureTimes { position:relative }
+.captureTimes summary { list-style:none }
+.captureTimes summary::-webkit-details-marker { display:none }
+.captureTimes>div { position:absolute; z-index:4; left:50%; transform:translateX(-50%); top:100%; width:max-content; max-width:min(238px,calc(100vw - 64px)); padding:8px 10px; background:var(--surface); color:var(--text-2); border:1px solid var(--border-2); border-radius:9px; font-size:12px; box-shadow:var(--shadow-card) }
+.root[data-nfl-tool] .controls { margin:0; padding:5px 0 8px; gap:6px; align-items:end }
+.root[data-nfl-tool] .controls label { gap:3px; min-width:0 }
+.root[data-nfl-tool] .controls>span { gap:6px }
+.root[data-nfl-tool] .controls button[aria-haspopup=listbox] { min-width:0; padding:5px 8px }
+.root[data-nfl-tool] .cards { margin-top:8px; gap:8px }
+.root .card { padding:10px 12px }
+.root .cardHead { margin-bottom:7px }
+.root .bookGrid { gap:5px }
+.root .bookOffer { padding:7px; gap:4px }
+.root .bookOffer>b { font-size:18px }
+@media(max-width:767px) {
+  .root[data-nfl-tool] .controls label { flex:1 1 calc(50% - 5px) }
+  .root .bookGrid { grid-template-columns:repeat(auto-fit,minmax(min(103px,100%),1fr)) }
+  .captureTimes { margin-left:auto }
+  .captureTimes>div { transform:none; right:0; left:auto }
+}
+@media(min-width:821px) and (pointer:fine) {
+  .root[data-nfl-tool] .controls button, .root[data-nfl-tool] .controls input, .root[data-nfl-tool] .controls>span { min-height:35px; padding-block:4px }
+  .root[data-nfl-tool]>header>a,.captureTimes summary { min-width:34px; min-height:34px }
+}

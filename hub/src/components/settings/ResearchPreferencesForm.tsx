@@ -9,6 +9,7 @@ import { SiteSelect } from '@/components/ui/SiteSelect'
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Home, Loader2, RotateCcw } from 'lucide-react'
+import { sportLogoUrl } from '@/lib/sportLogos'
 import { BookLogo } from '@/components/BookLogo'
 import { DEFAULT_RESEARCH_PREFERENCES, LAUNCH_PAGES, RESEARCH_BOOKS, type ResearchPreferences } from '@/lib/researchPreferences'
 import styles from './ResearchPreferencesForm.module.css'
@@ -46,7 +47,7 @@ export function ResearchPreferencesForm({ initial, available, access }: { initia
       <label className={styles.field} htmlFor="research-launch">Open SlipSurge to</label>
       <SiteSelect id="research-launch" value={value.launchPage} onValueChange={nextValue => update({ ...value, launchPage: nextValue })} options={['Workspace', 'Community', 'NBA', 'NFL'].flatMap(group => LAUNCH_PAGES.filter(page => page.group === group).map(page => {
         const locked = (group === 'NBA' && !access.nba) || (group === 'NFL' && !access.nfl)
-        return { value: page.id, label: page.label + (locked ? ' · access required' : ''), disabled: locked, group }
+        return { value: page.id, logo: sportLogoUrl(group), label: page.label + (locked ? ' · access required' : ''), disabled: locked, group }
       }))}/>
       <p>Used when you open the app, visit Home or sign in. Direct links still open the page you chose.</p>
     </fieldset>
@@ -56,7 +57,7 @@ export function ResearchPreferencesForm({ initial, available, access }: { initia
       <div className={styles.books}>{RESEARCH_BOOKS.map(([id, label]) => <label key={id} className={styles.book} data-selected={value.books.includes(id)}>
         <input className={workspaceFields.nativeChoice + " ss-native-choice"} type="checkbox" aria-label={label} checked={value.books.includes(id)} onChange={() => toggle(id)}/><span aria-hidden="true"><BookLogo vendor={id} size={27}/></span><span>{label}</span><Check size={16} className={styles.check} aria-hidden="true"/>
       </label>)}</div>
-      <div className={styles.primary}><label htmlFor="research-primary">Primary book</label><SiteSelect id="research-primary" disabled={!value.books.length} value={String(value.primaryBook ?? '')} onValueChange={nextValue => update({ ...value, primaryBook: nextValue })} options={[...(!value.books.length ? [({ value: String(""), label: ("Tool defaults").trim() })] : []), ...(RESEARCH_BOOKS.filter(([id]) => value.books.includes(id)).map(([id, label]) => ({ value: String(id), label: (String(label)).trim() })))]}/></div>
+      <div className={styles.primary}><label htmlFor="research-primary">Primary book</label><SiteSelect id="research-primary" branding="book" disabled={!value.books.length} value={String(value.primaryBook ?? '')} onValueChange={nextValue => update({ ...value, primaryBook: nextValue })} options={[...(!value.books.length ? [({ value: String(""), label: ("Tool defaults").trim() })] : []), ...(RESEARCH_BOOKS.filter(([id]) => value.books.includes(id)).map(([id, label]) => ({ value: String(id), label: (String(label)).trim() })))]}/></div>
       <p>{value.books.length ? 'Your primary book opens single-book views. Comparisons start with your selected books; if none are available, all captured books are shown.' : 'No preferred books selected. Each tool keeps its usual default and comparisons show all captured books.'}</p>
     </fieldset>
     <div className={styles.actions}>

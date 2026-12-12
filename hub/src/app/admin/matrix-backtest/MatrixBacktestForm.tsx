@@ -1,5 +1,6 @@
 'use client'
 
+import { MlbMatchup } from '@/components/sports/MlbMatchup'
 import workspaceFields from '@/components/settings/workspaceFields.module.css'
 
 import { Pressable } from '@/components/ui/Pressable'
@@ -29,10 +30,10 @@ function GameRow({ g }: { g: GameResult }) {
   return (
     <div className="border border-[var(--border)] rounded-lg overflow-hidden">
       <Pressable
-        onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--surface-2)_50%,transparent)] transition-colors"
+        aria-expanded={open && g.lineupsConfirmed} onClick={() => setOpen(v => !v)}
+        className="w-full min-h-11 flex flex-wrap items-center gap-2 px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--surface-2)_50%,transparent)] transition-colors"
       >
-        <span className="text-xs font-bold text-[var(--text-2)] w-24 shrink-0">{g.awayAbbr}@{g.homeAbbr}</span>
+        <MlbMatchup away={g.awayAbbr} home={g.homeAbbr} />
         {!g.lineupsConfirmed ? (
           <span className="text-[12px] text-[var(--text-3)] italic">no confirmed lineup — skipped</span>
         ) : (
@@ -40,7 +41,7 @@ function GameRow({ g }: { g: GameResult }) {
             <span className="text-[12px] text-[var(--text-3)]">
               flagged: {g.winners.length ? g.winners.map(w => w.name).join(', ') : '—'}
             </span>
-            <span className="ml-auto flex items-center gap-2 text-[12px]">
+            <span className="ml-auto flex flex-wrap items-center gap-2 text-[12px]">
               {g.winners.some(w => w.hit) && <span className="text-[var(--green)]">{g.winners.filter(w => w.hit).length} hit</span>}
               {hasFalsePositive && <span className="text-[var(--red)]">{falsePositives.length} false</span>}
               {hasMiss && <span className="text-[var(--gold)]">{g.missDetails.length} missed</span>}

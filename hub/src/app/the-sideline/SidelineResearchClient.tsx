@@ -13,7 +13,7 @@ import { nflPrimaryMarket } from '@/lib/nflPrimaryMarket'
 import { ResearchBookFilter, useResearchBooks } from '@/components/research/ResearchBookFilter'
 import { DEFAULT_RESEARCH_PREFERENCES, type ResearchPreferences } from '@/lib/researchPreferences'
 import { BookLogo, bookName } from '@/components/BookLogo'
-import { Check } from 'lucide-react'
+import { ArrowLeft, Check, Info } from 'lucide-react'
 import { PickCount } from '@/components/research/ResearchMetrics'
 import { americanImpliedProbability } from '@/lib/nflMarketMath'
 import type { NflOddsPlayer, SidelineOddsBoard } from '@/lib/nflOddsTypes'
@@ -120,15 +120,15 @@ function ResearchView({ board: initialBoard, boardHref, title, mode, teams, game
   const page = Math.min(requestedPage, Math.max(0, Math.ceil(count / pageSize) - 1))
   const theme = (team: string) => ({ '--team-color': teams.find(item => item.abbr === team)?.color ?? '#203d50' }) as CSSProperties
   return <div className={styles.root} data-nfl-tool={mode}>
-    <header><Link href={boardHref}>← The Sideline</Link><p className="sr-only">{title}</p><h1>{mode === 'public' ? 'The Public' : 'Sportsbooks'}</h1>
-      <small>Odds captured: {stamp(board.capturedAt)} · Picks captured: {stamp(board.picksCapturedAt)}</small>
+    <header><Link href={boardHref} aria-label="Back to The Sideline" title="The Sideline"><ArrowLeft size={17} aria-hidden="true"/></Link><p className="sr-only">{title}</p><h1>{mode === 'public' ? 'The Public' : 'Sportsbooks'}</h1>
+      <details className={styles.captureTimes}><summary aria-label="Latest odds and picks updates"><Info size={16}/></summary><div>Odds · {stamp(board.capturedAt)}<br/>Picks · {stamp(board.picksCapturedAt)}</div></details>
       {board.availabilityStale ? <p role="status">Checking current player availability. Prices and player picks are paused until verified.</p> : marketRefreshFailed ? <p role="status">Market refresh delayed; showing the last captured prices and picks.</p> : null}
       {mode === 'public' ? <p className={styles.resultSummary} role="status">{results?.status === 'final' ? 'Final results' : results?.status === 'in_progress' ? 'Live results · refresh every 30s' : 'Game results'}{results ? ` · Updated ${stamp(results.updatedAt)}` : ' · Awaiting feed'}{refreshFailed ? ' · Refresh delayed; showing last update' : ''}</p> : null}
     </header>
     {mode === 'markets' ? <NflLastSeen board={board} /> : null}
     <section className={styles.controls} aria-label="Research filters">
       <label>Search<input data-ss-research-field="" value={search} placeholder="Player, team or market" onChange={event => { setSearch(event.target.value); setPage(0) }} /></label>
-      <label>Team<SelectField value={teamFilter} onChange={event => { setTeamFilter(event.target.value); setPage(0) }}><option value="all">Both teams</option>{teams.map(team => <option key={team.abbr} value={team.abbr}>{team.name}</option>)}</SelectField></label>
+      <label>Team<SelectField aria-label="Research team" branding="nfl" value={teamFilter} onChange={event => { setTeamFilter(event.target.value); setPage(0) }}><option value="all">Both teams</option>{teams.map(team => <option key={team.abbr} value={team.abbr}>{team.name}</option>)}</SelectField></label>
       {mode==='markets' && <ResearchBookFilter available={availableBooks} selected={bookFilter.books} onChange={books=>{bookFilter.setBooks(books);setPage(0)}}/>}
       <span>{count} rows{mode === 'public' ? <PickCount value={totalPicks} observed/> : null}</span>
     </section>

@@ -33,5 +33,5 @@ function Prices({ label, prices }: { label: string; prices: SidelineOddsBoard['l
 
 /** Historical observations are informational and have no pick actions. */
 export function NflLastSeen({ board }: { board: SidelineOddsBoard }) {
-  return <>{board.legacyUnverified ? <p role="status" className={styles.history}>Historical prices · unverified</p> : null}<Prices label="Last seen prices" prices={board.lastSeen} /><Prices label="Opening prices" prices={board.openingOnly} /></>
+  return <div className={styles.historyRow}>{board.legacyUnverified ? <p role="status" className={styles.history}>Historical prices · unverified</p> : null}<Prices label="Last seen prices" prices={board.lastSeen} /><Prices label="Opening prices" prices={board.openingOnly} /></div>
 }

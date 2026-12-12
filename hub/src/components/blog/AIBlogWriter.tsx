@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@/components/ui/SelectField'
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -85,22 +86,22 @@ export function AIBlogWriter({ userId }: { userId: string }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex-1">
                 <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Sport</label>
-                <select value={sport} onChange={e => setSport(e.target.value)}
+                <SelectField branding="sport" aria-label="Sport" value={sport} onChange={e => setSport(e.target.value)}
                   className="ss-flow-input">
                   <option value="">Any</option>
                   {['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA'].map(s => <option key={s}>{s}</option>)}
-                </select>
+                </SelectField>
               </div>
               <div className="flex-1">
                 <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Tone</label>
-                <select value={tone} onChange={e => setTone(e.target.value)}
+                <SelectField aria-label="Tone" value={tone} onChange={e => setTone(e.target.value)}
                   className="ss-flow-input">
                   <option value="analytical">Analytical</option>
                   <option value="casual">Casual</option>
                   <option value="hype">Hype / Exciting</option>
                   <option value="educational">Educational</option>
                   <option value="opinion">Opinion / Hot Take</option>
-                </select>
+                </SelectField>
               </div>
             </div>
           </div>

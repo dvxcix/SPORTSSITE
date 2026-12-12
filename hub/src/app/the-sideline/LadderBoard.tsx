@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react'
 import { PickCount, PicksMark, MarketMovement } from '@/components/research/ResearchMetrics'
 import { SidelinePlayerAvatar } from './SidelinePlayerAvatar'
 import type { SidelineTeam } from './types'
-import { BookLogo, bookName } from '@/components/BookLogo'
+import { bookName } from '@/components/BookLogo'
 import { NflScorerBadges } from '@/components/sideline/NflScorerBadges'
 import type { SidelineOddsBoard } from '@/lib/nflOddsTypes'
 import { ladderOffers, ladderPrice, estimateLadderPicks, observedPropPicks, contractPicks, type LadderSide } from '@/lib/nflLadders'
@@ -136,9 +136,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
         </label>
         <label>
           Sportsbook
-          <span className={styles.bookSelect}>
-          <BookLogo key={vendor} vendor={vendor} size={22} />
-          <SelectField
+          <SelectField branding="book"
             aria-label="Sportsbook"
             value={vendor}
             onChange={e => {
@@ -151,7 +149,6 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
               <option key={b} value={b}>{bookLabel(b)}</option>
             ))}
           </SelectField>
-          </span>
         </label>
       </div>
       <details className={styles.options}>

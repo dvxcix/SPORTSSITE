@@ -11,8 +11,8 @@
 .createRow input,.search,.noteComposer input,.noteComposer textarea,.noteComposer select{border:1px solid var(--border);background:color-mix(in srgb,var(--surface-2) 92%,var(--surface-2));color:var(--text);border-radius:11px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
 .createRow input:focus,.noteComposer input:focus,.noteComposer textarea:focus,.noteComposer select:focus,.search:focus-within{border-color:color-mix(in srgb,var(--accent) 58%,var(--border));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}
 .createRow input{width:100%;padding:10px 11px}
-.createRow button,.headerActions button,.noteComposer button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border));border-radius:10px;background:var(--accent-fill);color:var(--accent-fg);font-size:12px;font-weight:700;padding:8px 11px;cursor:pointer}
-.createRow button:disabled,.headerActions button:disabled,.noteComposer button:disabled{opacity:.5;cursor:not-allowed}
+.createRow button,.headerActions button,.noteComposer button:not([aria-haspopup=listbox]){display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border));border-radius:10px;background:var(--accent-fill);color:var(--accent-fg);font-size:12px;font-weight:700;padding:8px 11px;cursor:pointer}
+.createRow button:disabled,.headerActions button:disabled,.noteComposer button:not([aria-haspopup=listbox]):disabled{opacity:.5;cursor:not-allowed}
 .workspaceList{display:flex;gap:8px;min-width:0;padding:12px;overflow-x:auto;scrollbar-width:thin}
 .workspaceButton,.workspaceActive,.matrixButton,.matrixActive{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text-2);padding:9px 11px;cursor:pointer}
 .workspaceButton,.workspaceActive{min-width:150px;max-width:220px}
@@ -84,7 +84,7 @@
 .panelHeader{min-height:58px;padding:12px 14px}.panelHeader h2{font-size:15px;font-weight:600;color:var(--text-1)}
 .eyebrow{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
 .libraryPanel:first-child{min-height:0}.libraryPanel:first-child .emptyTray,.emptyTray{min-height:150px;padding:20px;background:none}
-.createRow{grid-template-columns:minmax(0,1fr) 44px}.createRow input,.createRow button,.headerActions button,.noteComposer button{min-height:44px;border-radius:8px;font-size:13px;font-weight:550}
+.createRow{grid-template-columns:minmax(0,1fr) 44px}.createRow input,.createRow button,.headerActions button,.noteComposer button:not([aria-haspopup=listbox]){min-height:44px;border-radius:8px;font-size:13px;font-weight:550}
 .createRow input,.search input,.noteComposer input,.noteComposer textarea,.noteComposer select{font-size:16px}
 .search{min-height:44px;border-radius:8px}
 .windowPicker button{min-width:44px;min-height:44px}

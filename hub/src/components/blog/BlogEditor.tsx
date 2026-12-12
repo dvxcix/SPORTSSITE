@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@/components/ui/SelectField'
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -87,8 +88,8 @@ export function BlogEditor({ userId, initial, blogId }: { userId: string; initia
         <label className="block"><span className="sr-only">Article title</span><input value={form.title} maxLength={140} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Article title…" className="w-full border-0 border-b border-[rgba(var(--line-rgb),0.08)] bg-transparent pb-4 text-xl font-semibold tracking-[-.02em] text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)] focus:border-[color-mix(in_srgb,var(--accent)_40%,transparent)] sm:text-3xl" /></label>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="ss-flow-field"><span>Category</span><select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className="ss-flow-input"><option value="">Choose category</option>{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
-          <label className="ss-flow-field"><span>Sport</span><select value={form.sport} onChange={e => setForm(f => ({ ...f, sport: e.target.value }))} className="ss-flow-input"><option value="">All sports</option>{['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA'].map(s => <option key={s} value={s}>{s}</option>)}</select></label>
+          <label className="ss-flow-field"><span>Category</span><SelectField aria-label="Category" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className="ss-flow-input"><option value="">Choose category</option>{CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</SelectField></label>
+          <label className="ss-flow-field"><span>Sport</span><SelectField branding="sport" aria-label="Sport" value={form.sport} onChange={e => setForm(f => ({ ...f, sport: e.target.value }))} className="ss-flow-input"><option value="">All sports</option>{['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA'].map(s => <option key={s} value={s}>{s}</option>)}</SelectField></label>
         </div>
 
         <label className="ss-flow-field"><span>Subtitle</span><input value={form.excerpt} maxLength={280} onChange={e => setForm(f => ({ ...f, excerpt: e.target.value }))} placeholder="A short summary that appears in feeds" className="ss-flow-input" /><small>{form.excerpt.length}/280</small></label>

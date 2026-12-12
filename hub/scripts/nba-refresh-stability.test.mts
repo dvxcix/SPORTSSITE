@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { after } from 'node:test'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
+import { gameEasternDate } from '../src/lib/sportsGameTime.ts'
 import { act, createElement, type ComponentType } from 'react'
 import type { PaintBoard, PaintProp, PaintStat } from '../src/lib/nbaPaint.ts'
 
@@ -20,6 +21,7 @@ for (const method of ['pushState', 'replaceState'] as const) {
     dom.window.dispatchEvent(new dom.window.Event('fixture:url'))
   }
 }
+after(() => dom.window.close())
 const { createRoot } = await import('react-dom/client')
 const state = { search: '', error: false, offer: null as PaintProp | null, navigations: [] as string[], requests: [] as string[] }
 ;(globalThis as typeof globalThis & { nbaQuoteFixture: typeof state }).nbaQuoteFixture = state
@@ -64,6 +66,8 @@ const board: PaintBoard = {
   sampleSeason: 2025, historical: false, sampleEnd: '2026-04-13', statsComplete: true, fetchedAt: '2026-10-19T14:00:00Z', issues: [],
   players: [{ id: 434, first_name: 'Test', last_name: 'Player', position: 'G', team, headshot: null, injury: null, average: { pts: 22, min: 30 }, props: [main, alt, milestone, quarterMilestone, sameBookMilestone, tiedMilestone], logs: [21, 22, 23, 24, 20].map((pts, i) => ({ id: i + 10, pts, reb: 5, ast: 4, fg3m: 2, stl: 1, blk: 0, turnover: 1, fga: 14, fgm: 8, fg3a: 6, fta: 5, ftm: 3, min: '30:00', player: { id: 434 }, team, game: { id: i + 10, date: `2026-04-${String(i + 1).padStart(2, '0')}`, status: 'Final', season: 2025, home_team_id: 2, visitor_team_id: 9 } } satisfies PaintStat)) }],
 }
+// Keep relative fixture times on their real ET slate so the pregame guard can verify them.
+function scheduledAt(time: number) { return { date: gameEasternDate(time), datetime: new Date(time).toISOString() } }
 const originalFetch = globalThis.fetch
 test('empty dates and unavailable saved research keep date and matchup navigation reachable',async()=>{
   const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
@@ -114,7 +118,7 @@ async function harness(view: string, side = 'over', offer: PaintProp | null = nu
   return { host, click, byLabel, close, commitNavigation }
 }
 test('background board checks keep the studied player, filters and nested scroll across 200, 304 and failure', async () => {
-  const preTipBoard = { ...board, game: { ...board.game, datetime: new Date(Date.now() + 86400000).toISOString() } }
+  const preTipBoard = { ...board, game: { ...board.game, ...scheduledAt(Date.now() + 86400000) } }
   const ui = await harness('research', 'over', null, false, 'points', '', preTipBoard)
   try {
     const search = ui.host.querySelector<HTMLInputElement>('input[aria-label="Find a player"]')!
@@ -147,7 +151,7 @@ test('background board checks keep the studied player, filters and nested scroll
 })
 
 test('only the open Odds Board replaces its matchup poll with a small slate phase check',async()=>{
-  const preTipBoard={...board,game:{...board.game,datetime:new Date(Date.now()+86400000).toISOString()}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard)
+  const preTipBoard={...board,game:{...board.game,...scheduledAt(Date.now()+86400000)}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard)
   try {
     let call=0
     globalThis.fetch=async input=>{
@@ -169,7 +173,7 @@ test('only the open Odds Board replaces its matchup poll with a small slate phas
 })
 
 test('resume reuses the board request and retries an old shared token only once after expiry',async()=>{
-  const preTipBoard={...board,game:{...board.game,datetime:new Date(Date.now()+86400000).toISOString()}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard),originalRandom=Math.random
+  const preTipBoard={...board,game:{...board.game,...scheduledAt(Date.now()+86400000)}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard),originalRandom=Math.random
   try {
     let calls=0;const beforeResume=Date.now()-10;Math.random=()=>0
     globalThis.fetch=async input=>{
@@ -185,10 +189,13 @@ test('resume reuses the board request and retries an old shared token only once 
 })
 
 test('leaving Odds Board cancels an already scheduled post-expiry resume retry',async()=>{
-  const preTipBoard={...board,game:{...board.game,datetime:new Date(Date.now()+86400000).toISOString()}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard),originalRandom=Math.random
+  const preTipBoard={...board,game:{...board.game,...scheduledAt(Date.now()+86400000)}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard),originalRandom=Math.random
   try {
     let calls=0;const beforeResume=Date.now()-10;Math.random=()=>0
-    globalThis.fetch=async()=>{calls++;const token=`v1|${preTipBoard.game.date}|${beforeResume}|123,${Date.parse(preTipBoard.game.datetime!)},0`;return new Response(null,{status:304,headers:{'X-NBA-Slate-Phase':token,'X-NBA-Slate-Phase-Expires':String(Date.now()+30)}})}
+    globalThis.fetch=async input=>{
+      // Returning to player research fetches its own public share sample.
+      if (String(input).startsWith('/the-paint/public-shares?')) return Response.json({gameId:123,mode:'pregame',series:{}})
+      calls++;const token=`v1|${preTipBoard.game.date}|${beforeResume}|123,${Date.parse(preTipBoard.game.datetime!)},0`;return new Response(null,{status:304,headers:{'X-NBA-Slate-Phase':token,'X-NBA-Slate-Phase-Expires':String(Date.now()+30)}})}
     await ui.click(ui.host.querySelector('[data-testid="resume"]'))
     await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1300))});assert.equal(calls,1)
     await act(async()=>window.history.replaceState(null,'','/the-paint?view=research'))
@@ -197,7 +204,7 @@ test('leaving Odds Board cancels an already scheduled post-expiry resume retry',
 })
 
 test('a board response arriving after leaving the Odds Board cannot retain its phase token',async()=>{
-  const preTipBoard={...board,game:{...board.game,datetime:new Date(Date.now()+86400000).toISOString()}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard)
+  const preTipBoard={...board,game:{...board.game,...scheduledAt(Date.now()+86400000)}},ui=await harness('odds-board','over',null,false,'points','',preTipBoard)
   try{
     let release:((response:Response)=>void)|undefined
     globalThis.fetch=async()=>await new Promise<Response>(resolve=>{release=resolve})
@@ -211,7 +218,7 @@ test('a board response arriving after leaving the Odds Board cannot retain its p
 })
 
 test('exact pregame cutoff hides an unfrozen board even when the boundary fetch fails', async () => {
-  const beforeTip = { ...board, game: { ...board.game, datetime:new Date(Date.now()+250).toISOString() } }
+  const beforeTip = { ...board, game: { ...board.game, ...scheduledAt(Date.now()+250) } }
   const ui = await harness('research', 'over', null, false, 'points', '', beforeTip)
   try {
     assert.ok(ui.byLabel('Analyze Test Player, Boston Celtics'))
@@ -229,7 +236,7 @@ test('exact pregame cutoff hides an unfrozen board even when the boundary fetch 
 })
 
 test('an older in-flight board never reappears after tip while a saved frozen board can recover', async () => {
-  const beforeTip = { ...board, game:{...board.game,datetime:new Date(Date.now()+300).toISOString()} }
+  const beforeTip = { ...board, game:{...board.game,...scheduledAt(Date.now()+300)} }
   const ui = await harness('research', 'over', null, false, 'points', '', beforeTip)
   let finish: ((response:Response)=>void)|undefined
   let finishFrozen: ((response:Response)=>void)|undefined
@@ -255,7 +262,7 @@ test('an older in-flight board never reappears after tip while a saved frozen bo
 })
 
 test('a missing player does not close the study panel or expose stale pick actions', async () => {
-  const beforeTip = { ...board, game:{...board.game,datetime:new Date(Date.now()+86400000).toISOString()} }
+  const beforeTip = { ...board, game:{...board.game,...scheduledAt(Date.now()+86400000)} }
   const ui = await harness('research', 'over', null, false, 'points', '', beforeTip)
   try {
     await ui.click(ui.byLabel('Analyze Test Player, Boston Celtics'))
@@ -280,7 +287,7 @@ test('a missing player does not close the study panel or expose stale pick actio
 
 for (const reason of ['past clock','live status'] as const) test(`already closed pregame requests a frozen board immediately: ${reason}`, async () => {
   const original=globalThis.fetch
-  const started={...board,game:{...board.game,datetime:new Date(Date.now()+(reason==='past clock'?-10000:86400000)).toISOString(),status_state:reason==='live status'?'in_progress':'scheduled'}}
+  const started={...board,game:{...board.game,...scheduledAt(Date.now()+(reason==='past clock'?-10000:86400000)),status_state:reason==='live status'?'in_progress':'scheduled'}}
   let requests=0
   globalThis.fetch=async input=>{assert.match(String(input),/^\/the-paint\/board\?game=123/);requests++;return new Response(null,{status:503})}
   window.history.replaceState(null,'','/the-paint?view=research&mode=pregame')
@@ -296,7 +303,7 @@ for (const reason of ['past clock','live status'] as const) test(`already closed
 test('resuming after a throttled cutoff hides the board and immediately requests its saved snapshot', async () => {
   const now = Date.now; let time = now()
   Date.now=()=>time
-  const beforeTip={...board,game:{...board.game,datetime:new Date(time+10000).toISOString()}}
+  const beforeTip={...board,game:{...board.game,...scheduledAt(time+10000)}}
   const ui=await harness('research','over',null,false,'points','',beforeTip)
   let requests=0
   try {
@@ -311,8 +318,8 @@ test('resuming after a throttled cutoff hides the board and immediately requests
 test('a later schedule correction cannot reopen an earlier known pregame cutoff', async () => {
   const originalFetch=globalThis.fetch,originalNow=Date.now;let time=originalNow()
   Date.now=()=>time
-  const early={...board,game:{...board.game,datetime:new Date(time+10000).toISOString()}}
-  const later={...early,game:{...early.game,datetime:new Date(time+20000).toISOString()}}
+  const early={...board,game:{...board.game,...scheduledAt(time+10000)}}
+  const later={...early,game:{...early.game,...scheduledAt(time+20000)}}
   let requests=0
   globalThis.fetch=async()=>{requests++;return requests===1?Response.json(later):new Response(null,{status:503})}
   window.history.replaceState(null,'','/the-paint?view=research&mode=pregame')
@@ -332,8 +339,8 @@ test('a later schedule correction cannot reopen an earlier known pregame cutoff'
 
 test('a frozen observation captured after a newly learned earlier start is hidden', async () => {
   const originalFetch=globalThis.fetch,originalNow=Date.now;const start=originalNow(), time=start+1000;Date.now=()=>time
-  const late={...board,game:{...board.game,datetime:new Date(start+2000).toISOString()},researchSnapshot:{frozen:true,observedAt:new Date(start+500).toISOString(),source:'capture' as const}}
-  const early={...late.game,datetime:new Date(start+400).toISOString()}
+  const late={...board,game:{...board.game,...scheduledAt(start+2000)},researchSnapshot:{frozen:true,observedAt:new Date(start+500).toISOString(),source:'capture' as const}}
+  const early={...late.game,...scheduledAt(start+400)}
   let requests=0
   globalThis.fetch=async()=>{requests++;return new Response(null,{status:503})}
   window.history.replaceState(null,'','/the-paint?view=research&mode=pregame')
@@ -352,7 +359,7 @@ test('a frozen observation captured after a newly learned earlier start is hidde
 
 test('a frozen observation from the future is hidden and cannot be selected', async () => {
   const originalFetch=globalThis.fetch,originalNow=Date.now;const time=originalNow();Date.now=()=>time
-  const invalid={...board,game:{...board.game,datetime:new Date(time+86400000).toISOString()},researchSnapshot:{frozen:true,observedAt:new Date(time+60000).toISOString(),source:'capture' as const}}
+  const invalid={...board,game:{...board.game,...scheduledAt(time+86400000)},researchSnapshot:{frozen:true,observedAt:new Date(time+60000).toISOString(),source:'capture' as const}}
   let requests=0
   globalThis.fetch=async()=>{requests++;return new Response(null,{status:503})}
   window.history.replaceState(null,'','/the-paint?view=research&mode=pregame')

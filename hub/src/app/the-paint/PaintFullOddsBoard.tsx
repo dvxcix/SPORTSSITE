@@ -1,5 +1,6 @@
 'use client'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { OddsBoardLoading } from '@/components/research/OddsBoardLoading'
 import grid from '@/components/research/OddsMatrix.module.css'
 import { nbaTeamColors } from '@/lib/nbaTeamColors'
@@ -39,7 +40,7 @@ function trackedGames(games:PaintGame[],learned:PaintGame[],now:number) {
   return games.map(item=>{const prior=learned.find(game=>game.id===item.id),starts=[nbaGameStart(item),prior?nbaGameStart(prior):null].filter((value):value is number=>value!=null);return {game:item,start:starts.length?Math.min(...starts):null,open:nbaPregameOpen(item,now)&&(!prior||nbaPregameOpen(prior,now))}})
 }
 const trackedSignature=(tracked:ReturnType<typeof trackedGames>)=>tracked.map(item=>`${item.game.id}:${item.start??'unknown'}:${item.open?'open':'closed'}`).sort().join('|')
-export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onResume,selectedMarket,selectedBook,preferredBook,onMarketChange,onBookChange}:{finalOutcomes?:ReadonlyMap<string,NbaFinalOutcome>;date:string;games:PaintGame[];phaseCheck?:NbaOddsBoardPhaseCheck|null;onResume?:(at:number)=>void;selectedMarket?:PaintMarket;selectedBook?:string;preferredBook?:string|null;onMarketChange?:(market:PaintMarket)=>void;onBookChange?:(book:string)=>void}) {
+export function PaintFullOddsBoard({matchup,finalOutcomes,date,games,phaseCheck=null,onResume,selectedMarket,selectedBook,preferredBook,onMarketChange,onBookChange}:{matchup?:ReactNode;finalOutcomes?:ReadonlyMap<string,NbaFinalOutcome>;date:string;games:PaintGame[];phaseCheck?:NbaOddsBoardPhaseCheck|null;onResume?:(at:number)=>void;selectedMarket?:PaintMarket;selectedBook?:string;preferredBook?:string|null;onMarketChange?:(market:PaintMarket)=>void;onBookChange?:(book:string)=>void}) {
   const mode=useNbaOddsMode(), [localMarket,setLocalMarket]=useState<PaintMarket>('points'), [localBook,setLocalBook]=useState('all'), [defaultBook,setDefaultBook]=useState(preferredBook??'fanduel')
   const market=selectedMarket??localMarket, parentBook=selectedBook??localBook, book=parentBook==='all'?defaultBook:parentBook
   const setMarket=(value:PaintMarket)=>{setLocalMarket(value);onMarketChange?.(value)}, setBook=(value:string)=>{setLocalBook(value);onBookChange?.(value)}
@@ -169,24 +170,30 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   const filterCount=Number(game!=='all')+Number(team!=='all')+Number(comparison!=='opening')+Number(target!=='all')+Number(shareFilters.movement!=='any')+Number(shareFilters.team!=='any')+Number(shareFilters.category!=='any')+Number(shareFilters.secondary!=='none')
   return <section className={styles.board}>
     <h3 className="sr-only">Odds Board</h3>
+    <div className={styles.workspace}>
+    {matchup && <div className={styles.matchup}>{matchup}</div>}
     <div className={styles.controlPanel}>
     <div className={`${styles.controls} ${styles.primaryControls} ${grid.selectors}`}>
       <label><span className={styles.controlLabel}>Market</span><SelectField aria-label="Odds board market" value={market} onChange={event=>{setMarket(event.target.value as PaintMarket);setTarget('all')}}>{PAINT_MARKETS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</SelectField></label>
-      <div className={styles.control}><span>Sportsbook</span><div className={styles.bookSelect}><PaintBookSelect label="Odds board sportsbook" value={actualBook} onChange={setBook} books={books.length?books:[actualBook]} allowAll={false}/><span>{bookName(actualBook)}</span></div></div>
+      <div className={styles.control}><span>Sportsbook</span><PaintBookSelect showLabel label="Odds board sportsbook" value={actualBook} onChange={setBook} books={books.length?books:[actualBook]} allowAll={false}/></div>
       <label><span className={styles.controlLabel}>Sort</span><SelectField aria-label="Sort odds board" value={sort} onChange={event=>setSort(event.target.value as OddsResearchSort)}><option value="name">Player A–Z</option><option value="lengthened">Most lengthened</option><option value="shortened">Most shortened</option><PublicShareSortOptions/></SelectField></label>
       <label><span className={styles.controlLabel}>Player</span><input data-ss-research-field="" aria-label="Find player on odds board" placeholder="Player or team" value={query} onChange={event=>setQuery(event.target.value)}/></label>
     </div>
+    <div className={styles.filterBar}>
     <details className={styles.options}>
-      <summary>Filters{filterCount>0&&<span> · {filterCount} active</span>}</summary>
+      <summary><SlidersHorizontal size={14} aria-hidden="true"/>Filters{filterCount>0&&<span>{filterCount} active</span>}<ChevronDown size={14} aria-hidden="true"/></summary>
       <div className={styles.controls}>
       <label>{binary?'Outcome':'Market format'}<SelectField aria-label="Odds board market format" value={format} onChange={event=>{setFormat(event.target.value as OddsFormat);setTarget('all')}}>{binary?<><option value="over">Yes</option><option value="under">No</option></>:<><option value="auto">Book’s markets</option><option value="milestone">Milestones · N+</option><option value="over">Over lines</option><option value="under">Under lines</option></>}</SelectField></label>
-      <label>Game<SelectField aria-label="Odds board game" value={game} onChange={event=>setGame(event.target.value)}><option value="all">All games</option>{(slate?.games??games).map(item=><option key={item.id} value={item.id}>{item.visitor_team.abbreviation} @ {item.home_team.abbreviation}</option>)}</SelectField></label>
-      <label>Team<SelectField aria-label="Odds board team" value={team} onChange={event=>setTeam(event.target.value)}><option value="all">All teams</option>{teams.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}</SelectField></label>
+      <label>Game<SelectField branding="nba" aria-label="Odds board game" value={game} onChange={event=>setGame(event.target.value)}><option value="all">All games</option>{(slate?.games??games).map(item=><option key={item.id} value={item.id} data-team={item.visitor_team.abbreviation} data-opponent={item.home_team.abbreviation}>{item.visitor_team.abbreviation} @ {item.home_team.abbreviation}</option>)}</SelectField></label>
+      <label>Team<SelectField branding="nba" aria-label="Odds board team" value={team} onChange={event=>setTeam(event.target.value)}><option value="all">All teams</option>{teams.map(item=><option key={item.id} value={item.id} data-team={item.abbreviation}>{item.full_name}</option>)}</SelectField></label>
       <label>Compare<SelectField aria-label="Compare odds to" value={comparison} onChange={event=>setComparison(event.target.value as Comparison)}><option value="opening">{mode==='live'?'First seen':'Opening'}</option><option value="previous">Earlier</option></SelectField></label>
       <label>Sort line<SelectField aria-label="Sort by milestone" value={target} onChange={event=>setTarget(event.target.value)}><option value="all">All lines</option>{target!=='all'&&!columns.includes(Number(target))&&<option value={target}>{lineLabel(Number(target))} · not posted</option>}{columns.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</SelectField></label>
       <OddsResearchFilters value={shareFilters} onChange={setShareFilters}/>
       </div>
     </details>
+    {slate && supported && <OddsBoardGuide className={styles.guide} players={rows.length}/>}
+    </div>
+    </div>
     </div>
     {supported&&(error||phaseUnsafe)&&<p role="status">{accessDenied?'Odds Board access unavailable.':lastSeen?'Showing last verified prices while game times are checked.':phaseUnsafe?'Game times unavailable.':slate?'Latest refresh unavailable. Showing last observed prices.':'Odds board unavailable.'}</p>}
     {!supported?<p role="status">Choose an available market.</p>:!slate?!error&&!phaseUnsafe&&<OddsBoardLoading/>:<>
@@ -194,7 +201,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
       {activeComparison==='opening'&&firstUnavailable.length>0&&<p role="status">{mode==='live'?'First seen':'Opening'} unavailable: {firstUnavailable.join(', ')}.</p>}
       {captureWarning.length>0&&<p role="status">Prices may be out of date: {captureWarning.join(', ')}.</p>}
       {rows.length>0&&rows.every(row=>row.player.publicPicks==null)&&<p role="status">Pick estimates unavailable.</p>}
-      <OddsBoardGuide players={rows.length}/>
+
       <div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={`${styles.scroll} ${grid.matrix}`} role="region" aria-label="NBA milestone odds board" tabIndex={0}><table><thead><tr><th scope="col">Player</th>{columns.map(line=><th scope="col" key={line}>{lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=>{
         const estimates=contract==='milestone'?nbaBoardEstimatedPicks(row.cells,row.player.publicPicks):new Map<number,number>(),actual=mode==='pregame'?nbaFinalValue(finalOutcomes,row.player.gameId,row.player.id,row.player.team.id):null
         const [primary,secondary]=nbaTeamColors(row.player.team.abbreviation)

@@ -30,12 +30,15 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
+import { sportLogoUrl } from '@/lib/sportLogos'
+import { SPORTSBOOKS } from '@/lib/sportsbooks'
 
 export type AdminNavLink = {
   href: string
   label: string
   description: string
   icon: LucideIcon
+  logo?: string
   keywords?: string[]
 }
 
@@ -63,7 +66,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     description: 'Members, content, and moderation',
     links: [
       { href: '/admin/users', label: 'Members', description: 'Accounts, access, and membership tiers', icon: Users, keywords: ['users', 'accounts'] },
-      { href: '/admin/nfl-access', label: 'NFL early access', description: 'Grant or revoke NFL-only beta access', icon: FlaskConical, keywords: ['testers', 'beta', 'sideline', 'permissions'] },
+      { href: '/admin/nfl-access', logo: sportLogoUrl('NFL'), label: 'NFL early access', description: 'Grant or revoke NFL-only beta access', icon: FlaskConical, keywords: ['testers', 'beta', 'sideline', 'permissions'] },
       { href: '/admin/users/online', label: 'Online now', description: 'Current member activity', icon: Gauge, keywords: ['presence', 'active'] },
       { href: '/admin/users/banned', label: 'Restricted accounts', description: 'Bans and enforcement', icon: Flag, keywords: ['banned', 'moderation'] },
       { href: '/admin/users/deletions', label: 'Deletion requests', description: 'Privacy and account removal queue', icon: Users, keywords: ['privacy', 'gdpr', 'delete'] },
@@ -86,9 +89,9 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: 'Data & research',
     description: 'Imports, models, and research operations',
     links: [
-      { href: '/admin/mlb-archive', label: 'MLB archive', description: 'Saved pregame prices and research', icon: BookOpen, keywords: ['baseball', 'history', 'odds', 'offseason'] },
-      { href: '/admin/fanduel-import', label: 'FanDuel markets', description: 'Browser-imported market data', icon: Upload, keywords: ['odds', 'fhr'] },
-      { href: '/admin/mgm-import', label: 'BetMGM odds', description: 'BetMGM market ingestion', icon: Upload, keywords: ['odds'] },
+      { href: '/admin/mlb-archive', logo: sportLogoUrl('MLB'), label: 'MLB archive', description: 'Saved pregame prices and research', icon: BookOpen, keywords: ['baseball', 'history', 'odds', 'offseason'] },
+      { href: '/admin/fanduel-import', logo: SPORTSBOOKS.find(book => book.key === 'fanduel')?.logo, label: 'FanDuel markets', description: 'Browser-imported market data', icon: Upload, keywords: ['odds', 'fhr'] },
+      { href: '/admin/mgm-import', logo: SPORTSBOOKS.find(book => book.key === 'betmgm')?.logo, label: 'BetMGM odds', description: 'BetMGM market ingestion', icon: Upload, keywords: ['odds'] },
       { href: '/admin/pikkit-import', label: 'Pikkit import', description: 'Bet history ingestion', icon: Upload },
       { href: '/admin/market-dna', label: 'Market DNA', description: 'Historical player market-profile matching', icon: Dna, keywords: ['odds', 'fhr', 'home run', 'history', 'profiles'] },
       { href: '/admin/hr-intelligence', label: 'HR Intelligence', description: 'Role-aware pregame board analysis', icon: Crosshair, keywords: ['odds', 'fhr', 'home run', 'pairs'] },

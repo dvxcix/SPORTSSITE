@@ -2,11 +2,14 @@
 
 import { Children, Fragment, forwardRef, isValidElement, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { SiteSelect, type SiteSelectOption } from './SiteSelect'
+import type { SelectBranding } from './selectArtwork'
+
+type OptionAttributes = { 'data-logo'?: string; 'data-team'?: string; 'data-opponent'?: string; 'data-league'?: string }
 
 function optionsOf(children: ReactNode, group?: string, disabledGroup = false): SiteSelectOption[] | null {
   const options: SiteSelectOption[] = []
   for (const child of Children.toArray(children)) {
-    if (!isValidElement<{ value?: string | number; children?: ReactNode; label?: string; disabled?: boolean }>(child)) continue
+    if (!isValidElement<OptionAttributes & { value?: string | number; children?: ReactNode; label?: string; disabled?: boolean }>(child)) continue
     const { children: content, label, disabled, value } = child.props
     if (child.type === Fragment || child.type === 'optgroup') {
       const nested = optionsOf(content, child.type === Fragment ? group : label, disabledGroup || !!disabled)
@@ -14,7 +17,7 @@ function optionsOf(children: ReactNode, group?: string, disabledGroup = false): 
       options.push(...nested)
     } else if (child.type === 'option') {
       const text = label ?? Children.toArray(content).filter(item => typeof item === 'string' || typeof item === 'number').join('')
-      options.push({ value: String(value ?? text), label: label ?? content, textValue: text, disabled: disabledGroup || disabled, group })
+      options.push({ value: String(value ?? text), label: label ?? content, textValue: text, logo: child.props['data-logo'], team: child.props['data-team'], opponent: child.props['data-opponent'], league: child.props['data-league'], disabled: disabledGroup || disabled, group })
     } else {
       // Components such as PublicShareSortOptions are opaque to React.Children.
       // Let React render them, then mirror the native collection in DOM order.
@@ -27,12 +30,12 @@ function optionsOf(children: ReactNode, group?: string, disabledGroup = false): 
 function renderedOptions(field: HTMLSelectElement): SiteSelectOption[] {
   return Array.from(field.options, option => {
     const group = option.closest('optgroup')
-    return { value: option.value, label: option.label, textValue: option.label, disabled: option.disabled || !!group?.disabled, group: group?.label }
+    return { value: option.value, label: option.label, textValue: option.label, logo: option.dataset.logo, team: option.dataset.team, opponent: option.dataset.opponent, league: option.dataset.league, disabled: option.disabled || !!group?.disabled, group: group?.label }
   })
 }
 
 /** Preserves native form submission and genuine change events for existing board filters. */
-export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function SelectField({ children, value, defaultValue, onChange, onInvalid, className, style, multiple, size, ...props }, forwardedRef) {
+export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement> & { branding?: SelectBranding }>(function SelectField({ branding, children, value, defaultValue, onChange, onInvalid, className, style, multiple, size, ...props }, forwardedRef) {
   const nativeRef = useRef<HTMLSelectElement>(null)
   const labelId = useId()
   const [nativeLabels, setNativeLabels] = useState<string>()
@@ -61,7 +64,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
     const observer = new Observer(sync)
     observer.observe(field, {
       subtree: true, childList: true, characterData: true,
-      attributeFilter: ['label', 'value', 'disabled'],
+      attributeFilter: ['label', 'value', 'disabled', 'data-team', 'data-opponent', 'data-logo', 'data-league'],
     })
     return () => observer.disconnect()
   }, [mirror])
@@ -83,7 +86,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
   if (multiple || (size && size > 1)) return <select {...props} ref={nativeRef} multiple={multiple} size={size} value={value} defaultValue={defaultValue} onChange={onChange} onInvalid={onInvalid} className={className} style={style}>{children}</select>
   return <span className="ss-select-field" style={layoutStyle}>
     <select {...props} ref={nativeRef} value={value} defaultValue={defaultValue} tabIndex={-1} aria-hidden="true" className="ss-select-native" onFocus={event => { props.onFocus?.(event); nativeRef.current?.parentElement?.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')?.focus() }} onChange={event => { setUncontrolled(event.currentTarget.value); onChange?.(event) }} onInvalid={event => { onInvalid?.(event); event.preventDefault(); nativeRef.current?.parentElement?.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')?.focus() }}>{children}</select>
-    <SiteSelect value={String(value ?? uncontrolled)} options={options} disabled={props.disabled} required={props.required} id={props.id ? `${props.id}-control` : undefined} aria-label={props['aria-label'] ?? props.title} aria-labelledby={props['aria-labelledby'] ?? nativeLabels} aria-describedby={props['aria-describedby']} className={className} style={controlStyle} onValueChange={next => {
+    <SiteSelect branding={branding} value={String(value ?? uncontrolled)} options={options} disabled={props.disabled} required={props.required} id={props.id ? `${props.id}-control` : undefined} aria-label={props['aria-label'] ?? props.title} aria-labelledby={props['aria-labelledby'] ?? nativeLabels} aria-describedby={props['aria-describedby']} className={className} style={controlStyle} onValueChange={next => {
       const field = nativeRef.current
       if (!field) return
       Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set?.call(field, next)

@@ -3,6 +3,8 @@ import test, { after } from 'node:test'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
+import { existsSync } from 'node:fs'
+import { SPORTSBOOKS } from '../src/lib/sportsbooks'
 import { act, createElement as h, createRef, useState, type ComponentType, type SelectHTMLAttributes } from 'react'
 
 const require = createRequire(import.meta.url)
@@ -33,7 +35,7 @@ const bundle = await build({
   bundle: true, write: false, outfile: 'beui-controls.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', tsconfig: 'tsconfig.json',
   external: ['react', 'react-dom', 'react-dom/client', 'motion/react'],
 })
-const compiled = { exports: {} as { SelectField: ComponentType<SelectHTMLAttributes<HTMLSelectElement> & { ref?: ReturnType<typeof createRef<HTMLSelectElement>> }>; SiteSelect: typeof import('../src/components/ui/SiteSelect').SiteSelect; PublicShareSortOptions: ComponentType; PlayerPicker: typeof import('../src/components/players/PlayerPicker').PlayerPicker } }
+const compiled = { exports: {} as { SelectField: ComponentType<SelectHTMLAttributes<HTMLSelectElement> & { branding?: import('../src/components/ui/selectArtwork').SelectBranding; ref?: ReturnType<typeof createRef<HTMLSelectElement>> }>; SiteSelect: typeof import('../src/components/ui/SiteSelect').SiteSelect; PublicShareSortOptions: ComponentType; PlayerPicker: typeof import('../src/components/players/PlayerPicker').PlayerPicker } }
 new Function('require', 'module', 'exports', bundle.outputFiles.find(file => file.path.endsWith('.cjs'))!.text)(require, compiled, compiled.exports)
 const { SelectField, PlayerPicker, PublicShareSortOptions, SiteSelect } = compiled.exports
 
@@ -338,6 +340,58 @@ test('the compiled empty-state selector follows the rendered search results, inc
     await type('spread')
     assert.equal(search.getAttribute('aria-activedescendant'), list.querySelector('[role="option"]')?.id)
   } finally { style.remove(); await ui.close() }
+})
+
+test('all catalog book rows carry their local mark and choosing one keeps the underlying field intact', async () => {
+  const ui = await mount(() => h('form', null, h(SelectField, { name: 'book', branding: 'book', defaultValue: 'fanduel', 'aria-label': 'Sportsbook' },
+    h('option', { value: 'all' }, 'All books'),
+    ...SPORTSBOOKS.map(book => h('option', { key: book.key, value: book.key }, book.label)))))
+  try {
+    await ui.open()
+    assert.equal(document.querySelector('[role=option][data-value=all] img'), null)
+    for (const book of SPORTSBOOKS) {
+      const row = document.querySelector('[role=option][data-value="' + book.key + '"]')
+      assert.equal(row?.querySelector('img')?.getAttribute('src'), book.logo, book.key)
+      assert.ok(existsSync(resolve('public', '.' + book.logo)), book.logo)
+      assert.equal(row?.textContent?.trim(), book.label)
+    }
+    await act(async () => document.querySelector<HTMLElement>('[role=option][data-value=circa]')!.click())
+    assert.equal(ui.trigger().querySelector('img')?.getAttribute('src'), '/sportsbooks/circa.png')
+    assert.deepEqual(new FormData(ui.form()).getAll('book'), ['circa'])
+  } finally { await ui.close() }
+})
+
+test('league-scoped team pairs survive the mirrored options path and receive fresh artwork when the same ID changes', async () => {
+  function Games({ away }: { away: string }) {
+    return h('option', { value: '42', 'data-team': away, 'data-opponent': 'WAS' }, away + ' @ WAS')
+  }
+  const ui = await mount(() => {
+    const [away, setAway] = useState('LA')
+    return h('div', null, h(SelectField, { branding: 'nfl', value: '42', onChange() {} }, h(Games, { away })), h('button', { id: 'update', onClick: () => setAway('JAX') }, 'Change game'))
+  })
+  const sources = () => Array.from(ui.trigger().querySelectorAll('img'), img => img.src.split('/').pop())
+  try {
+    assert.deepEqual(sources(), ['lar.png', 'wsh.png'])
+    await act(async () => ui.host.querySelector<HTMLButtonElement>('#update')!.click())
+    assert.deepEqual(sources(), ['jax.png', 'wsh.png'])
+    await ui.open()
+    assert.equal(document.querySelectorAll('[role=option] img').length, 2)
+    assert.equal(ui.field().value, '42')
+  } finally { await ui.close() }
+})
+
+test('team icons are specific to their league, including shared city codes and aggregate choices', async () => {
+  for (const league of ['nba', 'nfl', 'mlb'] as const) {
+    const ui = await mount(() => h(SiteSelect, { branding: league, value: 'DET', options: [{ value: 'all', label: 'All teams' }, { value: 'DET', label: 'Detroit' }] }))
+    try {
+      const src = ui.trigger().querySelector('img')?.src
+      assert.ok(src)
+      if (league !== 'mlb') assert.ok(src.includes('/' + league + '/'))
+      await ui.open()
+      assert.equal(document.querySelector('[role=option][data-value=all] img'), null)
+      assert.equal(document.querySelector<HTMLImageElement>('[role=option][data-value=DET] img')?.src, src)
+    } finally { await ui.close() }
+  }
 })
 
 after(() => dom.window.close())

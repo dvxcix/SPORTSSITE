@@ -65,6 +65,10 @@
   background: color-mix(in srgb,var(--accent) 6%,var(--surface-2));
   border-color: var(--selected-border);
 }
+@media (min-width:721px) and (hover:hover) and (pointer:fine) {
+  .selectors :global(.ss-select) { min-height:35px; padding:6px 9px; font-size:13px }
+  .matrix table thead th { padding-block:9px }
+}
 @media (max-width:720px) {
   .selectors.selectors { padding: 10px; align-items: stretch }
   .selectors.selectors > label { align-content: stretch }
