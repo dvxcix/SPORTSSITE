@@ -12,6 +12,7 @@
 .storefrontPreview>p{margin:16px 20px 0;font-size:13px;color:var(--text-2);line-height:1.6}.storefrontPreview>.heroActions{padding:18px 20px 0}
 .getStarted>.primaryButton{align-self:center;justify-self:end;min-height:44px}
 @media(max-width:1000px){.getStarted>.primaryButton{justify-self:stretch}}
+@media(max-width:900px),(pointer:coarse),(any-pointer:coarse){.heroActions>button{min-height:44px}}
 @media (max-width: 700px) {
   .page button,
   .dialog button {

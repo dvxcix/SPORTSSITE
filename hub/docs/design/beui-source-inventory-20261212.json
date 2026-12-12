@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:14:19.208Z",
+  "generatedAt": "2026-12-12T03:51:49.475Z",
   "scope": "Every .ts, .tsx and .css file under hub/src. API/support files are tracked as nonvisual; mobile/desktop packages, test fixtures and dependencies are outside this web UI manifest.",
   "method": "TypeScript AST counts actual JSX controls, including conditional branches. Source candidates are relevance hints, not proof of implementation, access or visual completion.",
   "sourceFiles": 1943,
@@ -15271,7 +15271,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "business/settings/admin workspaces",
-      "sha256": "83f6bbc3dd1d4b9901bffa54105e6c3e8a14b9234b63093d50db53b95e0c6ee7",
+      "sha256": "bfb3f0a8250e6b5c1c2a380c3e6611bbb35a2792932a644ad2da7cda71b4c0bf",
       "controls": [],
       "catalogFamilies": [
         "operations and workspaces",
@@ -18199,7 +18199,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "18b54766f175c29246c93d2855be4619a97346800a1428b101a2b467e14033e3",
+      "sha256": "9f23731b733abda80fbe5ae443048051abdde8c5bd15ae22f1ddb19becc82adb",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "implementation underway; owning domain/browser review pending"
@@ -19186,7 +19186,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "1dae0bc5fc009a5c5fd60f55527b3fe4879fa44b38eee16d35b70d75aee4d068",
+      "sha256": "5a7b6c4a7ea18084a33930ff096536580083dbbda379e17d026c488a26810997",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "implementation underway; owning domain/browser review pending"
@@ -26953,7 +26953,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "26528901b92141dc8cb762053105230aa6ae4a1764d075d04d333dc1ad136764",
+      "sha256": "fce1f0b976e7944756a2b94a766c519254892724ac3edd889dff10166661fbf3",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -31616,7 +31616,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "cef5afcef5fb83059feefacdb49a98f424f8792fe29a6717d955d1db0003abcf",
+      "sha256": "5c74437040fe65f3cdb9809ceb86393ecb85594a8828b7bb4b73e38fee8edd02",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -31758,7 +31758,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "e5b6b7f1147854fcafcbdd12008a1e7e02951638c71db07fed632a0dd3c741b9",
+      "sha256": "95730a2f87ecfe9ce416d26cd6c78c289ca26b2f8b16f0a80782fa974cbee132",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -33971,10 +33971,10 @@
             "referencedSources": [
               {
                 "file": "src/app/the-sideline/sidelineBoard.module.css",
-                "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994"
+                "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f"
               }
             ],
-            "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
+            "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Final tablet/coarse market-save and view/role target rules were read; they do not alter the range or checkbox contracts. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -34430,10 +34430,10 @@
             "referencedSources": [
               {
                 "file": "src/app/the-sideline/sidelineBoard.module.css",
-                "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994"
+                "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f"
               }
             ],
-            "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
+            "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Final tablet/coarse market-save and view/role target rules were read; they do not alter the range or checkbox contracts. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -36561,7 +36561,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994",
+      "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -54323,7 +54323,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "member/social journey",
-      "sha256": "fe61c32f7a3f4a73b7004e8a4df99dc2cc59331123721b66089bdbe0fe225d9a",
+      "sha256": "0d55e46b64753444fb0efba846fc1c2e50e4e69729261d71aa73d4e19b019c02",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",
@@ -73099,7 +73099,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "609a85d662ef90358c9f1a6d65167649ef6f3c84091dc2544e334f8eb2f0eb5c",
+      "sha256": "ade38608392db5673984a015bbaafb3f971288b7ffc200b6d3ca11d8b6ef6931",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",

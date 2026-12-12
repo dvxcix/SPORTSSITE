@@ -67,3 +67,4 @@
 .summary[data-density=compact] .price{font-size:15px}.summary[data-density=compact] .splitStack{margin-top:10px;padding-top:9px;gap:7px}
 .summary[data-density=compact] .shareTrack{height:5px}.summary[data-density=compact] .footer{min-height:28px}
 @media(max-width:520px){.summary[data-density=compact] .market{padding:12px}.summary[data-density=compact] .outcome{min-height:57px}.summary[data-density=compact] .actions>button{min-width:44px;padding:0 10px}}
+@media(max-width:900px),(pointer:coarse){.summary .actions>button,.summary .arrows button{min-width:44px;min-height:44px}}

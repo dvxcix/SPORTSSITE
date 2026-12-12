@@ -2186,3 +2186,12 @@ html[data-theme="light"] .ss-member-chip.is-creator { color:#80500a; border-colo
 .ss-attachment-retry { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-2); font-size: .8125rem; }
 .ss-attachment-retry:hover { color: var(--text-1); }
 .ss-attachment-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 900px), (pointer: coarse) {
+  .ss-feed-composer-tools .ss-gif-trigger,
+  .ss-feed-composer-tools .ss-composer-spoiler,
+  .ss-user-badges .ss-user-badge-trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

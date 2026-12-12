@@ -631,3 +631,4 @@
 .table th>button,.researchTable th>button{min-width:32px}
 @media(max-width:900px),(pointer:coarse){.captureReplay input{min-height:44px}.researchTable .lineButton,.table th>button,.researchTable th>button{min-width:44px}}
 @media(max-width:900px),(pointer:coarse){.publicFilters .search{min-height:44px}}
+@media(max-width:900px),(pointer:coarse){.oddsMode button,.headerActions>button,.filters .filterToggle,.mmControls button,.filters .search,.filters .search input{min-height:44px}.headerActions>button{min-width:44px}}

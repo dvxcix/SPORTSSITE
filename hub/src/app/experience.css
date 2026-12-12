@@ -55,6 +55,9 @@ textarea[data-ss-research-field] { max-width:100%; border-color:var(--border-2);
 @keyframes ss-panel-enter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
 @keyframes ss-backdrop-enter { from { opacity:0; } to { opacity:1; } }
 @media(hover:hover) { .ss-select:hover { border-color:var(--border-3); background:var(--surface-3); } }
+@media(max-width:900px),(pointer:coarse) {
+  .ss-select,.ss-select-menu [role=option],.ss-input-field { min-height:44px; }
+}
 @media(max-width:640px) {
   .ss-select,.ss-select-menu [role=option],.ss-input-field { min-height:44px; }
   .ss-input-field input { font-size:16px; }

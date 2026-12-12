@@ -16,6 +16,12 @@ Local evidence: 285/285 current inspection IDs, 1,125 recorded desktop/phone the
 
 The completed billing automation is deleted. Disposable sandbox QA receiver/tunnel, credential bridges and superseded local review servers are stopped. No cloud sports collector was started, stopped or duplicated.
 
+## Responsive target follow-up
+
+The first narrow evidence rollup exposed compact desktop hit areas at 820px tablet and 844px landscape, despite the phone checks passing. Corrected nine named CSS files: Feed GIF/spoiler and member-badge triggers, community filters, licensed select/input minima, NBA slate/summary/filter controls, NFL watchlist actions and the shortest research tab, and creator overview actions. No handlers, requests, data, permissions or flags changed. The previous five-route findings remain in Git history at `27434714`; the updated JSON explicitly identifies their superseding measurements.
+
+Final optimized local build4191 generates278 pages and passes TypeScript. All eight routes were remeasured in all six narrow/tablet/landscape theme views:48 frames, zero page overflow, unnamed controls or ordinary target candidates. This does not claim that lazy below-fold images or physical devices were all exercised. Source hash/native-purpose integrity remains0 gaps/stale receipts; production source suite135/135 and actual modal/control tests15/15 pass. The final target patch is published with this evidence on main; the release agent verifies its exact Vercel deployment after the push.
+
 No database migration, public announcement insert, sports collection replay, new payment, feature activation or production settings mutation belongs to this release. VOLT remains admin-only; public purchases and included-credit grants remain off. The completed Whop sandbox renewal/recovery source is preserved on main. The $10 allowance policy remains paid Ultimate only at retail value, with no grants issued by this cosmetic task.
 
 The private review runner is credential-free, disabled in deployments, blocks external services and write actions, and is not public product content. Review fixtures and screenshots are illustrative. No API key, BEUI license credential, .env, raw private registry export or browser session is included in source or public artifacts.

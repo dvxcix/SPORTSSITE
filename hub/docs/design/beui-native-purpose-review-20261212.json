@@ -980,10 +980,10 @@
         "referencedSources": [
           {
             "file": "src/app/the-sideline/sidelineBoard.module.css",
-            "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994"
+          "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f"
           }
         ],
-        "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
+      "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Final tablet/coarse market-save and view/role target rules were read; they do not alter the range or checkbox contracts. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
       },
       "controls": [
         {

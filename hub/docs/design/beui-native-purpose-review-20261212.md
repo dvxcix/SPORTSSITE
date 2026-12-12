@@ -1,6 +1,6 @@
 # Native-control purpose receipts
 
-Generated 2026-12-12T03:14:19.208Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
+Generated 2026-12-12T03:51:49.475Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
 
 Source purpose only. Exact source/control and referenced stylesheet/routing hashes must match. Kept native controls and private/retired exclusions still require applicable rendered/behavior evidence; source gaps remain explicit.
 
