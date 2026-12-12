@@ -18,6 +18,7 @@ import {
 import { EASE_OUT_CSS, SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 import styles from "../MenuInteraction.module.css";
+import { menuLayer, menuViewport, observeMenuViewport } from "../menu-viewport";
 
 const MOTION_CLASS = "beui-animated-dropdown";
 const SUB_MOTION_CLASS = "beui-animated-dropdown-sub";
@@ -190,12 +191,21 @@ function useDropdownHighlight<T extends HTMLElement>(
 ) {
   const reduceMotion = useReducedMotion();
   const surfaceRef = useRef<T | null>(null);
+  const [surface, setSurface] = useState<T | null>(null);
   const activeItemRef = useRef<HTMLElement | null>(null);
   const [highlight, setHighlight] = useState<DropdownHighlight | null>(null);
 
   const setSurfaceRef = useCallback(
     (node: T | null) => {
       surfaceRef.current = node;
+      // Popper reads content stacking in its layout effect. Resolve the
+      // opener at ref attachment, before the wrapper copies that value.
+      if (node) {
+        const owner = node.getAttribute("aria-labelledby");
+        const layer = owner ? menuLayer(node.ownerDocument.getElementById(owner)) : undefined;
+        if (layer && !node.style.zIndex) node.style.zIndex = String(layer);
+      }
+      setSurface(node);
       setForwardedRef(forwardedRef, node);
 
       // The portal unmounts between openings while the parent can stay mounted.
@@ -250,6 +260,7 @@ function useDropdownHighlight<T extends HTMLElement>(
   }, []);
 
   return {
+    surface,
     highlight,
     onFocusCapture: (event: ReactFocusEvent<T>) =>
       updateHighlight(event.target),
@@ -332,6 +343,21 @@ export interface AnimatedDropdownContentProps
   showArrow?: boolean;
 }
 
+// Radix already measures the visual viewport. Only add the visible part
+// of SlipSurge’s bottom navigation to the caller’s collision margin.
+function useMenuPadding(surface: HTMLElement | null, padding: NonNullable<AnimatedDropdownContentProps["collisionPadding"]>) {
+  const [inset, setInset] = useState(0);
+  useLayoutEffect(() => {
+    if (!surface) return;
+    return observeMenuViewport(() => setInset(menuViewport().dockInset));
+  }, [surface]);
+  if (!inset) return padding;
+  const edges = typeof padding === "number"
+    ? { top: padding, right: padding, bottom: padding, left: padding }
+    : padding;
+  return { ...edges, bottom: (edges.bottom ?? 0) + inset };
+}
+
 export const AnimatedDropdownContent = forwardRef<
   ComponentRef<typeof DropdownMenuPrimitive.Content>,
   AnimatedDropdownContentProps
@@ -353,12 +379,14 @@ export const AnimatedDropdownContent = forwardRef<
   forwardedRef,
 ) {
   const {
+    surface,
     highlight,
     onFocusCapture: updateHighlightFromFocus,
     onPointerMove: updateHighlightFromPointer,
     reduceMotion,
     setSurfaceRef,
   } = useDropdownHighlight(forwardedRef);
+  const padding = useMenuPadding(surface, collisionPadding);
 
   return (
     <DropdownMenuPrimitive.Portal container={portalContainer}>
@@ -366,7 +394,8 @@ export const AnimatedDropdownContent = forwardRef<
         ref={setSurfaceRef}
         align={align}
         sideOffset={sideOffset}
-        collisionPadding={collisionPadding}
+        collisionPadding={padding}
+        onEscapeKeyDown={event => event.stopPropagation()}
         loop={loop}
         onFocusCapture={(event) => {
           updateHighlightFromFocus(event);
@@ -591,10 +620,10 @@ function useSubmenuCollisionShift(
           };
 
     const updateShift = () => {
-      const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
+      const view = menuViewport();
       const rect = wrapper.getBoundingClientRect();
-      const leftBoundary = horizontalPadding.left;
-      const rightBoundary = viewportWidth - horizontalPadding.right;
+      const leftBoundary = view.left + horizontalPadding.left;
+      const rightBoundary = view.right - horizontalPadding.right;
       let shift = 0;
 
       if (rect.right > rightBoundary) {
@@ -606,10 +635,7 @@ function useSubmenuCollisionShift(
       surface.style.setProperty("--beui-dropdown-sub-shift-x", `${shift}px`);
     };
 
-    const firstFrame = requestAnimationFrame(() => {
-      updateShift();
-      requestAnimationFrame(updateShift);
-    });
+    const firstFrame = requestAnimationFrame(updateShift);
     const resizeObserver = new ResizeObserver(updateShift);
     const mutationObserver = new MutationObserver(updateShift);
 
@@ -618,13 +644,13 @@ function useSubmenuCollisionShift(
       attributeFilter: ["style"],
       attributes: true,
     });
-    window.addEventListener("resize", updateShift);
+    const stop = observeMenuViewport(updateShift);
 
     return () => {
       cancelAnimationFrame(firstFrame);
       resizeObserver.disconnect();
       mutationObserver.disconnect();
-      window.removeEventListener("resize", updateShift);
+      stop();
       surface.style.removeProperty("--beui-dropdown-sub-shift-x");
     };
   }, [collisionPadding, surface]);
@@ -646,30 +672,24 @@ export const AnimatedDropdownSubContent = forwardRef<
   },
   forwardedRef,
 ) {
-  const [surface, setSurface] = useState<HTMLDivElement | null>(null);
   const {
+    surface,
     highlight,
     onFocusCapture: updateHighlightFromFocus,
     onPointerMove: updateHighlightFromPointer,
     reduceMotion,
     setSurfaceRef,
   } = useDropdownHighlight(forwardedRef);
-  const setSubmenuSurfaceRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      setSurfaceRef(node);
-      setSurface(node);
-    },
-    [setSurfaceRef],
-  );
-
+  const padding = useMenuPadding(surface, collisionPadding);
   useSubmenuCollisionShift(surface, collisionPadding);
 
   return (
     <DropdownMenuPrimitive.Portal container={portalContainer}>
       <DropdownMenuPrimitive.SubContent
-        ref={setSubmenuSurfaceRef}
+        ref={setSurfaceRef}
         sideOffset={sideOffset}
-        collisionPadding={collisionPadding}
+        collisionPadding={padding}
+        onEscapeKeyDown={event => event.stopPropagation()}
         onFocusCapture={(event) => {
           updateHighlightFromFocus(event);
           onFocusCapture?.(event);

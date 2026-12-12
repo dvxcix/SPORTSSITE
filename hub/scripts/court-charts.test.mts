@@ -17,8 +17,8 @@ const stubs:Record<string,string>={
   '@/lib/nbaRefresh':'export const watchNbaRefresh=()=>()=>{}',
 }
 const bundle=await build({stdin:{contents:'export {ResearchLineChart} from "./src/components/research/ResearchLineChart";export {TrendBars} from "./src/app/the-paint/PaintVisuals";export {PaintShotChart} from "./src/app/the-paint/PaintShotChart"',resolveDir:resolve('.'),loader:'tsx'},bundle:true,write:false,outfile:'court-charts.cjs',platform:'node',format:'cjs',jsx:'automatic',external:['react','react-dom'],tsconfig:'tsconfig.json',loader:{'.css':'empty'},plugins:[{name:'chart-fixture',setup(builder){builder.onResolve({filter:/.*/},args=>args.path in stubs?{path:args.path,namespace:'fixture'}:undefined);builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:stubs[args.path],loader:'tsx'}))}}]})
-const module={exports:{} as Record<string,ComponentType<any>>}
-new Function('require','module','exports',bundle.outputFiles[0].text)(require,module,module.exports)
+const fixture={exports:{} as Record<string,ComponentType<Record<string,unknown>>>}
+new Function('require','module','exports',bundle.outputFiles[0].text)(require,fixture,fixture.exports)
 async function mount(component:React.ReactNode){const host=document.createElement('div');document.body.append(host);const root=createRoot(host);await act(async()=>root.render(component));return{host,render:async(next:React.ReactNode)=>{await act(async()=>root.render(next))},close:async()=>{await act(async()=>root.unmount());host.remove()}}}
 async function key(node:Element,value:string){await act(async()=>node.dispatchEvent(new win.KeyboardEvent('keydown',{key:value,bubbles:true,cancelable:true})))}
 
@@ -39,7 +39,7 @@ test('market charts use the displayed exact-contract price, skip missing capture
 })
 
 test('line charts keep zero, break missing observations and expose chronological keyboard point navigation',async()=>{
-  const ui=await mount(h(module.exports.ResearchLineChart,{label:'Observed usage',points:[{label:'Nov 1',value:0},{label:'Nov 2',value:2},{label:'Nov 3',value:null},{label:'Nov 4',value:3}]}))
+  const ui=await mount(h(fixture.exports.ResearchLineChart,{label:'Observed usage',points:[{label:'Nov 1',value:0},{label:'Nov 2',value:2},{label:'Nov 3',value:null},{label:'Nov 4',value:3}]}))
   try {
     const buttons=[...ui.host.querySelectorAll<HTMLButtonElement>('button[data-line-point]')]
     assert.equal(buttons.length,3);assert.equal(buttons[0].getAttribute('aria-label'),'Nov 1: 0.0')
@@ -55,7 +55,7 @@ test('line charts keep zero, break missing observations and expose chronological
 })
 
 test('touching the chart area selects the nearest observed point and keeps its detail after lift',async()=>{
- const ui=await mount(h(module.exports.ResearchLineChart,{label:'Observed usage',points:[{label:'Nov 1',value:0},{label:'Nov 2',value:2},{label:'Nov 3',value:null},{label:'Nov 4',value:3}]}))
+ const ui=await mount(h(fixture.exports.ResearchLineChart,{label:'Observed usage',points:[{label:'Nov 1',value:0},{label:'Nov 2',value:2},{label:'Nov 3',value:null},{label:'Nov 4',value:3}]}))
  try{
   const plot=ui.host.querySelector('button[data-line-point]')!.parentElement!
   plot.getBoundingClientRect=()=>({left:0,top:0,width:400,height:200,right:400,bottom:200,x:0,y:0,toJSON(){}})
@@ -75,7 +75,7 @@ test('touching the chart area selects the nearest observed point and keeps its d
 
 test('the touch scrubber visits known observations, skips missing values and survives a shorter sample',async()=>{
  const points=[{label:'Nov 1',value:0},{label:'Nov 2',value:null},{label:'Nov 3',value:3}]
- const ui=await mount(h(module.exports.ResearchLineChart,{label:'Observed usage',points}))
+ const ui=await mount(h(fixture.exports.ResearchLineChart,{label:'Observed usage',points}))
  try{
   const slider=ui.host.querySelector<HTMLInputElement>('input[type="range"]')!
   assert.equal(slider.max,'1','missing observations must not become selectable zeroes')
@@ -91,7 +91,7 @@ test('the touch scrubber visits known observations, skips missing values and sur
    slider.dispatchEvent(new win.Event('input',{bubbles:true}))
   })
   assert.match(ui.host.querySelector('output')!.textContent!,/Nov 1 · 0.0/)
-  await ui.render(h(module.exports.ResearchLineChart,{label:'Observed usage',points:points.slice(0,1)}))
+  await ui.render(h(fixture.exports.ResearchLineChart,{label:'Observed usage',points:points.slice(0,1)}))
   assert.equal(ui.host.querySelector('input[type="range"]'),null)
   assert.match(ui.host.querySelector('output')!.textContent!,/Nov 1 · 0.0/)
  }finally{await ui.close()}
@@ -99,7 +99,7 @@ test('the touch scrubber visits known observations, skips missing values and sur
 
 test('result bars distinguish an observed zero from an unavailable value and keep exact grades',async()=>{
   const logs=[0,null,10].map((pts,id)=>({id:id+1,pts,min:'30',game:{date:`2026-11-${18-id}`,season:2026},team:{id:2}}))
-  const ui=await mount(h(module.exports.TrendBars,{logs,market:'points',line:5,side:'over',tall:true}))
+  const ui=await mount(h(fixture.exports.TrendBars,{logs,market:'points',line:5,side:'over',tall:true}))
   try {
     const bars=[...ui.host.querySelectorAll<HTMLButtonElement>('button[data-chart-bar]')]
     const zero=bars.find(button=>button.getAttribute('data-zero')==='true')!
@@ -117,12 +117,12 @@ test('result bars distinguish an observed zero from an unavailable value and kee
 test('shortening a player sample keeps exactly one reachable chart bar and touch details stay selected',async()=>{
   const logs=Array.from({length:20},(_,index)=>({id:index+1,pts:index+1,min:'30',game:{date:`2026-11-${String(index+1).padStart(2,'0')}`,season:2026},team:{id:2}}))
   const props={market:'points',line:5,side:'over',tall:true}
-  const ui=await mount(h(module.exports.TrendBars,{...props,logs}))
+  const ui=await mount(h(fixture.exports.TrendBars,{...props,logs}))
   try{
     let bars=[...ui.host.querySelectorAll<HTMLButtonElement>('button[data-chart-bar]')]
     await act(async()=>bars[0].focus());await key(bars[0],'End')
     assert.equal(bars[19].tabIndex,0)
-    await ui.render(h(module.exports.TrendBars,{...props,logs:logs.slice(0,5)}))
+    await ui.render(h(fixture.exports.TrendBars,{...props,logs:logs.slice(0,5)}))
     bars=[...ui.host.querySelectorAll<HTMLButtonElement>('button[data-chart-bar]')]
     assert.equal(bars.length,5)
     assert.equal(bars.filter(bar=>bar.tabIndex===0).length,1,'a removed sample point cannot strand keyboard users')
@@ -141,7 +141,7 @@ test('shot points provide one keyboard stop, arrow navigation and an accessible 
   const shots=[{order:1,x:20,y:10,halfCourt:true,made:true,points:2,period:1,clock:'10:00',text:'Made layup'},{order:2,x:30,y:20,halfCourt:true,made:false,points:3,period:2,clock:'08:00',text:'Missed three'},{order:3,x:null,y:null,halfCourt:false,made:false,points:2,period:1,clock:'07:00',text:'Unmapped miss'}]
   globalThis.fetch=async input=>{assert.match(String(input),/researchGame=999/);assert.match(String(input),/mode=pregame/);return Response.json({gameId:50,playerId:1,shots,boxScoreAttempts:3,coverageMatches:true,stale:false})}
   const player={id:1,first_name:'Test',last_name:'Player',team:{id:2},logs:[{id:1,min:'30',team:{id:2},game:{id:50,date:'2026-11-18',season:2026,status:'Final',home_team_id:2,visitor_team_id:20}}]}
-  const ui=await mount(h(module.exports.PaintShotChart,{player,researchGame:999,researchRevision:'frozen:test'}))
+  const ui=await mount(h(fixture.exports.PaintShotChart,{player,researchGame:999,researchRevision:'frozen:test'}))
   try {
     await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30))})
     const points=[...ui.host.querySelectorAll<SVGGElement>('[data-shot-point]')]
@@ -161,4 +161,27 @@ test('shot points provide one keyboard stop, arrow navigation and an accessible 
     assert.equal(ui.host.querySelectorAll('[data-shot-point]').length,0)
     assert.match(ui.host.textContent!,/Made layup/,'the accessible shot log remains in heatmap mode')
   } finally {await ui.close();globalThis.fetch=prior}
+})
+
+test('clustered prices keep their real positions and the plot and scrubber both reach the same sample',async()=>{
+ const points=[{label:'First',value:1,x:0},{label:'Second',value:2,x:.01},{label:'Last',value:3,x:1}]
+ const ui=await mount(h(fixture.exports.ResearchLineChart,{label:'Movement',points}))
+ try{
+  const chart=ui.host.querySelector('figure')!
+  assert.equal(chart.dataset.dense,'true')
+  const slider=chart.querySelector<HTMLInputElement>('input[type="range"]')!
+  assert.equal(slider.getAttribute('aria-valuetext'),'First · 1.0')
+  const marker=chart.querySelectorAll<HTMLSpanElement>('span[style]')[1]
+  assert.equal(marker.getAttribute('aria-hidden'),'true')
+  assert.equal(marker.style.left,'4.92%','market time spacing is never stretched for touch targets')
+  const plot=marker.parentElement!
+  plot.getBoundingClientRect=()=>({left:0,top:0,width:400,height:200,right:400,bottom:200,x:0,y:0,toJSON(){}})
+  const move=new win.Event('pointermove',{bubbles:true})
+  Object.defineProperties(move,{pointerType:{value:'mouse'},clientX:{value:20},clientY:{value:100}})
+  await act(async()=>plot.dispatchEvent(move))
+  assert.equal(slider.getAttribute('aria-valuetext'),'Second · 2.0')
+  assert.equal(slider.value,'1')
+  assert.equal(marker.dataset.active,'true')
+  assert.match(chart.querySelector('output')!.textContent!,/Second · 2.0/)
+ }finally{await ui.close()}
 })

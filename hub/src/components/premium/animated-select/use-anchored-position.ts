@@ -1,9 +1,11 @@
 "use client";
 
+import { menuLayer, menuViewport, observeMenuViewport } from "../menu-viewport";
 import { type RefObject, useLayoutEffect, useState } from "react";
 
 export type AnchoredPosition = {
   portalHost: HTMLElement | null;
+  zIndex?: number;
   left: number;
   width: number;
   /** Below the trigger: distance from the top. Above: from the bottom. */
@@ -34,42 +36,51 @@ export function useAnchoredPosition(
 
   useLayoutEffect(() => {
     if (!open) return;
-    const update = (event?: Event) => {
+    const zIndex = menuLayer(anchorRef.current);
+    const update = () => {
       const anchor = anchorRef.current;
       if (!anchor) return;
-      // Scrolling within the menu doesn't move its trigger.
-      if (event?.type === "scroll" && event.target instanceof Element && !event.target.contains(anchor)) return;
       const rect = anchor.getBoundingClientRect();
+      const view = menuViewport();
       const width = Math.min(
         Math.max(rect.width, minWidth),
-        window.innerWidth - EDGE * 2,
+        Math.max(1, view.right - view.left - EDGE * 2),
       );
       const start = align === "end" ? rect.right - width : rect.left;
-      const left = Math.min(
-        Math.max(start, EDGE),
-        window.innerWidth - EDGE - width,
-      );
-      const below = window.innerHeight - rect.bottom - gap - EDGE;
-      const above = rect.top - gap - EDGE;
+      const left = Math.max(view.left + EDGE, Math.min(start, view.right - EDGE - width));
+      const first = view.top + EDGE;
+      const last = view.bottom - EDGE;
+      const belowTop = Math.max(first, rect.bottom + gap);
+      const aboveBottom = Math.min(last, rect.top - gap);
+      const below = last - belowTop;
+      const above = aboveBottom - first;
       const side =
         below < Math.min(maxHeight, 240) && above > below ? "top" : "bottom";
+      // In landscape with a keyboard, neither side may fit a search field
+      // and two rows. Let the menu cover its trigger within the visible area.
+      const floating = Math.max(above, below) < Math.min(160, maxHeight);
+      const room = floating ? last - first : side === "bottom" ? below : above;
       setPosition({
         portalHost: anchor.closest<HTMLElement>("[data-portal-container]"),
+        zIndex,
         left,
         width,
         side,
-        maxHeight: Math.min(maxHeight, side === "bottom" ? below : above),
-        ...(side === "bottom"
-          ? { top: rect.bottom + gap }
-          : { bottom: window.innerHeight - rect.top + gap }),
+        maxHeight: Math.max(1, Math.min(maxHeight, room)),
+        ...(floating ? { top: first } : side === "bottom"
+          ? { top: belowTop }
+          : { bottom: window.innerHeight - aboveBottom }),
       });
     };
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
+    const scroll = (event: Event) => {
+      // Scrolling only the list must not move its anchor or restart layout.
+      if (!(event.target instanceof Element) || event.target.contains(anchorRef.current)) update();
+    };
+    const stop = observeMenuViewport(update, anchorRef.current);
+    window.addEventListener("scroll", scroll, true);
     return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
+      stop();
+      window.removeEventListener("scroll", scroll, true);
     };
   }, [anchorRef, open, gap, minWidth, maxHeight, align]);
 

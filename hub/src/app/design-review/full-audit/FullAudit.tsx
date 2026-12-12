@@ -35,9 +35,17 @@ export function FullAudit({items,initialId,narrow=false}:{items:AuditItem[];init
     const win=frames.current[key]?.contentWindow
     let doc:Document|undefined
     try {doc=win?.document} catch {measure(key);return}
-    if(!win||!doc)return
+    if(!win||!doc?.documentElement)return
+    // A dense board can deliver hundreds of image loads during one paint.
+    // Invalidate immediately but walk the document only after a quiet period.
     let timer:ReturnType<typeof setTimeout>|undefined
-    const schedule=()=>{clearTimeout(timer);measure(key);timer=setTimeout(()=>measure(key,true),450)}
+    let disposed=false
+    const schedule=()=>{
+      if(disposed)return
+      if(!timer)setHealth(prior=>prior[key]?.settled?{...prior,[key]:{...prior[key],settled:false}}:prior)
+      clearTimeout(timer)
+      timer=setTimeout(()=>{timer=undefined;measure(key,true)},450)
+    }
     const observer=new MutationObserver(schedule)
     observer.observe(doc.documentElement,{attributes:true,attributeFilter:['data-theme','data-appearance-ready','aria-busy','aria-expanded','aria-pressed','aria-selected','hidden','inert','class'],childList:true,characterData:true,subtree:true})
     doc.addEventListener('load',schedule,true)
@@ -47,7 +55,7 @@ export function FullAudit({items,initialId,narrow=false}:{items:AuditItem[];init
     win.addEventListener('resize',schedule)
     void doc.fonts?.ready.then(schedule)
     schedule()
-    cleanup.current[key]=()=>{clearTimeout(timer);observer.disconnect();doc.removeEventListener('load',schedule,true);doc.removeEventListener('error',schedule,true);doc.removeEventListener('input',schedule,true);doc.removeEventListener('change',schedule,true);win.removeEventListener('resize',schedule)}
+    cleanup.current[key]=()=>{disposed=true;clearTimeout(timer);observer.disconnect();doc.removeEventListener('load',schedule,true);doc.removeEventListener('error',schedule,true);doc.removeEventListener('input',schedule,true);doc.removeEventListener('change',schedule,true);win.removeEventListener('resize',schedule)}
   }
   function select(next:string){
     setHealth({});setConfirmed({});setId(next)

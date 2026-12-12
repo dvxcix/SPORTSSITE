@@ -1,4 +1,4 @@
-import { publicPickShares,publicShareMarketActivity, type PublicPickFrame,type PublicMarketActivity } from './publicPickShares'
+import { publicPickHistory,publicShareMarketActivity, type PublicPickFrame,type PublicMarketActivity } from './publicPickShares'
 
 export type PublicPickTotal = {
   market: string
@@ -27,7 +27,8 @@ export function publicPickTotals(frames: PublicPickFrame[], window: { game: stri
   const markets = [...new Set(frames.flatMap(frame => frame.game === window.game && frame.complete && Array.isArray(frame.rows) && frame.rows.length <= 12000
     ? frame.rows.flatMap(row => typeof row.market === 'string' && /^[a-z0-9_]{1,80}$/.test(row.market) ? [row.market] : []) : []))].sort().slice(0,200)
   const result = new Map<string, PublicPickTotal[]>()
-  for (const market of markets) for (const [player,series] of publicPickShares(frames,market,window)) {
+  const history = publicPickHistory(frames,window)
+  for (const market of markets) for (const [player,series] of history(market)) {
     const current = series.current.picks
     if (!current) continue
     const row:PublicPickTotal = { market, current, opening: series.opening?.picks ?? null,...(includeActivity?{activity:publicShareMarketActivity(market,series)}:{}) }

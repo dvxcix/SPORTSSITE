@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { readNbaBoardGames } from "./nbaBoardGames";
 import { getBestBookNba } from "./bestbookResearch";
 import { bestbookViewCache } from "./bestbookViewCache";
 import { SPORTSBOOKS } from "./sportsbooks";
@@ -43,52 +44,38 @@ export async function nbaStreamedOddsBoard(
       .digest("hex");
   const result = await bestbookViewCache(key, 5, async () => {
     const board = nbaUnpackFullBoard(base, market);
-    const additions: Array<{
-      game: PaintGame;
-      extra: NonNullable<Awaited<ReturnType<typeof getBestBookNba>>>;
-    }> = [];
     let expires = Infinity;
-    for (let offset = 0; offset < games.length; offset += 3) {
-      await Promise.all(
-        games.slice(offset, offset + 3).map(async (game) => {
-          const roster = board.players.filter(
-            (player) => player.gameId === game.id,
-          );
-          if (!roster.length) return;
-          const extra = await getBestBookNba(game, roster, mode, {
-            book,
-            market,
-            full: true,
-            nativeMilestones: board.cells
-              .filter((cell) => cell.gameId === game.id)
-              .map((cell) => ({
-                game_id: cell.gameId,
-                player_id: cell.playerId,
-                vendor: cell.vendor,
-                prop_type: cell.market,
-                line_value: String(cell.line),
-              })),
-          }).catch(() => null);
-          if (!extra?.available) return;
-          additions.push({ game, extra });
-          const start = nbaGameStart(game);
-          if (mode === "live" || (start != null && Date.now() < start))
-            for (const quote of extra.props)
-              expires = Math.min(expires, Date.parse(quote.updated_at) + 45000);
-        }),
+    const views = await readNbaBoardGames(games, async (game) => {
+      const roster = board.players.filter(
+        (player) => player.gameId === game.id,
       );
-    }
+      if (!roster.length) return;
+      const extra = await getBestBookNba(game, roster, mode, {
+        book,
+        market,
+        full: true,
+        nativeMilestones: board.cells
+          .filter((cell) => cell.gameId === game.id)
+          .map((cell) => ({
+            game_id: cell.gameId,
+            player_id: cell.playerId,
+            vendor: cell.vendor,
+            prop_type: cell.market,
+            line_value: String(cell.line),
+          })),
+      }).catch(() => null);
+      if (!extra?.available) return;
+      const start = nbaGameStart(game);
+      if (mode === "live" || (start != null && Date.now() < start))
+        for (const quote of extra.props)
+          expires = Math.min(expires, Date.parse(quote.updated_at) + 45000);
+      return { game, extra, known: new Set(roster.map((player) => player.id)) };
+    });
+    const additions = views.filter((view) => view !== undefined);
     // A book without native N+ contracts still has real over/under prices.
     // Choose one format for the entire response, never mix equivalent labels.
-    const offered = additions.flatMap(({ game, extra }) =>
-      extra.props.filter(
-        (quote) =>
-          quote.vendor === book &&
-          board.players.some(
-            (player) =>
-              player.gameId === game.id && player.id === quote.player_id,
-          ),
-      ),
+    const offered = additions.flatMap(({ extra, known }) =>
+      extra.props.filter((quote) => quote.vendor === book && known.has(quote.player_id)),
     );
     const selection = nbaFullBoardContract(
       market, format,
@@ -99,11 +86,7 @@ export async function nbaStreamedOddsBoard(
     if ((board.contract ?? "milestone") !== selection.contract || (board.side ?? "over") !== selection.side) board.cells = [];
     board.contract = selection.contract;
     board.side = selection.side;
-    for (const { game, extra } of additions) {
-      const roster = board.players.filter(
-        (player) => player.gameId === game.id,
-      );
-      const known = new Set(roster.map((player) => player.id));
+    for (const { game, extra, known } of additions) {
       const openings = extra.props.flatMap((quote) =>
         Object.entries(quote.opening ?? {}).flatMap(([side, value]) =>
           value

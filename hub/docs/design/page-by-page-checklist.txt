@@ -1,3 +1,13 @@
+12 December 2026 · Research workspace follow-up
+[x] Measured 161 route templates and 36 tool views in light and dark at 1440 × 1000 and 390 × 844 using the private browser review. No document overflow, unnamed controls, broken loaded images or render errors in those 788 measurements. Some frames still had pending images.
+[x] Tested NBA Overview, Game tracking, Ladders, Market Story, Shots and All odds, plus NFL Matchup, NFL Tracking and Sportsbooks in both themes and sizes. Traced a pointer-only sportsbook failure to a menu behind the NFL player drawer.
+[x] Adapt the shared lists to the opener's stacking layer, visible phone keyboard and bottom dock. Restore focus and dismiss the innermost menu first. Keep branded books, team logos and accessible names.
+[x] Group NFL drawer quotes by book, show the observation time once and offer a way back to available books. Keep one readable value during price changes. Enlarge phone targets, add precise chart controls and enable keyboard scrolling in All-Star tables.
+[x] Overlap independent game reads. Use scoped NFL capture metadata and fall back to per-game history on incomplete reads. Show the next window only when supported by the game clock. Preserve verified shares, cutoff checks and unavailable states.
+[x] Compared 6,720 share calculations with the prior implementation. Matched all outputs. The eight-game simulated comparison preserved the board response. Live provider and network timings vary.
+[x] Optimized build and type check, 739 regression checks and 50 mobile checks passed. Verified BetMGM in light mode, DraftKings in dark mode and L3 in the NFL Matrix editor with pointer input at 1280 and 390 widths. Rechecked Cheatsheets Line control in four layouts. No small targets flagged in the recorded frames.
+[ ] Broader sign-off still needs physical phones, live payment and publishing flows, and signed-in testing across every role. See hub/anti-slop/audit-001-2026-12-12.md for the scope of the browser checks.
+
 12 December 2026 · Board layout and selector artwork
 [x] Checked 759 TSX source files. Reviewed standard select, picker and listbox candidates, including ID-valued matchups, nested options, player prices and sport menus. Generic metrics, dates and All choices keep their own labels.
 [x] Added marks inside the selected control and menu across NBA, NFL, MLB, account, social, creator, VOLT and admin tools. Both league marks and matchup identity are independent of submitted form values.

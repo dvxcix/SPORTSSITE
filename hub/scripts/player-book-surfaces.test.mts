@@ -66,6 +66,14 @@ test('NFL drawer filters keep every market accessible and scope actual book offe
     assert.equal(host.querySelectorAll('article').length,1);assert.match(host.querySelector('article')?.textContent??'',/Rushing yards/)
     await act(async()=>{market.value='receiving_yards';market.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})
     assert.equal(host.querySelectorAll('article').length,0);assert.match(host.textContent??'',/No captured prices/)
+    const reset=[...host.querySelectorAll('button')].find(item=>item.textContent==='Show all sportsbooks')
+    assert.ok(reset)
+    await act(async()=>reset.click())
+    assert.equal(book.value,'all')
+    assert.equal(market.value,'receiving_yards')
+    assert.equal(host.querySelectorAll('article time').length,1)
+    assert.ok(host.querySelector('article [data-book="novig"]'))
+    assert.equal(host.querySelector('article [data-book="prophetx"]'),null)
   }finally{await act(async()=>root.unmount());host.remove()}
 })
 

@@ -9,7 +9,7 @@ export type NflQuoteSide = 'odds'|'over'|'under'
 const price=(value:number|null|undefined)=>americanImpliedProbability(value??null)==null?'—':value!>0?'+'+value:String(value)
 
 /** Presentation only: movement compares the same observed line and side. */
-export function NflQuote({offer,side,neutralLine=false}:{offer:NflMarketOffer;side:NflQuoteSide;neutralLine?:boolean}) {
+export function NflQuote({offer,side,neutralLine=false,showTime=true}:{offer:NflMarketOffer;side:NflQuoteSide;neutralLine?:boolean;showTime?:boolean}) {
   const current=offer.isOpeningOnly?null:offer.current[side], opening=offer.opening?.[side]??(offer.isOpeningOnly?offer.current[side]:null)
   const now=americanImpliedProbability(current??null), before=americanImpliedProbability(opening??null)
   const comparable=offer.line===offer.openingLine&&offer.line!=null
@@ -19,6 +19,6 @@ export function NflQuote({offer,side,neutralLine=false}:{offer:NflMarketOffer;si
   return <span className={styles.quote}>
     <span className={styles.current}><span>{line}</span><b><LiveOdds value={current} identity={[offer.vendor,offer.type,offer.line,side].join(':')}>{price(current)}</LiveOdds></b></span>
     <span className={styles.reference}><span aria-label={offer.openingLine==null?'Opening price; opening line unavailable':undefined}>Open {openingLine}{price(opening)}</span><MarketMovement value={movement}/></span>
-    {!offer.isOpeningOnly && <QuoteObserved at={offer.updatedAt}/>}
+    {showTime && !offer.isOpeningOnly && <QuoteObserved at={offer.updatedAt}/>}
   </span>
 }

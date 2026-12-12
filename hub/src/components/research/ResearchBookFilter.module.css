@@ -1,12 +1,12 @@
 .trigger{max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 13px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
-.logos{display:inline-flex;gap:4px;align-items:center}.panel{z-index:var(--layer-modal,500);width:265px;max-width:calc(100vw - 24px);max-height:var(--radix-dropdown-menu-content-available-height);overflow:auto;padding:8px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text-1);box-shadow:var(--shadow-overlay);font-size:13px}
+.logos{display:inline-flex;gap:4px;align-items:center}.panel{z-index:var(--layer-modal,500);width:265px;max-width:calc(100vw - 24px);max-height:min(432px,var(--radix-dropdown-menu-content-available-height));overflow:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text-1);box-shadow:var(--shadow-overlay);font-size:13px}
 .head{padding:8px 10px;color:var(--text-2);font-size:12px;font-weight:600}.all,.option,.link{display:flex;gap:11px;align-items:center;min-height:44px;padding:10px;border-radius:8px;cursor:pointer;outline:none;text-decoration:none;color:var(--text-1)}
 .all{font-weight:600}.option{padding-inline-end:38px;overflow-wrap:anywhere}.option[data-disabled]{opacity:.6;cursor:default}
 .link{font-size:12px;color:var(--text-2)}.separator{height:1px;margin:7px 2px;background:var(--border)}.panel p{padding:8px 10px;color:var(--text-2)}
 .trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.trigger > svg{transition:transform 150ms ease}.trigger[data-state=open] > svg{transform:rotate(180deg);color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.trigger > svg{transition:none}}
 
-@media (hover:hover) and (pointer:fine) {
+@media (min-width:901px) and (hover:hover) and (pointer:fine) {
   .trigger { min-height:35px; padding:6px 10px; gap:6px; border-radius:9px; }
   .panel :is(.all,.option,.link) { min-height:36px; padding-block:6px; }
   .trigger:is(:hover,[data-state=open]) { background:var(--selected-bg); border-color:var(--selected-border); }

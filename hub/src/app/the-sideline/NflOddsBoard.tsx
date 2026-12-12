@@ -26,7 +26,7 @@ import { oddsContractResult, oddsLineLabel, type OddsFormat, type OddsContract }
 import styles from './nflOddsBoard.module.css'
 
 type Quote=[string,number,string,string,string,string,string,number,number,string,number|null,string|null,number|null,boolean]
-type Game={id:string;away:string;home:string;status:'ready'|'incomplete'|'unavailable'}
+type Game={id:string;away:string;home:string;publicPicksOpenAt?:string;status:'ready'|'incomplete'|'unavailable'}
 type TeamVisual=[gameId:string,abbr:string,primary:string,secondary:string,logo:string|null]
 type Payload={date:string;games:Game[];markets:string[];books:string[];market:string;book:string;quotes:Quote[];publicShares?:Record<string,PublicShareSeries>;contract?:OddsContract['contract'];side?:OddsContract['side'];picks?:NflBoardPick[];identities?:NflBoardIdentity[];teams?:TeamVisual[];finals?:NflBoardFinal[];finalGames?:string[];resultsUnavailable?:string[];resultsPending?:boolean;unavailablePlayers?:Array<{gameId:string;id:number;name:string;team:string;position:string;status:string;injury:string|null;headshot:string|null}>;availabilityUnavailable?:string[];phaseToken:string;phaseObservedAt:string;availabilityObservedAt?:string;nextStart:string|null}
 type Row={id:string;gameId:string;playerId:number;player:string;team:string;position:string;matchup:string;cells:Map<number,NflOddsBoardQuote>}
@@ -159,6 +159,19 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
   const pricedGames = new Set(quotes.map(quote => quote.gameId))
   const selectedGames = (payload?.games ?? []).filter(item =>
     (game === 'all' || item.id === game) && (team === 'all' || item.away === team || item.home === team))
+  const beforeWindow = new Map<string,number>()
+  if (trust?.safe && !lastSeen && selectedGames.some(match=>match.publicPicksOpenAt)) {
+    const capturedGames = new Set(payload?.picks?.map(pick=>pick[0]))
+    for (const row of rows) if(publicSeries(row)) capturedGames.add(row.gameId)
+    for (const match of selectedGames) {
+      const opens = Date.parse(match.publicPicksOpenAt ?? '')
+      if (opens > now && !capturedGames.has(match.id) && !payload?.finalGames?.includes(match.id)) beforeWindow.set(match.id, opens)
+    }
+  }
+  const firstWindow = beforeWindow.size > 0 && selectedGames.length === beforeWindow.size ? Math.min(...beforeWindow.values()) : null
+  const windowLabel = (time:number) => new Date(time).toLocaleString('en-US', {
+    timeZone:'America/New_York', weekday:'short', hour:'numeric', minute:'2-digit',
+  }).replace(',', '') + ' ET'
   const gamesWithoutPrices = selectedGames.filter(item => !pricedGames.has(item.id))
   const selectedGameHasPartialCoverage = game !== 'all' && selectedGames.some(item =>
     item.status !== 'ready' && pricedGames.has(item.id))
@@ -168,7 +181,9 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
     const color=(value:unknown,fallback:string)=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:fallback
     const actual=finalValue(row)
     const primary=color(visual?.[2],'#1b2430'),secondary=color(visual?.[3],'#111820')
-    return <th scope="row" style={{'--club': primary, '--club-alt': secondary} as CSSProperties}><span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:primary,color2:secondary,logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span><PlayerMarketActivity key={shownMarket} player={row.player} market={shownMarket} series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'} labels={marketLabels}/></th>
+    return <th scope="row" style={{'--club': primary, '--club-alt': secondary} as CSSProperties}><span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:primary,color2:secondary,logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span>{beforeWindow.has(row.gameId)
+      ? firstWindow == null && <span className={styles.pickWindow}>Picks open {windowLabel(beforeWindow.get(row.gameId)!)}</span>
+      : <PlayerMarketActivity key={shownMarket} player={row.player} market={shownMarket} series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'} labels={marketLabels}/>}</th>
   }
   return <section className={styles.panel} aria-label="NFL odds board" data-verification-state={waitingForClock?'clock-wait':trust?.reason??'loading'}>
     <h1 className="sr-only">NFL Odds Board</h1>
@@ -209,7 +224,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
     {!!payload?.resultsUnavailable?.length && <p role="status">Final results are being verified for {payload.games.filter(item=>payload.resultsUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length && !!gamesWithoutPrices.length && <p role="status">No saved prices for this market and sportsbook in {gamesWithoutPrices.map(item => `${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length&&<div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={`${styles.scroll} ${grid.matrix}`} role="region" aria-label={scorerLabel ? `${scorerLabel} odds and movement` : "NFL milestone odds and movement"} tabIndex={0}>
-      <table><thead><tr><th scope="col">Player</th>{lines.map(line=><th scope="col" key={line}>{scorerLabel ?? lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}>
+      <table><thead><tr><th scope="col">Player{firstWindow != null && <span className={styles.pickWindow} role="status">{new Set(beforeWindow.values()).size > 1 ? 'First picks window' : 'Picks open'} {windowLabel(firstWindow)}</span>}</th>{lines.map(line=><th scope="col" key={line}>{scorerLabel ?? lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}>
         {playerCard(row)}{lines.map(line=>{
           const q=row.cells.get(line)
           if(!q)return <td key={line} className={styles.unknown}>—</td>
@@ -217,7 +232,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
           return <td key={line} className={move==null?styles.unknown:move>0?styles.shortenedCell:move<0?styles.lengthenedCell:styles.unchangedCell}>
             <span className={styles.priceLine}><small className="sr-only">Last seen</small>{' '}<b><LiveOdds value={q.current} identity={[q.gameId,q.playerId,q.vendor,q.market,selection.contract,selection.side,line].join(':')}/></b></span>
             <span className={styles.priceLine}><small>{comparison==='opening'?'Open':'Earlier'}</small>{' '}<b>{price(baseline)}</b></span>
-            <div className={styles.quoteMeta}><MarketMovement value={move} precision={2}/><PickCount value={count?.[6]} estimated={count?.[7]===true}/></div>
+            <div className={styles.quoteMeta}><MarketMovement value={move} precision={2}/>{!beforeWindow.has(row.gameId)&&<PickCount value={count?.[6]} estimated={count?.[7]===true}/>}</div>
             {publicSeries(row)&&<PublicShareMovement series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'}/>}
             {result&&<span className={styles.result} data-result={result.toLowerCase()}>{result==='Hit'?<Check size={13}/>:result==='Miss'?<X size={13}/>:null} {result}</span>}
           </td>

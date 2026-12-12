@@ -11,7 +11,7 @@ const { JSDOM } = require('jsdom')
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://www.slipsurge.com/the-paint', pretendToBeVisual: true })
 const win = dom.window
 Object.assign(globalThis, {
-  window: win, document: win.document, HTMLElement: win.HTMLElement, HTMLInputElement: win.HTMLInputElement,
+  window: win, self: win, document: win.document, HTMLElement: win.HTMLElement, HTMLInputElement: win.HTMLInputElement,
   Element: win.Element, Node: win.Node, NodeFilter: win.NodeFilter, Event: win.Event, CustomEvent: win.CustomEvent,
   MutationObserver: win.MutationObserver, getComputedStyle: win.getComputedStyle,
   requestAnimationFrame: win.requestAnimationFrame.bind(win), cancelAnimationFrame: win.cancelAnimationFrame.bind(win),
@@ -21,9 +21,9 @@ Object.assign(globalThis, {
 Object.defineProperty(win.HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return document.body } })
 win.HTMLElement.prototype.scrollIntoView = () => {}
 const { createRoot } = await import('react-dom/client')
-const bundle = await build({ stdin: { contents: 'export {PaintBookSelect,PaintTeamSelect} from "./src/app/the-paint/PaintEntitySelect";export {ModalSurface} from "./src/components/ui/ModalSurface"', resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'entity-select.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' } })
+const bundle = await build({ stdin: { contents: 'export {ResearchBookFilter} from "./src/components/research/ResearchBookFilter";export {PaintBookSelect,PaintTeamSelect} from "./src/app/the-paint/PaintEntitySelect";export {ModalSurface} from "./src/components/ui/ModalSurface"', resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'entity-select.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' } })
 type SelectProps = { value: string; onChange: (value: string) => void; label?: string; allowAll?: boolean; books?: string[]; teams?: { id: number; abbreviation: string; full_name: string }[] }
-const fixture = { exports: {} as { PaintBookSelect: ComponentType<SelectProps>; PaintTeamSelect: ComponentType<SelectProps>; ModalSurface: ComponentType<{ open: boolean; onClose: () => void; label: string; children?: ReactNode }> } }
+const fixture = { exports: {} as { ResearchBookFilter: typeof import("../src/components/research/ResearchBookFilter").ResearchBookFilter; PaintBookSelect: ComponentType<SelectProps>; PaintTeamSelect: ComponentType<SelectProps>; ModalSurface: ComponentType<{ open: boolean; onClose: () => void; label: string; backdropStyle?: import("react").CSSProperties; children?: ReactNode }> } }
 new Function('require', 'module', 'exports', bundle.outputFiles.find(file => file.path.endsWith('.cjs'))!.text)(require, fixture, fixture.exports)
 const { PaintBookSelect, PaintTeamSelect, ModalSurface } = fixture.exports
 
@@ -136,13 +136,58 @@ test('team selector keeps numeric team IDs as string filter values with full nam
   } finally { await ui.close() }
 })
 
-test('Escape dismisses a selector inside the player dialog without closing that dialog or losing focus', async () => {
-  let closed = 0
-  const ui = await render(h(ModalSurface, { open: true, onClose: () => { closed++ }, label: 'Player details' }, h(BookFixture, { changes: [] })))
+test('NBA sportsbook and NFL comparison menus reserve the real phone dock and release it when hidden', async () => {
+  const viewport = Object.assign(new win.EventTarget(), { width: 390, height: 844, offsetTop: 0, offsetLeft: 0, scale: 1 })
+  const previous = win.visualViewport
+  Object.defineProperty(win, 'visualViewport', { value: viewport, configurable: true })
+  const dock = document.createElement('nav')
+  dock.className = 'ss-mobile-dock'
+  dock.getBoundingClientRect = () => win.DOMRect.fromRect({ y: 750, height: 80, width: 370 })
+  document.body.append(dock)
+  const calls: string[][] = []
   try {
-    const trigger = document.querySelector<HTMLButtonElement>('[data-paint-entity-select="book"]')!
+    for (const element of [h(BookFixture, { changes: [] }), h(fixture.exports.ResearchBookFilter, {
+      available: ['fanduel','draftkings'], selected: ['fanduel'], onChange: books => calls.push(books)
+    })]) {
+      dock.dataset.hidden = 'false'
+      const ui = await render(element)
+      try {
+        const trigger = ui.host.querySelector('button')!
+        trigger.getBoundingClientRect = () => win.DOMRect.fromRect({ x: 100, y: 180, width: 112, height: 44 })
+        trigger.focus()
+        await press(trigger, 'ArrowDown')
+        const wrapper = document.querySelector<HTMLElement>('[data-radix-popper-content-wrapper]')!
+        const height = () => parseFloat(wrapper.style.getPropertyValue('--radix-popper-available-height'))
+        assert.equal(height(), 750 - 12 - (180 + 44 + 7))
+        await act(async () => { dock.dataset.hidden = 'true' })
+        await settle()
+        assert.equal(height(), 844 - 12 - (180 + 44 + 7))
+        const choices = document.querySelectorAll<HTMLElement>('[role=menuitemcheckbox]')
+        if (choices.length) {
+          assert.equal(choices[0].getAttribute('aria-disabled'), 'true')
+          await click(choices[1])
+          assert.deepEqual(calls, [['fanduel', 'draftkings']])
+          assert.ok(document.querySelector('[role=menu]'))
+        }
+      } finally { await ui.close() }
+    }
+  } finally {
+    dock.remove()
+    Object.defineProperty(win, 'visualViewport', { configurable: true, value: previous })
+  }
+})
+
+for (const kind of ['NBA sportsbook', 'NFL book comparison']) test('Escape dismisses the ' + kind + ' menu inside the player dialog without closing that dialog or losing focus', async () => {
+  let closed = 0
+  const menu = kind === 'NBA sportsbook' ? h(BookFixture, { changes: [] }) : h(fixture.exports.ResearchBookFilter, {
+    available: ['fanduel', 'draftkings'], selected: ['fanduel'], onChange: () => assert.fail('escape must not change books')
+  })
+  const ui = await render(h(ModalSurface, { open: true, onClose: () => { closed++ }, label: 'Player details', backdropStyle: { zIndex: 1400 } }, menu))
+  try {
+    const trigger = document.querySelector<HTMLButtonElement>('[role="dialog"] button[aria-haspopup="menu"]')!
     trigger.focus(); await press(trigger, 'ArrowDown')
     assert.ok(document.querySelector('[role="menu"]'))
+    assert.equal(document.querySelector<HTMLElement>('[role="menu"]')!.style.zIndex, '1401')
     await press(document.activeElement!, 'Escape')
     assert.equal(document.querySelector('[role="menu"]'), null)
     assert.equal(closed, 0)

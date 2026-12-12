@@ -13,7 +13,7 @@ const player={id:4,first_name:'Alex',last_name:'Player',position:'G',team}
 const quote=(at:string,odds:number)=>({game_id:12,player_id:4,vendor:'draftkings',prop_type:'points',line_value:'20',market:{type:'milestone',odds},updated_at:at})
 const latest={captured_at:new Date(base-60_000).toISOString(),fingerprint:'a'.repeat(64),quotes:[quote(new Date(base-61_000).toISOString(),150)]}
 const prior={captured_at:new Date(base-120_000).toISOString(),quotes:[quote(new Date(base-121_000).toISOString(),175)]}
-const state={game,player,latest,prior,tip,reads:0,keys:[] as string[],fail:false,correct:false,crossTip:false,phaseCalls:0,flipEarly:false,incomplete:false,rows:[{key:'market-attempt:v4:pregame:12',payload:{status:'failed',private:'DO NOT EXPOSE'},fetched_at:new Date(base-10_000).toISOString()}] as {key:string;payload:{status:string;private:string;playerFingerprint?:string;playerObservedAt?:string};fetched_at:string}[],cache:new Map<string,unknown>()}
+const state={steps:null as string[]|null,game,player,latest,prior,tip,reads:0,keys:[] as string[],fail:false,correct:false,crossTip:false,phaseCalls:0,flipEarly:false,incomplete:false,rows:[{key:'market-attempt:v4:pregame:12',payload:{status:'failed',private:'DO NOT EXPOSE'},fetched_at:new Date(base-10_000).toISOString()}] as {key:string;payload:{status:string;private:string;playerFingerprint?:string;playerObservedAt?:string};fetched_at:string}[],cache:new Map<string,unknown>()}
 ;(globalThis as typeof globalThis&{captureWarningRoute:typeof state}).captureWarningRoute=state
 const built=await build({stdin:{contents:"export {GET} from './src/app/the-paint/odds-board/route'",resolveDir:resolve('.'),loader:'ts'},bundle:true,write:false,platform:'node',format:'cjs',tsconfig:'tsconfig.json',plugins:[{name:'capture-warning-route',setup(builder){
  const modules:Record<string,string>={
@@ -23,14 +23,14 @@ const built=await build({stdin:{contents:"export {GET} from './src/app/the-paint
   '@/lib/nbaPaintData':`export async function getPaintSchedule(date){return {date,complete:!globalThis.captureWarningRoute.incomplete,games:[globalThis.captureWarningRoute.game]}};export async function getPaintRoster(){return [globalThis.captureWarningRoute.player]};export async function getPaintResearchRoster(){return [globalThis.captureWarningRoute.player]};export async function getPaintMarketIds(){return new Set([globalThis.captureWarningRoute.player.id])};export async function artwork(){return {headshots:new Map(),logo:null}}`,
   '@/lib/nbaOddsClockData':`export async function getNbaOddsGame(game){return game}`,
   '@/lib/nbaOddsBoardPhaseData':`export async function getNbaOddsBoardPhase(date){const s=globalThis.captureWarningRoute;s.phaseCalls++;const flag=(s.flipEarly&&s.phaseCalls>1)||s.game.status_state==='in_progress'||s.game.status_state==='final'?1:0;return {header:'v1|'+date+'|'+Date.now()+'|12,'+s.tip+','+flag,expiresAt:Date.now()+30000}}`,
-  '@/lib/nbaOddsPhaseData':`export function nbaPhaseBoundary(game,mode){const start=Date.parse(game.datetime);return {tipoff:new Date(start).toISOString(),key:mode+':'+game.id+':'+start+':'+(Date.now()>=start?'closed':'open')}};export async function getNbaPhaseFrames(game,mode,feed,scope){return [scope.asOf?globalThis.captureWarningRoute.prior:globalThis.captureWarningRoute.latest]}`,
-  '@/lib/nbaOddsHistoryData':`export async function getNbaQuoteOpenings(){return []}`,
-  '@/lib/nbaBoardPublicData':`export async function getNbaBoardPublicCaptures(){return []}`,
+  '@/lib/nbaOddsPhaseData':`export function nbaPhaseBoundary(game,mode){const start=Date.parse(game.datetime);return {tipoff:new Date(start).toISOString(),key:mode+':'+game.id+':'+start+':'+(Date.now()>=start?'closed':'open')}};export async function getNbaPhaseFrames(game,mode,feed,scope){if(scope.asOf)globalThis.captureWarningRoute.steps?.push('prior');return [scope.asOf?globalThis.captureWarningRoute.prior:globalThis.captureWarningRoute.latest]}`,
+  '@/lib/nbaOddsHistoryData':`export async function getNbaQuoteOpenings(){const steps=globalThis.captureWarningRoute.steps;if(steps){await new Promise(r=>setImmediate(r));steps.push('opening ready')}return []}`,
+  '@/lib/nbaBoardPublicData':`export async function getNbaBoardPublicCaptures(){globalThis.captureWarningRoute.steps?.push('public');return []}`,
   '@/lib/nbaLiveFirstSeenData':`export async function nbaLiveFirstSeenConfident(){return true}`,
   '@/lib/nbaFullBoardCutoffsData':`export async function nbaFullBoardCutoffs(games){return globalThis.captureWarningRoute.correct?games.map(game=>({...game,datetime:new Date(Date.parse(game.datetime)-60000).toISOString()})):games}`,
   '@/lib/nbaPregameResearchData':`export async function readNbaPregameResearch(){return {value:{players:[globalThis.captureWarningRoute.player]}}}`,
   '@/lib/nbaSupplementalProps':`export const nbaSupplementalQuote=()=>false`,
-  '@/lib/supabase/admin':`export function createAdminClient(){return {from(table){if(table!=='nba_source_cache')throw Error('table');return {select(fields){if(fields!=='key,payload,fetched_at')throw Error('fields');return {in(field,keys){const s=globalThis.captureWarningRoute;s.keys=keys;return {async abortSignal(){s.reads++;if(s.crossTip)Date.now=()=>s.tip+1;return s.fail?{error:'offline'}:{data:s.rows,error:null}}}}}}}}}}`,
+  '@/lib/supabase/admin':`export function createAdminClient(){return {from(table){if(table!=='nba_source_cache')throw Error('table');return {select(fields){if(fields!=='key,payload,fetched_at')throw Error('fields');return {in(field,keys){const s=globalThis.captureWarningRoute;s.keys=keys;return {async abortSignal(){s.reads++;if(s.steps){await new Promise(r=>setImmediate(r));s.steps.push('receipt ready')}if(s.crossTip)Date.now=()=>s.tip+1;return s.fail?{error:'offline'}:{data:s.rows,error:null}}}}}}}}}}`,
   '@/lib/nbaSharedCache':`export async function nbaSharedCache(key,ttl,stale,load){const s=globalThis.captureWarningRoute;if(s.cache.has(key))return {value:s.cache.get(key),stale:false};const value=await load();s.cache.set(key,value);return {value,stale:false}}`,
  }
  builder.onResolve({filter:/.*/},args=>args.path in modules?{path:args.path,namespace:'fixture'}:undefined)
@@ -115,4 +115,17 @@ test('an incomplete schedule never attaches mutable warning state',async()=>{
   const response=await get(),board=nbaUnpackFullBoard(await response.json(),'points')
   assert.equal(response.status,200);assert.deepEqual(board.captureWarning,[]);assert.equal(state.reads,0)
  }finally{state.incomplete=false;state.flipEarly=false;Date.now=originalNow}
+})
+
+test('prior and public reads do not wait for independent openings and receipts',async()=>{
+ Date.now=()=>base; state.cache.clear(); state.steps=[]
+ try{
+  const response=await get()
+  assert.equal(response.status,200)
+  assert.deepEqual(state.steps,['prior','opening ready','public','receipt ready'])
+  const board=nbaUnpackFullBoard(await response.json(),'points')
+  assert.deepEqual(board.captureWarning,[12])
+  assert.equal(board.cells[0].current.odds,150)
+  assert.equal(board.cells[0].previous?.odds,175)
+ }finally{state.steps=null;Date.now=originalNow}
 })

@@ -14,6 +14,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
 } from "react";
 import { createPortal } from "react-dom";
@@ -164,10 +165,18 @@ function Menu({
     });
   }, [searchable]);
 
-  useEffect(() => {
-    if (!activeId || !followSelection.current) return;
-    document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
+  // Never scroll the page or an enclosing drawer to reveal a choice.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!activeId || !list || !followSelection.current) return;
+    const row = document.getElementById(activeId);
+    if (!row || !list.contains(row)) return;
+    const bounds = list.getBoundingClientRect();
+    const item = row.getBoundingClientRect();
+    const scale = list.offsetHeight && bounds.height ? bounds.height / list.offsetHeight : 1;
+    if (item.top < bounds.top) list.scrollTop += (item.top - bounds.top) / scale;
+    else if (item.bottom > bounds.bottom) list.scrollTop += (item.bottom - bounds.bottom) / scale;
+  }, [activeId, query, position.maxHeight]);
 
   const inside = useCallback(
     (target: Element) => Boolean(menuRef.current?.contains(target)),
@@ -184,6 +193,9 @@ function Menu({
   );
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // The menu is portalled, but React key events still reach its parent
+    // (e.g. player-drawer shortcuts or the enclosing dialog’s Escape).
+    event.stopPropagation();
     if (event.nativeEvent.isComposing) return;
     followSelection.current = true;
     const editingSearch = event.currentTarget === searchRef.current;
@@ -193,10 +205,9 @@ function Menu({
       setActiveValue(step(enabledValues(listRef.current), activeValue, move));
     } else if (event.key === "Enter" || (!editingSearch && event.key === " ")) {
       event.preventDefault();
-      if (activeValue !== undefined) choose(activeValue);
+      if (activeValue !== undefined && enabledValues(listRef.current).includes(activeValue)) choose(activeValue);
     } else if (event.key === "Escape") {
       event.preventDefault();
-      event.stopPropagation();
       setOpen(false);
     } else if (event.key === "Tab") {
       event.preventDefault();
@@ -215,9 +226,11 @@ function Menu({
   return (
     <motion.div
       ref={menuRef}
+      onClick={event => event.stopPropagation()}
       {...menuMotion(reduce, position.side)}
       style={{
         left: position.left,
+        zIndex: position.zIndex,
         width: position.width,
         top: position.top,
         bottom: position.bottom,
@@ -242,6 +255,9 @@ function Menu({
             aria-autocomplete="list"
             aria-activedescendant={activeId}
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="go"
             spellCheck={false}
             placeholder={searchPlaceholder}
             value={select.query}
@@ -265,7 +281,11 @@ function Menu({
         tabIndex={-1}
         onKeyDown={onKeyDown}
         onPointerMoveCapture={() => { followSelection.current = false; }}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 outline-none"
+        onMouseDown={event => {
+          // Keep the keyboard in place until the tapped row receives its click.
+          if (document.activeElement === searchRef.current && (event.target as Element).closest('[role="option"]')) event.preventDefault();
+        }}
+        className="min-h-0 overflow-y-auto overscroll-contain p-1 outline-none"
       >
         <HighlightContext.Provider value={highlightId}>
           <LayoutGroup id={highlightId}>{children}</LayoutGroup>

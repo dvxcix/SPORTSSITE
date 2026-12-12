@@ -236,6 +236,9 @@ test('mouse highlights, touch scrolls and keyboard moves stay distinct from sele
     const spread = list.querySelector<HTMLElement>('[data-value="b"]')!
     const disabled = list.querySelector<HTMLElement>('[aria-disabled="true"]')!
     const all = list.querySelector<HTMLElement>('[data-value=""]')!
+    list.getBoundingClientRect = () => win.DOMRect.fromRect({ y: 120, height: 88 })
+    all.getBoundingClientRect = () => win.DOMRect.fromRect({ y: 120, height: 44 })
+    spread.getBoundingClientRect = () => win.DOMRect.fromRect({ y: 208, height: 44 })
     let scrolls = 0
     spread.scrollIntoView = () => { scrolls++ }
     assert.equal(list.getAttribute('aria-activedescendant'), moneyline.id)
@@ -252,7 +255,8 @@ test('mouse highlights, touch scrolls and keyboard moves stay distinct from sele
     await act(async () => list.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true })))
     assert.equal(list.getAttribute('aria-activedescendant'), all.id, 'empty string is an option, not missing')
     await act(async () => list.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true })))
-    assert.equal(scrolls, 1, 'keyboard navigation still brings the active row into view')
+    assert.equal(scrolls, 0, 'keyboard navigation must not scroll the page or a parent drawer')
+    assert.equal(list.scrollTop, 44, 'keyboard navigation brings the active row into view inside this list')
     assert.deepEqual(changes, [])
     await act(async () => list.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
     assert.deepEqual(changes, ['b'])
@@ -391,6 +395,64 @@ test('team icons are specific to their league, including shared city codes and a
       assert.equal(document.querySelector('[role=option][data-value=all] img'), null)
       assert.equal(document.querySelector<HTMLImageElement>('[role=option][data-value=DET] img')?.src, src)
     } finally { await ui.close() }
+  }
+})
+
+test('phone book search stays above the dock, tracks an offset keyboard and selects inside a parent drawer', async () => {
+  const prior = win.visualViewport
+  const viewport = Object.assign(new win.EventTarget(), { width: 390, height: 844, offsetTop: 0, offsetLeft: 0 })
+  Object.defineProperty(win, 'visualViewport', { configurable: true, value: viewport })
+  const dock = document.createElement('nav')
+  dock.className = 'ss-mobile-dock'
+  dock.getBoundingClientRect = () => win.DOMRect.fromRect({ y: 750, height: 80, width: 370 })
+  document.body.append(dock)
+  touchOnly = true
+  const selected: string[] = [], parentKeys: string[] = []
+  const ui = await mount(() => h('div', { role: 'dialog', style:{position:'fixed',zIndex:1400}, onKeyDown: event => parentKeys.push(event.key) },
+    h(SiteSelect, { 'aria-label': 'Book', branding: 'book', defaultValue: 'fanduel', onValueChange: value => selected.push(value),
+      options: SPORTSBOOKS.map(({ key, label }) => ({ value: key, label })) })))
+  try {
+    ui.trigger().getBoundingClientRect = () => win.DOMRect.fromRect({ x: 260, y: 410, height: 44, width: 100 })
+    await ui.open()
+    const menu = document.querySelector<HTMLElement>('.ss-select-menu')!
+    const search = menu.querySelector<HTMLInputElement>('[role=combobox]')!
+    assert.equal(menu.style.zIndex, '1401', 'book list must paint above its own drawer')
+    assert.equal(parseFloat(menu.style.top) + parseFloat(menu.style.maxHeight), 742)
+    assert.equal(parseFloat(menu.style.left) + parseFloat(menu.style.width), 382)
+    assert.notEqual(document.activeElement, search)
+    await act(async () => { dock.dataset.hidden = 'true' })
+    assert.equal(parseFloat(menu.style.maxHeight), 320, 'hidden dock does not reserve space')
+    await act(async () => {
+      search.focus()
+      Object.assign(viewport, { width: 245, height: 250, offsetLeft: 25, offsetTop: 300 })
+      viewport.dispatchEvent(new win.Event('resize'))
+    })
+    assert.equal(parseFloat(menu.style.left), 33)
+    assert.equal(parseFloat(menu.style.width), 229)
+    assert.equal(parseFloat(menu.style.top), 308)
+    assert.equal(parseFloat(menu.style.maxHeight), 234, 'short landscape view can use both sides of trigger')
+    await act(async () => {
+      viewport.offsetTop = 90
+      viewport.dispatchEvent(new win.Event('scroll'))
+    })
+    assert.equal(win.innerHeight - parseFloat(menu.style.bottom), 332, 'menu remains visible if the keyboard hides the trigger')
+    Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')!.set!.call(search, 'draftkings')
+    await act(async () => search.dispatchEvent(new win.Event('input', { bubbles: true })))
+    assert.equal(menu.querySelectorAll('[role=option]').length, 1)
+    const row = menu.querySelector<HTMLElement>('[role=option]')!
+    assert.ok(row.querySelector('img[src="/sportsbooks/draftkings.png"]'))
+    const mouseDown = new win.MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    await act(async () => row.dispatchEvent(mouseDown))
+    assert.ok(mouseDown.defaultPrevented, 'row remains under the finger until click')
+    await act(async () => search.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })))
+    assert.deepEqual(selected, ['draftkings'])
+    assert.deepEqual(parentKeys, [])
+    assert.equal(document.activeElement, ui.trigger())
+  } finally {
+    await ui.close()
+    touchOnly = false
+    dock.remove()
+    Object.defineProperty(win, 'visualViewport', { configurable: true, value: prior })
   }
 })
 

@@ -27,6 +27,7 @@
   box-shadow: var(--shadow-overlay);
   overscroll-behavior: contain;
 }
+.surface [role="listbox"] { overflow-anchor: none; overscroll-behavior: contain; }
 .surface [role="listbox"]:has([role="option"]) > [data-empty] { display: none; }
 .surface [role="option"], .surface [data-beui-dropdown-item] {
   cursor: pointer;
@@ -95,7 +96,7 @@
 }
 
 @media (max-width: 900px), (pointer: coarse) {
-  .surface [role="option"], .surface [data-beui-dropdown-item] { min-height: 44px; }
+  .surface [role="option"], .surface[role="menu"] [data-beui-dropdown-item] { min-height: 44px; }
   .surface .search { min-height: 44px; }
   .surface .search input { font-size: 16px; }
 }

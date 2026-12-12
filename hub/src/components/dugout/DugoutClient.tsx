@@ -1898,7 +1898,7 @@ export function BatterRowEl({ row, pool, expanded, onToggle, gameInfo, onShowHr,
               <WatchlistStarButton
                 mlbId={row.mlb_id} name={row.name} team={row.team} position={row.position} bats={row.bats}
                 gameInfo={gameInfo} odds={row.sa_fd} oddsByBook={row.rawProps?.sa as Record<string, number> | undefined}
-                showLabel className="dg-player-action"
+                showLabel className={`dg-player-action ${playerRowStyles.save}`}
               />
               {onToggleCompare && (
                 <Pressable
@@ -4899,6 +4899,7 @@ export function DailyRecapTable({ data, date }: { data: any; date: string }) {
         .daily-recap-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
         .daily-recap-count{font-size:12px;font-weight:900;color:var(--text-1);white-space:nowrap}
         .daily-recap-controls .dugout-window-toggle i{display:none}
+        .daily-recap-controls .dugout-window-toggle button{min-height:32px}
         .daily-recap-market-story{display:grid;align-items:center;gap:5px 10px;width:100%;min-width:0;padding:7px 10px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:9px;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface))}
         .daily-recap-market-story-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
         .daily-recap-market-story-head strong{color:var(--accent);font-size:9px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
@@ -4913,16 +4914,16 @@ export function DailyRecapTable({ data, date }: { data: any; date: string }) {
         @media(max-width:640px),(max-width:1024px) and (any-pointer:coarse){
           .daily-recap-board-scroll{max-height:none!important;height:auto!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;overscroll-behavior-y:auto!important;touch-action:pan-x pan-y!important;border-radius:8px!important;-webkit-overflow-scrolling:touch}
           .daily-recap-controls{gap:8px;padding:8px;border-radius:10px}
-          .daily-recap-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;width:100%}
+          .daily-recap-toolbar{gap:4px;width:100%}
           .daily-recap-count{font-size:11px}
           .daily-recap-controls .dugout-window-toggle{justify-self:end}
           .daily-recap-controls .dugout-window-toggle > span{display:none}
-          .daily-recap-controls .dugout-window-toggle button{min-width:36px;min-height:34px;padding:4px 7px!important}
+          .daily-recap-controls .dugout-window-toggle button{min-width:44px;min-height:44px;padding:4px!important}
           .daily-recap-controls .dugout-window-toggle button span{display:none}
           .daily-recap-controls .dugout-window-toggle button i{display:inline;font-style:normal}
           .daily-recap-market-story{min-width:0;width:100%;padding:7px 9px}
           .daily-recap-market-story-track{grid-template-columns:36px minmax(120px,1fr) 42px;gap:6px}
-          .daily-recap-market-story-track input{height:30px}
+          .daily-recap-market-story-track input{height:44px}
           .daily-recap-board-scroll .dugout-dense-table{font-size:12px!important}
           .daily-recap-board-scroll .dugout-dense-table > tbody > tr > td{padding-top:8px!important;padding-bottom:8px!important}
           .daily-recap-board-scroll .dg-sticky-col{width:172px!important;min-width:172px!important;max-width:172px!important}
@@ -4935,7 +4936,7 @@ export function DailyRecapTable({ data, date }: { data: any; date: string }) {
           .daily-recap-board-scroll .dg-player-drilldown-head{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--border)}
           .daily-recap-board-scroll .dg-player-drilldown-head > span{display:grid;gap:2px;min-width:0;color:var(--text-1);font-size:12px}
           .daily-recap-board-scroll .dg-player-drilldown-head small{color:var(--text-3);font-size:9px;font-weight:650}
-          .daily-recap-board-scroll .dg-player-drilldown-head button{min-height:34px;display:inline-flex;align-items:center;gap:5px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--accent);font-size:10px;font-weight:850}
+          .daily-recap-board-scroll .dg-player-drilldown-head button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;gap:5px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--accent);font-size:10px;font-weight:850}
           .daily-recap-board-scroll .dg-player-drilldown-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
           .daily-recap-board-scroll .dg-drilldown-section{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain}
           .daily-recap-board-scroll .dg-drilldown-section > *{max-width:100%}
@@ -5410,7 +5411,7 @@ export function DugoutClient({ date }: { date: string }) {
           fontSize: 12, fontWeight: 700, cursor: 'pointer',
         }}>
           <BarChart3 size={14} aria-hidden="true" /> Slate Edge
-          <span style={{ background: 'color-mix(in srgb, var(--accent-fill) 20%, transparent)', borderRadius: 999, padding: '1px 7px', fontSize: 12 }}>Full slate</span>
+          <span className="dugout-slate-qualifier" style={{ background: 'color-mix(in srgb, var(--accent-fill) 20%, transparent)', borderRadius: 999, padding: '1px 7px', fontSize: 12 }}>Full slate</span>
         </Pressable>
 
         {/* Per-account column customization — applies across every game's
@@ -5612,6 +5613,7 @@ export function DugoutClient({ date }: { date: string }) {
         .dugout-command-bar{position:sticky;top:0;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-bottom:7px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border));border-radius:12px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);box-shadow:0 12px 34px rgba(0,0,0,.24)}
         .dugout-command-navigation,.dugout-command-primary{display:flex;align-items:center;gap:5px;min-width:max-content}
         .dugout-window-toggle i,.dg-inspector-tabs i{display:none;font-style:normal}
+        .dugout-window-toggle button{min-width:32px;min-height:32px}
         .dugout-command-navigation button,.dugout-command-primary>button,.dugout-tools-popover button{min-height:var(--dg-control-h);display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:850;cursor:pointer}
         .dugout-command-navigation button:not(.dugout-all-games){width:var(--dg-control-h);padding:0}
         .dugout-command-navigation button:disabled{opacity:.4;cursor:default}
@@ -5799,21 +5801,26 @@ export function DugoutClient({ date }: { date: string }) {
           .dg-player-drilldown-portal>.dg-player-drilldown{width:calc(100vw - 32px);height:calc(100dvh - 32px)}
         }
         @media(max-width:640px),(max-width:1024px) and (any-pointer:coarse){
-          .dugout-board-enter{--dg-control-h:38px;max-width:100%;overflow:visible;padding-bottom:58px;animation:none;transform:none}
+          .dugout-board-enter{--dg-control-h:44px;max-width:100%;overflow:visible;padding-bottom:58px;animation:none;transform:none}
           .dugout-board-enter .md\:hidden{display:flex!important}
           .dugout-board-enter.has-inspector{padding-right:0}
-          .dugout-command-bar{position:relative;top:auto;display:block;min-height:0;padding:5px;margin-bottom:6px;border-radius:12px;overflow:visible}
+          .dugout-command-bar{container-type:inline-size;position:relative;top:auto;display:block;min-height:0;padding:4px;margin-bottom:6px;border-radius:12px;overflow:visible}
           .dugout-command-navigation,.dugout-command-matchup{display:none}
-          .dugout-command-primary{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,36px);gap:4px;width:100%;min-width:0;overflow:visible}
+          .dugout-command-primary{display:grid;grid-template-columns:minmax(44px,1fr) minmax(44px,1.2fr) minmax(44px,1fr) 44px;gap:4px;width:100%;min-width:0}
           .dugout-command-primary>*{min-width:0}
-          .dugout-command-primary>button{width:36px;min-height:36px;padding:0}
-          .dugout-command-primary>button>span{display:none}
+          .dugout-command-primary>button{position:relative;width:100%;min-width:44px;min-height:44px;padding:0;gap:4px;font-size:11px;font-weight:650}
+          .dugout-command-primary>.dugout-window-toggle{grid-column:1/-1}
+          @container (min-width:360px){
+            .dugout-command-primary{grid-template-columns:minmax(176px,1fr) repeat(4,44px);gap:2px}
+            .dugout-command-primary>.dugout-window-toggle{grid-column:auto;padding:0!important;gap:0!important;border:none!important}
+            .dugout-command-primary>button>span{display:none}
+          }
           .dugout-command-primary>button small{position:absolute;top:-3px;right:-2px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border:1px solid var(--surface);border-radius:999px;background:var(--accent);color:#08100a;font-size:7px}
           .dugout-window-toggle{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px!important;width:100%;padding:2px!important}
           .dugout-window-toggle>span{display:none}
-          .dugout-window-toggle button{min-width:0!important;min-height:32px;padding:0 3px!important}
-          .dugout-window-toggle button span{display:none}.dugout-window-toggle button i{display:inline;font-size:9px;font-style:normal;font-weight:950}
-          .dugout-tools-popover{position:absolute;left:0;right:0;top:calc(100% + 5px);display:grid;grid-template-columns:1fr;max-width:none;overflow:visible;padding:8px}
+          .dugout-window-toggle button{min-width:44px;min-height:44px;padding:0 3px!important;touch-action:manipulation}
+          .dugout-window-toggle button span{display:none}.dugout-window-toggle button i{display:inline;font-size:12px;font-style:normal;font-weight:700}
+          .dugout-tools-popover{position:absolute;left:0;right:0;top:calc(100% + 5px);display:grid;grid-template-columns:minmax(0,1fr);max-width:none;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px}
           .dugout-tools-popover>.dugout-mode-buttons{overflow-x:auto}.dugout-tools-popover>button{width:100%}
           .dugout-intelligence-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"book book" "weather matchup" "team nohr" "saved saved";gap:5px;margin-bottom:6px;overflow:visible}
           .dugout-intelligence-strip>span,.dugout-market-snapshot{min-width:0;min-height:56px;padding:8px 10px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
@@ -5825,8 +5832,14 @@ export function DugoutClient({ date }: { date: string }) {
           body:has(.dugout-market-snapshot) .ss-utility-dock{bottom:calc(var(--mobile-dock-clearance) + 48px)}
           body.ss-modal-open .dugout-market-snapshot{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,24px)}
           .dugout-timeline-phases[data-count="0"],.dugout-timeline-phases[data-count="1"],.dugout-timeline-phases[data-count="2"]{display:none}
-          .dugout-timeline-phases button,.dugout-group-nav button{min-height:34px;padding:0 10px;font-size:9px}
-          .dugout-related-market-control{gap:5px;margin-bottom:5px;padding:4px 5px 4px 8px;border-radius:9px}.dugout-related-market-control>span small{display:none}.dugout-related-market-control>span strong{font-size:9px}.dugout-related-market-control>div{gap:2px;padding:2px}.dugout-related-market-control button{min-height:32px;padding:0 8px;font-size:8px}.dugout-related-market-control button svg{width:12px;height:12px}
+          .dugout-timeline-phases,.dugout-group-nav{gap:2px;padding:2px;margin-bottom:4px}
+          .dugout-timeline-phases button,.dugout-group-nav button{min-width:44px;min-height:44px;padding:0 4px;font-size:11px;font-weight:700;letter-spacing:0}
+          .dugout-group-nav button{flex-grow:1}
+          .dugout-related-market-control{padding:0;margin-bottom:4px;border:none;background:none;box-shadow:none}
+          .dugout-related-market-control>span{display:none}
+          .dugout-related-market-control>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:2px;padding:2px;background:var(--surface);border-color:var(--border)}
+          .dugout-related-market-control button{min-height:44px;padding:0 8px;font-size:12px;font-weight:650;letter-spacing:0;color:var(--text-2)}
+          .dugout-related-market-control button[aria-pressed=true]{color:var(--accent);border-color:var(--selected-border);background:var(--selected-bg);box-shadow:none}
           .dugout-jump-menu{display:none!important}
           .dugout-redundant-sort-summary{flex-wrap:nowrap!important;overflow-x:auto;min-height:38px;margin-bottom:5px!important;padding:5px 7px!important;scrollbar-width:none}
           .dugout-redundant-sort-summary::-webkit-scrollbar{display:none}
@@ -5836,27 +5849,29 @@ export function DugoutClient({ date }: { date: string }) {
           .dugout-lane-note{display:none}
           .dugout-lane-title{font-size:9px}
           .dugout-mode-buttons{gap:5px!important;flex-wrap:nowrap!important}
-          .dugout-mode-buttons button{min-height:34px!important;min-width:34px}
-          .dugout-compare-toggle{width:24px;height:24px;border-radius:7px;font-size:14px}
+          .dugout-mode-buttons button{min-height:44px!important;min-width:44px}
+          .dugout-compare-toggle{width:44px;height:44px;border-radius:7px;font-size:14px}
           .dugout-compare-tray{margin-top:8px;padding:11px;border-radius:13px}
-          .dugout-compare-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px;padding-bottom:10px}.dugout-compare-head>span strong{font-size:15px}.dugout-compare-head small{font-size:10px}.dugout-compare-legend{grid-column:1/-1;grid-row:2}.dugout-compare-head button{grid-column:2;grid-row:1;min-height:34px}
+          .dugout-compare-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px;padding-bottom:10px}.dugout-compare-head>span strong{font-size:15px}.dugout-compare-head small{font-size:10px}.dugout-compare-legend{grid-column:1/-1;grid-row:2}.dugout-compare-head button{grid-column:2;grid-row:1;min-height:44px}
           .dugout-compare-grid,.dugout-compare-grid[data-count="1"],.dugout-compare-grid[data-count="2"],.dugout-compare-grid[data-count="3"],.dugout-compare-grid[data-count="4"]{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(86vw,360px);gap:9px;padding-bottom:5px;overflow-x:auto;scroll-snap-type:x mandatory}
           .dugout-compare-card{min-width:0;padding:12px;scroll-snap-align:center}
           .dugout-compare-player strong{font-size:14px}
-          .dugout-compare-player small{overflow:hidden;font-size:9px;text-overflow:ellipsis}.dugout-compare-player button{width:30px;height:30px}
+          .dugout-compare-player small{overflow:hidden;font-size:9px;text-overflow:ellipsis}.dugout-compare-player button{width:44px;height:44px;flex-shrink:0}
           .dugout-compare-windows{gap:4px}.dugout-compare-windows>span{min-height:52px;padding:7px 2px}.dugout-compare-windows strong{font-size:14px}
           .dugout-compare-heat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.dugout-compare-heat-grid>span,.dugout-compare-heat-grid>section{min-height:80px;padding:11px 9px 9px}.dugout-compare-heat-grid strong{font-size:15px}.dugout-compare-heat-grid i{font-size:9px}.dugout-compare-market-card{min-height:112px!important}.dugout-compare-book-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.dugout-compare-book-strip>span{min-height:48px;padding:6px}
           .dugout-summary-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;margin-bottom:7px!important}
-          .dugout-summary-action{width:100%!important;min-width:0!important;min-height:34px!important;margin-left:0!important;padding:5px 8px!important;justify-content:center!important;gap:5px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}
+          .dugout-summary-action{width:100%!important;min-width:0!important;min-height:44px!important;margin-left:0!important;padding:5px 8px!important;justify-content:center!important;gap:5px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}
           .dugout-summary-action > span{min-width:0;flex-shrink:1;padding-left:5px!important;padding-right:5px!important}
-          .dugout-summary-action svg{width:13px;height:13px;flex:0 0 13px}
+          .dugout-summary-action svg{width:16px;height:16px;flex:0 0 16px}
+          .dugout-summary-actions button.dugout-summary-action{font-size:12px!important;font-weight:650!important}
+          .dugout-summary-action .dugout-slate-qualifier{display:none}
           .dugout-columns-launch{display:none!important}
           .dugout-game-selector{margin-bottom:7px!important}
           .dugout-game-rail{display:none!important}
           .dugout-games-label{display:none}
           .dugout-active-matchup{display:inline-flex}
           .dugout-board-nav{position:relative;top:auto;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);min-height:0;margin-bottom:5px!important;padding:4px!important;gap:3px!important;background:color-mix(in srgb,var(--surface) 96%,transparent)}
-          .dugout-board-nav button{min-height:34px;padding:2px 4px;font-size:9px}.dugout-board-nav button img{width:17px!important;height:17px!important}
+          .dugout-board-nav button{min-height:44px;min-width:44px;padding:2px 4px;font-size:11px;font-weight:650}.dugout-board-nav button img{width:17px!important;height:17px!important}
           .dugout-board-scroll{--dugout-header-top:0px!important;max-height:none!important;height:auto!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;overscroll-behavior-y:auto!important;touch-action:pan-x pan-y!important;-webkit-overflow-scrolling:auto!important;border-radius:8px!important;scroll-padding-top:36px}
           .dg-team-banner{position:static!important}
           .dg-team-banner-content{gap:7px!important;flex-wrap:nowrap!important;width:calc(100vw - 24px)!important;min-height:38px;overflow:hidden}
@@ -5868,9 +5883,8 @@ export function DugoutClient({ date }: { date: string }) {
           .dg-player-copy{font-size:11px!important;overflow:visible!important}
           .dg-player-name{font-size:13px!important;line-height:1.18!important;-webkit-line-clamp:2}
           .dg-player-cell-inner>a img,.dg-player-cell-inner>img{width:34px!important;height:34px!important}
-          .dg-player-actions{gap:3px}.dg-player-action{min-height:23px!important;padding:0 5px!important;font-size:6.5px!important}.dg-player-details-action{margin-left:0}
+          .dg-player-details-action{margin-left:0}
           .dg-baseline-cell{width:156px!important;min-width:156px!important;padding:3px 5px!important}
-          .dugout-compare-toggle{width:22px;height:22px}
           .dg-expand-indicator{display:grid!important;place-items:center;width:22px;height:22px;margin:-3px -3px -3px 0!important;border-radius:7px;background:var(--surface-2);font-size:9px!important}
           .dg-player-drilldown-cell{padding:0!important;overflow:visible!important}
           .dg-player-drilldown-portal{align-items:flex-end;justify-content:stretch;padding:max(8px,env(safe-area-inset-top)) 0 0}
@@ -5879,23 +5893,23 @@ export function DugoutClient({ date }: { date: string }) {
           .dg-player-drilldown-head{position:sticky!important;top:-11px!important;z-index:5;display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:-11px -11px 8px!important;padding:11px!important;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 99%,transparent)!important}
           .dg-player-drilldown-head > span{display:grid;gap:2px;min-width:0;color:var(--text-1);font-size:12px}
           .dg-player-drilldown-head small{color:var(--text-3);font-size:9px;font-weight:650}
-          .dg-player-drilldown-head button{min-height:34px;display:inline-flex;align-items:center;gap:5px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--accent);font-size:10px;font-weight:850}
+          .dg-player-drilldown-portal .dg-player-drilldown-head button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;gap:5px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--accent);font-size:10px;font-weight:850}
           .dg-player-drilldown-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
           .dg-drilldown-section{width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important}
           .dg-drilldown-section > *{max-width:100%}
-          .dg-inspector-summary{grid-template-columns:auto minmax(0,1fr) auto;gap:7px;padding:7px}.dg-inspector-summary>span{gap:1px 5px}.dg-inspector-arrows button{width:32px;height:32px}
-          .dg-inspector-tabs{top:52px;gap:3px;margin-bottom:8px;padding:3px}.dg-inspector-tabs button{min-height:34px;font-size:9px}.dg-inspector-tabs button span{display:none}.dg-inspector-tabs button i{display:inline}
+          .dg-inspector-summary{grid-template-columns:auto minmax(0,1fr) auto;gap:7px;padding:7px}.dg-inspector-summary>span{gap:1px 5px}.dg-inspector-arrows button{width:44px;height:44px}
+          .dg-inspector-tabs{top:66px;gap:3px;margin-bottom:8px;padding:3px}.dg-inspector-tabs button{min-height:44px;min-width:44px;font-size:11px}.dg-inspector-tabs button span{display:none}.dg-inspector-tabs button i{display:inline}
           .dg-tracking-section>div[style*="display: flex"]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important}
-          .dg-team-banner-content button{min-height:34px!important;min-width:34px}
-          .dg-team-banner-content a{min-height:34px;display:inline-flex!important;align-items:center}
+          .dg-team-banner-content button{min-height:44px!important;min-width:44px}
+          .dg-team-banner-content a{min-height:44px;min-width:44px;display:inline-flex!important;align-items:center}
           .dg-team-summary{width:100%;max-width:100%;overflow-x:auto}.dg-team-summary>span{min-width:92px}.dg-team-banner-content{align-items:flex-start!important;flex-direction:column!important}
-          .dg-team-window-control{width:100%}.dugout-window-toggle.is-team-header{width:100%;grid-template-columns:auto repeat(4,minmax(0,1fr))!important}.dugout-window-toggle.is-team-header>span{display:inline-flex!important;align-items:center;justify-content:center;padding:0 7px!important}.dugout-window-toggle.is-team-header button{min-height:36px!important}
+          .dg-team-window-control{width:100%}.dugout-window-toggle.is-team-header{width:100%;grid-template-columns:auto repeat(4,minmax(0,1fr))!important}.dugout-window-toggle.is-team-header>span{display:inline-flex!important;align-items:center;justify-content:center;padding:0 7px!important}.dugout-window-toggle.is-team-header button{min-height:44px!important}
           .dugout-modal-backdrop{align-items:flex-end!important;padding:0!important;overscroll-behavior:contain}
           .dugout-mobile-sheet{position:relative;width:100%!important;min-width:0!important;max-width:100%!important;max-height:calc(100dvh - 72px)!important;resize:none!important;border-radius:18px 18px 0 0!important;border-bottom:0!important;padding-bottom:max(12px,env(safe-area-inset-bottom));box-shadow:0 -18px 60px rgba(0,0,0,.58)!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
           .dugout-mobile-sheet::before{content:"";display:block;position:absolute;top:7px;left:50%;z-index:5;width:38px;height:4px;border-radius:99px;background:var(--text-4);transform:translateX(-50%);opacity:.65}
           .dugout-mobile-sheet > :first-child{padding-top:18px!important}
           .dugout-columns-sheet{max-height:calc(100dvh - 32px)!important}
-          .dugout-columns-sheet button{min-height:36px}
+          .dugout-columns-sheet button,.dugout-glossary header button,.dugout-market-share{min-height:44px;min-width:44px}
           .dugout-columns-sheet input{height:42px!important;font-size:16px!important}
           .dugout-leaderboard-sheet{height:min(78dvh,720px)!important}
           .dugout-game-picker-sheet{max-height:calc(100dvh - 52px)!important;padding-bottom:0!important}

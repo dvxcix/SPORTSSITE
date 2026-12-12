@@ -57,6 +57,20 @@
   color: var(--text-2);
   font-weight: 500;
 }
+.conversation :global(.ss-dm-reactions),
+.conversation :global(.ss-message-reactions) { max-width:100%; flex-wrap:wrap; gap:4px; }
+.conversation :global(.ss-dm-reactions > button),
+.conversation :global(.ss-message-reactions > button) { min-width:32px; min-height:32px; font-size:14px; }
+@media (max-width: 767px), (any-pointer: coarse) {
+  .conversation :global(.ss-dm-reactions > button),
+  .conversation :global(.ss-message-reactions > button) {
+    min-width:44px;
+    min-height:44px;
+    opacity:1;
+    font-size:16px;
+    touch-action:manipulation;
+  }
+}
 .conversation :global(.ss-dm-message-actions > summary) { min-width: 44px; min-height: 44px; }
 .conversation :global(.ss-dm-composer) {
   padding: 12px 16px max(12px, env(safe-area-inset-bottom));

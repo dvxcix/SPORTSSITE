@@ -100,7 +100,7 @@ export function DigitSwap({
       className={cn("inline-flex items-baseline whitespace-nowrap", className)}
     >
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className="inline-flex items-baseline">
+      <span aria-hidden="true" className="inline-flex select-none items-baseline">
         {glyphs.map(({ character, id, position }) => {
           if (character === " ") {
             return <span key={id} className="inline-block w-[0.7ch]" />;
@@ -120,10 +120,12 @@ export function DigitSwap({
                 /\d/.test(character) && "w-[1ch] text-center",
               )}
             >
-              <span className="invisible">{character}</span>
+              {/* Decorative glyphs must never add duplicate prices to copied or indexed text. */}
+              <span className="invisible before:content-[attr(data-glyph)]" data-glyph={character} />
               <AnimatePresence initial={false} custom={motionContext}>
                 <motion.span
                   key={glyphKey}
+                  data-glyph={character}
                   custom={motionContext}
                   variants={GLYPH_VARIANTS}
                   initial="enter"
@@ -135,13 +137,11 @@ export function DigitSwap({
                     ease: EASE_OUT,
                   }}
                   className={cn(
-                    "absolute inset-0 flex items-center justify-center leading-none",
+                    "absolute inset-0 flex items-center justify-center leading-none before:content-[attr(data-glyph)]",
                     glyphClassName,
                     position >= suffixStart ? suffixClassName : undefined,
                   )}
-                >
-                  {character}
-                </motion.span>
+                />
               </AnimatePresence>
             </span>
           );

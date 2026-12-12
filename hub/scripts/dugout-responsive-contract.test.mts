@@ -266,6 +266,17 @@ test('presets never write member column preferences', () => {
   assert.equal(presetImplementation.includes('setColumnPrefsState'), false)
 })
 
+test('Dugout phone controls allocate real 44px targets before compacting onto one line', () => {
+  const mobile = source.slice(source.lastIndexOf('@media(max-width:640px),(max-width:1024px) and (any-pointer:coarse)'))
+  for (const selector of ['.dugout-command-primary>button', '.dugout-window-toggle button', '.dugout-group-nav button', '.dugout-summary-action', '.dugout-board-nav button', '.dugout-related-market-control button', '.dg-team-banner-content button', '.dugout-window-toggle.is-team-header button', '.dg-player-drilldown-head button']) {
+    const rule = mobile.split(selector + '{')[1]?.split('}')[0] ?? ''
+    assert.match(rule, /min-height:44px/, selector)
+  }
+  assert.match(mobile, /dugout-command-primary>\.dugout-window-toggle\{grid-column:1\/-1/)
+  assert.match(mobile, /@container \(min-width:360px\)[\s\S]*minmax\(176px,1fr\) repeat\(4,44px\);gap:2px/)
+  assert.match(source, /\.dugout-window-toggle button\{min-width:32px;min-height:32px/)
+})
+
 test('mobile composition stays singular, dock-safe, and readable', () => {
   assert.match(source, /\.dugout-command-navigation,\.dugout-command-matchup\{display:none\}/)
   assert.match(source, /\.dugout-jump-menu\{display:none!important\}/)
@@ -331,7 +342,7 @@ test('touch foldables retain the complete mobile Dugout and shell behavior when 
   for (const event of ['ss:open-my-picks', 'ss:open-watchlist', 'ss:open-mlb-matrices']) {
     assert.ok(accountMenuSource.includes("onClick={() => openSaved('" + event + "')}"), 'saved tool must remain available: ' + event)
   }
-  assert.match(mobileDockSource, /<nav[^>]*className="ss-mobile-dock md:hidden"[^>]*aria-label="Primary navigation"/)
+  assert.match(mobileDockSource, /<nav[^>]*className="ss-mobile-dock ss-member-dock md:hidden"[^>]*aria-label="Primary navigation"/)
   assert.match(mobileDockSource, /aria-label="Open all navigation"/)
   assert.ok(globalStyles.includes('@media (max-width: 1024px) and (any-pointer: coarse)'))
   assert.ok(globalStyles.includes('.ss-mobile-dock.md\\:hidden'))

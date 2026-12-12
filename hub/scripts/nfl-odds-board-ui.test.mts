@@ -21,6 +21,19 @@ const payload={date:'2020-11-02',games:[{id:'one',away:'SEA',home:'CHI',status:'
 async function mount(value:typeof payload=payload,fetcher?:typeof fetch){const old=globalThis.fetch;globalThis.fetch=fetcher??(async()=>Response.json({...value,phaseObservedAt:new Date().toISOString()}));const host=document.createElement('div');document.body.append(host);const root=createRoot(host);await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02'}));await new Promise(resolve=>setTimeout(resolve,10))});return{host,phase:async(phase:Phase)=>{await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02',phase}));await new Promise(resolve=>setTimeout(resolve,10))})},close:async()=>{await act(async()=>root.unmount());host.remove();globalThis.fetch=old}}}
 async function select(host:HTMLElement,name:string,value:string){const node=host.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`)!;assert.ok(node);await act(async()=>{node.value=value;node.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})}
 
+test('the public window replaces repeated warnings only before confirmed openings',async()=>{
+ const early=new Date(Date.now()+3600_000).toISOString()
+ for(const [first,second,expected] of [[early,early,0],[early,undefined,1],[new Date(Date.now()-10000).toISOString(),undefined,2]] as const){
+  const ui=await mount({...payload,games:payload.games.map((game,i)=>({...game,publicPicksOpenAt:i?second:first}))})
+  try{
+   assert.equal(ui.host.textContent?.match(/Picks open /g)?.length??0,expected===2?0:1)
+   assert.equal(ui.host.textContent?.match(/Public shares unavailable/g)?.length??0,expected)
+   assert.equal(ui.host.querySelectorAll('tbody td [aria-label="Recorded picks: unavailable"]').length,2*expected)
+   assert.equal(ui.host.querySelectorAll('[data-live-odds]').length,4)
+  }finally{await ui.close()}
+ }
+})
+
 test('Missing shares are identified once in the fixed player header, including across multiple rungs',async()=>{
  const ui=await mount()
  try{

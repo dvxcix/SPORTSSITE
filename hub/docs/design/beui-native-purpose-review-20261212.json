@@ -553,7 +553,7 @@
     },
     {
       "file": "src/app/design-review/full-audit/FullAudit.tsx",
-      "sourceSha256": "9273a70590f825faeff1d9c6741759b50febf36128852e02fd623b6b4077697a",
+      "sourceSha256": "756b8c96851697d1139f5051814763aeae2a4ab50a559af2f25676d850ce6be1",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "explicit owner-requested private native inspection controls",
@@ -561,7 +561,7 @@
       },
       "controls": [
         {
-          "line": 76,
+          "line": 84,
           "tag": "select",
           "type": null,
           "controlSha256": "62e929e281a12ffab6b876ff100eb924cdb52f1c15ec11a88f8df348a8189882",
@@ -571,7 +571,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 76,
+          "line": 84,
           "tag": "select",
           "type": null,
           "controlSha256": "5941dbc9dd651d235e10b74e0628bef64317f1376b4d067497e6c6f606767db5",
@@ -933,14 +933,14 @@
     },
     {
       "file": "src/app/the-sideline/NflOddsBoard.tsx",
-      "sourceSha256": "89e0b8582fa6b2f12e7184c43648d8efb84edd184c0afc6517c4b2c90fdfaff7",
+      "sourceSha256": "70712e2fe9ab2d041b1024112cf2266fefebd082c9ce796cca7f9486e5bdb267",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 182,
+          "line": 197,
           "tag": "input",
           "type": null,
           "controlSha256": "d832ef7e14582dd85994cda8793e811d484ebf53362577189ea6c6cea57a2f12",
@@ -973,14 +973,14 @@
     },
     {
       "file": "src/app/the-sideline/SidelineBoardClient.tsx",
-      "sourceSha256": "9a151bcee2170a3ee0bb55f2ca87b52c7841b3bc302b5dd06b43e22b96d5743b",
+      "sourceSha256": "c5ff2e65318834be13d908d9d22e6ad960589e9362955b3c2db6a5fa7391289d",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",
         "referencedSources": [
           {
             "file": "src/app/the-sideline/sidelineBoard.module.css",
-            "sha256": "2e23bc831975451dfb9c6956951f7e20fff249bcadbcd7eeecd43b40ccd9b1bf"
+            "sha256": "5f59b77126ccf319f75fa1ba126e37bbf9391f09fa9defa0645ff9cd72d65c1a"
           }
         ],
         "targetFollowup": "The compact Market Story timeline keeps a 44px native range on narrow and coarse-pointer screens. Reviewed its native range and checkbox handlers and keyboard behavior in source. No data or archive rules changed."
@@ -1576,7 +1576,7 @@
     },
     {
       "file": "src/components/dugout/DugoutClient.tsx",
-      "sourceSha256": "dd77fb7cfba76025ec6df1907109c40ae63aa9c59461637d9dd49394d1e6a0ef",
+      "sourceSha256": "4b96a10752e9ab1c26a3c5594158043d73cb23bb68f078ebf043888faf8dcd0a",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -2802,29 +2802,30 @@
     },
     {
       "file": "src/components/research/ResearchLineChart.tsx",
-      "sourceSha256": "6ccda3573b94fc59bac34b588a84a9e313cd4bd9d38ca5d562a8246369dcc387",
+      "sourceSha256": "765490e852c5bf28a5ad6a7714c6db8aeaf394f31e1cef06a5219140adda2f89",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
+        "kind": "individual source node, enclosing layout and native-control contract inspected",
+        "targetFollowup": "Desktop points keep roving focus. Closely spaced and mobile series use the plot and named 44px range with an exact observation label."
       },
       "controls": [
         {
-          "line": 49,
+          "line": 60,
           "tag": "button",
           "type": "button",
-          "controlSha256": "3dfc5c8031f534ffc8eab183bf78c967060bcafe43f6d488a565222ef3e07518",
+          "controlSha256": "fa716a198341635ad3dda60da5b9ebd8d019c7d3efa1dd0467f4ff4c77adaa0d",
           "decision": "native kept: transform-dependent host",
-          "purpose": "Native chart points preserve translate(-50%,-50%) positioning and roving keyboard focus; press-scale transforms would replace centering. Mobile/coarse pointers have44px named native range alternative for exact observation scrubbing. Exact control: button; native action host. Bindings: {}. Handler references: onPointerEnter:setHover, onFocus:setTouch, onFocus:setFocus, onFocus:setTabStop, onBlur:setFocus, onClick:setHover, onKeyDown:['ArrowLeft','ArrowRight','Home','End'].includes, onKeyDown:event.preventDefault, onKeyDown:setHover, onKeyDown:known.findIndex, onKeyDown:event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[data-line-point]')[next]?.focus, onKeyDown:event.currentTarget.parentElement?.querySelectorAll.",
+          "purpose": "Native chart points preserve translate(-50%,-50%) positioning and roving keyboard focus; press-scale transforms would replace centering. Mobile/coarse pointers have a 44px named native range alternative for exact observation scrubbing. Exact control: button; native action host. Bindings: {}. Handler references: onPointerEnter:setHover, onFocus:setTouch, onFocus:setFocus, onFocus:setTabStop, onBlur:setFocus, onClick:setHover, onKeyDown:['ArrowLeft','ArrowRight','Home','End'].includes, onKeyDown:event.preventDefault, onKeyDown:setHover, onKeyDown:known.findIndex, onKeyDown:event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[data-line-point]')[next]?.focus, onKeyDown:event.currentTarget.parentElement?.querySelectorAll.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
         {
-          "line": 61,
+          "line": 74,
           "tag": "input",
           "type": "range",
-          "controlSha256": "d8a4d94f5ebf02c0d9249112d1451879f147b2757ab71be5d2920ba173b6e580",
+          "controlSha256": "ae6eeee98388cffcd1fc5ebc75971ea10205a9cc9f327d11f9076c9b4ed8bdc1",
           "decision": "native kept: reviewed keyboard/pointer range",
-          "purpose": "Native chart points preserve translate(-50%,-50%) positioning and roving keyboard focus; press-scale transforms would replace centering. Mobile/coarse pointers have44px named native range alternative for exact observation scrubbing. Exact control: dynamic expression; keyboard/pointer range. Bindings: {\"value\":\"dynamic expression\"}. Handler references: onChange:setHover, onChange:setFocus, onChange:setTouch, onChange:Number.",
+          "purpose": "Native chart points preserve translate(-50%,-50%) positioning and roving keyboard focus; press-scale transforms would replace centering. Mobile/coarse pointers have a 44px named native range alternative for exact observation scrubbing. Exact control: dynamic expression; keyboard/pointer range. Bindings: {\"value\":\"dynamic expression\"}. Handler references: onChange:setHover, onChange:setFocus, onChange:setTouch, onChange:Number.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         }

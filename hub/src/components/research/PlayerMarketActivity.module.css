@@ -14,7 +14,7 @@
 .root small { display:inline; margin:0; }
 .value { color:var(--text-1); font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trigger { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; min-height:44px; padding:6px 0; border:0; background:transparent; color:var(--text-2); text-align:left; font:inherit; font-weight:600; cursor:pointer; }
-@media(hover:hover) and (pointer:fine) {
+@media(min-width:901px) and (hover:hover) and (pointer:fine) {
   .trigger { min-height:30px; padding:4px 0; }
 }
 @container (min-width:192px) {

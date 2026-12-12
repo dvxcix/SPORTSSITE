@@ -326,14 +326,14 @@ function ContradictionBoard({
   const shown = rows.slice(0, 25)
   if (shown.length === 0) return null
   return (
-    <div style={{ marginBottom: 24, border: '1px solid var(--red)', borderRadius: 14, padding: 16, background: 'rgba(248,113,113,0.04)', overflowX: 'auto' }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)', marginBottom: 10 }}>🚩 HR Race Odds — Caesars vs FanDuel vs BetMGM</h2>
+    <div tabIndex={0} role="region" aria-label="Home run odds by sportsbook" style={{ marginBottom: 24, border: '1px solid var(--red)', borderRadius: 14, padding: 16, background: 'rgba(248,113,113,0.04)', overflowX: 'auto' }}>
+      <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)', marginBottom: 10 }}>Home run odds</h2>
       <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 560 }}>
         <thead>
           <tr style={{ borderBottom: '1px solid var(--border)' }}>
             <th style={{ textAlign: 'left', padding: '4px 8px', fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Player</th>
             {RACE_BOOK_ORDER.map(b => (
-              <th key={b} style={{ textAlign: 'right', padding: '4px 8px', fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>{BOOK_LABEL[b]}</th>
+              <th key={b} style={{ textAlign: 'right', padding: '4px 8px', fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'none' }}><span style={{display:'inline-flex', alignItems:'center', gap:6}}><BookLogo vendor={b} size={18}/>{BOOK_LABEL[b]}</span></th>
             ))}
             <th style={{ textAlign: 'right', padding: '4px 8px', fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Spread</th>
           </tr>
@@ -482,7 +482,7 @@ function LeagueBatterTable({
           </span>
         )}
       </div>
-      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', border: '1px solid var(--border)', borderRadius: 12 }}>
+      <div tabIndex={0} role="region" aria-label={league+" All-Star batters"} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', border: '1px solid var(--border)', borderRadius: 12 }}>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-2)' }}>
@@ -586,7 +586,7 @@ function LeaguePitcherTable({ league, rows, pool, sort, onSort }: { league: 'AL'
         }}>{league === 'AL' ? 'AMERICAN LEAGUE' : 'NATIONAL LEAGUE'}</span>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{rows.length} pitchers</span>
       </div>
-      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', border: '1px solid var(--border)', borderRadius: 12 }}>
+      <div tabIndex={0} role="region" aria-label={league+" All-Star pitchers"} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', border: '1px solid var(--border)', borderRadius: 12 }}>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-2)' }}>

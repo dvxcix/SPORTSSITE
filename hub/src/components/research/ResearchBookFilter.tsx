@@ -16,7 +16,7 @@ export function useResearchBooks(available: readonly string[], preferred: readon
 export function ResearchBookFilter({ available, selected, onChange }: { available: readonly string[]; selected: readonly string[]; onChange: (books: string[]) => void }) {
   return <DropdownMenu.Root modal={false}>
     <DropdownMenu.Trigger className={styles.trigger} aria-label={`Show sportsbooks: ${selected.length} selected`}>
-      <span className={styles.logos} aria-hidden="true">{selected.slice(0, 3).map(book => <BookLogo key={book} vendor={book} size={20}/>)}</span><span>{selected.length === available.length ? 'All books' : `${selected.length} books`}</span><ChevronDown size={15}/>
+      <span className={styles.logos} aria-hidden="true">{selected.slice(0, 3).map(book => <BookLogo key={book} vendor={book} size={20}/>)}</span><span>{selected.length === available.length ? 'All books' : `${selected.length} ${selected.length === 1 ? 'book' : 'books'}`}</span><ChevronDown size={15}/>
     </DropdownMenu.Trigger>
     <DropdownMenu.Content className={styles.panel} sideOffset={7} align="start" collisionPadding={12} avoidCollisions>
       <DropdownMenu.Label className={styles.head}>Show books</DropdownMenu.Label>

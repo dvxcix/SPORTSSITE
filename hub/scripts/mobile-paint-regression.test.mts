@@ -38,6 +38,24 @@ test('touch paint isolation is shared by both pages, without row virtualization'
   assert.equal(pinned.get('transform'), 'translateZ(0)')
   assert.equal(pinned.get('backface-visibility'), 'hidden')
 })
+test('Dugout row actions and message reactions keep independent touch targets', () => {
+  const conversations = readFileSync(new URL('../src/components/social/MemberJourney.module.css', import.meta.url), 'utf8')
+  for (const [sheet, selector] of [
+    [player, '.actions.actions.actions>button'],
+    [conversations, '.conversation :global(.ss-dm-reactions > button)'],
+    [conversations, '.conversation :global(.ss-message-reactions > button)'],
+  ]) {
+    const bounds = new Map<string,string>()
+    postcss.parse(sheet).walkRules(rule => {
+      if (!rule.selectors.includes(selector)) return
+      const touch = rule.parent?.type === 'atrule' && (rule.parent as postcss.AtRule).params.includes('any-pointer')
+      rule.walkDecls('min-height', decl => { bounds.set(touch ? 'mobile' : 'desktop', decl.value) })
+      if (touch) rule.walkDecls('min-width', decl => { bounds.set('width', decl.value) })
+    })
+    assert.deepEqual([bounds.get('width'), bounds.get('mobile')], ['44px', '44px'], selector)
+    assert.ok(parseFloat(bounds.get('desktop')!) >= 28, selector)
+  }
+})
 test('42px profile treatment hides profile copy as well as chevron', () => {
   const compact = css.slice(css.indexOf('.ss-topbar-profile-trigger { width: 42px'))
   assert.match(compact.slice(0, 650), /\.ss-topbar-profile-trigger > svg \{ display: none; \}/)
