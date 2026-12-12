@@ -1,8 +1,8 @@
 # Complete web route and component source inventory
 
-Generated 2026-12-12T01:44:55.294Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
+Generated 2026-12-12T01:51:16.969Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
 
-Scanned **1934** source files, **645** route entries, **378** component files and **2818** actual JSX controls. Every source hash, control line, native-keep purpose and mapped pattern family is in the JSON companion. API/support entries are retained and explicitly excluded from cosmetic certification.
+Scanned **1935** source files, **645** route entries, **378** component files and **2818** actual JSX controls. Every source hash, control line, native-keep purpose and mapped pattern family is in the JSON companion. API/support entries are retained and explicitly excluded from cosmetic certification.
 
 ## Control coverage
 
@@ -58,7 +58,7 @@ Scanned **1934** source files, **645** route entries, **378** component files an
 | PlayerModal | 1 |
 | PlayerPicker | 2 |
 | PostBetModal | 1 |
-| Pressable | 984 |
+| Pressable | 991 |
 | PricingCheckoutButton | 2 |
 | ProviderButton | 6 |
 | PublishMatrixModal | 1 |
@@ -80,7 +80,7 @@ Scanned **1934** source files, **645** route entries, **378** component files an
 | WatchlistStarButton | 4 |
 | WorkspaceButton | 149 |
 | a | 85 |
-| button | 66 |
+| button | 59 |
 | details | 51 |
 | dialog | 1 |
 | input | 169 |
@@ -92,15 +92,31 @@ Scanned **1934** source files, **645** route entries, **378** component files an
 
 | Decision | Occurrences |
 | --- | --- |
-| native control pending review | 195 |
+| excluded: configured legacy redirect | 64 |
+| excluded: no static consumer in current source | 3 |
+| native kept: browser modal contract | 1 |
 | native kept: disclosure semantics; visual pending | 102 |
 | native kept: link semantics; visual pending | 84 |
 | native kept: native form adapter | 2 |
 | native kept: platform/form behavior | 36 |
 | native kept: primitive implementation | 15 |
+| native kept: private inspection control | 9 |
+| native kept: reviewed OS color picker | 5 |
+| native kept: reviewed keyboard/pointer range | 6 |
 | native kept: reviewed multiline semantics; rendered pending | 1 |
-| native multiline: visual review pending | 48 |
-| wrapper in source; visual pending | 2335 |
+| native kept: reviewed native checked/label activation | 15 |
+| native kept: reviewed native controlled single-line field | 51 |
+| native kept: reviewed native multiline editing | 41 |
+| native kept: reviewed native one-of-many/label activation | 2 |
+| native kept: reviewed numeric constraints | 9 |
+| native kept: reviewed platform calendar/ISO date | 20 |
+| native kept: reviewed platform local date-time | 1 |
+| native kept: reviewed platform time | 2 |
+| native kept: transform-dependent host | 3 |
+| source reviewed: implementation needed | 4 |
+| wrapper in source; visual pending | 2342 |
+
+The hash-bound native-purpose review currently matches **236** exact control nodes. **0** nodes still lack a matching purpose receipt; **4** reviewed nodes require explicit source work. 0 file receipts have changed source hashes and are not applied. See the native-purpose JSON/Markdown companions for individual reasons and exclusions. These source decisions do not certify rendered quality.
 
 ## Every UI route and component
 
@@ -789,6 +805,7 @@ Scanned **1934** source files, **645** route entries, **378** component files an
 | src/components/shared/OddsBadges.tsx | component | root/shared/research or nonvisual support | 0 | overlays and controls | implementation underway; owning domain/browser review pending |
 | src/components/shared/WatchlistStarButton.tsx | component | root/shared/research or nonvisual support | 1 | overlays and controls | implementation underway; owning domain/browser review pending |
 | src/components/sideline/NflMatrixButton.tsx | component | root/shared/research or nonvisual support | 43 | overlays and controls | implementation underway; owning domain/browser review pending |
+| src/components/sideline/NflPropActions.module.css | stylesheet: visual support | root/shared/research or nonvisual support | 0 | overlays and controls | implementation underway; owning domain/browser review pending |
 | src/components/sideline/NflPropActions.tsx | component | root/shared/research or nonvisual support | 2 | overlays and controls | implementation underway; owning domain/browser review pending |
 | src/components/sideline/NflQuote.tsx | component | root/shared/research or nonvisual support | 0 | overlays and controls | implementation underway; owning domain/browser review pending |
 | src/components/sideline/NflScorerBadges.tsx | component | root/shared/research or nonvisual support | 0 | overlays and controls | implementation underway; owning domain/browser review pending |

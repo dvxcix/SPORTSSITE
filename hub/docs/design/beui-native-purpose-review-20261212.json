@@ -1,5 +1,5 @@
 {
-  "reviewedAt": "2026-12-12T01:46:45.602Z",
+  "reviewedAt": "2026-12-12T01:51:13.883Z",
   "status": "Source purpose review only. No rendered visual, contrast, keyboard or complete journey pass is inferred. Exact file and control hashes must match; stale records never certify changed source.",
   "method": "Each listed source file and node received a specific keep, exclusion or implementation-needed reason. Control binding/handler evidence is metadata; no user values or credentials are recorded.",
   "files": [
@@ -2712,88 +2712,6 @@
       ]
     },
     {
-      "file": "src/components/players/BattedBallSprayChart.tsx",
-      "sourceSha256": "dbfc2b2f6e7ba6a2f5bfe9a3389b6d4380d8d1f72812412190bc4b25d92a4b75",
-      "owner": "root/shared/research or nonvisual support",
-      "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
-      },
-      "controls": [
-        {
-          "line": 221,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "4b42a30b8175e008fdcd15f011483db52904aa5b85b345e86b05e33497b127f7",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Window/result filters, points/heat view, reset and contact replay are ordinary actions. Native nodes are source-reviewed as safe licensed Pressable candidates, keeping transforms on descendant chart layers. Exact control: button; native action host. Bindings: {}. Handler references: onClick:setWindowKey.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        },
-        {
-          "line": 227,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "cf0340f3427f372a72200168acba4f89eaafe9efe02cfb34b0f9fe788170675a",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Window/result filters, points/heat view, reset and contact replay are ordinary actions. Native nodes are source-reviewed as safe licensed Pressable candidates, keeping transforms on descendant chart layers. Exact control: Points; native action host. Bindings: {}. Handler references: onClick:setView.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        },
-        {
-          "line": 228,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "a19bf23292801f649634e5f58e03ef371a06f0d25e49b62829eca45077d5d1d6",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Window/result filters, points/heat view, reset and contact replay are ordinary actions. Native nodes are source-reviewed as safe licensed Pressable candidates, keeping transforms on descendant chart layers. Exact control: Heat; native action host. Bindings: {}. Handler references: onClick:setView.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        },
-        {
-          "line": 235,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "784c62acf91cad67fbb89c463f1f728b3fea6241f3ce004fc2fd6b8a71ebbecb",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Window/result filters, points/heat view, reset and contact replay are ordinary actions. Native nodes are source-reviewed as safe licensed Pressable candidates, keeping transforms on descendant chart layers. Exact control: button; native action host. Bindings: {}. Handler references: onClick:setResultKey.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        },
-        {
-          "line": 247,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "bf63b16b0e4424f6f8bb0efb5aff978e20f80be5ee853481ec3fd9b5681d4061",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Window/result filters, points/heat view, reset and contact replay are ordinary actions. Native nodes are source-reviewed as safe licensed Pressable candidates, keeping transforms on descendant chart layers. Exact control: Reset; native action host. Bindings: {}. Handler references: onClick:setWindowKey, onClick:setResultKey, onClick:setThrowHand, onClick:setPitchType.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        },
-        {
-          "line": 330,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "5f7188603e27a637d094b0d44ace38e4feec583d6b75bfbf9a6b3af789dee1ad",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Window/result filters, points/heat view, reset and contact replay are ordinary actions. Native nodes are source-reviewed as safe licensed Pressable candidates, keeping transforms on descendant chart layers. Exact control: Replay contact; native action host. Bindings: {}. Handler references: onClick:setReplay.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        }
-      ]
-    },
-    {
       "file": "src/components/players/BatterMatchupExplorer.tsx",
       "sourceSha256": "ea0acfbc4c7cff45f2daab488d239a0902633b75bed9fae23b4c2726d9de0c45",
       "owner": "root/shared/research or nonvisual support",
@@ -3250,40 +3168,6 @@
       ]
     },
     {
-      "file": "src/components/sideline/NflPropActions.tsx",
-      "sourceSha256": "acb214145691471ea263b764f373729fd33b22f943fb21b5f0c02089576e0433",
-      "owner": "root/shared/research or nonvisual support",
-      "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
-      },
-      "controls": [
-        {
-          "line": 33,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "6efdcb779eb43ec0c34a4b4634a684c242661c957eb8d1e8a80570846eeff36c",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Watchlist/post icon actions have44px names/pressed/busy guards and public access wrapper. Plain hosts can safely adopt Pressable; preserve stopPropagation and exact action callbacks. Exact control: button; native action host. Bindings: {}. Handler references: onClick:event.stopPropagation, onClick:publicWorkspaceAccessOr, onClick:act.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        },
-        {
-          "line": 36,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "5f33c0a41563ead11bb8d052f7f7adb69c5c25f6627a7ce4805a964630823d90",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Watchlist/post icon actions have44px names/pressed/busy guards and public access wrapper. Plain hosts can safely adopt Pressable; preserve stopPropagation and exact action callbacks. Exact control: button; native action host. Bindings: {}. Handler references: onClick:event.stopPropagation, onClick:publicWorkspaceAccessOr, onClick:act.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        }
-      ]
-    },
-    {
       "file": "src/components/social/CommentComposer.tsx",
       "sourceSha256": "fc2586079efcd759b795716aff9965256b092fb1d89d5b2973e63a0f54a449e8",
       "owner": "member/social journey",
@@ -3584,28 +3468,6 @@
       ]
     },
     {
-      "file": "src/components/ui/Switch.tsx",
-      "sourceSha256": "58abb62f77c2ef81b1039afd2d5ca242676a11ccfccfcc203ff2a53b308e3edb",
-      "owner": "root/shared/research or nonvisual support",
-      "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
-      },
-      "controls": [
-        {
-          "line": 47,
-          "tag": "button",
-          "type": "button",
-          "controlSha256": "8fc4b803dce604c6918375bdc46af3df4ddb858109bb2f9216e750ffdd763844",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Shared switch already has role=switch, checked/disabled and44px target. Its plain action host is safe to adopt Pressable while preserving original role/handler; source adoption remains explicit. Exact control: button; native action host. Bindings: {}. Handler references: onClick:onChange.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
-        }
-      ]
-    },
-    {
       "file": "src/components/volt/VoltPanel.tsx",
       "sourceSha256": "91071d49545a9266c39f5dee9180f2ee7865325fd3475ebbdd0aaba709dc89e3",
       "owner": "root/shared/research or nonvisual support",
@@ -3672,6 +3534,60 @@
           "purpose": "Prompt/memory textareas retain IME/Enter/Shift+Enter/length and actual drafts; history query/form name/jersey number/motion checkbox preserve labels/required/numeric/checked contracts; research-field theme. Exact control: Research memory; native multiline editing. Bindings: {\"value\":\"dynamic expression\"}. Handler references: onChange:setSparkDraft.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
+        }
+      ]
+    },
+    {
+      "file": "src/components/research/ResearchGameWorkspace.tsx",
+      "sourceSha256": "012963362b79c6bf309f549aaa73adb3e2a290193c1d036e0a55c41b914baa0e",
+      "owner": "root/shared/research or nonvisual support",
+      "evidence": {
+        "kind": "individual current source and exact node re-reviewed after owner style/name update"
+      },
+      "controls": [
+        {
+          "line": 429,
+          "tag": "input",
+          "type": null,
+          "controlSha256": "0741d11721b0d2a263478556e3002c0616b7cd5db4fec313ed22061f92f44b20",
+          "decision": "native kept: reviewed native controlled single-line field",
+          "purpose": "Candidate search now has explicit Search candidates accessible name. Preserve original query/setQuery filter and icon composite; data-ss-research-field supplies existing theme treatment.",
+          "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": []
+        }
+      ]
+    },
+    {
+      "file": "src/components/sideline/NflPropActions.tsx",
+      "sourceSha256": "3d668776e3a43db37b7af211da84ae57a779349f581f18425ce34443e4f294fd",
+      "owner": "root/shared/research or nonvisual support",
+      "evidence": {
+        "kind": "individual current source and exact node re-reviewed after owner style/name update"
+      },
+      "controls": [
+        {
+          "line": 34,
+          "tag": "button",
+          "type": "button",
+          "controlSha256": "41340b226cc56c219f1171e888707cb27db1f7a8e9cb7729a4259ae7974376f0",
+          "decision": "source reviewed: implementation needed",
+          "purpose": "Watchlist/post icon action retains actual44px named CSS treatment, busy/pressed/public access checks and original stopPropagation/action callback. Plain native host remains a safe licensed Pressable adoption candidate.",
+          "implementationStatus": "specific source adoption required; rendered pending",
+          "requiredSourceWork": [
+            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
+          ]
+        },
+        {
+          "line": 37,
+          "tag": "button",
+          "type": "button",
+          "controlSha256": "e513c5c1546870332e8534deb6ce84f40f5dd32f4829bffd9bc75f81fb90f140",
+          "decision": "source reviewed: implementation needed",
+          "purpose": "Watchlist/post icon action retains actual44px named CSS treatment, busy/pressed/public access checks and original stopPropagation/action callback. Plain native host remains a safe licensed Pressable adoption candidate.",
+          "implementationStatus": "specific source adoption required; rendered pending",
+          "requiredSourceWork": [
+            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
+          ]
         }
       ]
     }

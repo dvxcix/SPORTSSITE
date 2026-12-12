@@ -1,6 +1,6 @@
 # Seasonal research BEUI controls · 12 December 2026
 
-This workstream owns only the five specified Dugout components and the odds-terminal, batter-cost, allstar, daily-recap, weather, synergy, the-public, slate, pitcher-report and contact folders, plus spray-charts, sports and leaderboard routes. MyPicksPanel, WatchlistPanel, ShareWatchlistModal, player components, public date fixes, shared global styles and QA remain with their assigned owners.
+This workstream owns only the five specified Dugout components and the odds-terminal, batter-cost, allstar, daily-recap, weather, synergy, the-public, slate, pitcher-report and contact folders, plus spray-charts, sports and leaderboard routes. MyPicksPanel, WatchlistPanel, ShareWatchlistModal, player components, public date fixes, shared global styles and rendered QA remain with their assigned owners. The main agent explicitly authorized the final five unit-harness repairs recorded below.
 
 ## Completed decisions
 
@@ -19,12 +19,32 @@ AST evidence: **94 remote/query/auth expressions unchanged**, **1,819 non-render
 
 ## Scoped verification
 
-- Current full TypeScript PASS after the main agent corrected its separate QA Window.MutationObserver typing. The last app changes after that check are the named target-size CSS and one CSS-module class import; the final build is root-owned.
-- Focused controls/data/archives/privacy subset: **48/48 PASS**. It covers the actual SelectField native-event/FormData/disabled-group/required/reset/label behavior, column save/account switching, market movement, slate ranking, pregame freeze, weather orientation, MLB leaderboard visibility and privacy filtering.
-- Broader requested selection: **82/92 PASS**. Ten failures remain visible: five older Dugout/Slate Edge source contracts, three Public rendering fixtures whose generic unknown-module proxy provides a function instead of the real SPORTSBOOKS array, and two leaderboard test bundles that do not resolve Next's server-only marker. The real sportsbook catalog is an array.
-- A read-only filesystem fixture serving HEAD seasonal source reproduces all eight failures in the Dugout/Slate Edge/pitcher-window trio: 34/42. It changed no working source or test assertions. The two leaderboard bundle-resolution failures are outside this cosmetic source change.
-- Scoped lint remains blocked by legacy diagnostics. Unpruned current and HEAD baseline are exactly **279 errors / 1 warning**, with identical per-file rule/message counts and no added diagnostics. Existing suppression-aware CLI reports 137 legacy errors; this task did not refactor research types/effects to conceal them. The introduced directive-position warnings were fixed.
-- All assigned TSX parses; targeted CSS parses; git diff --check PASS. No QA files or tests were edited.
+- **Full TypeScript PASS**: `npx tsc --noEmit --incremental false`, exit 0 after the final app/style changes and five harness repairs.
+- **Final scoped selection: 105/105 PASS across 16 files**, no skips or failures. It covers actual SelectField native-event/FormData/disabled-group/required/reset/accessible-name behavior; column persistence and account switching; market movement and slate ranking; immutable MLB research, cutoff races and per-game doubleheaders; leaderboard eligibility/privacy/outcomes; player identity and foldable navigation; actual theme-aware brand artwork; neutral label contrast; and modal focus/keyboard/scroll behavior.
+- All ten earlier failures were resolved with the main agent's explicit approval. Five stale Dugout/Slate Edge source checks now verify current semantic behavior; three pitcher/Public renderer failures use the actual exported SPORTSBOOKS array; two leaderboard bundles explicitly stub only the Next server-only marker. Research, access and privacy assertions remain intact. No production guard or server-only marker was removed.
+- App lint baseline comparison remains **279 errors / 1 warning** unpruned, identical per-file rule/message counts against HEAD, with no added diagnostics. Existing suppression-aware CLI reports 137 legacy errors. The last TSX change (the named Batter Cost class) is lint-clean. This task did not refactor research types/effects to conceal existing diagnostics.
+- Five modified harnesses have exactly the same per-file rule/message lint counts as HEAD: four clean; the pitcher-window harness retains its existing **37 errors / 0 warnings**. Newly added identity, dock, branding and contrast checks are lint-clean. Lint is not represented as a clean repository-wide result.
+- All assigned TSX and targeted CSS parse; git diff --check PASS. No rendered-QA route, global styles, backend, research calculation or access library was edited in this workstream.
+
+### Final harness corrections and added evidence
+
+| Harness | Previous mismatch | Current evidence |
+| --- | --- | --- |
+| dugout-responsive-contract.test.mts | Removed duplicated mini-score row; relocated saved-tool host; hardened focus-restoration spelling | AST checks actual avatar/name/position/handedness/flags in wrapping detail row; runtime signed-in/out hidden/inert tool host with preserved children and reachable account actions; guarded connected opener restore with preventScroll; existing modal runtime suite retained |
+| dugout-slate-edge-contract.test.mts | Legacy logo.png and fixed dark-only muted hex | Actual SlipSurgeLogo runtime JSX selects both existing theme SVG assets at compact/header sizes; both neutral roles resolve shared palette tokens with at least 4.5:1 contrast on the three base surfaces in both themes |
+| mlb-pitcher-window-freeze.test.mts | Unknown-import fixture returned a function for SPORTSBOOKS | Harness imports the real exported array; every game/archive/no-fallback/boundary-retry assertion retained |
+| leaderboard-page-privacy.test.mts | Unresolved server-only marker in unit bundler | Marker-only empty test stub; real leaderboard module, fresh eligibility/block filtering and cached order assertions retained |
+| leaderboard-public-outcomes.test.mts | Unresolved server-only marker in unit bundler | Marker-only empty test stub; real module, public-only outcome math and non-product/premium/visibility assertions retained |
+
+The contrast check exposed a real local light-theme issue: SlateEdgeOverlay's fixed --se-subtle gray now uses var(--text-3). The check covers base palette contrast; rendered gradients and all visual states remain subject to the main agent's browser verification.
+
+Final command:
+
+```text
+node --import tsx --test scripts/beui-controls.test.mts scripts/dugout-column-prefs.test.mts scripts/dugout-column-save.test.mts scripts/dugout-column-state.test.mts scripts/dugout-responsive-contract.test.mts scripts/dugout-slate-edge-contract.test.mts scripts/matrix-market-movement.test.mts scripts/mlb-slate-edge-ranking.test.mts scripts/mlb-pregame-freeze.test.mts scripts/mlb-pitcher-window-freeze.test.mts scripts/weather-field-orientation.test.mts scripts/mlb-leaderboard-visibility.test.mts scripts/leaderboard-privacy.test.mts scripts/leaderboard-page-privacy.test.mts scripts/leaderboard-public-outcomes.test.mts scripts/modal-surface-keyboard.test.mts
+```
+
+App and test source is frozen for the main agent's final browser/build pass. Remaining edits in this workstream are evidence documentation only.
 
 ## Rendered findings corrected before source freeze
 
@@ -33,7 +53,7 @@ The main agent reported a four-layout sweep across 175 surfaces and supplied two
 - Batter Cost FilterGroup chips (All, +, minus, 0, PWR only) now use BatterCostControls.module.css: at least 32px high/wide on desktop and 44px on narrow/coarse layouts. Numeric rows, color scaling, filter predicates and values are unchanged.
 - Creator Store setup step buttons now have 44px hit areas with 28px inner indicators. Connectors were recentered. Step progress, saving, ownership, paid/free branches and provider readiness are unchanged.
 
-These corrections await the main agent's settled browser recheck. This receipt does not claim complete rendered certification or a physical-device test.
+These two hit-area corrections and the Slate Edge theme correction await the main agent's settled browser recheck. This receipt does not claim complete rendered certification or a physical-device test.
 
 ## Complete source ledger
 
@@ -83,3 +103,4 @@ Counts below are source instances, not rendered row/control totals. A zero-contr
 | hub/src/components/batter-cost/BatterCostControls.module.css | Named filter-chip hit areas only | 1c0f450284fe7d7ac6f4d744e2ba51753791d197dfa30465700a2c32f178168e |
 | hub/src/components/creator/creatorStoreSetup.module.css | 44px step target around 28px indicator | f2cd36d9828110b2684cfaf16c3829e64123d1c07f010c453c1cb2ad05c2f6c1 |
 | hub/src/components/settings/workspaceFields.module.css | Existing scoped theme/focus styling reused by seven platform fields | 9f2d4ea54e672133f37630153eb76a7e3181cd6c5749843dc03e80ce49e511dd |
+| hub/src/components/dugout/SlateEdgeOverlay.module.css | Theme-aware subtle label contrast | 2c9fefd927865a8535cb1cd8b1cb43bcdd3ae1b71ac506b95130bd30f037ea84 |

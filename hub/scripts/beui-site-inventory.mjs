@@ -204,14 +204,22 @@ let filesMd = '# Complete web route and component source inventory\n\n' + intro 
 for (const [tag, count] of Object.entries(inventory.controlTags).sort()) filesMd += `| ${tag} | ${count} |\n`
 filesMd += '\n## Native decisions\n\n| Decision | Occurrences |\n| --- | --- |\n'
 for (const [decision, count] of Object.entries(inventory.decisions).sort()) filesMd += `| ${escape(decision)} | ${count} |\n`
+filesMd += `\nThe hash-bound native-purpose review currently matches **${nativePurposeCoverage.matchedControls}** exact control nodes. **${nativePurposeCoverage.unreviewedControls}** nodes still lack a matching purpose receipt; **${nativePurposeCoverage.sourceGaps}** reviewed nodes require explicit source work. ${nativePurposeCoverage.staleFiles.length} file receipts have changed source hashes and are not applied. See the native-purpose JSON/Markdown companions for individual reasons and exclusions. These source decisions do not certify rendered quality.\n`
 filesMd += '\n## Every UI route and component\n\n| Source | Route / kind | Owner | Controls | Catalog pattern family | Status |\n| --- | --- | --- | --- | --- | --- |\n'
 for (const file of plainFiles.filter(file => !/backend|support source/.test(file.kind))) filesMd += `| ${escape(file.file)} | ${escape(file.route ?? file.kind)} | ${escape(file.owner)} | ${file.controls.length} | ${escape(file.catalogFamilies.join(', ') || 'manual mapping pending')} | ${escape(file.reviewStatus)} |\n`
+let nativeMd = '# Native-control purpose receipts\n\n' + intro + nativePurposeCoverage.status + `\n\nMatched exact source/control hashes: **${nativePurposeCoverage.matchedControls}**. Unreviewed current nodes: **${nativePurposeCoverage.unreviewedControls}**. Current source-work gaps: **${nativePurposeCoverage.sourceGaps}**. Stale file receipts: **${nativePurposeCoverage.staleFiles.length}**.\n\nNative calendar/time/color/range/check/radio behavior, multiline composition and compound search/ref contracts are intentional where individually documented. Translated chart/banner/drag hosts retain their existing transforms. Private QA controls and configured legacy redirects are separate exclusions. Ordinary action hosts retain explicit adoption gaps until the actual source changes.\n\n| Current file | Source SHA-256 | Native reviewed decisions | Current source work |\n| --- | --- | --- | --- |\n`
+for (const file of plainFiles.filter(file=>file.controls.some(control=>control.reviewEvidence||['native control pending review','native multiline: visual review pending'].includes(control.decision)))) {
+  const controls=file.controls.filter(control=>control.reviewEvidence||['native control pending review','native multiline: visual review pending'].includes(control.decision))
+  nativeMd += `| ${escape(file.file)} | ${file.sha256} | ${escape(Object.entries(countBy(controls,control=>control.decision)).map(([decision,count])=>`${count} × ${decision}`).join('; '))} | ${escape(controls.flatMap(control=>(control.requiredSourceWork??[]).map(work=>`L${control.line}: ${work}`)).join('; ') || 'Source purpose only; browser evidence pending')} |\n`
+}
+if(nativePurposeCoverage.staleFiles.length)nativeMd+='\nStale receipts are ignored for: '+nativePurposeCoverage.staleFiles.map(file=>'`'+file+'`').join(', ')+'. Re-review changed nodes before refreshing their receipts.\n'
 await fs.mkdir(output, { recursive: true })
 await Promise.all([
   fs.writeFile(path.join(output, 'beui-catalog-relevance-20261212.json'), JSON.stringify(catalog, null, 2) + '\n'),
   fs.writeFile(path.join(output, 'beui-catalog-relevance-20261212.md'), catalogMd),
   fs.writeFile(path.join(output, 'beui-source-inventory-20261212.json'), JSON.stringify(inventory, null, 2) + '\n'),
   fs.writeFile(path.join(output, 'beui-source-inventory-20261212.md'), filesMd),
+  fs.writeFile(path.join(output, 'beui-native-purpose-review-20261212.md'), nativeMd),
   fs.writeFile(path.join(hub,'review','beui-route-coverage-20261212.json'),JSON.stringify({generatedAt,status:'Current source coverage; no visual completion inferred',routes:routeCoverage},null,2)+'\n'),
 ])
 process.stdout.write(JSON.stringify({ catalogEntries: relevance.length, sourceFiles: inventory.sourceFiles, routeEntries: inventory.routeEntries, componentFiles: inventory.componentFiles, controls: inventory.controls, decisions: inventory.decisions, outputs: 'docs/design/beui-{catalog-relevance,source-inventory}-20261212.{json,md}' }, null, 2) + '\n')
