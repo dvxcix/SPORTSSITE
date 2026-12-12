@@ -211,7 +211,7 @@ export function PaintFullOddsBoard({matchup,finalOutcomes,date,games,phaseCheck=
             <div className={styles.priceLine}><small className="sr-only">Last seen</small>{lastSeen?<strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong>:<Link prefetch={false} aria-label={`Analyze ${row.player.first_name} ${row.player.last_name} ${lineLabel(line)} ${PAINT_MARKETS.find(item=>item.key===market)?.label ?? market}, ${bookName(cell.vendor)}, last seen ${nbaOdds(cell.current.odds)}`} href={nbaModeHref(`/the-paint?${new URLSearchParams({date,game:String(cell.gameId),player:String(cell.playerId),market,book:cell.vendor,side,view:'research',panel:'ladder',line:String(line),type:contract,contract,target:String(line)})}`,mode)}><strong><LiveOdds value={cell.current.odds} identity={[cell.gameId,cell.playerId,cell.vendor,market,contract,side,line].join(':')}/></strong></Link>}</div>
             <div className={styles.priceLine}><small>{activeComparison==='opening'?(mode==='live'?'First seen':'Open'):'Earlier'}</small><b>{base?nbaOdds(base.odds):'—'}</b></div>
             <div className={styles.quoteMeta}><MarketMovement value={change}/><PickCount value={estimate} estimated/></div>
-            <PublicShareMovement series={row.player.publicShares} baseline={activeComparison}/>
+            {row.player.publicShares&&<PublicShareMovement series={row.player.publicShares} baseline={activeComparison}/>}
             {actual!=null&&<div className={styles.picksLine}><small>Result</small><b>{nbaFinalContractResult(actual,market,line,contract,side)}</b></div>}
 
           </div>:<span className={styles.muted}>—</span>}</td>

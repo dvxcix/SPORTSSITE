@@ -218,7 +218,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
             <span className={styles.priceLine}><small className="sr-only">Last seen</small>{' '}<b><LiveOdds value={q.current} identity={[q.gameId,q.playerId,q.vendor,q.market,selection.contract,selection.side,line].join(':')}/></b></span>
             <span className={styles.priceLine}><small>{comparison==='opening'?'Open':'Earlier'}</small>{' '}<b>{price(baseline)}</b></span>
             <div className={styles.quoteMeta}><MarketMovement value={move} precision={2}/><PickCount value={count?.[6]} estimated={count?.[7]===true}/></div>
-            <PublicShareMovement series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'}/>
+            {publicSeries(row)&&<PublicShareMovement series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'}/>}
             {result&&<span className={styles.result} data-result={result.toLowerCase()}>{result==='Hit'?<Check size={13}/>:result==='Miss'?<X size={13}/>:null} {result}</span>}
           </td>
         })}</tr>)}</tbody></table>

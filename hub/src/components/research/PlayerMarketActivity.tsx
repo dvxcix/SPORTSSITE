@@ -42,6 +42,7 @@ export function PlayerMarketActivity({player,market,series,fallbackPicks,baselin
   const time=series?.current.picks?.at??series?.current.category?.at??series?.current.team?.at
   return <span className={styles.root}>
     <span className={styles.total}><span>{label}</span><PickCount value={count} observed/></span>
+    {!series&&<small className={styles.missing}>Public shares unavailable</small>}
     {others.length>0&&<span className={styles.previews}>
       <span className={styles.shareLabels} aria-hidden="true"><span>Category</span><span>Team</span></span>
       {others.slice(0,2).map(row=><span className={styles.preview} key={row[0]}>

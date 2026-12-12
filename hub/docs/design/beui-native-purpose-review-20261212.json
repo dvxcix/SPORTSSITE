@@ -713,7 +713,7 @@
     },
     {
       "file": "src/app/the-paint/PaintBoardClient.tsx",
-      "sourceSha256": "09bc2635d36b337c42379efb2b0f8cf6e54d52e94a1c26ae2d17da064ceb5fa2",
+      "sourceSha256": "5c7f1dcfffbeee42ea69ef15de67211ed672bf0a108f32b2bde28538e1bbc522",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -793,7 +793,7 @@
     },
     {
       "file": "src/app/the-paint/PaintFullOddsBoard.tsx",
-      "sourceSha256": "5372c8208d06b209d10b34360e5c9657cfddcbfd50faaed05bb2b6800c461d65",
+      "sourceSha256": "03fc3a7d15d9d68c2008e66f7d4e1fb95866115466d1ab294e127a3afeffe5df",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -933,7 +933,7 @@
     },
     {
       "file": "src/app/the-sideline/NflOddsBoard.tsx",
-      "sourceSha256": "9d134515003adf8fdd8003618573a4f127751aa35beebff790891f9635596bf8",
+      "sourceSha256": "89e0b8582fa6b2f12e7184c43648d8efb84edd184c0afc6517c4b2c90fdfaff7",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -973,14 +973,14 @@
     },
     {
       "file": "src/app/the-sideline/SidelineBoardClient.tsx",
-      "sourceSha256": "08ab443f8d32c61686771866f449c08985274f2f89726cbaf70113ce75c492eb",
+      "sourceSha256": "9a151bcee2170a3ee0bb55f2ca87b52c7841b3bc302b5dd06b43e22b96d5743b",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",
         "referencedSources": [
           {
             "file": "src/app/the-sideline/sidelineBoard.module.css",
-            "sha256": "4ef4f61f7df8c815a11474ff31c7251763fdc50ce5d61efacc2ccb75efd5d7a3"
+            "sha256": "2e23bc831975451dfb9c6956951f7e20fff249bcadbcd7eeecd43b40ccd9b1bf"
           }
         ],
         "targetFollowup": "The compact Market Story timeline keeps a 44px native range on narrow and coarse-pointer screens. Reviewed its native range and checkbox handlers and keyboard behavior in source. No data or archive rules changed."
@@ -997,7 +997,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 1860,
+          "line": 1866,
           "tag": "input",
           "type": "range",
           "controlSha256": "06505b6c5981993d121ac8d3b3940a4e200cefa61dd29016e08a44ca5500418a",

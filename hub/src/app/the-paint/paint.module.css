@@ -725,3 +725,91 @@
   .paint .header .oddsMode button { min-width:44px; padding-inline:6px; }
   .paint .header .headerActions, .paint .header [data-saved-research-header] { gap:3px; }
 }
+
+/* The player table stays full width below the matchup and player controls. */
+@media(min-width:768px) {
+  .playerWorkspace {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(364px,43%,420px);
+    gap:10px;
+    align-items:start;
+    margin-bottom:8px;
+  }
+  .playerWorkspace > .matchupContext { min-width:0; }
+  .playerToolbar {
+    container:player-controls / inline-size;
+    min-width:0;
+    border:1px solid var(--border-2);
+    border-radius:12px;
+    background:var(--surface);
+  }
+  .paint .playerToolbar .context[data-core] { margin:0; padding:6px 10px 6px 7px; }
+  .playerToolbar .context [data-presentation] nav { padding:3px; }
+  .playerToolbar .marketPicker[data-presentation] {
+    padding:5px 7px;
+    border-block:1px solid var(--border);
+    background:var(--surface-2);
+  }
+  .playerToolbar .marketPicker[data-presentation] nav { padding:0; gap:3px; border-radius:8px; }
+  .playerToolbar .marketPicker[data-presentation] button { border-radius:8px; font-size:12px; }
+  .paint[data-court-workspace] .playerToolbar .filters {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) repeat(4,auto);
+    align-items:center;
+    padding:8px;
+    gap:7px;
+    border:0;
+  }
+  .paint .playerToolbar .filters > * { order:initial; }
+  .paint .playerToolbar .filters > .search { grid-column:auto; width:100%; min-width:0; max-width:none; }
+  .playerToolbar .filters [data-paint-entity-select] { min-width:52px; padding-inline:6px; gap:3px; border-radius:9px; }
+  .playerToolbar .filters .filterToggle { min-width:0; justify-content:center; padding-inline:10px; white-space:nowrap; }
+  .playerToolbar .boardOrder { display:grid; grid-column:1/-1; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:7px; }
+  .playerToolbar .boardOrder > .marketSettings { margin:0; }
+  .playerToolbar .boardOrder > .marketSettings[open] { grid-column:1/-1; }
+  .playerToolbar .boardOrder:has(.marketSettings[open]) { grid-template-columns:minmax(0,1fr) auto; }
+  .playerToolbar .marketSettings .movementTools, .playerToolbar .extraFilters {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    width:100%;
+    padding:8px;
+    margin-bottom:0;
+    align-items:end;
+  }
+  .playerToolbar :is(.movementTools,.extraFilters) > label { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:4px; }
+  .playerToolbar .extraFilters > button { min-height:36px; margin:0; }
+  .paint .playerToolbar .boardControlsDesktop .filters :global(.ss-select) { height:auto; min-width:0; line-height:1.3; }
+  .playerToolbar .boardOrder :global(.ss-select) > span:first-child > span { white-space:normal; overflow-wrap:anywhere; text-overflow:clip; }
+  .paint[data-court-workspace] .playerToolbar .boardMeta { border-top:1px solid var(--border); padding:7px 10px; }
+  .playerToolbar .boardMeta > span:last-child { white-space:nowrap; }
+  .playerToolbar .mmControls { display:flex; gap:4px; }
+}
+@media(min-width:990px) {
+  .playerWorkspace { grid-template-columns:clamp(600px,53%,820px) minmax(0,1fr); gap:12px; }
+}
+@media(min-width:901px) and (pointer:fine) {
+  .playerToolbar .marketPicker[data-presentation] > button { width:32px; min-width:32px; height:32px; min-height:32px; }
+  .playerToolbar .marketPicker[data-presentation] nav > button { min-height:32px; padding:5px 9px; }
+}
+@container player-controls (max-width:510px) {
+  .playerToolbar .filters .filterToggle span, .playerToolbar .marketSettings > summary span:first-of-type {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+  .playerToolbar .filters .filterToggle { width:44px; }
+  .playerToolbar .filters .filterToggle svg { flex:none; }
+  .playerToolbar .boardOrder > .marketSettings > summary { gap:4px; padding-inline:7px; }
+  .playerToolbar .boardOrder .mmControls button { padding-inline:6px; }
+  .playerToolbar .boardOrder :global(.ss-select) { padding-inline:7px; gap:4px; font-size:12px; }
+}
+@media (min-width:768px) and (pointer:coarse) {
+  .playerToolbar .filters :is(.filterToggle, [data-paint-entity-select], :global(.ss-select)), .playerToolbar .boardOrder .marketSettings > summary { min-height:44px; }
+}
+@container player-controls (min-width:710px) {
+  .playerToolbar .extraFilters { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}

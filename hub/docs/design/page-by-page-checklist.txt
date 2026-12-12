@@ -3,7 +3,9 @@
 [x] Added marks inside the selected control and menu across NBA, NFL, MLB, account, social, creator, VOLT and admin tools. Both league marks and matchup identity are independent of submitted form values.
 [x] Reviewed compact Court and Sideline controls. Paired game lines with filters at desktop widths, retained phone touch targets and made game lines expandable. Kept timeline, drilldowns, compare and public activity.
 [x] Verified registered sportsbook artwork, paired teams, hidden native form events and aliases. 679 regression checks, 48 mobile checks, TypeScript, lint and private optimized build passed. Full device/role coverage remains open.
-[ ] Compare first player positions against current production at 1280 and 390. NBA 953 / 1120 px, NFL 795 / 1036 px. Open the NFL game menu (currently 0/27 logos), Odds Board book, game and team menus. Check both themes.
+[x] Signed-in live check on ba35d946. Odds Board first player row measured from the top of the document, default filters. NBA desktop 953 → 538 px and phone 1120 → 602 px. NFL desktop 795 → 425 px and phone 1036 → 555 px. Desktop 1280 × 720, phone viewport 390 × 844.
+[x] Checked both themes. All 29 book images loaded in both player menus, all eight offerings in the selected NFL game-lines menu, all 16 NBA and 26 NFL team marks and 8 NBA and 13 NFL matchup pairs. Exercised game and team filtering, book menus and mobile disclosures.
+[x] Follow-up for main research views. Bound Court sort width, placed research controls beside game lines and condensed the Sideline mobile timeline, roles and highlights. Show missing public share status once on the sticky player header.
 
 12 December 2026 · Production browser observations on 02c27d65
 [x] Signed-in ChatGPT browser, desktop (1280 and 1126 wide) and 390 × 844 phone viewport. Checked dark and light mode. Verified the production alias before interacting.

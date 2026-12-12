@@ -1363,7 +1363,7 @@
 }
 .workspaceGrid { display:grid; gap:7px; grid-template-columns:minmax(0,1fr); align-items:start; margin-bottom:7px }
 .controlPanel { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:5px; container-type:inline-size }
-.conditionsToggle, .windowPicker { display:none }
+.conditionsToggle, .windowPicker, .boardPickers { display:none }
 .page[data-nfl-workspace] .controlBar {
   min-height:0;
   display:flex;
@@ -1433,7 +1433,7 @@
 .page[data-nfl-workspace] .controlPanel .marketStory input { height:24px; min-height:24px; padding:0; margin:0; min-width:0 }
 .page[data-nfl-workspace] .controlPanel .marketStory span[role=alert] { color:var(--red) }
 .page[data-nfl-workspace] .teamBoard { margin-top:7px }
-.page[data-nfl-workspace] .teamHeader { min-height:0; grid-template-columns:minmax(0,1fr) auto; background:linear-gradient(108deg,color-mix(in srgb,var(--team-color) 9%,var(--surface)),var(--surface) 44%) }
+.page[data-nfl-workspace] .teamHeader { display:grid; min-height:0; grid-template-columns:minmax(0,1fr) auto; background:linear-gradient(108deg,color-mix(in srgb,var(--team-color) 9%,var(--surface)),var(--surface) 44%) }
 .page[data-nfl-workspace] .teamIdentity { padding:4px 8px; gap:7px }
 .page[data-nfl-workspace] .teamIdentity strong { font-size:14px }
 .page[data-nfl-workspace] .teamIdentity span { font-size:11px }
@@ -1491,29 +1491,56 @@
   .windowPicker button[aria-haspopup=listbox] { min-height:44px; padding:4px 8px; font-size:13px }
   .page[data-nfl-workspace] .controlBar { gap:1px }
   .page[data-nfl-workspace] .controlPanel .storyGrid { grid-template-columns:1fr 1fr; overflow:hidden }
-  .conditionsToggle { display:flex; align-items:center; justify-content:space-between; gap:5px; padding:4px 8px; border:none; background:var(--surface); grid-column:1; grid-row:1; min-height:44px }
-  .conditionsToggle span { text-align:left }
-  .conditionsToggle svg { flex:none }
+  .page[data-nfl-workspace] .controlPanel .storyGrid .conditionsToggle {
+    display:flex;
+    align-items:center;
+    text-align:left;
+    gap:6px;
+    border:none;
+    padding:3px 8px;
+    background:var(--surface);
+    grid-column:1/-1;
+    grid-row:1;
+    min-height:44px;
+  }
+  .conditionsToggle:focus-visible { outline-offset:-3px }
+  .page[data-nfl-workspace] .controlPanel .storyGrid .conditionsToggle span { display:block; font-size:11px; line-height:1.35; overflow-wrap:anywhere }
+  .conditionsToggle>strong { margin-left:auto!important; white-space:nowrap }
+  .conditionsToggle>.captureTag { color:var(--text-2); padding:3px 5px; background:var(--surface-2); border-radius:5px }
+  .conditionsToggle>.captureTag[data-replay=true] { color:var(--accent); background:var(--selected-bg) }
+  .conditionsToggle svg { flex:none; color:var(--text-2) }
   .conditionsToggle[aria-expanded=true] svg { transform:rotate(180deg) }
-  .controlPanel .storyGrid[data-expanded=false] article:not(.marketStory) { display:none }
+  .controlPanel .storyGrid[data-expanded=false] article:not(.marketStory),
+  .controlPanel .storyGrid .marketStory>div,
+  .controlPanel .storyGrid[data-expanded=false] .marketStory>input,
+  .page[data-nfl-workspace] .controlPanel .storyGrid[data-expanded=false] .marketStory>span:not([role=alert]) { display:none }
   .page[data-nfl-workspace] .controlPanel .storyGrid>.marketStory { display:contents!important }
-  .page[data-nfl-workspace] .marketStory>div { grid-column:2; grid-row:1; padding-inline:8px; align-items:center; flex-wrap:wrap }
+  .page[data-nfl-workspace] .controlPanel .storyGrid>.marketStory>span[role=alert] button { min-height:44px; padding-inline:8px }
   .page[data-nfl-workspace] .controlPanel .marketStory input { grid-column:1/-1; grid-row:2; min-height:44px; padding:0 10px }
   .page[data-nfl-workspace] .controlPanel .marketStory>span { grid-column:1/-1; padding:0 8px 6px }
-  .page[data-nfl-workspace] .roleTabs button { padding-inline:6px; font-size:11px }
-  .page[data-nfl-workspace] .controlPanel .boardSections nav button { padding-inline:9px }
+  .page[data-nfl-workspace] .controlPanel .boardSections, .page[data-nfl-workspace] .controlPanel .roleTabs { display:none }
+  .boardPickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+  .boardPickers button[aria-haspopup=listbox] { min-height:44px; padding:4px 9px; font-size:13px; font-weight:550; background:var(--surface) }
+  .boardPickers>span:first-child button[aria-haspopup=listbox] { color:var(--accent); background:var(--selected-bg); border-color:var(--selected-border) }
 }
 @media(max-width:1024px) {
   .page[data-nfl-workspace] .playerCell { row-gap:0 }
   .page[data-nfl-workspace] .boardTable td { padding:4px 5px }
 }
 @media(max-width:767px) {
-  .page[data-nfl-workspace] .teamIdentity { min-width:0; padding:3px 4px; gap:4px }
+  .page[data-nfl-workspace] .teamIdentity { min-width:0; padding:1px 4px; gap:4px }
+  .page[data-nfl-workspace] .teamSummaryControls { padding:2px 6px }
+  .page[data-nfl-workspace] .teamSignals .signalCard { padding:4px 8px; gap:2px 6px }
+  .page[data-nfl-workspace] .teamSignals .signalPlayer>.avatar { width:34px; height:34px; flex-basis:34px }
+  .page[data-nfl-workspace] .teamSignals .signalPlayer>.avatar[data-rookie=true] { height:44px }
+  .page[data-nfl-workspace] .teamSignals .signalEmpty { min-height:0 }
+  .page[data-nfl-workspace] .teamSignals .signalContext { max-width:110px }
+  .page[data-nfl-workspace] .boardTable th { padding-block:2px }
   .page[data-nfl-workspace] .teamIdentity strong { font-size:13px }
   .page[data-nfl-workspace] .teamIdentity .teamLogo { width:27px; height:27px }
   .page[data-nfl-workspace] .teamIdentity>div span, .teamSummaryMeta .sampleLabel { display:none }
   .page[data-nfl-workspace] .teamSummaryMeta { flex-direction:column; align-items:flex-end; gap:2px; font-size:11px }
-  .page[data-nfl-workspace] .teamSignals { grid-template-columns:repeat(3,minmax(min(88%,266px),1fr)); scrollbar-width:none; scroll-padding-inline:6px }
+  .page[data-nfl-workspace] .teamSignals { grid-template-columns:repeat(3,minmax(min(88%,266px),1fr)); scrollbar-width:none; scroll-padding-inline:4px; padding:3px 4px; gap:4px }
 }
 @media(hover:hover) {
   .page[data-nfl-workspace] .controlBar>button:enabled:hover,

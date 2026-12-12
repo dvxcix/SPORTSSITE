@@ -1783,6 +1783,9 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         timeZone: 'America/New_York',
       }) + ' ET'
     : 'Awaiting markets'
+  const storyLabel = marketStory.loading ? 'Loading…' : marketStory.selectedCapture == null
+    ? frameTime ? 'Latest' : 'Awaiting markets'
+    : frameIndex === 0 ? 'First capture' : `Capture ${frameIndex + 1}`
   const statusCopy = gameStatusCopy(selected, marketStory.gameState)
   const periodScores = periodScoreCopy(marketStory.gameState)
   const gameSummary = <NflGameSummary key={selected.id} game={selected} board={board} preferredBooks={initialPreferences.books} at={marketStory.selectedCapture} loadingPrices={marketStory.loading}/>
@@ -1829,8 +1832,11 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
 
 
       {view !== 'odds-board' && <section className={`${styles.storyGrid} ${styles.marketContext}`} data-expanded={conditionsOpen}>
-        <Pressable className={styles.conditionsToggle} type="button" aria-expanded={conditionsOpen} aria-label="Game status and conditions" onClick={() => setConditionsOpen(value => !value)}>
-          <span>{statusCopy.headline}</span><ChevronDown size={15}/>
+        <Pressable className={styles.conditionsToggle} type="button" aria-expanded={conditionsOpen} aria-label={`Market Story, ${storyLabel}. Game status and conditions, ${statusCopy.headline}`} onClick={() => setConditionsOpen(value => !value)}>
+          <span>{statusCopy.headline}</span>
+          <strong>Market Story</strong>
+          <span className={styles.captureTag} data-replay={marketStory.selectedCapture != null}>{storyLabel}</span>
+          <ChevronDown size={15} aria-hidden="true"/>
         </Pressable>
         <article className={styles.stadiumCard} style={{ '--home-color': selected.home.color } as CSSProperties}>
           <small>Conditions</small>
@@ -1847,7 +1853,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         <article className={styles.marketStory}>
           <div>
             <small>Market Story</small>
-            <strong>{frameIndex === 0 ? 'First capture' : frameIndex === history.length - 1 ? 'Latest' : `Capture ${frameIndex + 1}`}</strong>
+            <strong>{storyLabel}</strong>
           </div>
           {marketStory.error ? (
             <span role="alert">
@@ -1928,6 +1934,14 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
       ) : null}
 
       {!['core','props','odds-board'].includes(view) && <ResearchBookFilter available={availableBooks.map(book=>book.id)} selected={bookFilter.books} onChange={bookFilter.setBooks}/>}
+      {view !== 'odds-board' && <div className={styles.boardPickers}>
+        <SelectField aria-label="Board view" value={view} onChange={event => setView(event.target.value as BoardView)}>
+          {VIEW_OPTIONS.filter(option => option.id !== 'odds-board').map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        </SelectField>
+        <SelectField aria-label="Player position" value={roleFilter} onChange={event => setRoleFilter(event.target.value as RoleFilter)}>
+          {ROLE_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+        </SelectField>
+      </div>}
       {view !== 'odds-board' && <ResearchSectionNav presentation="rail" className={styles.boardSections} label="NFL board column groups" value={view} onChange={setView} items={VIEW_OPTIONS.filter(option=>option.id!=='odds-board').map(option=>({value:option.id,label:option.label}))}/>}
       {view==='public-share'&&<div className={shareStyles.controls}><label>Public market<SelectField aria-label="NFL public share market" value={shareProp} onChange={event=>setShareProp(event.target.value)}>{availablePickMarkets.map(market=><option key={market.propType} value={market.propType}>{market.label}</option>)}</SelectField></label></div>}
       {publicShares.error&&view!=='odds-board'&&view!=='props'&&<p className={shareStyles.note} role="status">Public shares could not update. Displayed observations retain their recorded times.</p>}

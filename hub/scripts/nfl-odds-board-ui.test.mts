@@ -21,6 +21,18 @@ const payload={date:'2020-11-02',games:[{id:'one',away:'SEA',home:'CHI',status:'
 async function mount(value:typeof payload=payload,fetcher?:typeof fetch){const old=globalThis.fetch;globalThis.fetch=fetcher??(async()=>Response.json({...value,phaseObservedAt:new Date().toISOString()}));const host=document.createElement('div');document.body.append(host);const root=createRoot(host);await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02'}));await new Promise(resolve=>setTimeout(resolve,10))});return{host,phase:async(phase:Phase)=>{await act(async()=>{root.render(createElement(compiled.exports.BoardHarness,{date:'2020-11-02',phase}));await new Promise(resolve=>setTimeout(resolve,10))})},close:async()=>{await act(async()=>root.unmount());host.remove();globalThis.fetch=old}}}
 async function select(host:HTMLElement,name:string,value:string){const node=host.querySelector<HTMLSelectElement>(`select[aria-label="${name}"]`)!;assert.ok(node);await act(async()=>{node.value=value;node.dispatchEvent(new dom.window.Event('change',{bubbles:true}))})}
 
+test('Missing shares are identified once in the fixed player header, including across multiple rungs',async()=>{
+ const ui=await mount()
+ try{
+  const headers=ui.host.querySelectorAll('tbody th[scope=row]')
+  assert.ok(headers.length>0)
+  for(const header of headers){
+   assert.match(header.textContent??'',/Public shares unavailable/)
+   assert.equal(header.parentElement?.textContent?.match(/Public shares unavailable/g)?.length,1)
+  }
+ }finally{await ui.close()}
+})
+
 test('NFL player header shows selected-market totals and other category shares; full list closes with Escape',async()=>{
  const series:PublicShareSeries={opening:null,previous:null,current:{team:null,category:null,picks:{count:321,at:'2020-11-02T20:00:00Z'}},markets:[
   ['receiving_yards',321,.4,.3,.35,'2020-11-02T20:00:00Z','2020-11-02T18:00:00Z','2020-11-02T19:00:00Z',0],

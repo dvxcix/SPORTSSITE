@@ -302,3 +302,18 @@ dialog section[data-featured] a[data-workspace] {
   .ss-search-launch > button { padding: 7px; gap: 6px; font-size: 12px }
   .ss-search-launch svg:last-child { display: none }
 }
+
+/* Keep resume and dismiss reachable beside VOLT on the research boards. */
+.ss-context-handoff[data-research=true] {
+  width:fit-content; max-width:min(242px,calc(100vw - 90px));
+  grid-template-columns:24px minmax(0,1fr) 44px; padding:2px 3px 2px 9px; gap:5px;
+  right:150px; bottom:24px; border-radius:14px;
+}
+.ss-context-handoff[data-research=true] .ss-context-handoff-go { display:none }
+.ss-context-handoff[data-research=true] .ss-context-handoff-icon { width:24px; height:24px; border-radius:7px }
+.ss-context-handoff[data-research=true] .ss-context-handoff-close { width:44px; height:44px }
+.ss-context-handoff[data-research=true] .ss-context-handoff-main { min-height:44px }
+.ss-context-handoff[data-research=true] .ss-context-handoff-main small { font-size:11px; line-height:1.2 }
+@media (max-width:767px), (max-width:1024px) and (any-pointer:coarse) {
+  .ss-context-handoff[data-research=true] { right:74px; bottom:calc(86px + env(safe-area-inset-bottom)) }
+}

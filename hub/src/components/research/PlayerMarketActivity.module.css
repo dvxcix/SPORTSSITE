@@ -49,3 +49,5 @@
 .table td:last-child { white-space:nowrap; }
 .stamp,.note { margin:12px 4px 0; color:var(--text-2); font-size:11px; line-height:1.5; }
 @media(min-width:480px) { .body { padding-inline:16px; } .table th,.table td { padding:12px 6px; } .table { font-size:13px; } }
+
+.root small.missing { font-size:11px; line-height:1.35; color:var(--text-2); white-space:normal }

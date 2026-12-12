@@ -229,7 +229,7 @@ function ContextHandoffContent() {
   if (offerPath !== currentPath && typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches) return null
 
   return (
-    <aside className="ss-context-handoff" aria-label="Continue your last session">
+    <aside className="ss-context-handoff" data-research={pathname==='/the-paint'||pathname==='/the-sideline'} aria-label="Continue your last session">
       <span className="ss-context-handoff-icon"><History size={16} aria-hidden="true" /></span>
       <Pressable type="button" className="ss-context-handoff-main" onClick={resume}>
         <small>Continue where you left off</small>
