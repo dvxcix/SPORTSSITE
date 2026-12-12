@@ -28,7 +28,7 @@ import { ResearchPlayerIdentity } from '@/components/research/ResearchPlayerIden
 import { Activity, BookOpen } from 'lucide-react'
 import { ResearchSectionNav } from '@/components/research/ResearchSectionNav'
 import { NflPlayerPrices } from './NflPlayerPrices'
-import { NflQuote, type NflQuoteSide } from '@/components/sideline/NflQuote'
+import { NflQuote, priceMarketName, type NflQuoteSide } from '@/components/sideline/NflQuote'
 import { PickCount, PicksMark } from '@/components/research/ResearchMetrics'
 import { useSidelineMarket } from './useSidelineMarket'
 import { NflTouchdownTracker } from './NflTouchdownTracker'
@@ -1250,7 +1250,7 @@ function ComparisonPanel({ players, teams, window, board, gameSeason, finalResul
   const changeSection=(value:typeof tab)=>{setTab(value);resetScroll()}
   if (!players.length) return null
   const entries=players.map(player=>({player,marketPlayer:findMarketPlayer(board,player)}))
-  const marketOptions=[...new Map(entries.flatMap(({marketPlayer})=>marketPlayer?.markets.map(item=>[item.propType,{value:item.propType,label:item.label}] as const)??[])).values()]
+  const marketOptions=[...new Map(entries.flatMap(({marketPlayer})=>marketPlayer?.markets.map(item=>[item.propType,{value:item.propType,label:priceMarketName(item.propType,item.label)}] as const)??[])).values()]
   const selectedMarket=marketOptions.some(item=>item.value===market)?market:marketOptions[0]?.value??''
   const books=[...new Set(entries.flatMap(({marketPlayer})=>marketPlayer?.markets.filter(item=>item.propType===selectedMarket).flatMap(item=>item.offers.map(offer=>normalizeVendor(offer.vendor)))??[]))]
     .sort((a,b)=>(PREFERRED_BOOKS.findIndex(book=>book.id===a)+1||99)-(PREFERRED_BOOKS.findIndex(book=>book.id===b)+1||99)||a.localeCompare(b))
@@ -1316,7 +1316,7 @@ function ComparisonPanel({ players, teams, window, board, gameSeason, finalResul
             {tab==='markets'&&books.map(vendor=>row(<span className={styles.compareBook}><BookLogo vendor={vendor} size={19}/>{bookName(vendor)}</span>,entries.map(({marketPlayer})=>{
               const markets=allLines?marketPlayer?.markets.filter(item=>item.propType===selectedMarket)??[]:[nflPrimaryMarket(marketPlayer,selectedMarket,vendor)].filter((item):item is NflPlayerMarket=>item!=null)
               const offers=markets.flatMap(item=>item.offers).filter(offer=>normalizeVendor(offer.vendor)===vendor)
-              return offers.length?<div className={styles.compareOffers}>{offers.map((offer,index)=><span key={`${offer.type}:${offer.line}:${index}`}>{(['odds','over','under'] as NflQuoteSide[]).filter(side=>offer.current[side]!=null||offer.opening?.[side]!=null).map(side=><NflQuote key={side} offer={offer} side={side}/>)}</span>)}</div>:'—'
+              return offers.length?<div className={styles.compareOffers}>{offers.map((offer,index)=><span key={`${offer.type}:${offer.line}:${index}`}>{(['odds','over','under'] as NflQuoteSide[]).filter(side=>offer.current[side]!=null||offer.opening?.[side]!=null).map(side=><NflQuote key={side} offer={offer} side={side} propType={selectedMarket}/>)}</span>)}</div>:'—'
             }),vendor))}
             {tab==='markets'&&!books.length&&<tr><td colSpan={players.length+1} className={styles.noData}>No captured quotes for these players.</td></tr>}
           </tbody>

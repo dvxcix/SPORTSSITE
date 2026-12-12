@@ -973,7 +973,7 @@
     },
     {
       "file": "src/app/the-sideline/SidelineBoardClient.tsx",
-      "sourceSha256": "88c0ebab27ba149ae602c9b34927a253b9a8b10ce12fb48ae37192add81b4e97",
+      "sourceSha256": "a49b3c44a6e0171841db8f1b241f246497e5191eb7b7456cddc2b9ad6c5a719f",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",

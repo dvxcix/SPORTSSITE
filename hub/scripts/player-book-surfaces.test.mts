@@ -43,6 +43,27 @@ for(const book of SPORTSBOOKS.filter(item=>item.bestbook))test(`${book.label}: d
   assert.match(nflDrawer,/U 4\.5/);assert.match(nflDrawer,/\+120/);assert.match(nflDrawer,/Quote observed/)
 })
 
+
+test('scorer milestones use whole touchdowns without changing the offered price or comparison contract',()=>{
+  const markets = [0.5, 1.5, 2.5].map((line, i) => ({
+    key:'anytime_td:'+line, propType:'anytime_td', line, label:i?'Anytime touchdown':'Touchdowns scored',
+    offers:[{vendor:'betmgm',type:'milestone',line,openingLine:i===2?1.5:line,current:{odds:[-140,360,1800][i]},opening:{odds:400},updatedAt:at}],
+  }))
+  const html=renderToStaticMarkup(React.createElement(fixture.exports.NflPlayerPrices,{markets}))
+  const host=document.createElement('div')
+  host.innerHTML=html
+  assert.deepEqual([...host.querySelectorAll('h3')].map(e=>e.textContent),['Anytime touchdown','2+ touchdowns','3+ touchdowns'])
+  assert.deepEqual([...host.querySelectorAll('article')].map(e=>e.querySelector('[title^="Sportsbook line"]')?.textContent),['1+','2+','3+'])
+  assert.match(host.textContent??'',/-140.*\+360.*\+1800.*Open 2\+ \+400/)
+  assert.match(html,/Sportsbook line 2\.5/)
+  assert.match(html,/no comparable observation/)
+  const offer=markets[1].offers[0]
+  const quote=(props:object)=>renderToStaticMarkup(React.createElement(fixture.exports.NflQuote,{offer,side:'odds',propType:'anytime_td',...props}))
+  assert.match(quote({neutralLine:true}),/Line 1\.5/)
+  assert.match(quote({side:'under',offer:{...offer,type:'over_under',current:{under:-118}}}),/U 1\.5/)
+  for(const propType of ['first_td','passing_tds','anytime_td_1h'])assert.match(quote({propType}),/1\.5\+/)
+})
+
 test('separate provider sides remain independent and book scopes never invent rungs',()=>{
   const over={...offer('novig'),market:{type:'over_under' as const,over_odds:-130}},under={...offer('novig',2),market:{type:'over_under' as const,under_odds:120}}
   assert.equal(nbaCurrentQuotes([over,under],'rebounds','novig','over').length,1)
