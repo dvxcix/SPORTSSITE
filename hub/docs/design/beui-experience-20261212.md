@@ -1,6 +1,6 @@
 # SlipSurge BEUI experience release
 
-Status: implementation complete; local verification complete and production release being verified. This is the release ledger. Source coverage, rendered observations and actual interaction evidence are recorded separately.
+Status: implemented, tested and live. Production source `8deb9d973ae78c83d5e89310254454342f6dafd0`, deployment `dpl_816kheHCcQnPZ6JEtn72bpRFFnnj`, is READY on www.slipsurge.com. Source coverage, rendered observations and actual interaction evidence are recorded separately.
 
 ## Direction and scope
 
@@ -55,6 +55,8 @@ All 477 catalog patterns have adoption or purpose decisions. The source manifest
 ChatGPT's browser was used for 1440 × 1000 and 390 × 844 light/dark route frames, plus actual 1280 × 720 desktop and 390 × 844 phone interactions. Explicit steps include all six NBA drawer sections, NFL drawer sections and comparison, board columns, tool menus, Feed comments/emoji/local pick entry, Messages reply/search/pins/media, creator composition and validation, avatar style previews and the private VOLT composer. No public post, message, payment, settings save or live operational job was submitted for cosmetic testing. Physical devices, native iOS/Safari and live purchase flows are not certified by these Chromium observations.
 
 The browser report preserves older flags until newer evidence replaces them. Final direct checks supplement older heavy four-frame captures. Four simultaneous dense research pages can overload the private inspector; direct page checks are distinguished from that harness overhead. No unmeasured speed score or performance percentage is claimed.
+
+Eight principal routes also passed 48 additional 320px, 820px tablet and 844px landscape light/dark views with no document overflow, unnamed fields or small control candidates. Live checks used the actual owner session for Feed comments/badges, all 17 NBA/six NFL tools, real NBA/NFL drawer sections and quotes, Creator Studio's nested menu, Messages/group inbox, account connections, admin search and light/dark appearance. The creator menu belongs to its dialog and closing returns focus to Research. No public content or administrative mutation was submitted. Theme was restored to dark and the owner's original pipeline-health tab was preserved.
 
 See `beui-rendered-observations-20261212.md`, `beui-antislop-after-20261212.md` and `../operations/beui-experience-release-20261212.md` for the detailed evidence, exceptions and release record.
 

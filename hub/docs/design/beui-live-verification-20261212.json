@@ -1,0 +1,2420 @@
+{
+  "generatedAt": "2026-12-12T03:42:39.668Z",
+  "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+  "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+  "production": "https://www.slipsurge.com",
+  "state": "READY",
+  "limits": "Actual live read-only owner-session observations; later corrected capture per ID wins. No live publishing, messaging, administrative mutation or payment was submitted. Screenshots remain local; hashes identify the exact image. These states do not certify every possible flow or device.",
+  "inputSha256": "556439893253d84fb7f74074c747e92d4b7c4cd36326bffc7866244fc0eb8ed7",
+  "rawRecords": 19,
+  "states": [
+    {
+      "id": "desktop-dark-badges",
+      "steps": [
+        "Open member badges from live Feed",
+        "Inspect art clipping and popup containment"
+      ],
+      "screenshot": "live-desktop-dark-badges.jpg",
+      "capturedAt": "2026-12-12T03:34:40.102Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Member badges"
+        ],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/feed",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "40f62d7d72bb3917a1550f3a65c6a5bcfaada63c7415674b5551a90ff44e8865"
+    },
+    {
+      "id": "desktop-dark-feed",
+      "steps": [
+        "Open inline comment composer",
+        "Read actual live post and player card; no comment sent"
+      ],
+      "screenshot": "live-desktop-dark-feed.jpg",
+      "capturedAt": "2026-12-12T03:34:40.819Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/feed",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "261fe20fe673fe54cc755fa16b0caca3635bc1b4533cb86e6865bf1f4c548cd5"
+    },
+    {
+      "id": "desktop-light-feed",
+      "steps": [
+        "Change theme through actual account menu",
+        "Inspect live Feed and composer"
+      ],
+      "screenshot": "live-desktop-light-feed.jpg",
+      "capturedAt": "2026-12-12T03:34:50.275Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "light",
+        "url": "/feed",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "5a3a145cdfdac54ebec8ddbf4d79173f5beb99ffb3609f607f84793aac37660c"
+    },
+    {
+      "id": "phone-light-nba-tools",
+      "steps": [
+        "Open actual NBA All tools",
+        "Verify17 tools remain reachable"
+      ],
+      "screenshot": "live-phone-light-nba-tools.jpg",
+      "capturedAt": "2026-12-12T03:35:11.131Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "NBA research tools"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "light",
+        "url": "/the-paint?date=2026-12-11&game=25248214&market=points&mode=pregame&side=over&book=fanduel&sort=average&order=desc&contract=milestone",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "e20b820f45e98cfd876eb2a73b868b1b70acf4a1bb8db4bc517ca3ece5bb3161"
+    },
+    {
+      "id": "phone-dark-nba-player",
+      "steps": [
+        "Open Tatum research from real board after closing transient menus",
+        "Wait research load",
+        "Inspect real portrait, odds and game log"
+      ],
+      "screenshot": "live-phone-dark-nba-player.jpg",
+      "capturedAt": "2026-12-12T03:35:56.666Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Jayson Tatum research"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/the-paint?date=2026-12-11&game=25248214&market=points&mode=pregame&side=over&book=fanduel&sort=average&order=desc&contract=milestone&player=434&panel=trends",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "1249deabf7ceebb454d4166d3baadfcfcbd2d702ffa7fabdf0bfa2945b191699"
+    },
+    {
+      "id": "phone-dark-nba-books",
+      "steps": [
+        "Select All odds in live drawer",
+        "Inspect real current/open quotes and sportsbook marks"
+      ],
+      "screenshot": "live-phone-dark-nba-books.jpg",
+      "capturedAt": "2026-12-12T03:35:56.892Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Jayson Tatum research"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/the-paint?date=2026-12-11&game=25248214&market=points&mode=pregame&side=over&book=fanduel&sort=average&order=desc&contract=milestone&player=434&panel=markets",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "ae7060a60b564719e361821db44c3edbd3ac21695579edf09d1e9caf7158b2c0"
+    },
+    {
+      "id": "phone-dark-nfl-tools",
+      "steps": [
+        "Open live NFL All tools",
+        "Verify six tools are retained"
+      ],
+      "screenshot": "live-phone-dark-nfl-tools.jpg",
+      "capturedAt": "2026-12-12T03:36:18.096Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "NFL research tools"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/the-sideline",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "f883db6f899d6ecb256e2d1169f3ffe4d81cadb03b0efa1b0c828c1528b0643b"
+    },
+    {
+      "id": "desktop-dark-creator-menu",
+      "steps": [
+        "Open actual Share research",
+        "Open destination select inside dialog portal",
+        "No content submitted"
+      ],
+      "screenshot": "live-desktop-dark-creator-menu.jpg",
+      "capturedAt": "2026-12-12T03:36:35.067Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Share research"
+        ],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/creators/studio?section=content",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "0aaadbf0ca84045bf97f1597499eca363b6052057cba99385a0e07bcfd24e8a9"
+    },
+    {
+      "id": "phone-dark-nfl-player",
+      "steps": [
+        "Open Tony Pollard from live board",
+        "Inspect actual portrait and role research"
+      ],
+      "screenshot": "live-phone-dark-nfl-player.jpg",
+      "capturedAt": "2026-12-12T03:36:35.911Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Tony Pollard NFL breakdown"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/the-sideline",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "d430a309ea87fafcb5b50adb43289ea7df579cc7a57ec575b48003394672ea4f"
+    },
+    {
+      "id": "phone-dark-nfl-tracking",
+      "steps": [
+        "Select actual NFL Tracking section",
+        "Inspect metrics and contained tables"
+      ],
+      "screenshot": "live-phone-dark-nfl-tracking.jpg",
+      "capturedAt": "2026-12-12T03:36:57.333Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Tony Pollard NFL breakdown"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/the-sideline",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "cf90a1f6cc64181d29c7479cc3424c765b65daab3a83fdff34ab869b69719c74"
+    },
+    {
+      "id": "phone-dark-nfl-books",
+      "steps": [
+        "Select actual Sportsbooks section",
+        "Inspect real current/open quotes"
+      ],
+      "screenshot": "live-phone-dark-nfl-books.jpg",
+      "capturedAt": "2026-12-12T03:36:57.700Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Tony Pollard NFL breakdown"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/the-sideline",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "ffd5291e04edf3393cce6333c8d5897167dc2c3ca9f3025c1814787fd088e32a"
+    },
+    {
+      "id": "phone-dark-messages",
+      "steps": [
+        "Open real inbox",
+        "Inspect Direct/Groups/Requests and conversation filter",
+        "No messages sent"
+      ],
+      "screenshot": "live-phone-dark-messages.jpg",
+      "capturedAt": "2026-12-12T03:37:21.791Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/messages",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "bcd44a5faf32fd1116ce2cccbbfb5a01869936bae7f3bf3f5849423263398d62"
+    },
+    {
+      "id": "phone-dark-group-inbox",
+      "steps": [
+        "Switch actual inbox to Groups",
+        "Inspect existing community conversations"
+      ],
+      "screenshot": "live-phone-dark-group-inbox.jpg",
+      "capturedAt": "2026-12-12T03:37:22.139Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/messages",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "b8b374246bbc326f72285d56026c4880940d0ab635c5b4091bcfa3c77327f2d0"
+    },
+    {
+      "id": "desktop-dark-admin-command",
+      "steps": [
+        "Open actual admin command palette",
+        "Filter Discord tools",
+        "Inspect keyboard-ready results without running operations"
+      ],
+      "screenshot": "live-desktop-dark-admin-command.jpg",
+      "capturedAt": "2026-12-12T03:37:32.101Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "2 matching tools"
+        ],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/admin",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "000bb247f0a28b20f3855afcfe7149d07811df5fa1e0dde55387282cb04d8e0e"
+    },
+    {
+      "id": "desktop-light-admin",
+      "steps": [
+        "Inspect real control center in light theme",
+        "No administrative changes submitted"
+      ],
+      "screenshot": "live-desktop-light-admin.jpg",
+      "capturedAt": "2026-12-12T03:37:32.493Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "light",
+        "url": "/admin",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "7f2c43ae2bec86f8b1cd5bbd52cf9325a4879fc0138cc1aef17c41fc72581344"
+    },
+    {
+      "id": "phone-dark-connected-accounts",
+      "steps": [
+        "Inspect live connected Whop/Discord/X identity cards",
+        "No account changes submitted"
+      ],
+      "screenshot": "live-phone-dark-connected-accounts.jpg",
+      "capturedAt": "2026-12-12T03:38:34.117Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/settings/connections",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "4bace0bd14fb1e21b896d742fbf99acde0db184936af08860f68c7eac57c886b"
+    },
+    {
+      "id": "phone-light-nba-player",
+      "steps": [
+        "Open actual player in light theme",
+        "Inspect team gradient, headshot, controls and fixed quote footer"
+      ],
+      "screenshot": "live-phone-light-nba-player.jpg",
+      "capturedAt": "2026-12-12T03:39:12.956Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [
+          "Jayson Tatum research"
+        ],
+        "height": 844,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "light",
+        "url": "/the-paint?date=2026-12-11&game=25248214&market=points&mode=pregame&side=over&book=fanduel&sort=average&order=desc&contract=milestone&player=434&panel=trends",
+        "width": 390
+      },
+      "sourceScreenshotSha256": "b22c6551255556530cc77375d0ea5f77f937d4c8ab96553c10305568a9450566"
+    },
+    {
+      "id": "private-review-unavailable",
+      "steps": [
+        "Visit private review route with existing authenticated session",
+        "Confirm production Not Found screen"
+      ],
+      "screenshot": "live-private-review-unavailable.jpg",
+      "capturedAt": "2026-12-12T03:40:46.930Z",
+      "commit": "8deb9d973ae78c83d5e89310254454342f6dafd0",
+      "deployment": "dpl_816kheHCcQnPZ6JEtn72bpRFFnnj",
+      "state": {
+        "brokenImages": 0,
+        "dialogs": [],
+        "height": 720,
+        "host": "www.slipsurge.com",
+        "overflow": false,
+        "theme": "dark",
+        "url": "/design-review",
+        "width": 1280
+      },
+      "sourceScreenshotSha256": "60714f463c6469f0e089c82b25afd03ab0108f12c5b59c9c2a0ec4d27c8c138b"
+    }
+  ],
+  "guards": [
+    {
+      "method": "GET",
+      "path": "/api/volt",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/volt",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/volt/checkout",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/design-review",
+      "anonymousStatus": 307,
+      "anonymousLocation": "/auth/login?next=%2Fdesign-review",
+      "authenticatedOwnerScreen": "That page is not here",
+      "privateMarkupExposed": false
+    }
+  ],
+  "narrowProof": {
+    "inputSha256": "7bb60465bf733fe72944cd51719136fbe53297c4ac1346c9ae27b82e1b3fed3d",
+    "surfaces": 8,
+    "frames": 48,
+    "routes": [
+      {
+        "id": "route:/feed",
+        "layouts": [
+          "small-dark",
+          "tablet-light",
+          "tablet-dark",
+          "landscape-light",
+          "landscape-dark",
+          "small-light"
+        ],
+        "flags": [
+          {
+            "view": "tablet-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Browse GIFs",
+                "width": 34,
+                "height": 32
+              },
+              {
+                "tag": "button",
+                "label": "Mark post as spoiler",
+                "width": 78,
+                "height": 30
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              }
+            ]
+          },
+          {
+            "view": "tablet-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Browse GIFs",
+                "width": 34,
+                "height": 32
+              },
+              {
+                "tag": "button",
+                "label": "Mark post as spoiler",
+                "width": 78,
+                "height": 30
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              }
+            ]
+          },
+          {
+            "view": "landscape-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Browse GIFs",
+                "width": 34,
+                "height": 32
+              },
+              {
+                "tag": "button",
+                "label": "Mark post as spoiler",
+                "width": 78,
+                "height": 30
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              }
+            ]
+          },
+          {
+            "view": "landscape-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Browse GIFs",
+                "width": 34,
+                "height": 32
+              },
+              {
+                "tag": "button",
+                "label": "Mark post as spoiler",
+                "width": 78,
+                "height": 30
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              },
+              {
+                "tag": "button",
+                "label": "Member badges: Ultimate, Beta Tester",
+                "width": 120,
+                "height": 28
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "route:/groups",
+        "layouts": [
+          "small-dark",
+          "tablet-light",
+          "tablet-dark",
+          "small-light",
+          "landscape-light",
+          "landscape-dark"
+        ],
+        "flags": [
+          {
+            "view": "tablet-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Community access, Free & paid",
+                "width": 160,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "Community sport, All sports",
+                "width": 160,
+                "height": 41
+              }
+            ]
+          },
+          {
+            "view": "tablet-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Community access, Free & paid",
+                "width": 160,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "Community sport, All sports",
+                "width": 160,
+                "height": 41
+              }
+            ]
+          },
+          {
+            "view": "landscape-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Community access, Free & paid",
+                "width": 160,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "Community sport, All sports",
+                "width": 160,
+                "height": 41
+              }
+            ]
+          },
+          {
+            "view": "landscape-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Community access, Free & paid",
+                "width": 160,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "Community sport, All sports",
+                "width": 160,
+                "height": 41
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "route:/messages",
+        "layouts": [
+          "small-light",
+          "small-dark",
+          "tablet-light",
+          "tablet-dark",
+          "landscape-light",
+          "landscape-dark"
+        ],
+        "flags": []
+      },
+      {
+        "id": "route:/the-paint",
+        "layouts": [
+          "tablet-dark",
+          "small-light",
+          "small-dark",
+          "tablet-light",
+          "landscape-light",
+          "landscape-dark"
+        ],
+        "flags": [
+          {
+            "view": "tablet-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Pregame",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Live",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "NBA Matrix",
+                "width": 44,
+                "height": 36
+              },
+              {
+                "tag": "button",
+                "label": "Previous day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 13, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Thursday, November 14, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Friday, November 15, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Saturday, November 16, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Sunday, November 17, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Monday, November 18, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Tuesday, November 19, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 20, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Next day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Compact game market cards",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Team matchup details",
+                "width": 93,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Previous game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Next game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Market format Milestones · N+Over linesUnder linesMilestones · N+ Milestones · N+",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Target Balanced N+ target4+7+9+10+12+13+14+15+17+18+20+21+22+23+26+27+31+32+Balanced N+ target Balanced N+ target",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Sort NBA players, Season production",
+                "width": 539,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "+MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "−MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "input",
+                "label": "Slate date",
+                "width": 153,
+                "height": 36
+              },
+              {
+                "tag": "input",
+                "label": "Find a player",
+                "width": 298,
+                "height": 38
+              }
+            ]
+          },
+          {
+            "view": "tablet-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Pregame",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Live",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "NBA Matrix",
+                "width": 44,
+                "height": 36
+              },
+              {
+                "tag": "button",
+                "label": "Previous day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 13, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Thursday, November 14, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Friday, November 15, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Saturday, November 16, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Sunday, November 17, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Monday, November 18, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Tuesday, November 19, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 20, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Next day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Compact game market cards",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Team matchup details",
+                "width": 93,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Previous game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Next game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Market format Milestones · N+Over linesUnder linesMilestones · N+ Milestones · N+",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Target Balanced N+ target4+7+9+10+12+13+14+15+17+18+20+21+22+23+26+27+31+32+Balanced N+ target Balanced N+ target",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Sort NBA players, Season production",
+                "width": 539,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "+MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "−MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "input",
+                "label": "Slate date",
+                "width": 153,
+                "height": 36
+              },
+              {
+                "tag": "input",
+                "label": "Find a player",
+                "width": 298,
+                "height": 38
+              }
+            ]
+          },
+          {
+            "view": "landscape-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Pregame",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Live",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "NBA Matrix",
+                "width": 44,
+                "height": 36
+              },
+              {
+                "tag": "button",
+                "label": "Previous day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 13, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Thursday, November 14, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Friday, November 15, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Saturday, November 16, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Sunday, November 17, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Monday, November 18, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Tuesday, November 19, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 20, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Next day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Compact game market cards",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Team matchup details",
+                "width": 93,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Previous game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Next game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Market format Milestones · N+Over linesUnder linesMilestones · N+ Milestones · N+",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Target Balanced N+ target4+7+9+10+12+13+14+15+17+18+20+21+22+23+26+27+31+32+Balanced N+ target Balanced N+ target",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Sort NBA players, Season production",
+                "width": 562,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "+MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "−MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "input",
+                "label": "Slate date",
+                "width": 153,
+                "height": 36
+              },
+              {
+                "tag": "input",
+                "label": "Find a player",
+                "width": 321,
+                "height": 38
+              }
+            ]
+          },
+          {
+            "view": "landscape-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Pregame",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Live",
+                "width": 90,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "NBA Matrix",
+                "width": 44,
+                "height": 36
+              },
+              {
+                "tag": "button",
+                "label": "Previous day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 13, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Thursday, November 14, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Friday, November 15, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Saturday, November 16, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Sunday, November 17, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Monday, November 18, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Tuesday, November 19, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Wednesday, November 20, 2030",
+                "width": 44,
+                "height": 38
+              },
+              {
+                "tag": "button",
+                "label": "Next day",
+                "width": 34,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "Compact game market cards",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Team matchup details",
+                "width": 93,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Previous game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Next game market",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Market format Milestones · N+Over linesUnder linesMilestones · N+ Milestones · N+",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Target Balanced N+ target4+7+9+10+12+13+14+15+17+18+20+21+22+23+26+27+31+32+Balanced N+ target Balanced N+ target",
+                "width": 156,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Sort NBA players, Season production",
+                "width": 562,
+                "height": 41
+              },
+              {
+                "tag": "button",
+                "label": "+MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "button",
+                "label": "−MM",
+                "width": 47,
+                "height": 34
+              },
+              {
+                "tag": "input",
+                "label": "Slate date",
+                "width": 153,
+                "height": 36
+              },
+              {
+                "tag": "input",
+                "label": "Find a player",
+                "width": 321,
+                "height": 38
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "route:/the-sideline",
+        "layouts": [
+          "small-light",
+          "small-dark",
+          "tablet-light",
+          "tablet-dark",
+          "landscape-light",
+          "landscape-dark"
+        ],
+        "flags": [
+          {
+            "view": "tablet-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "FanDuelDraftKingsBetMGMCaesarsFanDuel FanDuel",
+                "width": 102,
+                "height": 43
+              },
+              {
+                "tag": "button",
+                "label": "All",
+                "width": 43,
+                "height": 44
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook rushing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "view": "tablet-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "FanDuelDraftKingsBetMGMCaesarsFanDuel FanDuel",
+                "width": 102,
+                "height": 43
+              },
+              {
+                "tag": "button",
+                "label": "All",
+                "width": 43,
+                "height": 44
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook rushing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "view": "landscape-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "FanDuelDraftKingsBetMGMCaesarsFanDuel FanDuel",
+                "width": 102,
+                "height": 43
+              },
+              {
+                "tag": "button",
+                "label": "All",
+                "width": 43,
+                "height": 44
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook rushing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "view": "landscape-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "FanDuelDraftKingsBetMGMCaesarsFanDuel FanDuel",
+                "width": 102,
+                "height": 43
+              },
+              {
+                "tag": "button",
+                "label": "All",
+                "width": 43,
+                "height": 44
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add James Cook rushing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Khalil Shakir receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Josh Allen passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Travis Kelce receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Rashee Rice receiving yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes first td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes anytime td fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Add Patrick Mahomes passing yards fanduel to watchlist",
+                "width": 40,
+                "height": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "route:/settings",
+        "layouts": [
+          "tablet-light",
+          "small-light",
+          "small-dark",
+          "landscape-light",
+          "landscape-dark",
+          "tablet-dark"
+        ],
+        "flags": []
+      },
+      {
+        "id": "route:/creators/studio",
+        "layouts": [
+          "tablet-light",
+          "small-dark",
+          "tablet-dark",
+          "small-light",
+          "landscape-light",
+          "landscape-dark"
+        ],
+        "flags": [
+          {
+            "view": "tablet-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Edit profile",
+                "width": 110,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "view": "tablet-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Edit profile",
+                "width": 110,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "view": "landscape-light",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Copy storefront link",
+                "width": 162,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Edit profile",
+                "width": 110,
+                "height": 40
+              }
+            ]
+          },
+          {
+            "view": "landscape-dark",
+            "error": false,
+            "overflow": false,
+            "unnamed": 0,
+            "fields": [],
+            "smallControls": [
+              {
+                "tag": "button",
+                "label": "Copy storefront link",
+                "width": 162,
+                "height": 40
+              },
+              {
+                "tag": "button",
+                "label": "Edit profile",
+                "width": 110,
+                "height": 40
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "route:/admin",
+        "layouts": [
+          "small-dark",
+          "small-light",
+          "tablet-dark",
+          "tablet-light",
+          "landscape-light",
+          "landscape-dark"
+        ],
+        "flags": []
+      }
+    ]
+  }
+}
