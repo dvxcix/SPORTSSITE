@@ -41,7 +41,7 @@ export function AdminShell({ email, children }: { email: string; children: React
   return (
     <div className={styles.shell}>
       <a href="#admin-content" className="ss-skip-link">Skip to admin content</a>
-      <AdminSidebar open={navOpen} onClose={closeNav} />
+      <AdminSidebar key={group.label} open={navOpen} onClose={closeNav} onSearch={() => setCommandOpen(true)} />
       <div className={styles.body}>
         <header className={styles.toolbar}>
           <button type="button" aria-label="Open admin navigation" aria-expanded={navOpen} onClick={() => setNavOpen(true)} className={`${styles.toolButton} ${styles.navTrigger}`}>

@@ -6,6 +6,8 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { WHOP_PLANS, TIER_LABEL, type Tier } from '@slipsurge/core/tiers'
 import { AdminUserActions } from './AdminUserActions'
 import { AdminUserSupportActions } from './AdminUserSupportActions'
+import { DiscordLogo } from '@/components/brand/DiscordLogo'
+import { WhopLogo } from '@/components/brand/WhopLogo'
 
 const STATUS_LABEL: Record<string, string> = {
   active: 'Active',
@@ -87,9 +89,9 @@ export function AdminUserRow({ user: u, displayTier, subLabel, emailVerified }: 
         </td>
         <td className="px-4 py-3">
           <div className="flex gap-1">
-            <ConnectionDot label="X" connected={!!u.verified_identities?.x} />
-            <ConnectionDot label="DC" connected={!!u.verified_identities?.discord} />
-            <ConnectionDot label="WH" connected={!!u.whop_user_id} />
+            <ConnectionDot label="X" connected={!!u.verified_identities?.x}><span aria-hidden="true">𝕏</span></ConnectionDot>
+            <ConnectionDot label="Discord" connected={!!u.verified_identities?.discord}><DiscordLogo size={19}/></ConnectionDot>
+            <ConnectionDot label="Whop" connected={!!u.whop_user_id}><WhopLogo/></ConnectionDot>
           </div>
         </td>
         <td className="px-4 py-3">
@@ -161,15 +163,15 @@ export function AdminUserRow({ user: u, displayTier, subLabel, emailVerified }: 
   )
 }
 
-function ConnectionDot({ label, connected }: { label: string; connected: boolean }) {
+function ConnectionDot({ label, connected, children }: { label: string; connected: boolean; children: React.ReactNode }) {
   return (
     <span
       title={connected ? `${label} connected` : `${label} not connected`}
-      className={`inline-flex items-center justify-center w-6 h-5 rounded text-[11px] font-semibold ${
-        connected ? 'bg-[color-mix(in_srgb,var(--green)_15%,transparent)] text-[var(--green)]' : 'bg-[var(--surface-2)] text-[var(--text-3)]'
-      }`}
+      aria-label={connected ? `${label} connected` : `${label} not connected`}
+      data-connected={connected}
+      className="ss-admin-provider-mark"
     >
-      {label}
+      {children}
     </span>
   )
 }

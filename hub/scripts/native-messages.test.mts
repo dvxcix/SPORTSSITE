@@ -30,7 +30,7 @@ const stubs: Record<string, string> = {
   'next/server': 'export const NextResponse = Response',
   '@/lib/supabase/nativeAccount': `export const requireNativeAccount = async req => req.headers.get('authorization') === 'Bearer fixture' ?
     {supabase: globalThis.messageClient, userId: '${user}'} : {error: Response.json({}, {status: 401})}`,
-  '@/lib/blocks': 'export const isAccountId = value => /^[a-f0-9-]{36}$/.test(value); export const isBlockedEitherWay = async () => globalThis.messageFixture.blocked',
+  '@/lib/blocks': `export const isAccountId = value => /^[a-f0-9-]{36}$/.test(value); export const isBlockedEitherWay = async () => globalThis.messageFixture.blocked; export const getBlockedEitherWayIds = async () => globalThis.messageFixture.blocked ? ['${partner}'] : []`,
   '@/lib/messageInboxServer': 'export const loadMessageInbox = async () => ({conversations: [], groupConversations: []})',
   '@/lib/messageRecipients': 'export const searchMessageRecipients = async () => []',
   '@/lib/notify': 'export async function notify() { globalThis.messageFixture.notifications += 1 }',

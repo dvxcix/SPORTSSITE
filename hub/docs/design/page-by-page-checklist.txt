@@ -512,6 +512,27 @@ mutation, source replay, new payment enablement or sports-calculation change.
 VOLT remains admin/MFA-only, purchases off; overnight renewal/recovery stays
 separate. Release verification is recorded with the GitHub main deployment.
 
+2026-12-12 Messages, settings, Creator Studio and admin
+[Verified local] Browser sidebar now leads with Feed, Communities, Messages and
+Picks, followed by league choice and a short discovery menu. NBA/NFL selection
+opens its actual board; All tools and global Search retain complete catalogs
+and access/context guards. Other destinations remain under More. Desktop topbar
+no longer repeats the same social links. Native installed app navigation stays
+separate. One searchable inbox combines group/direct previews while preserving
+Requests privacy and accept/retry. Fixed locale hydration and phone group-preview
+overflow. Direct send/reply/actions exercised; secondary actions use More.
+Settings overview is the account directory, without a duplicate rail or unrelated
+saved-research header actions. Real member identity and provider marks, self-service
+Studio entry. Creator workspace uses horizontal brand and contained real store
+cover/logo; optional editors load on demand and payment status mounts only where
+needed. Four-step store and three-step product flows reviewed without live charges.
+Admin has one tool search, collapsible categories, real league/provider marks and
+preserved MFA/access controls. Desktop1440x900, phone390x844 light/dark and tablet768
+reviewed with actual components/labelled fixtures. 248 checks, TypeScript, scoped
+lint and optimized278-route build pass. Audit018 and design/member-workspaces-
+20261212.md record scope. VOLT admin/MFA-only, purchases off; separate overnight
+Whop renewal/recovery work preserved. Live release evidence follows in the handoff.
+
 2026-12-11 shared navigation correction
 [Verified local] Expanded desktop and phone menu use the finished horizontal
 SlipSurge logo; collapsed rail uses the symbol. Sidebar page search removed.

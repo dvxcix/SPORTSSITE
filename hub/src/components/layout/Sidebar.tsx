@@ -2,13 +2,13 @@
 
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Home, TrendingUp, MessageCircle, Users, Search, Compass,
   Bookmark, ShoppingBag,
   Bell, Star, Trophy, Activity, FlaskConical, Sparkles, CloudSun, Crosshair, Table2, Coins, Megaphone, Link2, X, Flame,
-  ChevronLeft, ChevronRight, ChartSpline, Layers3, Award, History, LockKeyhole, Settings,
+  ChevronLeft, ChevronRight, ChartSpline, Layers3, Award, History, LockKeyhole, Settings, Ellipsis,
   type LucideIcon,
 } from 'lucide-react'
 import { fetchFeatureFlagsClient } from '@/lib/featureFlags'
@@ -24,8 +24,6 @@ import { hasNbaAccess } from '@/lib/nbaAccessPolicy'
 import { nbaResearchNavigation } from './navigationConfig'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { UpdateCenter } from './UpdateCenter'
-import { ResearchNavGroup, researchToolGroup } from './ResearchNavGroup'
-import { researchToolGroupOrder } from './researchToolCatalog'
 import { AccountMenu } from './AccountMenu'
 import navigationStyles from './researchNavigation.module.css'
 
@@ -64,6 +62,7 @@ const nav: NavItem[] = [
   { href: '/picks',       icon: TrendingUp,    label: 'Picks' },
   { href: '/messages',    icon: MessageCircle, label: 'Messages' },
   { href: '/notifications',icon: Bell,         label: 'Notifications' },
+  { href: '/channels', icon: MessageCircle, label: 'Live rooms' },
   null, // divider
   // A labeled section (logo header, no per-item red "MLB" badge needed
   // anymore) so these read as a distinct tool group, not just more generic
@@ -108,6 +107,7 @@ const nav: NavItem[] = [
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const path = usePathname()
+  const router = useRouter()
   const searchParams = useSearchParams()
   const sidelineMode = searchParams.get('mode') ?? ''
   const paintView = searchParams.get('view') ?? ''
@@ -119,6 +119,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const nbaAccess = hydrated&&hasNbaAccess(profile)
   const mlbAccess = !MLB_HIBERNATING || hydrated&&profile?.account_type === 'admin'
   const selectedSport = resolveResearchSport(sport, nflAccess, mlbAccess)
+  function openResearch(next: 'nba' | 'nfl' | 'mlb') {
+    chooseSport(next)
+    const href = next === 'nba' ? '/the-paint' : next === 'nfl' ? '/the-sideline' : '/dugout'
+    router.push(researchNavigationHref(href, path, searchParams, nbaAccess))
+    onClose()
+  }
   const drawerRef = useRef<HTMLElement>(null)
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose }, [onClose])
@@ -205,10 +211,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   }
   const orderedGroups = [...groups.filter(group => group.heading.section === selectedSport.toUpperCase() + ' Research'), ...groups.filter(group => group.heading.section !== selectedSport.toUpperCase() + ' Research')]
   const visibleNav: NavItem[] = orderedGroups.flatMap(group => {
-    if (group.heading.logo && group.heading.section !== selectedSport.toUpperCase() + ' Research') return []
+    // NBA/NFL tools belong to their board's shared All tools picker.
+    if (group.heading.logo && (selectedSport !== 'mlb' || group.heading.section !== 'MLB Research')) return []
     const links = group.links.filter(link => !socialShortcuts.some(shortcut => shortcut.href === link.href))
     return links.length ? [group.heading, ...links] : []
   })
+  const links = visibleNav.filter((item): item is NavLink => !!item && 'href' in item)
+  const primaryPages = new Set(['/explore', '/creators', '/channels'])
+  const primaryLinks = links.filter(item => primaryPages.has(item.href))
+  const moreLinks = links.filter(item => !primaryPages.has(item.href))
 
   function active(href: string) {
     return researchToolActive(href, path, searchParams)
@@ -322,20 +333,15 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         {socialShortcuts.map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} onClick={onClose} aria-label={label} aria-current={path === href || path.startsWith(`${href}/`) ? 'page' : undefined}><Icon size={17} aria-hidden="true"/>{!isCollapsed && <span>{label}</span>}</Link>)}
       </nav>
       <div className={navigationStyles.controls}>
-        <ResearchSportSwitcher sport={selectedSport} nflAccess={nflAccess} nbaAccess={nbaAccess} mlbAccess={mlbAccess} compact={isCollapsed} onChange={chooseSport} />
+        <ResearchSportSwitcher sport={selectedSport} nflAccess={nflAccess} nbaAccess={nbaAccess} mlbAccess={mlbAccess} compact={isCollapsed} onChange={openResearch} />
       </div>
       {/* Remount the scroll area when switching sports so its first tool is visible. */}
       <nav key={selectedSport} aria-label="All navigation" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '8px 8px', display: 'flex', flexDirection: 'column', gap: 1 }}>
-        {!visibleNav.length && <p role="status" className={navigationStyles.empty}>No matching pages.</p>}
-        {visibleNav.map((item, index) => {
-          const group = item && 'href' in item ? researchToolGroup(item.href) : null
-          if (!group || isCollapsed) return renderNavItem(item, index)
-          if (visibleNav.findIndex(row => row && 'href' in row && researchToolGroup(row.href)) !== index) return null
-          return researchToolGroupOrder.map(label => {
-            const members = visibleNav.filter((row): row is NavLink => !!row && 'href' in row && researchToolGroup(row.href) === label)
-            return members.length ? <ResearchNavGroup key={label} label={label} active={members.some(row => active(row.href))}>{members.map(renderNavItem)}</ResearchNavGroup> : null
-          })
-        })}
+        {primaryLinks.map(renderNavItem)}
+        <details className="ss-sidebar-more" data-compact={isCollapsed} open={moreLinks.some(item => active(item.href)) || undefined}>
+          <summary aria-label="More pages"><Ellipsis size={18}/>{!isCollapsed && <><span>More</span><ChevronRight size={14}/></>}</summary>
+          <div>{moreLinks.map(renderNavItem)}</div>
+        </details>
       </nav>
 
       {/* Bottom: Settings */}

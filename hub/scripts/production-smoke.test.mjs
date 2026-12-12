@@ -1002,7 +1002,7 @@ test('settings hub exposes every account workflow with an accessible shared shel
   const page = await read('src/app/settings/page.tsx')
   const shell = await read('src/components/settings/SettingsShell.tsx')
   const audit = await read('src/lib/productExperienceAudit.ts')
-  for (const href of ['/settings/profile', '/settings/interests', '/settings/connections', '/settings/account', '/settings/security', '/settings/notifications', '/settings/privacy', '/settings/blocked', '/settings/membership', '/creators/apply', '/faq', '/support']) {
+  for (const href of ['/settings/profile', '/settings/interests', '/settings/connections', '/settings/account', '/settings/security', '/settings/notifications', '/settings/privacy', '/settings/blocked', '/settings/membership', '/creators/studio', '/faq', '/support']) {
     assert.ok(page.includes(`href: '${href}'`), `settings hub omits ${href}`)
   }
   assert.ok(shell.includes('aria-label="Settings sections"'))
@@ -1182,7 +1182,8 @@ test('group conversations are private, bounded, realtime, and integrated with th
   assert.match(room, /uploadMedia\(file, ["']messages["']\)/)
   assert.ok(inbox.includes('loadMessageInbox(supabase, user.id)'))
   assert.ok(inboxLoader.includes(".from('group_conversation_members')"))
-  assert.ok(inbox.includes('<GroupConversationInbox'))
+  assert.ok(inbox.includes('groupConversations={groupConversations}'))
+  assert.ok((await read('src/components/social/MessageInbox.tsx')).includes('<GroupConversationInbox'))
 })
 
 test('creator drafts and scheduled posts publish through a bounded observable job', async () => {

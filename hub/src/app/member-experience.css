@@ -187,6 +187,13 @@ body:has(.ss-context-handoff) .ss-profile-savebar{--profile-resume-offset:76px}
 .ss-settings-hero p:not(.ss-settings-eyebrow){max-width:60ch;color:var(--text-2);font-size:13px;line-height:1.6}
 .ss-settings-nav a{min-height:44px;gap:10px;padding-inline:12px}
 .ss-settings-content{min-width:0}
+.ss-settings-layout[data-overview=true]{grid-template-columns:minmax(0,1fr)}
+.ss-settings-nav{box-shadow:none;background:transparent;backdrop-filter:none;border:0;padding:0 12px 0 0;border-right:1px solid var(--border)}
+.ss-settings-nav a{font-weight:500}.ss-settings-nav a.is-active{background:var(--selected-bg);border-color:transparent;box-shadow:none}
+.ss-settings-identity{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px 0 24px;border-bottom:1px solid var(--border);color:var(--text-1);text-decoration:none}
+.ss-settings-identity>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0}.ss-settings-identity strong{font-size:20px;font-weight:600;overflow-wrap:anywhere}.ss-settings-identity small{font-size:13px;color:var(--text-2)}
+.ss-dm-header{background:var(--surface);box-shadow:none;backdrop-filter:none}
+.ss-dm-partner{min-width:0}.ss-dm-partner h1{font-size:15px;line-height:1.3}.ss-dm-header .ss-member-avatar{flex-shrink:0}
 .ss-settings-content :is(h2,h3){letter-spacing:-.015em;text-wrap:pretty}
 .ss-settings-content label{line-height:1.5}
 .ss-settings-content :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select){min-height:44px}
@@ -250,4 +257,19 @@ section.ss-stories-bar{padding:6px 12px}.ss-stories-bar .ss-stories-heading{padd
 @media(max-width:767px),(max-width:1024px) and (any-pointer:coarse){.ss-account-appearance .ss-theme-switch button{min-height:44px}}
 @media(max-width:767px){body:has(textarea:focus,input:not([type=checkbox]):not([type=radio]):not([type=color]):focus,[contenteditable=true]:focus) :is(.ss-utility-dock,.ss-context-handoff){visibility:hidden;pointer-events:none}}
 .ss-post-author-line>.ss-profile-hover-target{max-width:100%}.ss-post-author-line>.ss-profile-hover-target>a{overflow-wrap:anywhere}
+.ss-dm-bubble-wrap{min-width:0}.ss-dm-messages{overflow-x:hidden}
+.ss-dm-message-actions{color:var(--text-2)}
+.ss-dm-message-actions>summary{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:8px;cursor:pointer;list-style:none}
+.ss-dm-message-actions>summary::-webkit-details-marker{display:none}
+.ss-dm-message-actions>summary:hover{background:var(--surface-2)}
+.ss-dm-message-actions>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ss-dm-message-actions[open]{flex-basis:100%}
+.ss-dm-message-actions[open]>summary{margin-left:auto;width:44px;background:var(--surface-2)}
+.ss-dm-message-actions>div{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.ss-dm-message-actions>div>button,.ss-dm-message-actions>div>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:8px;border:0;border-radius:6px;color:var(--text-2);background:transparent;font-size:12px;cursor:pointer}
+.ss-dm-message-actions>div>button:hover,.ss-dm-message-actions>div>a:hover{background:var(--surface-3);color:var(--text-1)}
+.ss-dm-message-actions>div>button.is-danger{color:var(--red)}
+.ss-admin-provider-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:6px;color:var(--text-3);background:var(--surface-2)}
+.ss-admin-provider-mark[data-connected=true]{color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--surface))}
+.ss-admin-provider-mark strong{display:none}
 .ss-composer-loading{display:flex;gap:12px;min-height:240px;padding:18px 16px;border-bottom:1px solid var(--border);background:var(--surface)}.ss-composer-loading>span{flex:0 0 40px;height:40px;border-radius:50%;background:var(--surface-3)}.ss-composer-loading>div{display:grid;flex:1;align-content:start;gap:20px;padding-top:6px}.ss-composer-loading i{display:block;width:75%;height:18px;border-radius:6px;background:var(--surface-3)}.ss-composer-loading i:nth-child(2){width:100%;height:64px}.ss-composer-loading i:nth-child(3){width:42%;height:36px}.ss-composer-account-error{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px;border-bottom:1px solid var(--border);color:var(--text-2);font-size:13px}.ss-composer-account-error button{min-width:80px;min-height:44px;padding:8px 12px;border:1px solid var(--control-border);border-radius:8px;background:var(--surface-2)}

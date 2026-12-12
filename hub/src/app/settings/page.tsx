@@ -5,6 +5,9 @@ import { User, Bell, Shield, CreditCard, Eye, ChevronRight, Zap, HelpCircle, Key
 import { DesktopSettingsPanel } from '@/components/desktop/DesktopSettingsPanel'
 import { SettingsShell } from '@/components/settings/SettingsShell'
 import styles from './SettingsOverview.module.css'
+import { DiscordLogo } from '@/components/brand/DiscordLogo'
+import { WhopLogo } from '@/components/brand/WhopLogo'
+import { SettingsIdentity } from '@/components/settings/SettingsIdentity'
 
 export default async function SettingsPage() {
   const supabase = await createClient()
@@ -36,7 +39,7 @@ export default async function SettingsPage() {
     {
       title: 'Creator',
       items: [
-        { href: '/creators/apply', icon: Zap, label: 'Become a Creator', desc: 'Apply for creator status & start earning' },
+        { href: '/creators/studio', icon: Zap, label: 'Creator Studio', desc: 'Your storefront, memberships and communities' },
       ]
     },
     {
@@ -56,6 +59,7 @@ export default async function SettingsPage() {
 
   return <SettingsShell active="/settings" title="Settings" description="Manage your profile, membership, alerts and privacy.">
       <DesktopSettingsPanel />
+      <SettingsIdentity/>
       <div className={styles.grid}>
         {sections.map(section => (
           <section key={section.title} className={styles.section} aria-labelledby={`settings-${section.title.toLowerCase()}-heading`}>
@@ -66,7 +70,7 @@ export default async function SettingsPage() {
                 return (
                   <Link key={item.href} href={item.href}
                     className={styles.item}>
-                    <span className={styles.icon}><Icon size={17} /></span>
+                    <span className={styles.icon}>{item.href === '/settings/connections' ? <DiscordLogo size={24}/> : item.href === '/settings/membership' ? <WhopLogo/> : <Icon size={20} />}</span>
                     <span className={styles.copy}><strong>{item.label}</strong><small>{item.desc}</small></span>
                     <ChevronRight size={15} className={styles.arrow} aria-hidden="true" />
                   </Link>

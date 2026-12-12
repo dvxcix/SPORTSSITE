@@ -3,21 +3,22 @@ import { useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowRight, BadgeDollarSign, Copy, ExternalLink, Loader2, MessageSquareText, Pause, Play, Plus, Users, Search, Package, Store, Check, Settings2 } from 'lucide-react'
+import { ArrowRight, BadgeDollarSign, Copy, ExternalLink, Loader2, MessageSquareText, Pause, Play, Plus, Users, Search, Package, Check, Settings2 } from 'lucide-react'
 import { CreatorPlatformPanel } from './CreatorPlatformPanel'
 import { CreatorLaunchPanel } from './CreatorLaunchPanel'
 import type { ScheduledPost } from './ScheduledPostPlanner'
 import type { CreatorAnalytics } from './CreatorAnalyticsDashboard'
 import type { CreatorPaymentState } from '@/lib/creatorCommerce'
-import { CreatorStoreSetup } from '@/components/creator/CreatorStoreSetup'
-import { CreatorPublishing } from '@/components/creator/CreatorPublishing'
-import { CreatorPromotion } from '@/components/creator/CreatorPromotion'
+import { CommunityCover } from '@/components/groups/CommunityCover'
 import type { CreatorStore } from '@/lib/creatorStorefront'
 import { CreatorDialog } from '@/components/creator/CreatorDialog'
 import { SafeImage } from '@/components/ui/SafeImage'
 import styles from './CreatorStudio.module.css'
 
 const ScheduledPostPlanner = dynamic(() => import('./ScheduledPostPlanner').then(module => module.ScheduledPostPlanner), { loading: () => <p role="status" className={styles.setupNote}>Loading workspace…</p> })
+const CreatorStoreSetup = dynamic(() => import('@/components/creator/CreatorStoreSetup').then(module => module.CreatorStoreSetup), { loading: () => <p role="status">Loading storefront editor…</p> })
+const CreatorPublishing = dynamic(() => import('@/components/creator/CreatorPublishing').then(module => module.CreatorPublishing), { loading: () => <p role="status">Loading publishing…</p> })
+const CreatorPromotion = dynamic(() => import('@/components/creator/CreatorPromotion').then(module => module.CreatorPromotion), { loading: () => <p role="status">Loading promotion…</p> })
 const CreatorAnalyticsDashboard = dynamic(() => import('./CreatorAnalyticsDashboard').then(module => module.CreatorAnalyticsDashboard), { loading: () => <p role="status" className={styles.setupNote}>Loading workspace…</p> })
 const CreatorMembers = dynamic(() => import('@/components/creator/CreatorMembers').then(module => module.CreatorMembers), { loading: () => <p role="status" className={styles.setupNote}>Loading workspace…</p> })
 const GroupSettingsForm = dynamic(() => import('@/components/groups/GroupSettingsForm').then(module => module.GroupSettingsForm), { loading: () => <p role="status" className={styles.setupNote}>Loading editor…</p> })
@@ -101,11 +102,19 @@ export function CreatorStudioClient({ profile, store: initialStore, products, gr
   return <div className={styles.page}>
     <header className={styles.pageHeading}><div><h1>{heading}</h1><p>{{overview:'Build your community. Share your work. Grow on your terms.',products:'Your memberships and access passes.',communities:'The spaces your members call home.',members:'Memberships, invitations and community access.',content:'Publish picks, media and research to your members.',promotion:'Your storefront, discovery and promotion.',analytics:'See how people discover and join your community.',settings:'Your identity, connections and payments.'}[section]}</p></div><div className={styles.heroActions}>{section==='products'?<button className={styles.primaryButton} onClick={()=>{setError('');setProductOpen(true)}}><Plus size={16}/>New product</button>:section==='communities'?<button className={styles.primaryButton} onClick={()=>setCreateCommunity('')}><Plus size={16}/>New community</button>:section==='overview'?<button onClick={copyLink}><Copy size={15}/>Copy storefront link</button>:null}</div></header>
     <div aria-live="polite">{notice&&<p className={styles.successNote}><Check size={16}/>{notice}</p>}{error&&!productOpen&&<p role="alert" className={styles.setupError}>{error}</p>}</div>
-    <div hidden={section!=='settings'}><CreatorLaunchPanel compact groupCount={groups.length} liveOffers={stats.offers} testAccount={isTestAccount} onReadiness={setReadiness}/></div>
+    {(section==='settings'||section==='products'||productOpen)&&<div hidden={section!=='settings'}><CreatorLaunchPanel compact groupCount={groups.length} liveOffers={stats.offers} testAccount={isTestAccount} onReadiness={setReadiness}/></div>}
     {section==='overview'&&<>
       <section className={styles.stats} aria-label="Creator overview">{[[Users,'Paid members',stats.activeMembers],[BadgeDollarSign,'Recent USD receipts','$'+stats.revenue.toFixed(2)],[Package,'Published products',stats.offers],[MessageSquareText,'Communities',stats.communities]].map(([Icon,label,value])=>{const MetricIcon=Icon as typeof Users;return <article key={String(label)}><MetricIcon size={18}/><small>{String(label)}</small><strong>{String(value)}</strong></article>})}</section>
       {(!store||store.status!=='published')&&<section className={styles.getStarted}><div><span className={styles.sectionLabel}>Your store</span><h2>{store?'Pick up where you left off':'Create a store of your own'}</h2><p>Choose your branding, sports and membership. Preview before publishing.</p></div><button className={styles.primaryButton} onClick={()=>setProfileOpen(true)}>{store?'Continue setup':'Create my store'}<ArrowRight size={16}/></button></section>}
-      <div className={styles.overviewGrid}><section className={styles.panel}><header><h2>Your storefront</h2><Store size={18}/></header><p className={styles.setupNote}>A public home for your memberships and communities.</p><div className={styles.storefrontAddress}>slipsurge.com/creators/{profile.username}</div><div className={styles.heroActions}><Link href={'/creators/'+profile.username}>Preview <ExternalLink size={14}/></Link><button onClick={()=>setProfileOpen(true)}>Edit profile <Settings2 size={14}/></button></div></section><section className={styles.panel}><header><h2>Keep things moving</h2></header><div className={styles.actionList}><Link href="/creators/studio?section=members"><Users size={17}/><span>Manage members</span><ArrowRight size={15}/></Link><Link href="/creators/studio?section=content"><MessageSquareText size={17}/><span>Publish research & picks</span><ArrowRight size={15}/></Link><Link href="/creators/studio?section=analytics"><BadgeDollarSign size={17}/><span>View performance</span><ArrowRight size={15}/></Link></div></section></div>
+      <div className={styles.overviewGrid}>
+        <section className={styles.storefrontPreview} aria-label="Your storefront">
+          <div className={styles.storefrontCover}><CommunityCover banner={store?.cover_url || profile.banner_url} avatar={store?.logo_url || profile.avatar_url}/></div>
+          <div className={styles.storefrontIdentity}><SafeImage src={store?.logo_url || profile.avatar_url} alt="" width={64} height={64}/><div><h2>{store?.name || profile.display_name || profile.username}</h2><span>@{profile.username}</span></div></div>
+          {store?.bio && <p>{store.bio}</p>}
+          <div className={styles.heroActions}><Link href={'/creators/'+profile.username}>View storefront <ExternalLink size={14}/></Link><button onClick={()=>setProfileOpen(true)}>Edit profile <Settings2 size={14}/></button></div>
+        </section>
+        <section className={styles.panel}><header><h2>Keep things moving</h2></header><div className={styles.actionList}><Link href="/creators/studio?section=members"><Users size={17}/><span>Manage members</span><ArrowRight size={15}/></Link><Link href="/creators/studio?section=content"><MessageSquareText size={17}/><span>Publish research & picks</span><ArrowRight size={15}/></Link><Link href="/creators/studio?section=analytics"><BadgeDollarSign size={17}/><span>View performance</span><ArrowRight size={15}/></Link></div></section>
+      </div>
     </>}
     {section==='products'&&<section className={styles.catalogue} aria-label="Your products"><div className={styles.catalogueToolbar}><label className={styles.search}><Search size={17}/><input type="search" placeholder="Search products" aria-label="Search products" value={productQuery} onChange={event=>setProductQuery(event.target.value)}/></label><select aria-label="Product status" value={productStatus} onChange={event=>setProductStatus(event.target.value)}><option value="all">All products</option><option value="active">Published</option><option value="draft">Drafts</option><option value="paused">Paused</option><option value="archived">Archived</option></select><span>{visibleProducts.length} {visibleProducts.length===1?'product':'products'}</span></div>
       <div className={styles.catalogueHeader} aria-hidden="true"><span>Product</span><span>Price</span><span>Community</span><span>Actions</span></div>

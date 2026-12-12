@@ -7,6 +7,7 @@ import { PageState } from '@/components/layout/PageState'
 import { MemberAvatar } from '@/components/social/MemberAvatar'
 import { EmojiText } from '@/components/social/EmojiText'
 import { createClient } from '@/lib/supabase/client'
+import { GroupConversationInbox } from '@/components/chat/GroupConversationInbox'
 
 type Conversation = {
   id: string
@@ -25,9 +26,9 @@ type Conversation = {
   }
 }
 
-export function MessageInbox({ conversations, currentUserId }: { conversations: Conversation[]; currentUserId: string }) {
+export function MessageInbox({ conversations, currentUserId, groupConversations = [] }: { conversations: Conversation[]; currentUserId: string; groupConversations?: import('@/components/chat/GroupConversationInbox').GroupPreview[] }) {
   const [query, setQuery] = useState('')
-  const [section, setSection] = useState<'inbox' | 'requests'>('inbox')
+  const [section, setSection] = useState<'inbox' | 'direct' | 'groups' | 'requests'>('inbox')
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => new Set())
   const [acceptedIds, setAcceptedIds] = useState<Set<string>>(() => new Set())
   const [pendingStatuses, setPendingStatuses] = useState<Record<string, 'accepted' | 'declined'>>({})
@@ -39,6 +40,7 @@ export function MessageInbox({ conversations, currentUserId }: { conversations: 
     const needle = query.trim().toLocaleLowerCase()
     return conversations.filter(conversation => {
       if (hiddenIds.has(conversation.id)) return false
+      if (section === 'groups') return false
       const isRequest = conversation.isRequest && !acceptedIds.has(conversation.id)
       if ((section === 'requests') !== isRequest) return false
       if (!needle) return true
@@ -48,6 +50,7 @@ export function MessageInbox({ conversations, currentUserId }: { conversations: 
     })
   }, [acceptedIds, conversations, hiddenIds, query, section])
   const requestCount = conversations.filter(conversation => conversation.isRequest && !hiddenIds.has(conversation.id) && !acceptedIds.has(conversation.id)).length
+  const visibleGroups = section === 'inbox' || section === 'groups' ? groupConversations.filter(group => !query.trim() || [group.name, group.lastMessage, ...group.members.map(member => member.displayName || member.username)].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : []
 
   async function setRequestStatus(conversation: Conversation, status: 'accepted' | 'declined') {
     if (pendingIds.current.has(conversation.id)) return
@@ -79,6 +82,8 @@ export function MessageInbox({ conversations, currentUserId }: { conversations: 
         event.preventDefault(); buttons[next].focus(); buttons[next].click()
       }}>
         <button type="button" role="tab" id={`${tabId}-inbox`} aria-controls={`${tabId}-panel`} aria-selected={section === 'inbox'} tabIndex={section === 'inbox' ? 0 : -1} onClick={() => setSection('inbox')}><MessageCircle size={13} aria-hidden="true"/> Inbox</button>
+        <button type="button" role="tab" id={`${tabId}-direct`} aria-controls={`${tabId}-panel`} aria-selected={section === 'direct'} tabIndex={section === 'direct' ? 0 : -1} onClick={() => setSection('direct')}>Direct</button>
+        <button type="button" role="tab" id={`${tabId}-groups`} aria-controls={`${tabId}-panel`} aria-selected={section === 'groups'} tabIndex={section === 'groups' ? 0 : -1} onClick={() => setSection('groups')}>Groups</button>
         <button type="button" role="tab" id={`${tabId}-requests`} aria-controls={`${tabId}-panel`} aria-selected={section === 'requests'} tabIndex={section === 'requests' ? 0 : -1} onClick={() => setSection('requests')}><UserRoundPlus size={13} aria-hidden="true"/> Requests{requestCount > 0 && <b>{requestCount > 9 ? '9+' : requestCount}</b>}</button>
       </div>
       <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${section}`}>
@@ -95,12 +100,13 @@ export function MessageInbox({ conversations, currentUserId }: { conversations: 
       </label>
       {actionError && <p className="ss-message-request-error" role="alert">{actionError}</p>}
 
-      {filtered.length === 0 ? (
+      {visibleGroups.length > 0 && <GroupConversationInbox conversations={visibleGroups}/>}
+      {filtered.length === 0 && visibleGroups.length === 0 ? (
         <PageState
           compact
-          title={query ? 'No matching conversations' : section === 'requests' ? 'No message requests' : 'No messages yet'}
+          title={query ? 'No matching conversations' : section === 'requests' ? 'No message requests' : section === 'groups' ? 'No group conversations yet' : 'No messages yet'}
           message={query ? 'Try another name or message.' : section === 'requests' ? 'New conversations from people you do not follow appear here.' : 'Start a conversation with another member.'}
-          actionLabel={query ? 'Clear search' : section === 'inbox' ? 'Start a DM' : undefined}
+          actionLabel={query ? 'Clear search' : section !== 'requests' ? 'New message' : undefined}
           actionHref={query || section === 'requests' ? undefined : '/messages/new'}
           onAction={query ? () => setQuery('') : undefined}
         />
@@ -118,7 +124,7 @@ export function MessageInbox({ conversations, currentUserId }: { conversations: 
                 </div>
                 <div className="ss-conversation-meta">
                   <span>
-                  {new Date(conversation.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  {new Date(conversation.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
                   </span>
                   {conversation.unreadCount > 0 && <b className="ss-conversation-unread">{conversation.unreadCount > 9 ? '9+' : conversation.unreadCount}</b>}
                   <ArrowUpRight size={14} />
@@ -130,7 +136,6 @@ export function MessageInbox({ conversations, currentUserId }: { conversations: 
           })}
         </div>
       )}
-      {filtered.length > 0 && <div className="ss-message-inbox-foot"><MessageCircle size={12} /> Select a conversation to continue</div>}
       </div>
     </div>
   )
