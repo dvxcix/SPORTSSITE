@@ -1,5 +1,28 @@
 # VOLT billing and Ultimate allowance
 
+## December12 overnight completion
+
+The genuine00:01UTC Pro subscription_cycle receipt required official test3DS
+verification, completed through Whop-hosted recovery. Exactly one new6,000-credit
+allocation was received; real signed replays with original and regenerated IDs,
+plus canonical monthly recovery twice, produced no additional grant. The00:02UTC
+0341 failure trial granted nothing until its actual invoice recovered through
+the saved official4242 card. It is a base-membership fixture and did not add VOLT
+plan credits or refill the existing1,667-credit included month.
+
+Both renewing fixtures are canceled at period end; the isolated webhook is now
+disabled. Final grants5, available13,667, one purchase per canonical Pro receipt.
+The operation report records canonical IDs and timestamps. Current main5a3360e9
+is reconciled into75110bb7, preserving all newer UI sources and assertions.
+121 focused tests, scoped production lint and optimized278-route/TypeScript
+build pass. Keep the unapproved production allowance migration unapplied and
+both activation flags OFF; VOLT remains admin/MFA-only.
+
+The owner's new site-wide BEUI cosmetic overhaul is independent in
+C:/Users/devvi/.codex/worktrees/volt-ui-polish/SPORTSSITE on
+codex/beui-member-journey. Preserve its licensed source/setup work and all newer
+main changes. Do not commit any sandbox helpers, credentials or ignored outputs.
+
 ## Overnight continuation and separate UI release
 
 The owner explicitly approved completing renewal/recovery overnight and pushing

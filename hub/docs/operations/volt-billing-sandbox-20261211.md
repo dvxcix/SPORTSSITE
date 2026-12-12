@@ -1,6 +1,19 @@
 # VOLT sandbox billing verification
 
-Status: **real transactions tested; genuine renewal and failed-renewal recovery pending**. Do not mark the full billing matrix certified, merge the billing draft, apply its proposed migration or open purchases yet. Production is unchanged at main41a312dd: administrator/MFA access only, `VOLT_PAID_CREDITS=false`, `VOLT_MEMBERSHIP_ALLOWANCE_ENABLED=false`. The owner confirmed $10 retail credits monthly for paid Ultimate only; Advanced/free/creator memberships do not qualify.
+Status: **named sandbox lifecycle matrix passed, including genuine renewal and failed-renewal recovery**. Production launch remains gated: administrator/MFA access only, `VOLT_PAID_CREDITS=false`, `VOLT_MEMBERSHIP_ALLOWANCE_ENABLED=false`. The proposed production allowance migration remains unapplied. The owner confirmed $10 retail credits monthly for paid Ultimate only; Advanced/free/creator memberships do not qualify.
+
+## December12 real renewal completion
+
+- Pro generated actual `subscription_cycle` receipt `pay_Fz4hfo79EzJ6o6` at00:01UTC. The saved official3DS card required off-session authentication. Hosted recovery and the official simulator challenge completed at00:24:39UTC; canonical status is paid/succeeded, USD24 subtotal, exact original membership/variant.
+- Signed `payment.succeeded` delivery allocated exactly one new6,000-credit bucket: ledger grants4 to5 and available7,667 to13,667. The accelerated date creates two overlapping paid buckets; the previously implemented aggregate-meter fix addresses that display case.
+- The saved-card-failure trial generated actual `subscription_cycle` receipt `pay_3cU1Tf8RHbB2iJ` at00:02UTC. Failed payment granted nothing. Changing only that sandbox subscription to the already saved official4242 card triggered hosted recovery; the same receipt became paid at00:25:23UTC, USD1 subtotal. This base-membership fixture is not a VOLT plan and granted no extra plan credits.
+- Two bounded canonical monthly recoveries reported complete without another grant. Replaying the actual signed Pro delivery under its original event ID returned200 Duplicate; regenerating its signed event ID returned200 Received. Purchases still contain that receipt exactly once, grants remain5 and available remains13,667.
+- The recovered base-membership receipt passed the isolated Ultimate allowance verifier; the existing account/month allocation remained1,667 without another refill. This is the documented sandbox policy alias, not a production grant or new production-plan certification.
+- Both intentionally renewing test memberships now have cancel_at_period_end=true. The named disposable webhook is disabled. Sanitized ledger evidence was saved locally; no credentials or private provider payloads were committed.
+- Current main5a3360e9 was reconciled into75110bb7, retaining both UI tests and billing tests. All121 focused VOLT checks, scoped production lint and optimized278-route/TypeScript build pass. Newer UI releases and the independent BEUI branch are preserved.
+
+No synthetic event or one-time charge was counted as a renewal. No production
+database mutation, allowance activation, paid offer enablement or sports job.
 
 ## Verified provider flows
 

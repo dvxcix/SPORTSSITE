@@ -474,6 +474,17 @@ Owner-approved publication after verification: PR170 merged; runtime source ad4b
 2026-12-11 VOLT member production verification
 [Verified private production] PR172/main46075eeb6; dpl_8NFYnMMRj8NdWNR22TmgRyZLY2SB READY on www.slipsurge.com. Member allowance/settings and shared active Spark are separate from admin costs/profile/billing reporting.107 focused checks +74 Whop compatibility checks, scoped lint, TypeScript and optimized build pass.1440x900 desktop and390x844 phone Light/Dark reviewed; phone admin pagination clears floatingVOLT. Real application profile and attributed response, saved Spark reload, three hidden zero-stock Whop variants verified. Bootstrap strips internal usage; guest endpoints401. Admin/MFA-only, paid credits OFF;0 grants/purchases. Audit014 and operations/volt-member-experience-20261211.md record evidence and the remaining real-payment/public-launch gates.
 
+2026-12-12 genuine Whop renewal and recovery
+[Sandbox verified, public launch still OFF] Actual subscription_cycle receipts
+for Pro and the0341 failure trial recovered through Whop-hosted3DS/card management.
+Pro allocated exactly6,000 once. Original/new signed event-ID replays and canonical
+monthly recovery twice added nothing. Failed trial granted no plan credits;
+existing1,667 included month did not refill. Both test renewals canceled and named
+sandbox webhook disabled.121 checks, scoped lint and optimized278-route/TypeScript
+build pass after reconciling current main5a3360e9. Administrator/MFA-only,
+purchases OFF, allowance OFF, proposed production migration unapplied. See
+operations/volt-billing-sandbox-20261211.md for exact receipts and evidence.
+
 2026-12-11 VOLT billing lifecycle follow-up
 [Private branch, not provider-certified or released]118 focused checks and75 Whop compatibility checks pass. Expanded checkout identity, hosted-return/original-checkout recovery, missed renewal receipts, canonical membership management, refunds and signed-request freshness repaired. Public/admin purchase guards remain unchanged; no real charge or database policy change. Real sandbox lifecycle and new desktop/mobile Light/Dark visual review pending owner sandbox sign-in/return. See operations/volt-billing-lifecycle-20261211.md.
 
