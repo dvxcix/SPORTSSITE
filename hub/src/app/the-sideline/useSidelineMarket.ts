@@ -91,7 +91,19 @@ export function useSidelineMarket(
         if (controller.signal.aborted) return
         if (oddsBoardOpen) {
           const phase=currentData.oddsBoardToken,observed=typeof phase?.observedAt==='string'?Date.parse(phase.observedAt):NaN
-          const valid=typeof phase?.token==='string'&&/^[a-f0-9]{64}$/.test(phase.token)&&Number.isFinite(observed)&&observed<=Date.now()
+          const wellFormed=typeof phase?.token==='string'&&/^[a-f0-9]{64}$/.test(phase.token)&&Number.isFinite(observed)
+          const received=Date.now(), wait=observed-received
+          if(wellFormed&&wait>0&&wait<=5000){
+            // A matching check that arrives early is still pending. Keep the
+            // original proof and its deadlines. Do not mask a different token.
+            setOddsBoardPhase(previous=>previous?.gameId===gameId&&previous.token===phase.token
+              ?previous
+              :{gameId,token:null,observedAt:null,checkedAt:received,accessDenied:previous?.gameId===gameId&&previous.accessDenied})
+            await new Promise(resolve=>setTimeout(resolve,wait+1))
+            if(controller.signal.aborted)return
+            signal.throwIfAborted()
+          }
+          const valid=wellFormed&&observed<=Date.now()
           setOddsBoardPhase({gameId,token:valid?phase.token:null,observedAt:valid?phase.observedAt:null,checkedAt:Date.now()})
           if(currentData.gameState)setGameState(currentData.gameState)
           return

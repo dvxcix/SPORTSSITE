@@ -280,7 +280,7 @@ const loadEnrichedPregameOdds = unstable_cache(async (game: SidelineGame) => {
 
 // The boundary check must run outside Next's cache: a cached pregame response
 // cannot substitute for another process's final snapshot after kickoff.
-export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:NflQuoteScope|NflQuoteScope[]) {
+export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:NflQuoteScope|NflQuoteScope[], purpose: 'matchup' | 'odds-board' = 'matchup') {
   const beganOpen = nflPregameOpen(game)
   let odds: NflObservedOdds, cutoff = nflKickoffAt(game)?.getTime() ?? NaN
   try { const result = await nflPregameResearch(game, 'odds:v1', () => loadEnrichedPregameOdds(game)); odds = result.value; cutoff = Date.parse(result.cutoffAt) }
@@ -291,7 +291,9 @@ export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:N
     odds = original?.board ?? { ...EMPTY_SIDELINE_ODDS, status: nflPregameOpen(game) ? 'not-posted' : 'unavailable' }
   }
   // Score/results are intentionally live and are never research rank inputs.
-  const gameState = storedGameState(game) ?? (odds.bdlGameId ? await loadGameState(odds.bdlGameId) : null)
+  // The date-wide Odds Board verifies results and kickoff independently.
+  // Never wait on a separate live score request just for its player roster.
+  const gameState = storedGameState(game) ?? (purpose === 'matchup' && odds.bdlGameId ? await loadGameState(odds.bdlGameId) : null)
   if (beganOpen && !nflPregameOpen(game)) {
     const final = await readNflPregameResearch<SidelineOddsBoard>(game, 'odds:v1')
     const original = final ? null : await getSidelineCapture(game, sidelinePregameCutoff(game)!)
@@ -307,7 +309,8 @@ export async function getSidelineOddsBundle(game: SidelineGame, bestbookScope?:N
   const started = gameState?.statusState === 'in_progress' || gameState?.statusState === 'final'
   const availabilityNow = Date.now()
   const availabilityOpen = nflAvailabilityWindowOpen({ scheduledOpen: nflPregameOpen(game), cutoffAt: cutoff, started }, availabilityNow)
-  const pickCutoff = availabilityOpen && Number.isFinite(cutoff) ? cutoff : null
+  // The roster-only path cannot grant an actionable pick window.
+  const pickCutoff = purpose === 'matchup' && availabilityOpen && Number.isFinite(cutoff) ? cutoff : null
   const additional=Number.isFinite(cutoff)?await applyNflQuoteScopes(visible,bestbookScope,(base,scope)=>withBestBookNfl(game,base,new Date(cutoff).toISOString(),scope)):visible
   const eligible = { ...filterNflMarkets(consistentNflYardageBoard(additional), nflMarketExclusions([...(odds.availabilityPlayers??[]),...odds.players], game.season)),
     ...(Number.isFinite(cutoff) ? { availabilityCutoffAt: new Date(cutoff).toISOString() } : {}) }

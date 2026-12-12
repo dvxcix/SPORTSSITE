@@ -1,3 +1,9 @@
+12 December 2026 · Live player menu and price refresh
+[x] Signed-in checks on f261b987 at 1280 × 720 and 390 × 844. Both live Odds Boards displayed 29 book logos each. Tony Pollard's price list displayed 25 named books with marks. Selecting BetMGM narrowed 35 entries to 3 on both screens. Restored the member's original dark theme.
+[x] Observed a previously verified 150-player NFL table going blank for about three seconds on a fast broadcast with the server clock ahead. Hold the valid rows until the replacement's timestamp while enforcing the original availability, access, contract, game and kickoff checks. Keep the public window label during a short recheck. Omit isolated report timestamps for players with no injury or designation.
+[x] Remove the separate matchup score request from the NFL roster-only path. Share concurrent reads of identical roster evidence. Share only the pending BestBook event-date lookup within an NBA or NFL slate request. Each game retains its own lines and clock checks.
+[x] 811 checks in the expanded suite and 50 mobile UI tests. Updated the token watcher and restored the streamed touchdown recovery test fixture. Rechecked 186 overlapping tests, TypeScript and changed-source lint. Production timings still vary.
+
 12 December 2026 · Research workspace follow-up
 [x] Measured 161 route templates and 36 tool views in light and dark at 1440 × 1000 and 390 × 844 using the private browser review. No document overflow, unnamed controls, broken loaded images or render errors in those 788 measurements. Some frames still had pending images.
 [x] Tested NBA Overview, Game tracking, Ladders, Market Story, Shots and All odds, plus NFL Matchup, NFL Tracking and Sportsbooks in both themes and sizes. Traced a pointer-only sportsbook failure to a menu behind the NFL player drawer.

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireNflAccess } from '@/lib/nflAccess'
-import { readBestBookView } from '@/lib/bestbookServer'
+import { readBestBookView, type BestBookEventReads } from '@/lib/bestbookServer'
 import { bestbookNflPlayers } from '@/lib/bestbookProjection'
 import { bestbookMarket, bestbookPlayer, BESTBOOK_MARKETS } from '@/lib/bestbook'
 import { SPORTSBOOKS } from '@/lib/sportsbooks'
@@ -21,7 +21,8 @@ import { visibleNflObservedOdds, type NflObservedOdds } from '@/lib/nflPausedPro
 import { nflOddsBoardHash, nflOddsBoardSignature, readNflOddsBoardClocks, sharedNflOddsBoardClocks, type NflOddsBoardClock } from '@/lib/nflOddsBoardClock'
 import { nflBoardIdentities,nflBoardIdentityKey,nflBoardImage,type NflBoardIdentity } from '@/lib/nflOddsBoardIdentity'
 import { readNflBoardFinals } from '@/lib/nflOddsBoardResultsServer'
-import { publicWorkspaceGames } from '@/lib/publicWorkspaceScope'
+import { publicWorkspaceGames, publicWorkspaceScope } from '@/lib/publicWorkspaceScope'
+import type { SidelineGame } from '@/app/the-sideline/types'
 import { oddsContract, oddsFormat } from '@/lib/oddsContractFormat'
 import { getNflBoardPublicShares, nflBoardPublicCaptureIndex } from '@/lib/nflBoardPublicSharesData'
 import { nflPublicSharePlayer } from '@/lib/nflBoardPublicShares'
@@ -132,6 +133,20 @@ function compact(board:SidelineOddsBoard, capturedAt:string, cutoff:string, base
   return {capturedAt,typedOpeningSource,board:{bdlGameId:board.bdlGameId,status:board.status,source:'snapshot',capturedAt,gameLines:[],players}}
 }
 
+// Rapid book/market switches can request the identical roster concurrently.
+// Share only the pending source work. Each request still verifies access,
+// designation freshness and the full slate's durable clocks independently.
+const pendingRosters = new Map<string,Promise<SidelineOddsBoard>>()
+function readBoardRoster(game:SidelineGame, cutoff:string) {
+  const key = JSON.stringify([publicWorkspaceScope('nfl') ?? 'member',game,cutoff,Date.parse(cutoff)>Date.now()])
+  const pending = pendingRosters.get(key)
+  if (pending) return pending
+  const task = getSidelineOddsBundle(game, [], 'odds-board').then(bundle=>bundle.odds)
+    .finally(()=>pendingRosters.delete(key))
+  pendingRosters.set(key,task)
+  return task
+}
+
 // A slow game should occupy one worker, not stall the rest of the slate.
 async function forGames<T>(items: readonly T[], limit: number, visit: (item:T,index:number)=>Promise<void>) {
   let next = 0
@@ -164,15 +179,16 @@ export async function GET(request:NextRequest){
     for (const game of games) {
       const cutoff = cutoffById.get(game.id)
       if (cutoff && Date.parse(cutoff) > Date.now()) {
-        currentBoards.set(game.id, getSidelineOddsBundle(game, []).then(bundle=>bundle.odds).catch(()=>null))
+        currentBoards.set(game.id, readBoardRoster(game,cutoff).catch(()=>null))
       }
     }
+    const eventReads: BestBookEventReads = new Map()
     const selectedViews = new Map<string,NonNullable<Awaited<ReturnType<typeof readBestBookView>>>>()
     const bookTask = process.env.BESTBOOK_API_KEY && sourceType ? forGames(games,4,async game=>{
       const cutoff = cutoffById.get(game.id)
       if (!cutoff) return
       const view = await readBestBookView({league:'nfl',date:game.gameday,away:game.away.abbr,home:game.home.abbr,cutoff},
-        {book:requestedBook,type:sourceType}).catch(()=>null)
+        {book:requestedBook,type:sourceType,eventReads}).catch(()=>null)
       if (view) selectedViews.set(game.id,view)
     }) : null
     const candidate=await nbaSharedCache(`nfl:odds-board-candidate:v16:${date}:${nflOddsBoardHash(phase)}`,300,0,async()=>{
@@ -344,7 +360,7 @@ export async function GET(request:NextRequest){
       const view=selectedViews.get(game.id),cutoff=cutoffById.get(game.id)
       if (!view || !cutoff || availabilityUnavailable.includes(game.id)) return
       try {
-        const board = await (currentBoards.get(game.id) ?? getSidelineOddsBundle(game, []).then(bundle=>bundle.odds))
+        const board = await (currentBoards.get(game.id) ?? readBoardRoster(game,cutoff))
         if (!board || (!view.frozen && (Date.now()-Date.parse(view.observedAt)>45_000 || Date.now()>=Date.parse(view.cutoff??'')))) return
         const selected={...view,lines:view.lines.filter(row=>bestbookMarket(row.payload,'nfl')===requestedMarket)}
         const players=bestbookNflPlayers(selected,board.players,requestedBook)

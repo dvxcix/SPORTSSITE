@@ -47,20 +47,31 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
   const [openedAt]=useState(()=>Date.now()),[clock,setClock]=useState(()=>Date.now()),[requireAfter,setRequireAfter]=useState(0)
   const reload=useRef<()=>void>(()=>{}), scroll=useRef<HTMLDivElement|null>(null), scrollLeft=useRef(0), wasHidden=useRef(false)
   const [invalidated,setInvalidated]=useState<Payload|null>(null)
-  const [verified,setVerified]=useState<{value:Payload;at:number}|null>(null)
-  const raw=saved?.key===requestKey?saved.value:null
+  const [verified,setVerified]=useState<{key:string;value:Payload;at:number}|null>(null)
+  const incoming=saved?.key===requestKey?saved.value:null
   const now=Math.max(clock,saved?.receivedAt??0,phase?.checkedAt??0)
+  const futureProofAt=incoming?Math.max(Date.parse(incoming.phaseObservedAt),incoming.nextStart==null?0:Date.parse(incoming.availabilityObservedAt??'')):0
+  const waitingForClock=futureProofAt>now&&futureProofAt-now<=5000
+  // A fast response can arrive a few seconds ahead of the browser clock.
+  // Keep the existing table only within this exact request and game phase.
+  // Recheck the older receipt on its own deadlines, never the incoming ones.
+  const prior=verified?.key===requestKey?verified.value:null
+  const hold=waitingForClock&&incoming&&prior&&prior!==invalidated
+    &&incoming.phaseToken===prior.phaseToken&&incoming.nextStart===prior.nextStart
+    &&incoming.contract===prior.contract&&incoming.side===prior.side
+    &&!incoming.availabilityUnavailable?.length
+    &&(incoming.unavailablePlayers??[]).every(p=>prior.unavailablePlayers?.some(old=>old.gameId===p.gameId&&old.id===p.id&&old.name===p.name))
+  const raw=hold?prior:incoming
   const trust=raw?nflOddsBoardTrust(raw,phase,openedAt,now,requireAfter):null
-  const futureProofAt=raw?Math.max(...[raw.phaseObservedAt,raw.availabilityObservedAt].map(value=>Date.parse(value??'')).filter(Number.isFinite)):0
-  const waitingForClock=trust?.reason==='invalid'&&futureProofAt>now&&futureProofAt-now<=5000
   const confirmedPhaseChange=trust?.reason==='changed'||trust?.reason==='boundary'||trust?.reason==='invalid'&&!waitingForClock||trust?.reason==='availability'
   const observedAt=raw?Date.parse(raw.phaseObservedAt):0
   const phaseAt=phase&&raw&&phase.token===raw.phaseToken&&phase.checkedAt>=openedAt?Date.parse(phase.observedAt??''):0
   const verifiedAt=Math.max(observedAt,Number.isFinite(phaseAt)?phaseAt:0)
   if(raw&&confirmedPhaseChange&&raw!==invalidated)setInvalidated(raw)
   const rejected=confirmedPhaseChange||raw===invalidated
-  if(raw&&trust?.safe&&!rejected&&(verified?.value!==raw||verified.at!==verifiedAt))setVerified({value:raw,at:verifiedAt})
+  if(raw&&deniedKey!==requestKey&&trust?.safe&&!rejected&&(verified?.value!==raw||verified.at!==verifiedAt))setVerified({key:requestKey,value:raw,at:verifiedAt})
   const accessDenied=deniedKey===requestKey||trust?.reason==='denied'||phase?.accessDenied===true&&phase.checkedAt>=openedAt
+  if(verified&&(accessDenied||rejected||verified.key!==requestKey))setVerified(null)
   const lastSeen=!accessDenied&&!!raw&&!trust?.safe&&verified?.value===raw&&canShowLastSeenOdds(now,verified.at,rejected)
   const payload=!accessDenied&&((trust?.safe&&!rejected)||lastSeen)?raw:null
   const selection:OddsContract={contract:payload?.contract??'milestone',side:payload?.side??'over'}
@@ -121,7 +132,9 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
   },[trust?.safe,trust?.until])
   useEffect(()=>{
     if(!lastSeen||!verified)return
-    const timer=setTimeout(()=>setClock(Date.now()),Math.max(1,verified.at+ODDS_BOARD_LAST_SEEN_MS-Date.now()))
+    // Last seen still stops at the original kickoff and roster expiry.
+    const expiry=verified.value.nextStart==null?Infinity:Math.min(Date.parse(verified.value.nextStart),Date.parse(verified.value.availabilityObservedAt??'')+90000)
+    const timer=setTimeout(()=>setClock(Date.now()),Math.max(1,Math.min(expiry,verified.at+ODDS_BOARD_LAST_SEEN_MS)-Date.now()))
     return()=>clearTimeout(timer)
   },[lastSeen,verified])
   useLayoutEffect(()=>{if(payload&&scroll.current)scroll.current.scrollLeft=scrollLeft.current},[payload])
@@ -160,7 +173,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor,su
   const selectedGames = (payload?.games ?? []).filter(item =>
     (game === 'all' || item.id === game) && (team === 'all' || item.away === team || item.home === team))
   const beforeWindow = new Map<string,number>()
-  if (trust?.safe && !lastSeen && selectedGames.some(match=>match.publicPicksOpenAt)) {
+  if (payload && selectedGames.some(match=>match.publicPicksOpenAt)) {
     const capturedGames = new Set(payload?.picks?.map(pick=>pick[0]))
     for (const row of rows) if(publicSeries(row)) capturedGames.add(row.gameId)
     for (const match of selectedGames) {

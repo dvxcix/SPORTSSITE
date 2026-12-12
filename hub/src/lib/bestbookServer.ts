@@ -25,9 +25,44 @@ type GameScope = {
   home: string;
   cutoff: string | null;
 };
+async function eventRows(admin: ReturnType<typeof createAdminClient>, scope: GameScope) {
+  const events = await admin
+    .from('bestbook_events')
+    .select('id,payload,start_at,received_at,live')
+    .eq('league', scope.league)
+    .eq('game_date', scope.date)
+    .limit(100)
+    .abortSignal(AbortSignal.timeout(10000));
+  if (events.error) throw new Error('BestBook event state unavailable');
+  return events.data ?? [];
+}
+
+export type BestBookEventReads = Map<string, ReturnType<typeof eventRows>>;
+
+// Only the date lookup is identical across concurrent games. Keep the map
+// local to one slate load and drop the promise before the next wave starts.
+function readEvents(
+  admin: ReturnType<typeof createAdminClient>,
+  scope: GameScope,
+  pending?: BestBookEventReads,
+) {
+  if (!pending) return eventRows(admin, scope);
+  const key = JSON.stringify([scope.league, scope.date]);
+  const existing = pending.get(key);
+  if (existing) return existing;
+  const read = eventRows(admin, scope).finally(() => pending.delete(key));
+  pending.set(key, read);
+  return read;
+}
+
 export async function readBestBookView(
   scope: GameScope,
-  options: { book?: string; type?: string; mode?: 'pregame' | 'live' } = {},
+  options: {
+    book?: string;
+    type?: string;
+    mode?: 'pregame' | 'live';
+    eventReads?: BestBookEventReads;
+  } = {},
 ): Promise<BestBookView | null> {
   if (!process.env.BESTBOOK_API_KEY) return null;
   const now = Date.now(),
@@ -55,15 +90,8 @@ export async function readBestBookView(
     closed && mode === 'pregame' ? 3600 : 5,
     async () => {
       const admin = createAdminClient();
-      const events = await admin
-        .from('bestbook_events')
-        .select('id,payload,start_at,received_at,live')
-        .eq('league', scope.league)
-        .eq('game_date', scope.date)
-        .limit(100)
-        .abortSignal(AbortSignal.timeout(10000));
-      if (events.error) throw new Error('BestBook event state unavailable');
-      const candidates = (events.data ?? []).filter(
+      const events = await readEvents(admin, scope, options.eventReads);
+      const candidates = events.filter(
         (row) =>
           validBestBookEvent(row.payload) &&
           bestbookEventMatches(row.payload, scope),

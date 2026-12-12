@@ -1,5 +1,5 @@
 import 'server-only';
-import { readBestBookView } from './bestbookServer';
+import { readBestBookView, type BestBookEventReads } from './bestbookServer';
 import { bestbookMarket, BESTBOOK_MARKETS } from './bestbook';
 import {
   bestbookNbaProps,
@@ -21,7 +21,13 @@ export async function getBestBookNba(
   game: PaintGame,
   roster: PaintRoster[],
   mode: NbaOddsMode = 'pregame',
-  scope: { book?: string; market?: string; full?: boolean; nativeMilestones?: BestBookNativeMilestone[] } = {},
+  scope: {
+    book?: string;
+    market?: string;
+    full?: boolean;
+    nativeMilestones?: BestBookNativeMilestone[];
+    eventReads?: BestBookEventReads;
+  } = {},
 ) {
   const start = nbaGameStart(game);
   if (start == null || !process.env.BESTBOOK_API_KEY)
@@ -43,6 +49,7 @@ export async function getBestBookNba(
     {
       book: scope.book === 'all' ? undefined : scope.book,
       type: sourceType,
+      eventReads: scope.eventReads,
       mode,
     },
   );

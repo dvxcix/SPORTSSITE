@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { readNbaBoardGames } from "./nbaBoardGames";
 import { getBestBookNba } from "./bestbookResearch";
+import type { BestBookEventReads } from "./bestbookServer";
 import { bestbookViewCache } from "./bestbookViewCache";
 import { SPORTSBOOKS } from "./sportsbooks";
 import {
@@ -44,6 +45,7 @@ export async function nbaStreamedOddsBoard(
       .digest("hex");
   const result = await bestbookViewCache(key, 5, async () => {
     const board = nbaUnpackFullBoard(base, market);
+    const eventReads: BestBookEventReads = new Map();
     let expires = Infinity;
     const views = await readNbaBoardGames(games, async (game) => {
       const roster = board.players.filter(
@@ -54,6 +56,7 @@ export async function nbaStreamedOddsBoard(
         book,
         market,
         full: true,
+        eventReads,
         nativeMilestones: board.cells
           .filter((cell) => cell.gameId === game.id)
           .map((cell) => ({

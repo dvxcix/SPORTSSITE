@@ -1,3 +1,4 @@
+import * as bestbookProjection from '../src/lib/bestbookProjection.ts'
 import * as portraits from '../src/lib/nbaPlayerPortraits.ts'
 import * as marketAvailability from '../src/lib/nbaMarketAvailability.ts'
 import assert from 'node:assert/strict'
@@ -25,7 +26,7 @@ const market = (key = 'player_points_alternate', outcomes: unknown[] = [outcome]
 const payload = (markets = [market()]) => ({ ...event, bookmakers: [{ key: 'betmgm', markets }] })
 type Module = typeof import('../src/lib/nbaSupplementalProps.ts')
 async function compile<T>(path: string, imports: Record<string, unknown>, globals: Record<string, unknown> = {}) {
-  imports = { './nbaPregameResearchData': {}, './nbaMarketAvailability': marketAvailability, './nbaOddsMode': modes, './bestbookResearch': { getBestBookNba: async () => ({ props: [], gameOdds: [], available: false }), withBestBookNbaDetails: async (board: unknown) => board }, ...imports }
+  imports = { './nbaPregameResearchData': {}, './nbaMarketAvailability': marketAvailability, './nbaOddsMode': modes, './bestbookProjection': bestbookProjection, './bestbookResearch': { getBestBookNba: async () => ({ props: [], gameOdds: [], available: false }), withBestBookNbaDetails: async (board: unknown) => board }, ...imports }
   const source = await readFile(new URL(path, import.meta.url), 'utf8')
   const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const target = { exports: {} }

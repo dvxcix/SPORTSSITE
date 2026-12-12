@@ -238,6 +238,38 @@ test('the Chargers game report excludes only its exact player and matchup', asyn
     assert.equal(h.getRow().payload.players[0].availability?.gameStatus, officialGame ? 'out' : undefined)
   }
 })
+test('Odds Board rosters skip the score endpoint, preserve designation times and never authorize picks',async()=>{
+  const h=await dataHarness(true,false,'scheduled')
+  let scores=0
+  h.setGameStateHook(()=>{scores++})
+  const open=await h.api.getSidelineOddsBundle(game(),[],'odds-board')
+  assert.equal(open.odds.status,'ready')
+  assert.equal(open.odds.availabilityObservedAt,new Date(start-1000).toISOString())
+  assert.equal(open.pickCutoff,null)
+  assert.equal(open.gameState,null)
+  assert.equal(scores,0)
+  const matchup=await h.api.getSidelineOddsBundle(game(),[])
+  assert.equal(scores,1)
+  assert.equal(matchup.gameState.statusState,'scheduled')
+  assert.equal(matchup.pickCutoff,start)
+  h.setTime(start+1)
+  const frozen=await h.api.getSidelineOddsBundle(game(),[],'odds-board')
+  assert.equal(scores,1)
+  assert.deepEqual(frozen.odds,open.odds)
+  assert.equal(frozen.pickCutoff,null)
+})
+
+test('Odds Board roster retains the last valid archive when kickoff passes during the lookup',async()=>{
+  const h=await dataHarness()
+  h.setRow(h.board,start-2000)
+  h.setReadHook(()=>{h.setTime(start+1);h.setRow({...h.board,players:[{...h.board.players[0],jersey:22}]},start-500)})
+  const result=await h.api.getSidelineOddsBundle(game(),[],'odds-board')
+  assert.equal(result.odds.players[0].jersey,22)
+  assert.equal(result.pickCutoff,null)
+  assert.equal(h.metrics().writes,0)
+  assert.equal(h.directoryReads(),0)
+})
+
 test('a live score await crossing kickoff refreshes the final research board',async()=>{
   const h=await dataHarness()
   h.setGameStateHook(()=>{h.setTime(start+1);h.setRow({...h.board,players:[{...h.board.players[0],jersey:12}]},start-500)})

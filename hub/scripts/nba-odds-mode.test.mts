@@ -1,3 +1,4 @@
+import * as bestbookProjection from '../src/lib/bestbookProjection.ts'
 import * as portraits from '../src/lib/nbaPlayerPortraits.ts'
 import * as marketAvailability from '../src/lib/nbaMarketAvailability.ts'
 import test from 'node:test'
@@ -22,7 +23,7 @@ async function harness(initialTime:number, current:paint.PaintProp[], frozen= [q
   const source=await readFile(new URL('../src/lib/nbaPaintData.ts',import.meta.url),'utf8')
   const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
   const keys:string[]=[], cached=new Map<string,unknown>()
-  const imports:Record<string,unknown>={'./bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},
+  const imports:Record<string,unknown>={'./bestbookProjection': bestbookProjection, './bestbookResearch':{getBestBookNba:async()=>({props:[],gameOdds:[],available:false}),withBestBookNbaDetails:async(board:unknown)=>board},
     './nbaPregameResearchData':{readNbaPregameResearch:async()=>({value:{players:roster}})},
     './nbaMarketAvailability':marketAvailability,
     'server-only':{},'node:crypto':crypto,'@/lib/balldontlie':{bdlHeaders:{}},'./nbaPaint':paint,'./nbaOddsHistory':{nbaAttachOpenings},

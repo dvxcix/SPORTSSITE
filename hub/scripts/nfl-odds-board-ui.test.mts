@@ -14,7 +14,7 @@ Object.defineProperty(document,'visibilityState',{value:'visible',configurable:t
 const {createRoot}=await import('react-dom/client')
 type Phase={gameId:string;token:string|null;observedAt:string|null;checkedAt:number;accessDenied?:boolean}
 const compiled={exports:{} as {BoardHarness:ComponentType<{date:string;phase?:Phase|null}>}}
-const bundled=await build({stdin:{contents:"import {useState} from 'react'; import {NflOddsBoard} from './src/app/the-sideline/NflOddsBoard'; export function BoardHarness(props){const [market,onMarket]=useState('receiving_yards');const [vendor,onVendor]=useState('draftkings');return <NflOddsBoard {...props} market={market} onMarket={onMarket} vendor={vendor} onVendor={onVendor}/>}",resolveDir:resolve('.'),loader:'tsx'},bundle:true,write:false,outfile:'nfl-board-ui.cjs',platform:'node',format:'cjs',jsx:'automatic',tsconfig:'tsconfig.json',external:['react','react-dom'],loader:{'.css':'empty'},plugins:[{name:'logo',setup(builder){builder.onResolve({filter:/^next\/image$/},()=>({path:'image',namespace:'stub'}));builder.onLoad({filter:/^image$/,namespace:'stub'},()=>({contents:'export default function Image({src,alt}) { return <img src={src} alt={alt}/> }',loader:'tsx'}))}}]})
+const bundled=await build({stdin:{contents:"import {useState} from 'react'; import {NflOddsBoard} from './src/app/the-sideline/NflOddsBoard'; export function BoardHarness(props){const [market,onMarket]=useState('receiving_yards');const [vendor,onVendor]=useState('draftkings');return <NflOddsBoard {...props} market={market} onMarket={onMarket} vendor={vendor} onVendor={onVendor}/>}",resolveDir:resolve('.'),loader:'tsx'},bundle:true,write:false,outfile:'nfl-board-ui.cjs',platform:'node',format:'cjs',jsx:'automatic',tsconfig:'tsconfig.json',external:['react','react-dom'],loader:{'.css':'empty'},plugins:[{name:'logo',setup(builder){builder.onResolve({filter:/watchBookUpdates$/},()=>({path:'refresh',namespace:'stub'}));builder.onLoad({filter:/^refresh$/,namespace:'stub'},()=>({contents:'export function watchBookUpdates(league,run){window.addEventListener("test-books",run);return ()=>window.removeEventListener("test-books",run)}',loader:'ts'}));builder.onResolve({filter:/^next\/image$/},()=>({path:'image',namespace:'stub'}));builder.onLoad({filter:/^image$/,namespace:'stub'},()=>({contents:'export default function Image({src,alt}) { return <img src={src} alt={alt}/> }',loader:'tsx'}))}}]})
 new Function('module','exports','require',bundled.outputFiles[0].text)(compiled,compiled.exports,require)
 const quote=(game:string,id:number,name:string,team:string,line:number,price:number,previous:number|null,opening:number|null=previous)=>[game,id,name,team,'WR','receiving_yards','draftkings',line,price,'2020-11-02T21:29:00.000Z',previous,previous==null?null:'2020-11-02T20:29:00.000Z',opening,false]
 const payload={date:'2020-11-02',games:[{id:'one',away:'SEA',home:'CHI',status:'ready'},{id:'two',away:'MIA',home:'NYJ',status:'ready'}],markets:['receiving_yards'],books:['draftkings'],market:'receiving_yards',book:'draftkings',quotes:[quote('one',1,'Alpha','SEA',25,150,200),quote('one',1,'Alpha','SEA',50,100,200),quote('two',2,'Beta','MIA',25,-140,-110),quote('two',2,'Beta','MIA',50,300,200)],identities:[['one',1,'Alpha','SEA','https://static.www.nfl.com/alpha.png',[]]],teams:[['one','SEA','#002244','#69BE28','https://a.espncdn.com/sea.png'],['two','MIA','#008E97','#FC4C02','https://a.espncdn.com/mia.png']],phaseToken:'a'.repeat(64),phaseObservedAt:new Date().toISOString(),nextStart:null}
@@ -304,4 +304,68 @@ test('unavailable players are separated from priced rows and their reason is vis
   assert.match(group.querySelector('summary')!.textContent!,/Unavailable for this game/)
   assert.match(group.textContent!,/Out Receiver[\s\S]*Out · Hamstring/)
  }finally{await ui.close()}
+})
+
+test('a same-phase broadcast ahead of browser time keeps the prior verified grid, then swaps in place',async()=>{
+  let calls=0
+  const opens=new Date(Date.now()+3600_000).toISOString()
+  const ui=await mount(payload,async()=>{
+    calls++
+    return Response.json({...payload, games:payload.games.map(game=>({...game,publicPicksOpenAt:opens})),
+      phaseObservedAt:new Date(Date.now()+(calls===1?0:450)).toISOString(),
+      quotes:calls===1?payload.quotes:[quote('one',1,'Alpha','SEA',25,998,200)]})
+  })
+  try{
+    const grid=ui.host.querySelector('table')
+    assert.ok(grid)
+    await act(async()=>{window.dispatchEvent(new dom.window.Event('test-books'))})
+    assert.equal(calls,2)
+    assert.equal(ui.host.querySelector('table'),grid)
+    assert.match(ui.host.textContent??'',/Beta/)
+    assert.doesNotMatch(ui.host.textContent??'',/998|Public shares unavailable|Checking pregame prices/)
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,560))})
+    assert.equal(ui.host.querySelector('table'),grid)
+    assert.match(ui.host.textContent??'',/998/)
+    assert.doesNotMatch(ui.host.textContent??'',/Beta/)
+    assert.equal(calls,2)
+    await ui.phase({gameId:'one',token:null,observedAt:null,checkedAt:Date.now()})
+    assert.match(ui.host.textContent??'',/Showing last verified prices/)
+    assert.match(ui.host.textContent??'',/Picks open/)
+    assert.doesNotMatch(ui.host.textContent??'',/Public shares unavailable/)
+  }finally{await ui.close()}
+})
+
+test('clock wait cannot bridge a changed phase, a new absence, unverified availability or access denial',async()=>{
+  for(const change of [{phaseToken:'b'.repeat(64)},{unavailablePlayers:[{gameId:'one',id:1,name:'Alpha'}]},{availabilityUnavailable:['one']},{denied:true}]){
+    let calls=0
+    const ui=await mount(payload,async()=>++calls===1
+      ?Response.json({...payload,phaseObservedAt:new Date().toISOString()})
+      :'denied' in change?new Response(null,{status:403}):Response.json({...payload,...change,phaseObservedAt:new Date(Date.now()+3000).toISOString()}))
+    try{
+      assert.ok(ui.host.querySelector('table'))
+      await act(async()=>{window.dispatchEvent(new dom.window.Event('test-books'))})
+      assert.equal(ui.host.querySelector('table'),null)
+    }finally{await ui.close()}
+  }
+})
+
+test('while waiting for browser time, the previous receipt cannot pass kickoff or player availability expiry',async t=>{
+  let now=Date.now()
+  t.mock.method(Date,'now',()=>now)
+  for(const nearKickoff of [false,true]){
+    const nextStart=new Date(now+(nearKickoff?1200:3600000)).toISOString()
+    const oldAvailability=new Date(now-(nearKickoff?0:88800)).toISOString()
+    let count=0
+    const ui=await mount(payload,async()=>Response.json({...payload,nextStart,
+      availabilityObservedAt:count===0?oldAvailability:new Date(now).toISOString(),
+      phaseObservedAt:new Date(now+(count++===0?0:3200)).toISOString()}))
+    try{
+      assert.ok(ui.host.querySelector('table'))
+      await act(async()=>{window.dispatchEvent(new dom.window.Event('test-books'))})
+      assert.ok(ui.host.querySelector('table'))
+      now+=1400
+      await ui.phase({gameId:'one',checkedAt:now,token:payload.phaseToken,observedAt:new Date(now).toISOString()})
+      assert.equal(ui.host.querySelector('table'),null)
+    }finally{await ui.close()}
+  }
 })

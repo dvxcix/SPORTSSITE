@@ -18,7 +18,7 @@ const frame = (count:number,hour:string)=>({game_id:'g4',captured_at:day+'T'+hou
       players:[{team:'SEA',playerName:'Test Receiver',picks:count},{team:'SEA',playerName:'Other Receiver',picks:20}]},
   ]}})
 const state = {
-  games,clocks,board,cache:new Map(),frames:[] as ReturnType<typeof frame>[],indexReads:0,publicReads:0,archiveReads:0,
+  batches:new Set<unknown>(), games,clocks,board,cache:new Map(),frames:[] as ReturnType<typeof frame>[],indexReads:0,publicReads:0,archiveReads:0,
   incomplete:false,rosters:0,books:0,peak:0,inFlight:0,overlap:false,historyStarted:false,rosterPending:0,
   async roster() {
     this.rosters++; this.rosterPending++
@@ -26,7 +26,8 @@ const state = {
     this.rosterPending--
     return {odds:board}
   },
-  async book() {
+  async book(batch:unknown) {
+    this.batches.add(batch)
     this.books++; this.inFlight++; this.peak=Math.max(this.peak,this.inFlight)
     await new Promise(resolve=>setTimeout(resolve,3))
     this.inFlight--
@@ -76,7 +77,7 @@ const stubs:Record<string,string>={
   '@/app/the-sideline/data':'export const getSidelineGames=async date=>({date,games:s.games});export const getSidelineOddsBundle=async()=>s.roster()',
   '@/lib/nflOddsBoardClock':'export const sharedNflOddsBoardClocks=async()=>({clocks:s.clocks});export const readNflOddsBoardClocks=async()=>s.clocks;export const nflOddsBoardHash=x=>x;export const nflOddsBoardSignature=()=> "proof"',
   '@/lib/nflOddsBoardResultsServer':'export const readNflBoardFinals=async()=>({finals:[],finalGames:[],resultsUnavailable:[]})',
-  '@/lib/bestbookServer':'export const readBestBookView=async()=>s.book()',
+  '@/lib/bestbookServer':'export const readBestBookView=async(_,options)=>s.book(options.eventReads)',
   '@/lib/supabase/admin':'export const createAdminClient=()=>s',
   '@/lib/nbaSharedCache':'export const nbaSharedCache=async(key,ttl,stale,load)=>{if(!s.cache.has(key))s.cache.set(key,await load());return {value:s.cache.get(key),stale:false}}',
 }
@@ -97,6 +98,7 @@ const load=async(market='receiving_yards')=>{
 }
 test.beforeEach(()=>{
   state.cache.clear()
+  state.batches.clear()
   Object.assign(state,{indexReads:0,publicReads:0,archiveReads:0,frames:[],incomplete:false,rosters:0,
     books:0,peak:0,inFlight:0,overlap:false,historyStarted:false,rosterPending:0})
 })
@@ -118,12 +120,26 @@ test('upcoming 13-game slate overlaps independent reads, checks rosters and skip
   assert.equal(state.overlap,true)
   assert.equal(state.rosters,13)
   assert.equal(state.books,13)
+  assert.equal(state.batches.size,1)
+  assert.ok([...state.batches][0] instanceof Map)
   assert.ok(state.peak<=4)
   assert.deepEqual(result.publicShares,{})
   await load('unknown_market')
   assert.equal(state.books,13,'unmapped selections never request the whole book')
   assert.equal(state.rosters,26,'a cached price pool is never fresh roster proof')
 })
+test('overlapping books share only pending roster reads, with no reuse once the work finishes',async t=>{
+  t.mock.method(Date,'now',()=>Date.parse(day+'T15:00:00.000Z'))
+  const [first,second]=await Promise.all([load(),load('receptions')])
+  assert.equal(first.quotes.length,13)
+  assert.equal(second.quotes.length,0)
+  assert.equal(state.rosters,13,'one concurrent roster lookup per game')
+  assert.equal(state.batches.size,2,'event reads never cross request boundaries')
+  assert.equal(state.books,26,'each selection still reads its actual prices')
+  await load()
+  assert.equal(state.rosters,26,'no completed eligibility is cached')
+})
+
 test('new public observations surface immediately on a warm pool, without fetching unrelated games or crossing cutoff',async t=>{
   t.mock.method(Date,'now',()=>Date.parse(day+'T15:00:00.000Z'))
   await load()

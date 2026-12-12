@@ -4,7 +4,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { act, createElement, type ReactNode } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToReadableStream } from 'react-dom/server'
 import ts from 'typescript'
 import { nflScorerBadge } from '../src/lib/nflScorerBadges.ts'
 import { nflTouchdownQuoteLabel } from '../src/lib/nflTouchdownQuoteLabel.ts'
@@ -18,10 +18,21 @@ Object.assign(globalThis, { window: dom.window, document: dom.window.document, H
 Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true })
 const { createRoot } = await import('react-dom/client')
 const noop = () => null
+async function renderWorkspace(page:ReactNode) {
+  const stream=await renderToReadableStream(page)
+  await stream.allReady
+  return new Response(stream).text()
+}
+const readOnlyFixtures: Record<string, unknown> = {
+  '@/lib/publicWorkspaceClient': { publicWorkspaceFetch: (...args:Parameters<typeof fetch>) => globalThis.fetch(...args) },
+  '@/lib/publicWorkspaceScope': { publicWorkspaceScope: noop, publicWorkspaceGames: (games:unknown) => games },
+  '@/lib/nflSidelineFinalsServer': { readNflVerifiedPlayerResults: async()=>null },
+}
 async function compiled<T>(file: string, imports: Record<string, unknown>) {
   const source = await readFile(new URL(file, import.meta.url), 'utf8'), target = { exports: {} }
   const output = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText
   new Function('require', 'module', 'exports', output)((name: string) => {
+    if (name in readOnlyFixtures) return readOnlyFixtures[name]
     if (name in imports) return imports[name]
     assert.ok(['react', 'react/jsx-runtime', 'react-dom', 'lucide-react'].includes(name), name)
     return require(name)
@@ -29,6 +40,7 @@ async function compiled<T>(file: string, imports: Record<string, unknown>) {
   return target.exports as T
 }
 const { NflTouchdownTracker } = await compiled<typeof import('../src/app/the-sideline/NflTouchdownTracker.tsx')>('../src/app/the-sideline/NflTouchdownTracker.tsx', {
+  '@/components/ui/Pressable': { Pressable:'button' },
   'next/image': { default: noop }, './touchdownTracker.module.css': { default: {} }, '@/lib/nflTouchdownQuoteLabel': { nflTouchdownQuoteLabel },
   '@/components/ui/SafeImage': { SafeImage: noop },
   '@/components/ui/ModalSurface': { ModalSurface: ({open,children,label}: {open:boolean;children:ReactNode;label:string}) => open ? createElement('div',{role:'dialog','aria-label':label},children) : null },
@@ -56,6 +68,9 @@ test('cold touchdown failure keeps the server board available with unknown total
     '@/lib/sidelineWire': { packSidelineBoard: (value: unknown) => value }, 'next/navigation': { notFound: () => { throw new Error('Denied') } },
     '@/lib/nflSample': { defaultNflSample: () => 'current', parseNflSample: (value: string) => value, nflSampleReference: () => ({ label: 'Current' }) },
     '@/lib/nflAccess': gate, '@/lib/supabase/authErrors': { AuthTemporarilyUnavailableError: Error },
+    '@/lib/researchPreferences': { DEFAULT_RESEARCH_PREFERENCES },
+    '@/components/layout/DataRouteState': { DataRouteLoading: noop },
+    './NflOddsBoardWorkspace': { NflOddsBoardWorkspace: noop }, './NflGameSummary': { NflGameSummary: noop },
     '@/lib/publicResearchPreview': { readPreviewContext: () => null },
     '@/lib/researchPreferencesServer': { readResearchPreferences: async () => DEFAULT_RESEARCH_PREFERENCES },
     './SidelineBoardClient': { SidelineBoardClient: ({ touchdowns }: { touchdowns: NflTouchdownEvent[] | null }) => { boardFeed = touchdowns; return createElement('article', null, 'Current odds +220', createElement(NflTouchdownTracker, { events: touchdowns, onJumpToGame: noop })) } },
@@ -68,6 +83,7 @@ test('cold touchdown failure keeps the server board available with unknown total
     '@/components/sideline/NflScorerBadges': { LiveNflScorerProvider: ({ events, children }: { events: NflTouchdownEvent[] | null; children: ReactNode }) => { sheetFeed = events; return children } },
   })
   const route = await compiled<typeof import('../src/app/the-sideline/market/route.ts')>('../src/app/the-sideline/market/route.ts', {
+    '@/lib/nflQuoteScopes': { nflExtraQuoteScopes: () => [] },
     'next/server': { NextResponse: { json: Response.json } }, '@/lib/sidelineWire': { packSidelineBoard: (value: unknown) => value },
     '@/lib/nflAccess': gate, '../data': data, '@/lib/nflTouchdownFeed': feed,
     '@/lib/nflPublicResultsServer': { getNflPublicResults: noop }, '@/lib/nflPregameResearchData': { nflPregameOpen: () => false },
@@ -75,10 +91,10 @@ test('cold touchdown failure keeps the server board available with unknown total
   })
   const originalError = console.error; console.error = noop
   try {
-    const markup = renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({}) }))
+    const markup = await renderWorkspace(await page.default({ searchParams: Promise.resolve({}) }))
     assert.equal(boardFeed, null); assert.match(markup, /Current odds \+220/)
     assert.match(markup, /temporarily unavailable/); assert.doesNotMatch(markup, /0 touchdowns|No touchdowns/)
-    assert.match(renderToStaticMarkup(await page.default({ searchParams: Promise.resolve({ mode: 'cheatsheets' }) })), /Cheatsheet odds \+220/)
+    assert.match(await renderWorkspace(await page.default({ searchParams: Promise.resolve({ mode: 'cheatsheets' }) })), /Cheatsheet odds \+220/)
     assert.equal(sheetFeed, null)
     for (const suffix of ['', '&touchdowns=1']) {
       const response = await route.GET(new Request(`https://www.slipsurge.com/the-sideline/market?game=game1${suffix}`))
@@ -93,6 +109,8 @@ async function mounted(initial: NflTouchdownEvent[] | null) {
   const polling = { startNflPolling: (callback: typeof refresh) => { refresh = callback; return noop } }
   const { useSidelineMarket } = await compiled<typeof import('../src/app/the-sideline/useSidelineMarket.ts')>('../src/app/the-sideline/useSidelineMarket.ts', {
     '@/lib/sidelineWire': { unpackSidelineBoard: (value: unknown) => value }, '@/lib/nflPolling': polling,
+    '@/lib/watchBookUpdates': { watchBookUpdates: () => noop },
+    './useNflResearchBoard': { useNflAvailabilityBoard: (board:unknown) => board },
     '@/lib/nflAvailability': { withGameAvailability: (value: unknown) => value },
   })
   const scorers = await compiled<typeof import('../src/components/sideline/NflScorerBadges.tsx')>('../src/components/sideline/NflScorerBadges.tsx', {

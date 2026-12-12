@@ -933,14 +933,14 @@
     },
     {
       "file": "src/app/the-sideline/NflOddsBoard.tsx",
-      "sourceSha256": "70712e2fe9ab2d041b1024112cf2266fefebd082c9ce796cca7f9486e5bdb267",
+      "sourceSha256": "4709aefa7f48f25e9d4c13a20c96da03c7c754bc6ddeea309b7f6435684df6f3",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 197,
+          "line": 210,
           "tag": "input",
           "type": null,
           "controlSha256": "d832ef7e14582dd85994cda8793e811d484ebf53362577189ea6c6cea57a2f12",
@@ -973,7 +973,7 @@
     },
     {
       "file": "src/app/the-sideline/SidelineBoardClient.tsx",
-      "sourceSha256": "c5ff2e65318834be13d908d9d22e6ad960589e9362955b3c2db6a5fa7391289d",
+      "sourceSha256": "88c0ebab27ba149ae602c9b34927a253b9a8b10ce12fb48ae37192add81b4e97",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",

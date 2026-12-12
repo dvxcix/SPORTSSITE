@@ -40,6 +40,16 @@ test('market route supplies original proof only for the open board and the clien
   try{
     await render(false);await poll();assert.equal(state.clockCalls,0);assert.equal(latest()?.phase,null)
     await render(true);await poll();assert.equal(state.clockCalls,1);assert.equal(latest()?.phase?.observedAt,state.observedAt);assert.equal(latest()?.phase?.token,state.token);assert.equal(latest()?.safe,true)
+    const previous=latest()?.phase?.observedAt
+    state.observedAt=new Date(Date.now()+300).toISOString()
+    await act(async()=>{
+      const early=state.poll!(new AbortController().signal)
+      await new Promise(resolve=>setTimeout(resolve,30))
+      assert.equal(latest()?.phase?.observedAt,previous,'no early adoption or false failure for the same clock')
+      await early
+    })
+    assert.equal(latest()?.phase?.observedAt,state.observedAt)
+    assert.ok(Date.parse(state.observedAt)<=Date.now())
     state.token='b'.repeat(64);state.observedAt=new Date().toISOString();await poll();assert.equal(latest()?.reason,'changed');assert.equal(latest()?.safe,false)
     state.missing=true;await poll();assert.equal(latest()?.phase?.token,null);assert.equal(latest()?.safe,false)
     state.missing=false;state.failClock=true;await poll();assert.equal(latest()?.phase?.token,null);assert.equal(latest()?.safe,false)
