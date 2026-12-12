@@ -1,12 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import ts from 'typescript'
 import { NextRequest, NextResponse } from 'next/server'
 import * as authErrors from '../src/lib/supabase/authErrors.ts'
 import * as ownOnboarding from '../src/lib/supabase/ownOnboarding.ts'
 import { isMlbOnlyPath, isMlbPullPath } from '../src/lib/mlbOffseasonAccess.ts'
-import { isPublicPreviewPath } from '../src/lib/publicResearchPreview.ts'
+import * as publicResearchPreview from '../src/lib/publicResearchPreview.ts'
+import * as publicBrowsePolicy from '../src/lib/publicBrowsePolicy.ts'
 
 async function compiled(file: string, imports: Record<string, unknown>, fallback?: (name: string) => unknown) {
   const source = await readFile(new URL('../src/' + file, import.meta.url), 'utf8')
@@ -15,7 +17,9 @@ async function compiled(file: string, imports: Record<string, unknown>, fallback
   new Function('require', 'exports', 'module', outputText)((name: string) => {
     if (name.endsWith('/authErrors') || name === './authErrors') return authErrors
     if (name === './ownOnboarding') return ownOnboarding
-    if (name === '@/lib/publicResearchPreview') return { isPublicPreviewPath }
+    if (name === '@/lib/publicResearchPreview') return publicResearchPreview
+    if (name === '@/lib/publicBrowsePolicy') return publicBrowsePolicy
+    if (name === './publicWorkspaceScope' || name === '@/lib/publicWorkspaceScope') return workspaceScope
     if (name === 'next/server') return { NextResponse }
     if (name in imports) return imports[name]
     if (fallback) return fallback(name)
@@ -23,6 +27,12 @@ async function compiled(file: string, imports: Record<string, unknown>, fallback
   }, target.exports, target)
   return target.exports
 }
+
+// Run the actual request-local scope implementation. Only its server-only
+// bundler marker is empty in this Node fixture; no preview access is mocked.
+const workspaceScope = await compiled('lib/publicWorkspaceScope.ts', {
+  'server-only': {}, 'node:async_hooks': { AsyncLocalStorage },
+})
 type Cookie = { name: string; value: string; options?: { path?: string; maxAge?: number; httpOnly?: boolean } }
 type AuthResult = { data: { claims?: { sub: string }; user?: { id: string } | null } | null; error: unknown }
 const signedIn = { data: { claims: { sub: 'member-a' } }, error: null }
@@ -180,15 +190,20 @@ test('profile outages cannot become onboarding redirects or membership denials a
   }
 })
 
-test('signed-out and invalid-token requests remain blocked; login callbacks do not re-refresh old cookies', async () => {
+test('signed-out and invalid-token protected requests remain blocked; login callbacks do not re-refresh old cookies', async () => {
   for (const error of [null, { name: 'AuthApiError', status: 401, code: 'bad_jwt' }]) {
     const fixture = await proxyFixture({ result: { data: null, error } })
     assert.equal((await fixture.run('/api/account/me')).status, 401)
-    const page = await fixture.run('/feed?tab=picks')
+    // Feed is intentionally public under the real browse policy. Exercise an
+    // actual protected destination so this still tests redirect isolation.
+    const page = await fixture.run('/messages?tab=requests')
     assert.equal(page.status, 307)
     const url = new URL(page.headers.get('location')!)
     assert.equal(url.pathname, '/auth/login')
-    assert.equal(url.searchParams.get('next'), '/feed?tab=picks')
+    assert.equal(url.searchParams.get('next'), '/messages?tab=requests')
+    const publicPage = await fixture.run('/feed?tab=picks')
+    assert.equal(publicPage.status, 200)
+    assert.equal(publicPage.headers.get('x-middleware-next'), '1')
   }
   for (const path of ['/auth/login', '/auth/callback?code=test']) {
     const fixture = await proxyFixture({ result: { data: null, error: rotated } })

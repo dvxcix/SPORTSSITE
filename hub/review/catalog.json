@@ -1135,7 +1135,7 @@
   },
   {
     "name": "Players / 00000000 0000 4000 8000 000000000101",
-    "href": "/players/00000000-0000-4000-8000-000000000101",
+    "href": "/players/592450",
     "group": "Seasonal tools (hidden from members)",
     "source": "src/app/players/[id]/page.tsx"
   },

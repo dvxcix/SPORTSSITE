@@ -89,7 +89,7 @@ export function NewDMForm({ users, forwardMessageId }: { users: User[]; forwardM
       {mode === 'group' && <><div className="ss-new-dm-group-name"><input value={groupName} onChange={event => setGroupName(event.target.value)} maxLength={64} placeholder="Group name" aria-label="Group conversation name"/><span>{selectedIds.length}/19 selected</span></div><div className="ss-new-dm-selected">{selectedIds.map(id => <Pressable key={id} type="button" onClick={() => setSelectedIds(current => current.filter(value => value !== id))} aria-label={`Remove ${selectedUsers[id]?.display_name || selectedUsers[id]?.username || 'member'}`}>{selectedUsers[id]?.display_name || selectedUsers[id]?.username}<X size={12}/></Pressable>)}</div></>}
       <SiteInput autoFocus value={q} maxLength={64} onChange={event => changeSearch(event.target.value)}
         aria-label="Search members" label="Find a member" placeholder="Display name or username…"
-        classNames={{ root: 'ss-new-dm-search !border-0 !bg-transparent !p-0 !shadow-none', field: 'min-h-11 bg-[var(--surface-2)]', input: 'text-[16px] sm:text-sm' }}
+        classNames={{ root: 'ss-new-dm-search !border-0 !bg-transparent !p-0 !shadow-none', field: 'h-[46px] min-h-[46px] bg-[var(--surface-2)]', input: 'min-h-11 text-[16px] sm:text-sm' }}
         leftIcon={<Search size={16} aria-hidden="true" />}
         rightIcon={q ? <Button type="button" variant="ghost" size="icon" onClick={() => changeSearch('')} aria-label="Clear member search" className="min-h-11 min-w-11"><X size={16} aria-hidden="true" /></Button> : undefined}
       />

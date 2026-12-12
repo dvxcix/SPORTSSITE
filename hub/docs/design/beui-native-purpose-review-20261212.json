@@ -1,15 +1,16 @@
 {
-  "reviewedAt": "2026-12-12T01:51:13.883Z",
-  "status": "Source purpose review only. No rendered visual, contrast, keyboard or complete journey pass is inferred. Exact file and control hashes must match; stale records never certify changed source.",
+  "reviewedAt": "2026-12-12T02:43:00.615Z",
+  "status": "Source purpose review only. No rendered visual, contrast, keyboard or complete journey pass is inferred. Exact file, control and referenced CSS/routing hashes must match; stale records never certify changed source.",
   "method": "Each listed source file and node received a specific keep, exclusion or implementation-needed reason. Control binding/handler evidence is metadata; no user values or credentials are recorded.",
   "files": [
     {
       "file": "src/app/admin/badges/BadgeManager.tsx",
-      "sourceSha256": "39692ea06715282e20d33d877dd694737ae9855aee787c4d1a5b54cd98a76be8",
+      "sourceSha256": "7764a49f211fefe26086492fbf5c8f8d0e52b928e76d6f570ec4330a113cc377",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
@@ -78,18 +79,19 @@
     },
     {
       "file": "src/app/admin/content/posts/page.tsx",
-      "sourceSha256": "4430c81c49612ecd88cffd708601fb25f8742734463f6a556dc0dea8045c93e2",
+      "sourceSha256": "04321ace1b955fd785e3d7fc75cc42d2ef60a109fcbad5a373d8ac44342ef37b",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
           "line": 85,
           "tag": "input",
           "type": "date",
-          "controlSha256": "61983d309275aba12e3291b07e51158911b3f28279e9b8ac658c6e1c854685d1",
+          "controlSha256": "20edb9dfb20ad4dea5fc22e60c3de7ada2832cc767ab81ab123de95ef9f111a8",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "From/to date filters are native successful GET fields retaining names/default values and platform calendar; workspace native-field theme. Exact control: from; platform calendar/ISO date. Bindings: {}. Handler references: .",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -99,7 +101,7 @@
           "line": 90,
           "tag": "input",
           "type": "date",
-          "controlSha256": "10822435634fbb1a6c88ff06a4e236023a2a1ae9ddcc2e607ad5fbbeb981ff9e",
+          "controlSha256": "8035d95adfb7e7a8b3626da6a85b5c980fa7dfe53044ccaf40dac575e1ba981c",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "From/to date filters are native successful GET fields retaining names/default values and platform calendar; workspace native-field theme. Exact control: to; platform calendar/ISO date. Bindings: {}. Handler references: .",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -109,15 +111,22 @@
     },
     {
       "file": "src/app/admin/discord/compose/ComposeEmbedForm.tsx",
-      "sourceSha256": "6aa6002304c83c1e89b715a71a3b4efd10e581fd74c6ec338664c8cba81df6b3",
+      "sourceSha256": "5278def706c7340506a54d67f7efcc449c952e7bca93280a59ba77b01aaf5249",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Owner-frozen local .layout input.color[type=color] selector and explicit44px border-box height re-reviewed; specificity0,3,1 beats shared40px selector0,2,1. Native purpose and TSX unchanged; browser remeasurement remains root-owned.",
+        "referencedSources": [
+          {
+            "file": "src/app/admin/discord/compose/ComposeEmbedForm.module.css",
+            "sha256": "f4b05619964b719a9814fe984870dc075b9e7b7ce67c42c2441b94b137cc490e"
+          }
+        ]
       },
       "controls": [
         {
-          "line": 134,
+          "line": 137,
           "tag": "textarea",
           "type": null,
           "controlSha256": "dfebed4a508559596a11611895fe14ceebe124e20bee61e2bda5e1f41aed6dcc",
@@ -127,17 +136,17 @@
           "requiredSourceWork": []
         },
         {
-          "line": 147,
+          "line": 150,
           "tag": "input",
           "type": "color",
-          "controlSha256": "632ece802c88284f98085b39734dfd57fc4ce259e732612566eadf0fb7f4f075",
+          "controlSha256": "fe3376312c8ed04dd4f583e2c23dc55ce118c581856f3746173bb8e494e87c07",
           "decision": "native kept: reviewed OS color picker",
           "purpose": "Message/bio are multiline editors; embed color invokes OS picker; original limits/controlled values and scoped workspace classes are retained. Exact control: color; OS color picker. Bindings: {\"value\":\"color\"}. Handler references: onChange:setColor.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
         {
-          "line": 161,
+          "line": 164,
           "tag": "textarea",
           "type": null,
           "controlSha256": "59cd7ea8ba61391dfd387900a1594347f4c342daf45214c03660142664cf31d8",
@@ -150,18 +159,19 @@
     },
     {
       "file": "src/app/admin/fanduel-import/FanduelImportForm.tsx",
-      "sourceSha256": "5fabab3fbff9894a7fab073d6d946995ec87b98de8a39a25b0c306e785452ae2",
+      "sourceSha256": "650a990b19075d10837a17a0bc99ae3af59f73359c22a6db8f34a1ff8b76df4f",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
           "line": 272,
           "tag": "input",
           "type": "date",
-          "controlSha256": "0fc1f844e1404ae948c4753bf9178e9747b54e4a23cab4c6ed118cc9bdb65905",
+          "controlSha256": "1f9f3c44dc5ba82f33679279494325ed475e928e13d538dc8320fc860711d39e",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "Import date/calendar, opening-snapshot checkbox and multiline pasted JSON retain original controlled/raw input semantics; workspace native fields. Exact control: gameDate; platform calendar/ISO date. Bindings: {\"value\":\"gameDate\"}. Handler references: onChange:setGameDate.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -181,7 +191,7 @@
           "line": 294,
           "tag": "textarea",
           "type": null,
-          "controlSha256": "49cebb8ab43526bc00a6ff5052b584252ca936385acb6f449993fd43b6fe962b",
+          "controlSha256": "a97d1da9d88fe254cc29f492f06b7ef48b02ca6cac4ac35dc1125b823e771956",
           "decision": "native kept: reviewed native multiline editing",
           "purpose": "Import date/calendar, opening-snapshot checkbox and multiline pasted JSON retain original controlled/raw input semantics; workspace native fields. Exact control: Pasted JSON from scraper (one scrape, or the whole window.__fdAllScrapes array); native multiline editing. Bindings: {\"value\":\"json\"}. Handler references: onChange:setJson.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -233,18 +243,19 @@
     },
     {
       "file": "src/app/admin/matrix-backtest/MatrixBacktestForm.tsx",
-      "sourceSha256": "c04295d24e2169628805a0ce01efa924f1c75730333d7fdc397ca3d3f2ff8997",
+      "sourceSha256": "5e45ecb729dcd3d9fe0e8eab34344cf9bbdad1c85b6f28a2286dfc0acfd77649",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
           "line": 120,
           "tag": "input",
           "type": "date",
-          "controlSha256": "63f39c9a090273e935dabc1558440566afb52e6b1412038b3b5b2d08f5d4ffcf",
+          "controlSha256": "5456deeaf4e218de81054ad649a1e80bb42982608ac1019b3fcae071fb5f1e76",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "Start/end native calendars preserve exact backtest bounds, controlled values and labelled field layout; workspace native-field theme. Exact control: startDate; platform calendar/ISO date. Bindings: {\"value\":\"startDate\"}. Handler references: onChange:setStartDate.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -254,7 +265,7 @@
           "line": 124,
           "tag": "input",
           "type": "date",
-          "controlSha256": "117f21e5202df8a03848e1cc2886654869be3ec33ac37f2f59dc88cd4be9bcf2",
+          "controlSha256": "0776df85a4c442e8c5837b887c02e8ed6704b0a0912c9a9031ebe4a3b5f7ab98",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "Start/end native calendars preserve exact backtest bounds, controlled values and labelled field layout; workspace native-field theme. Exact control: endDate; platform calendar/ISO date. Bindings: {\"value\":\"endDate\"}. Handler references: onChange:setEndDate.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -264,18 +275,19 @@
     },
     {
       "file": "src/app/admin/mgm-import/MgmImportForm.tsx",
-      "sourceSha256": "457a6878e46641524c182a17c6ae7868a175e93d6edfbe93a7a3223d0efe5fb8",
+      "sourceSha256": "74a08e374350d220e2e70cda05df5d925fb841316719e7381e11974e74982394",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
           "line": 181,
           "tag": "input",
           "type": "date",
-          "controlSha256": "0fc1f844e1404ae948c4753bf9178e9747b54e4a23cab4c6ed118cc9bdb65905",
+          "controlSha256": "1f9f3c44dc5ba82f33679279494325ed475e928e13d538dc8320fc860711d39e",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "Import calendar, opening checkbox and multiline pasted JSON preserve original values/parser boundaries; workspace native fields. Exact control: gameDate; platform calendar/ISO date. Bindings: {\"value\":\"gameDate\"}. Handler references: onChange:setGameDate.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -295,7 +307,7 @@
           "line": 203,
           "tag": "textarea",
           "type": null,
-          "controlSha256": "c606f55d019d8d28f2c42f28f32b468eda616222006aa2cf86b9ba46d35b6175",
+          "controlSha256": "5cba8b7df7853becb49252b420ebbdce4d4fa00ee9afbf1e166ef3bde7071944",
           "decision": "native kept: reviewed native multiline editing",
           "purpose": "Import calendar, opening checkbox and multiline pasted JSON preserve original values/parser boundaries; workspace native fields. Exact control: Pasted JSON from scraper (one scrape, or the whole window.__mgmAllScrapes array); native multiline editing. Bindings: {\"value\":\"json\"}. Handler references: onChange:setJson.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -326,18 +338,19 @@
     },
     {
       "file": "src/app/admin/notifications/page.tsx",
-      "sourceSha256": "0cc18432e6103857c404f5e45f60e77ebde644d7f03bdaf2e5b86967fbf28e8c",
+      "sourceSha256": "f49b699623977dab102615c70800b1dd150c84a75848d8073002a77af256b1a7",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
           "line": 74,
           "tag": "input",
           "type": "date",
-          "controlSha256": "61983d309275aba12e3291b07e51158911b3f28279e9b8ac658c6e1c854685d1",
+          "controlSha256": "ddaa605e01c01b04eb1f8a3ed2d6174f966c986739a6f6be44e09b74990f76e5",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "From/to native GET dates retain successful field names/defaultValue and platform picker; workspace native-field theme. Exact control: from; platform calendar/ISO date. Bindings: {}. Handler references: .",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -347,7 +360,7 @@
           "line": 79,
           "tag": "input",
           "type": "date",
-          "controlSha256": "10822435634fbb1a6c88ff06a4e236023a2a1ae9ddcc2e607ad5fbbeb981ff9e",
+          "controlSha256": "61036305450f0419dc581ca00f74bf0b4779b65bebca95f52d6f71b968c2eafd",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "From/to native GET dates retain successful field names/defaultValue and platform picker; workspace native-field theme. Exact control: to; platform calendar/ISO date. Bindings: {}. Handler references: .",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -357,18 +370,19 @@
     },
     {
       "file": "src/app/admin/pikkit-import/PikkitImportForm.tsx",
-      "sourceSha256": "f102c32345f6cb1d1d0de3f51a3b05b8165e73703ccbd557633dc4b2ca2c7296",
+      "sourceSha256": "8e5eb8c956e41fb1d3faa5446167be92e20105952299b38530751181155d61fb",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
           "line": 172,
           "tag": "input",
           "type": "date",
-          "controlSha256": "0fc1f844e1404ae948c4753bf9178e9747b54e4a23cab4c6ed118cc9bdb65905",
+          "controlSha256": "1f9f3c44dc5ba82f33679279494325ed475e928e13d538dc8320fc860711d39e",
           "decision": "native kept: reviewed platform calendar/ISO date",
           "purpose": "Native game-date calendar and raw multiline bookmaker paste preserve original input/parser contract; workspace native fields. Exact control: gameDate; platform calendar/ISO date. Bindings: {\"value\":\"gameDate\"}. Handler references: onChange:setGameDate.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -378,7 +392,7 @@
           "line": 189,
           "tag": "textarea",
           "type": null,
-          "controlSha256": "c96141e66ac04ab4ea32478f470e3fb114f96787c662469146cc79fecadc4094",
+          "controlSha256": "c2fa5d2924ee75fa9bfb5eea353ed81c3260b110aeb86206e35806fa1679c43c",
           "decision": "native kept: reviewed native multiline editing",
           "purpose": "Native game-date calendar and raw multiline bookmaker paste preserve original input/parser contract; workspace native fields. Exact control: Pasted JSON from bookmarklet; native multiline editing. Bindings: {\"value\":\"json\"}. Handler references: onChange:setJson.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -409,38 +423,45 @@
     },
     {
       "file": "src/app/admin/site-banner/SiteBannerManager.tsx",
-      "sourceSha256": "00fa45ff11708194b8068c5c36e978aa92793dfb4b17100246da7e5a3632fecd",
+      "sourceSha256": "cec5cb5189da8d886e8f023417f781845dc7416d7508bd2acf599c8857133e3e",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+        "referencedSources": [
+          {
+            "file": "src/components/admin/adminAuditControls.module.css",
+            "sha256": "609d4f8d4d6c7a232002aec1334fcea1817d1824c91d6f7ee9a4b74501f257dc"
+          }
+        ]
       },
       "controls": [
         {
-          "line": 103,
+          "line": 105,
           "tag": "textarea",
           "type": null,
-          "controlSha256": "629c522dbf4bdd5e4d1bac6c4853200448c7d194f3366690c73dad4d809a66ab",
+          "controlSha256": "174d2431291468251260e623851c8002fb07198fc5b6515eeb30d85f83c1ae97",
           "decision": "native kept: reviewed native multiline editing",
           "purpose": "Banner message remains multiline, colors remain OS color pickers; actual saved values and existing native-control classes are retained. Exact control: Message; native multiline editing. Bindings: {\"value\":\"message\"}. Handler references: onChange:setMessage.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
         {
-          "line": 135,
+          "line": 137,
           "tag": "input",
           "type": "color",
-          "controlSha256": "a61c2f463fc02ce577ca047ff8f2f80fd4f3ee168e681cc60b1decbb83722264",
+          "controlSha256": "2fb93152d9986789c6dd09b665e997f625250eec850e6013d0a827c09eb1a852",
           "decision": "native kept: reviewed OS color picker",
           "purpose": "Banner message remains multiline, colors remain OS color pickers; actual saved values and existing native-control classes are retained. Exact control: bgColor; OS color picker. Bindings: {\"value\":\"bgColor\"}. Handler references: onChange:setBgColor.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
         {
-          "line": 140,
+          "line": 142,
           "tag": "input",
           "type": "color",
-          "controlSha256": "1a2c111e536b1648e510667cd0e07e469e6900dd5691356337470d3639e083ae",
+          "controlSha256": "a52e14c81bdfadef2e4df2793cc2501809100c375237960e740bfa91e7cd2ffa",
           "decision": "native kept: reviewed OS color picker",
           "purpose": "Banner message remains multiline, colors remain OS color pickers; actual saved values and existing native-control classes are retained. Exact control: textColor; OS color picker. Bindings: {\"value\":\"textColor\"}. Handler references: onChange:setTextColor.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
@@ -532,19 +553,30 @@
     },
     {
       "file": "src/app/design-review/full-audit/FullAudit.tsx",
-      "sourceSha256": "861a2b8bd5808f318aba602decab7e32d566bf1ea35b5499e1242d63af714019",
+      "sourceSha256": "9273a70590f825faeff1d9c6741759b50febf36128852e02fd623b6b4077697a",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "private local-gated QA source; explicit owner keep for FullAudit native selector"
+        "kind": "explicit owner-requested private native inspection controls",
+        "reason": "Surface selection remains native for catalog stability. Layout selection limits iframe count for heavy pages without changing the app data/query; health and confirmation are reset and iframe observers remount."
       },
       "controls": [
         {
-          "line": 69,
+          "line": 76,
           "tag": "select",
           "type": null,
           "controlSha256": "62e929e281a12ffab6b876ff100eb924cdb52f1c15ec11a88f8df348a8189882",
           "decision": "native kept: private inspection control",
-          "purpose": "Owner explicitly retains native Audit surface selector for hundreds-entry private inspection stability and unchanged scroll. Isolated review-local gate; no customer control exception. Exact control: Audit surface; native action host. Bindings: {\"value\":\"item.id\"}. Handler references: onChange:select.",
+          "purpose": "Owner retains a native hundreds-entry Audit surface selector for reliable private inspection. It preserves current route/role/data query and is not a customer control exception.",
+          "implementationStatus": "private QA only; not customer certification",
+          "requiredSourceWork": []
+        },
+        {
+          "line": 76,
+          "tag": "select",
+          "type": null,
+          "controlSha256": "5941dbc9dd651d235e10b74e0628bef64317f1376b4d067497e6c6f606767db5",
+          "decision": "native kept: private inspection control",
+          "purpose": "Owner requests native Audit layout selector: default All four, or one real desktop/phone light/dark viewport; narrow mode retains its configured full set. It changes only mounted review iframe count, resets measurements/confirmations and preserves every app URL/data input. It does not reduce page data or imply an interaction pass.",
           "implementationStatus": "private QA only; not customer certification",
           "requiredSourceWork": []
         }
@@ -635,7 +667,16 @@
       "sourceSha256": "fb49908834aa31e65abcd9e8a63b5580432a383bf81503c5c8191d9330b41dc6",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
+        "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+        "baseRevision": "db4df7f4",
+        "referencedSources": [
+          {
+            "file": "src/app/spray-charts/SprayChartsExplorer.module.css",
+          "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c"
+          }
+        ],
+        "reason": "Native translated geometry must survive; motion inline scale would replace translateY(-50%). Desktop-only rail arrows have44px width/min-height override at CSS line11.",
+      "targetFollowup": "Final44px phone/coarse/any-pointer-coarse date-input override re-reviewed; translated desktop rail exception and existing handler contracts retained. Cosmetic sheen removal and bounded selection pulse do not change native purposes."
       },
       "controls": [
         {
@@ -644,7 +685,7 @@
           "type": "date",
           "controlSha256": "271b8985f3dd23993b8a27b17dd589fbd854c4c676493428017cf708fb4bba8c",
           "decision": "native kept: reviewed platform calendar/ISO date",
-          "purpose": "Native calendar preserves labelled game date and original ISO change path. Earlier/later game rail actions have named native hosts; licensed press adoption remains explicit. Exact control: date; platform calendar/ISO date. Bindings: {\"value\":\"date\"}. Handler references: onChange:changeDate.",
+          "purpose": "Native labelled Spray Charts date calendar retains ISO date/changeDate and workspace native-field theme; unrelated rail action exceptions are documented separately.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
@@ -653,24 +694,20 @@
           "tag": "button",
           "type": "button",
           "controlSha256": "e28bc628766e6b78496310dd6a7ea9d4428239b659df938b34b6e3df57256ecf",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Native calendar preserves labelled game date and original ISO change path. Earlier/later game rail actions have named native hosts; licensed press adoption remains explicit. Exact control: Show earlier games; native action host. Bindings: {}. Handler references: onClick:scrollGameRail.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
+          "decision": "native kept: transform-dependent host",
+          "purpose": "Earlier/later rail navigation keeps native translateY(-50%) geometry and matching hover transform. CSS line11 gives44px width/min-height on desktop; arrows are hidden below821px while the game rail remains directly scrollable. Original named disabled controls and scrollGameRail(-1/1) callbacks are unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": []
         },
         {
           "line": 279,
           "tag": "button",
           "type": "button",
           "controlSha256": "3bad8a87daef4148c8203fd23225366cb174afe9588996603eada499da11485d",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Native calendar preserves labelled game date and original ISO change path. Earlier/later game rail actions have named native hosts; licensed press adoption remains explicit. Exact control: Show later games; native action host. Bindings: {}. Handler references: onClick:scrollGameRail.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
+          "decision": "native kept: transform-dependent host",
+          "purpose": "Earlier/later rail navigation keeps native translateY(-50%) geometry and matching hover transform. CSS line11 gives44px width/min-height on desktop; arrows are hidden below821px while the game rail remains directly scrollable. Original named disabled controls and scrollGameRail(-1/1) callbacks are unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": []
         }
       ]
     },
@@ -939,7 +976,14 @@
       "sourceSha256": "1d6f6291340eb754593e37a4501c9ce67e33d6a293a6ba9743f77b2c05865f9c",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
+        "kind": "individual source node, enclosing layout and native-control contract inspected",
+        "referencedSources": [
+          {
+            "file": "src/app/the-sideline/sidelineBoard.module.css",
+            "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994"
+          }
+        ],
+        "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
       },
       "controls": [
         {
@@ -1415,11 +1459,12 @@
     },
     {
       "file": "src/components/chat/NewDMForm.tsx",
-      "sourceSha256": "f247c3318f9f5ea9f645e7d950109b628ad44b505ae5e68f0c889d9e62dc2ba1",
+      "sourceSha256": "600cabfac619db9eee922abb44b3be9fc7bb4c73a243cf6f3415316c70212dfb",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
-        "receipt": "docs/design/beui-social-inventory-20261212.md"
+        "receipt": "docs/design/beui-social-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
       },
       "controls": [
         {
@@ -1520,19 +1565,20 @@
     },
     {
       "file": "src/components/daily-recap/DailyRecapClient.tsx",
-      "sourceSha256": "d2be6977cf568a327713af804aa3dc263593a13a569007ec758a7fbf83407743",
+      "sourceSha256": "9dd5b591dd860b24224bdf690c0abeeb61c9bad17b8afb08211c111727be73a0",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
+        "kind": "individual source node, enclosing layout and native-control contract inspected",
+        "followup": "Only missing accessible name was added to the product input. Review-only regular-date API fixture is separate; actual shared table renders its empty-outcome payload."
       },
       "controls": [
         {
           "line": 89,
           "tag": "input",
           "type": "date",
-          "controlSha256": "c80c2141942cd5d83696674f75cda524f0b8a95dd61438fe7561e4e5acb86c18",
+          "controlSha256": "472b79c505cd445466e0ee2f068490ffc647ba7027360e4a18c838365015ccda",
           "decision": "native kept: reviewed platform calendar/ISO date",
-          "purpose": "Native recap date preserves ISO date/max cutoff and existing archived request behavior; workspace native-field theme. Exact control: date; platform calendar/ISO date. Bindings: {\"value\":\"date\"}. Handler references: onChange:setDate.",
+          "purpose": "Native Recap date calendar retains actual ISO value, max=todayEt() and nonempty date-change guard; original refresh/matrix event behavior and44px target unchanged. Explicit Recap date accessible name added after rendered QA.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         }
@@ -3057,25 +3103,32 @@
     },
     {
       "file": "src/components/settings/ProfileForm.tsx",
-      "sourceSha256": "fac089c22b37a4b6bb9587ccd028dae6343c8c6f6b8b42f9098cc84a0e259fcb",
+      "sourceSha256": "253764e86420aebf9f6f764c684dac327d1c713c713a67e518e8747023a2df6c",
       "owner": "business/settings/admin workspaces",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain source completion receipt",
-        "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+        "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+        "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+        "referencedSources": [
+          {
+            "file": "src/components/settings/ProfileControls.module.css",
+            "sha256": "47f248b4003d00d023b2de95dc7a758ed3d8796ff0bd224ac88634c629b42208"
+          }
+        ]
       },
       "controls": [
         {
-          "line": 206,
+          "line": 208,
           "tag": "input",
           "type": "color",
-          "controlSha256": "b6f4968a0dc5472114cf0adf92a44a93ef1d95374c201a5fb46a9b16cadaa404",
+          "controlSha256": "8a93a42f8f9806677cb6451ed5f907e07be0a753ed60df60ba34d4760f20c086",
           "decision": "native kept: reviewed OS color picker",
           "purpose": "Custom ring uses OS color picker; bio preserves native multiline/rows/max280; workspace native-choice/textarea styling. Exact control: Custom; OS color picker. Bindings: {\"value\":\"form.avatar_ring_color\"}. Handler references: onChange:setForm.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
         {
-          "line": 224,
+          "line": 226,
           "tag": "textarea",
           "type": null,
           "controlSha256": "faef0a7cf78c407d9a8b562f7fc0ac47316842503eda2f4a7150675c63fb50b2",
@@ -3542,7 +3595,14 @@
       "sourceSha256": "012963362b79c6bf309f549aaa73adb3e2a290193c1d036e0a55c41b914baa0e",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual current source and exact node re-reviewed after owner style/name update"
+        "kind": "individual current source and exact node re-reviewed after owner style/name update",
+        "referencedSources": [
+          {
+            "file": "src/components/research/ResearchGameWorkspace.module.css",
+            "sha256": "4d0b5fc35a7423385cc10167727ce949d34bd32f038e652f189ebbcd954d47dd"
+          }
+        ],
+        "targetFollowup": "Frozen phone/coarse candidate-search label now has44px minimum/auto height and native input16px type; actual owning-label hit-area interpretation retained. Source CSS verified; rendered evidence remains root-owned."
       },
       "controls": [
         {
@@ -3562,7 +3622,15 @@
       "sourceSha256": "3d668776e3a43db37b7af211da84ae57a779349f581f18425ce34443e4f294fd",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual current source and exact node re-reviewed after owner style/name update"
+        "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+        "baseRevision": "db4df7f4",
+        "referencedSources": [
+          {
+            "file": "src/components/sideline/NflPropActions.module.css",
+            "sha256": "ff85c94308558c919274e5c5a65ce5ee690770f8b1af270783868ee168073925"
+          }
+        ],
+        "reason": "Repeated quote-grid controls retain lightweight CSS press feedback as the explicit owner performance choice; no measured performance claim. Actual CSS supplies44px dimensions, focus/disabled/reduced-motion states and semantic selected light/dark tokens."
       },
       "controls": [
         {
@@ -3570,26 +3638,23 @@
           "tag": "button",
           "type": "button",
           "controlSha256": "41340b226cc56c219f1171e888707cb27db1f7a8e9cb7729a4259ae7974376f0",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Watchlist/post icon action retains actual44px named CSS treatment, busy/pressed/public access checks and original stopPropagation/action callback. Plain native host remains a safe licensed Pressable adoption candidate.",
-          "implementationStatus": "specific source adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
+          "decision": "native kept: repeated quote-grid CSS feedback (owner exception)",
+          "purpose": "Explicit owner PURPOSE exception for repeated NFL quote-grid actions: preserve lightweight native hosts with CSS :active scale feedback,44px targets, focus/disabled/reduced-motion treatment and actual saved-state semantic tokens. Native labels/pressed state, busy lock, propagation guard, publicWorkspaceAccessOr and exact act(false/true) callbacks remain unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": []
         },
         {
           "line": 37,
           "tag": "button",
           "type": "button",
           "controlSha256": "e513c5c1546870332e8534deb6ce84f40f5dd32f4829bffd9bc75f81fb90f140",
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Watchlist/post icon action retains actual44px named CSS treatment, busy/pressed/public access checks and original stopPropagation/action callback. Plain native host remains a safe licensed Pressable adoption candidate.",
-          "implementationStatus": "specific source adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ]
+          "decision": "native kept: repeated quote-grid CSS feedback (owner exception)",
+          "purpose": "Explicit owner PURPOSE exception for repeated NFL quote-grid actions: preserve lightweight native hosts with CSS :active scale feedback,44px targets, focus/disabled/reduced-motion treatment and actual saved-state semantic tokens. Native labels/pressed state, busy lock, propagation guard, publicWorkspaceAccessOr and exact act(false/true) callbacks remain unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": []
         }
       ]
     }
-  ]
+  ],
+  "baseRevision": "db4df7f4"
 }

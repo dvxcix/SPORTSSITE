@@ -53,7 +53,9 @@ const reviewConversation='00000000-0000-4000-8000-000000000101'
 if(!table('group_conversations').length)table('group_conversations').push({id:reviewConversation,name:'Tonight’s slate',owner_id:REVIEW_USER_ID,avatar_url:null,created_at:now,updated_at:now})
 if(!table('group_conversation_members').length)table('group_conversation_members').push(...[reviewProfile(),jordan,maya].map(user=>({conversation_id:reviewConversation,user_id:user.id,role:user.id===REVIEW_USER_ID?'owner':'member',muted:false,last_read_at:null,joined_at:now,user})))
 if(!table('group_messages').length)table('group_messages').push({id:'review-group-message',conversation_id:reviewConversation,sender_id:jordan.id,content:'Start with confirmed minutes and role, then compare markets.',media_urls:[],is_deleted:false,created_at:now,sender:jordan})
-for(const user of table('users')){if(user.account_type==='creator'){user.creator_products=table('creator_products').filter(product=>product.creator_id===user.id);user['creator_products.status']='active'}}
+// Joined directory offers are finite snapshots, as a JSON database response is.
+// Sharing a product whose creator points back to this user makes every response circular.
+for(const user of table('users')){if(user.account_type==='creator'){user.creator_products=table('creator_products').filter(product=>product.creator_id===user.id).map(product=>{const offer={...product};delete offer.creator;return offer});user['creator_products.status']='active'}}
 
 if(!table('creator_applications').length)table('creator_applications').push({id:'review-creator-approval',user_id:REVIEW_USER_ID,status:'approved',created_at:now})
 

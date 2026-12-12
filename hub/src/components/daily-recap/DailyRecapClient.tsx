@@ -86,7 +86,7 @@ export function DailyRecapClient() {
       <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] p-2.5 sm:p-3">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
           <Pressable onClick={() => setDate(d => addDays(d, -1))} style={navBtnStyle}>←</Pressable>
-          <input className={workspaceFields.nativeField + " ss-native-field"}
+          <input aria-label="Recap date" className={workspaceFields.nativeField + " ss-native-field"}
             type="date" value={date} max={todayEt()}
             onChange={e => e.target.value && setDate(e.target.value)}
             style={{ ...navBtnStyle, fontWeight: 700, cursor: 'pointer' }}

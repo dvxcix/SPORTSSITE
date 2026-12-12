@@ -51,6 +51,8 @@ test('NBA market endpoint checks research membership before touching schedule or
     '@/lib/nbaPaintData': { getPaintSchedule: () => { reads++; throw new Error('Unauthorized read') } }, '@/lib/nbaComposer': { nbaComposerGame },
     '@/lib/nbaDirectory': { hydrateNbaPlayers: () => { reads++; throw new Error('Unauthorized read') } },
     '@/lib/nbaOddsClockData': { getNbaOddsGame: () => { reads++; throw new Error('Unauthorized read') } }, '@/lib/nbaOddsMode': {},
+    '@/lib/bestbookResearch': { getBestBookNba: () => { reads++; throw new Error('Unauthorized BestBook read') } },
+    '@/lib/nbaSupplementalProps': { nbaMergePropSources: () => { reads++; throw new Error('Unauthorized provider merge') } },
   })
   assert.equal((await api.GET(new Request('https://test'))).status, 403)
   assert.equal(reads, 0)

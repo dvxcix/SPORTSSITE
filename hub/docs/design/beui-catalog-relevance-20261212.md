@@ -1,6 +1,6 @@
 # Complete licensed BEUI relevance matrix
 
-Generated 2026-12-12T01:51:16.969Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
+Generated 2026-12-12T03:14:19.208Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
 
 All **477** registry entries are accounted for. Candidate files are exact current source paths in the JSON companion; a pattern match never authorizes a new feature or copying catalog sample data.
 

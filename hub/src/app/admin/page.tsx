@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/purity -- This force-dynamic operations page intentionally calculates request-time freshness. */
+import auditControls from '@/components/admin/adminAuditControls.module.css'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -165,7 +167,7 @@ export default async function AdminDashboard() {
         <section className={sectionClass} aria-labelledby="pipeline-snapshot-heading">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
             <div><p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Production</p><h2 id="pipeline-snapshot-heading" className="mt-1 text-base font-semibold text-[var(--text-primary)]">Pipeline snapshot</h2></div>
-            <Link href="/admin/pipeline-health" className="text-xs font-extrabold text-[var(--accent-primary)] hover:underline">Details</Link>
+            <Link href="/admin/pipeline-health" className={`${auditControls.actionLink} text-xs font-extrabold text-[var(--accent-primary)] hover:underline`}>Details</Link>
           </div>
           <div className="divide-y divide-[var(--border-subtle)]">
             {pipelineRows.slice(0, 7).map(({ pipeline, run, state }) => {
@@ -248,7 +250,7 @@ function SectionHeader({ title, href }: { title: string; href: string }) {
   return (
     <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
       <h2 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h2>
-      <Link href={href} className="group flex min-h-8 items-center gap-1 rounded-lg px-2 text-xs font-bold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-muted)]">View all <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></Link>
+      <Link href={href} className={`${auditControls.actionLink} group flex items-center gap-1 rounded-lg px-2 text-xs font-bold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-muted)]`}>View all <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></Link>
     </div>
   )
 }

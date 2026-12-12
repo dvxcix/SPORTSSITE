@@ -267,7 +267,7 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Server (Guild) ID</label>
-          <SiteInput value={guildId} onChange={e => setGuildId(e.target.value)} placeholder="123456789012345678" className={inputClass} />
+          <SiteInput aria-label="Server (Guild) ID" value={guildId} onChange={e => setGuildId(e.target.value)} placeholder="123456789012345678" className={inputClass} />
         </div>
       </div>
 
@@ -371,6 +371,7 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
               {a.label} {!a.live && <span className="text-[var(--text-3)] font-normal">(mapping ready — wiring in a fast follow)</span>}
             </label>
             <SiteInput
+              aria-label={a.label}
               value={alertChannels[a.key] ?? ''}
               onChange={e => setAlertChannels(prev => ({ ...prev, [a.key]: e.target.value }))}
               placeholder="Channel ID"
@@ -386,6 +387,7 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
           <div key={t.key}>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">{t.label} role</label>
             <SiteInput
+              aria-label={`${t.label} role`}
               value={tierRoles[t.key] ?? ''}
               onChange={e => setTierRoles(prev => ({ ...prev, [t.key]: e.target.value }))}
               placeholder="Role ID"

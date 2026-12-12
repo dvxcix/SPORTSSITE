@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-12T01:51:16.969Z",
+  "generatedAt": "2026-12-12T03:14:19.208Z",
   "scope": "Every .ts, .tsx and .css file under hub/src. API/support files are tracked as nonvisual; mobile/desktop packages, test fixtures and dependencies are outside this web UI manifest.",
   "method": "TypeScript AST counts actual JSX controls, including conditional branches. Source candidates are relevance hints, not proof of implementation, access or visual completion.",
-  "sourceFiles": 1935,
+  "sourceFiles": 1943,
   "sourceKinds": {
-    "backend route: no cosmetic change": 380,
+    "backend route: no cosmetic change": 381,
     "route page": 166,
-    "stylesheet: visual support": 159,
-    "support source: no cosmetic change inferred": 753,
+    "stylesheet: visual support": 163,
+    "support source: no cosmetic change inferred": 756,
     "route error": 33,
     "route layout": 26,
     "route loading": 38,
@@ -15,17 +15,17 @@
     "route not-found": 1,
     "component": 378
   },
-  "routeEntries": 645,
+  "routeEntries": 646,
   "componentFiles": 378,
-  "controls": 2818,
+  "controls": 2825,
   "controlTags": {
-    "a": 85,
+    "a": 86,
     "Link": 465,
     "SiteInput": 113,
     "SiteSelect": 59,
     "WorkspaceButton": 149,
     "input": 169,
-    "Pressable": 991,
+    "Pressable": 996,
     "textarea": 49,
     "Modal": 6,
     "ExportButton": 4,
@@ -45,7 +45,7 @@
     "CheckoutButton": 2,
     "AvatarStylePicker": 2,
     "button": 59,
-    "select": 11,
+    "select": 12,
     "FollowButton": 5,
     "NumberedFaq": 2,
     "GroupJoinButton": 2,
@@ -100,8 +100,8 @@
     "ParkHrModal": 1
   },
   "decisions": {
-    "native kept: link semantics; visual pending": 84,
-    "wrapper in source; visual pending": 2342,
+    "native kept: link semantics; visual pending": 85,
+    "wrapper in source; visual pending": 2347,
     "native kept: platform/form behavior": 36,
     "native kept: reviewed native checked/label activation": 15,
     "native kept: reviewed native multiline editing": 41,
@@ -110,17 +110,17 @@
     "native kept: reviewed OS color picker": 5,
     "native kept: reviewed keyboard/pointer range": 6,
     "native kept: reviewed platform local date-time": 1,
-    "native kept: private inspection control": 9,
-    "source reviewed: implementation needed": 4,
+    "native kept: private inspection control": 10,
+    "native kept: transform-dependent host": 5,
     "native kept: reviewed native controlled single-line field": 51,
     "excluded: configured legacy redirect": 64,
-    "native kept: transform-dependent host": 3,
     "native kept: reviewed native one-of-many/label activation": 2,
     "native kept: browser modal contract": 1,
     "native kept: primitive implementation": 15,
     "native kept: reviewed numeric constraints": 9,
     "native kept: reviewed multiline semantics; rendered pending": 1,
     "native kept: reviewed platform time": 2,
+    "native kept: repeated quote-grid CSS feedback (owner exception)": 2,
     "excluded: no static consumer in current source": 3,
     "native kept: native form adapter": 2
   },
@@ -366,7 +366,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "39692ea06715282e20d33d877dd694737ae9855aee787c4d1a5b54cd98a76be8",
+      "sha256": "7764a49f211fefe26086492fbf5c8f8d0e52b928e76d6f570ec4330a113cc377",
       "controls": [
         {
           "tag": "SiteInput",
@@ -375,10 +375,10 @@
           "line": 149,
           "name": null,
           "id": null,
-          "controlSha256": "98795cc530ab4ca1254a69b47be13e3e223e7cdc1e172b6c81d1303cd2f6978f",
+          "controlSha256": "a3fdc8ebc925c8354c0f99d71eb0eb8ff434544b6c680840e40bc82cd4ad4d4a",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Name",
             "title": null,
             "placeholder": "Beta Tester",
             "role": null,
@@ -401,10 +401,10 @@
           "line": 154,
           "name": null,
           "id": null,
-          "controlSha256": "2bab608a90d01f3eb62b770ea90a3a0633122c6889616c373af3c6a6743787a1",
+          "controlSha256": "99277dcef4eea8fae682dcb85a0c727ff0982a454503194af61f14ee87bbe8a1",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Description (shown on hover)",
             "title": null,
             "placeholder": "One of our first 120 beta testers",
             "role": null,
@@ -427,10 +427,10 @@
           "line": 159,
           "name": null,
           "id": null,
-          "controlSha256": "d35054c59b9cfb1875f0297554d6bce5585950de02544c1adbeed05fc3320ad2",
+          "controlSha256": "6de1499ac4b58705fa1add9b0c975a1f18f74660c75292543137db219cbf44fb",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Icon",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -551,10 +551,10 @@
           "line": 247,
           "name": null,
           "id": null,
-          "controlSha256": "ef17160511fb382b80196e76dbb259d9e799cf156ddd793f41826865f95e27b7",
+          "controlSha256": "9ac7981419435d9389c34bf631ed917159606c05ae181d14e17d0f2436cd4cf8",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Name",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -577,10 +577,10 @@
           "line": 252,
           "name": null,
           "id": null,
-          "controlSha256": "6f96be11450c0311369ef1d6c14bb75267bec6dea75219adcd06db375a4e62d3",
+          "controlSha256": "b8cf72e1802fba7e04c0d166f923a5094a6f25e9fc9b494a4d5eea1289a5bfb7",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Description (shown on hover)",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -603,10 +603,10 @@
           "line": 257,
           "name": null,
           "id": null,
-          "controlSha256": "33a521d29d892ec37a4f9b2915d11e4f59dc33b548088dd4109fad0fc898aa2a",
+          "controlSha256": "37741f6d73f3b2ee38787e42d8c3198d559d5d0e9ca0620dbb7444242b919532",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Icon (leave blank to keep current)",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -648,7 +648,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -659,10 +660,10 @@
           "line": 275,
           "name": null,
           "id": null,
-          "controlSha256": "d4b30ba04f30e3d39681bdd4ef7a65d0c0968892c74a672bde398fecfc751f44",
+          "controlSha256": "d5142e808a2b9ff5925a95a656b11ccb6003f9e8083a45264433c2a873008196",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "dynamic",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -757,10 +758,10 @@
           "line": 329,
           "name": null,
           "id": null,
-          "controlSha256": "8a0897ca1087d037df1f0167477c76fb8c29f6d4f37ca2811d3e8f2bacab8003",
+          "controlSha256": "0d444c503eff2020522b7edcbf4945831c6c1d9e74553e89fe977fece8999a69",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Search to narrow the list",
             "title": null,
             "placeholder": "Search to narrow the list…",
             "role": null,
@@ -1669,7 +1670,7 @@
       "route": "/admin/content/posts",
       "kind": "route page",
       "owner": "business/settings/admin workspaces",
-      "sha256": "4430c81c49612ecd88cffd708601fb25f8742734463f6a556dc0dea8045c93e2",
+      "sha256": "04321ace1b955fd785e3d7fc75cc42d2ef60a109fcbad5a373d8ac44342ef37b",
       "controls": [
         {
           "tag": "SiteInput",
@@ -1678,10 +1679,10 @@
           "line": 80,
           "name": "q",
           "id": null,
-          "controlSha256": "9e02873b519cd4848e6b1e2d791f1d949dfef96bf6505e0dfe6b6eb70bd5df00",
+          "controlSha256": "e02210326c0a0cb1e20a961e5554f0816f55584aff14b424b7feb9003ca8b838",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Search",
             "title": null,
             "placeholder": "Author or content…",
             "role": null,
@@ -1700,10 +1701,10 @@
           "line": 85,
           "name": "from",
           "id": null,
-          "controlSha256": "61983d309275aba12e3291b07e51158911b3f28279e9b8ac658c6e1c854685d1",
+          "controlSha256": "20edb9dfb20ad4dea5fc22e60c3de7ada2832cc767ab81ab123de95ef9f111a8",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "From",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -1717,7 +1718,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -1728,10 +1730,10 @@
           "line": 90,
           "name": "to",
           "id": null,
-          "controlSha256": "10822435634fbb1a6c88ff06a4e236023a2a1ae9ddcc2e607ad5fbbeb981ff9e",
+          "controlSha256": "8035d95adfb7e7a8b3626da6a85b5c980fa7dfe53044ccaf40dac575e1ba981c",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "To",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -1745,7 +1747,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -1756,10 +1759,10 @@
           "line": 95,
           "name": "sort",
           "id": null,
-          "controlSha256": "b70ca07ecee1a9fca68a7818530caa2a7c80c0211a372cbdaf77fbcfa38c6397",
+          "controlSha256": "6c95d6eceafeb9fb42d6a6cb037319d0e7d0c4d01c37aef064ca7b558815898b",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Sort",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -2481,7 +2484,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "425b1f9a7716f14355202e1af9dd5ddb8edc041f3791f8c137c68bcae1d1e6d6",
+      "sha256": "362b31b5f7030815b301c381d41d0ebfdf98a9922429cc2fec20b2d3f91e01bc",
       "controls": [
         {
           "tag": "WorkspaceButton",
@@ -2542,10 +2545,10 @@
           "line": 270,
           "name": null,
           "id": null,
-          "controlSha256": "c678d090fd638469762f89fdf2e184694d6097588a29802a1aa67741996b0a36",
+          "controlSha256": "3346db6996bdbe2e0849934cf5ce2dbd263da28a96f9384c2227cae9aa84afb3",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Server (Guild) ID",
             "title": null,
             "placeholder": "123456789012345678",
             "role": null,
@@ -2568,7 +2571,7 @@
           "line": 283,
           "name": null,
           "id": null,
-          "controlSha256": "2de6c539aceb651d52c2aacb320c85bc3367ee4debe768f9eadf137dda0796c8",
+          "controlSha256": "339463ada3873fe905f95b384b5aa9d0544dfadadfe70c17b2a0b6ac4422f4f8",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -2594,7 +2597,7 @@
           "line": 317,
           "name": null,
           "id": null,
-          "controlSha256": "6dc9c597e8d356e764f2a32378e43a21c89e1ada2c6c331e33b9dd5b54c464cf",
+          "controlSha256": "0f711301b92eafc30e649a4df3be9fc1708d0ac712e9b825c8edc1213f8314ef",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -2620,7 +2623,7 @@
           "line": 333,
           "name": null,
           "id": null,
-          "controlSha256": "8ca39899a23d29eba1eb0dbf5f9e8ad0a2113cdbcf8dac6c636a1c7e87288b8b",
+          "controlSha256": "8a3f66b087a48033c43cb5c875cb9efd119f09747c8565905dae58004658face",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -2646,10 +2649,10 @@
           "line": 373,
           "name": null,
           "id": null,
-          "controlSha256": "e917775751747a9604b51c2496d9b3f3319b33072e95609e1b5ea82062d4e9a6",
+          "controlSha256": "9bf70b0e0278bc28fdb5fbf4091c7ca6ed46744d70cc1bc0cced41b057e22725",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "dynamic",
             "title": null,
             "placeholder": "Channel ID",
             "role": null,
@@ -2669,13 +2672,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 388,
+          "line": 389,
           "name": null,
           "id": null,
-          "controlSha256": "920c584716eef48073590d5ad6f802bd9b7414431f1a04c6033d78d7e890deaf",
+          "controlSha256": "5b02dff091855b1eaa1e4c34735a19b00ad21a2ed248f91b1cc0aaf5fa5bf7f5",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "dynamic",
             "title": null,
             "placeholder": "Role ID",
             "role": null,
@@ -2695,10 +2698,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 399,
+          "line": 401,
           "name": null,
           "id": null,
-          "controlSha256": "08d80bb5e4ce34562af528af722f0996272d0254919ab343da729d29c47abd0b",
+          "controlSha256": "12a5babb2ced0bb2667b511b305e50dd6ccf7904f2179e69eef1cd8daf2fc187",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -2721,10 +2724,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 403,
+          "line": 405,
           "name": null,
           "id": null,
-          "controlSha256": "5a4c6816c6f895a981ba137ff841531d86c93269ef49808fbaf5e936d45a9117",
+          "controlSha256": "51236c4020370b4fba748da4a36021b2079b7a6fa495e80466fcad21f7251247",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -2747,10 +2750,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 411,
+          "line": 413,
           "name": null,
           "id": null,
-          "controlSha256": "621405260d792734c8fa299b8bd342edfa23ff74ca32f32e1785f6a79381ef5e",
+          "controlSha256": "1db8f902616d58de376e65a5d2853204531ce438f98ee9fe74243c9e8e3718c4",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -2781,23 +2784,39 @@
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
     },
     {
+      "file": "src/app/admin/discord/compose/ComposeEmbedForm.module.css",
+      "route": null,
+      "kind": "stylesheet: visual support",
+      "owner": "business/settings/admin workspaces",
+      "sha256": "f4b05619964b719a9814fe984870dc075b9e7b7ce67c42c2441b94b137cc490e",
+      "controls": [],
+      "catalogFamilies": [
+        "operations and workspaces",
+        "charts and measured summaries",
+        "tables and comparisons",
+        "settings and integrations",
+        "agent workflows"
+      ],
+      "reviewStatus": "implementation underway; owning domain/browser review pending"
+    },
+    {
       "file": "src/app/admin/discord/compose/ComposeEmbedForm.tsx",
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "6aa6002304c83c1e89b715a71a3b4efd10e581fd74c6ec338664c8cba81df6b3",
+      "sha256": "5278def706c7340506a54d67f7efcc449c952e7bca93280a59ba77b01aaf5249",
       "controls": [
         {
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 56,
+          "line": 58,
           "name": null,
           "id": null,
-          "controlSha256": "f225436b97f64e5f7a0add5e99b28c2e53ecd767d35bad9ccc3042ea4d6946f3",
+          "controlSha256": "8c3ee00fc12af89ebedd0aa330dae11f29ff3255818e34d953e24be7d4bca282",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "dynamic",
             "title": null,
             "placeholder": "Image URL",
             "role": null,
@@ -2817,13 +2836,13 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 57,
+          "line": 59,
           "name": null,
           "id": null,
-          "controlSha256": "70db7debbfba2ae68d31c339752687b3f6e9d06c16a3c0c5e90ad907a7de296f",
+          "controlSha256": "a8c9fd4a49d2c5bd588f124ecd0d4b4049ec6182d3a4dda41e04fe1d3e56c42c",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "dynamic",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -2843,13 +2862,13 @@
           "tag": "input",
           "sourceTag": "input",
           "type": "file",
-          "line": 65,
+          "line": 68,
           "name": null,
           "id": null,
-          "controlSha256": "bdc986cd5575f037729d2ad75a8e8be9ff8ace91e8c4d3839e7357b5e4d5621d",
+          "controlSha256": "80b5e64c2a7a2c89af69828d47ee17a483fe21fbf4eea4ef67fa337a782d0b65",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "dynamic",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -2867,13 +2886,13 @@
           "tag": "SiteSelect",
           "sourceTag": "SiteSelect",
           "type": null,
-          "line": 130,
+          "line": 133,
           "name": null,
           "id": null,
-          "controlSha256": "8e089ab65338d887c3df557fc2834556f7c74d813bbdcec08e98ce496be3c185",
+          "controlSha256": "628a3435d82f8e47cb465026516fb157d07b0a26ec1331b8cbe0e64531e39d07",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Channel",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -2893,7 +2912,7 @@
           "tag": "textarea",
           "sourceTag": "textarea",
           "type": null,
-          "line": 134,
+          "line": 137,
           "name": null,
           "id": null,
           "controlSha256": "dfebed4a508559596a11611895fe14ceebe124e20bee61e2bda5e1f41aed6dcc",
@@ -2919,7 +2938,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Owner-frozen local .layout input.color[type=color] selector and explicit44px border-box height re-reviewed; specificity0,3,1 beats shared40px selector0,2,1. Native purpose and TSX unchanged; browser remeasurement remains root-owned.",
+            "referencedSources": [
+              {
+                "file": "src/app/admin/discord/compose/ComposeEmbedForm.module.css",
+                "sha256": "f4b05619964b719a9814fe984870dc075b9e7b7ce67c42c2441b94b137cc490e"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -2927,13 +2953,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 143,
+          "line": 146,
           "name": null,
           "id": null,
-          "controlSha256": "2f50020d666a2a8525bd18371d822c158276dcbc7ff5f8e3fa156a83023a6dd2",
+          "controlSha256": "a242ae3ddaae7ffba8ce50e5ce5aa4cb93c742c07a40892ef5c5d3e2b24e24fe",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Header / author name",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -2953,13 +2979,13 @@
           "tag": "input",
           "sourceTag": "input",
           "type": "color",
-          "line": 147,
+          "line": 150,
           "name": null,
           "id": null,
-          "controlSha256": "632ece802c88284f98085b39734dfd57fc4ce259e732612566eadf0fb7f4f075",
+          "controlSha256": "fe3376312c8ed04dd4f583e2c23dc55ce118c581856f3746173bb8e494e87c07",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Accent color",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -2977,7 +3003,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Owner-frozen local .layout input.color[type=color] selector and explicit44px border-box height re-reviewed; specificity0,3,1 beats shared40px selector0,2,1. Native purpose and TSX unchanged; browser remeasurement remains root-owned.",
+            "referencedSources": [
+              {
+                "file": "src/app/admin/discord/compose/ComposeEmbedForm.module.css",
+                "sha256": "f4b05619964b719a9814fe984870dc075b9e7b7ce67c42c2441b94b137cc490e"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -2985,13 +3018,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 153,
+          "line": 156,
           "name": null,
           "id": null,
-          "controlSha256": "88e2c77e9a033ff3300747b8eaab93d5b06df78307c2d10d5dfea1766c8399c4",
+          "controlSha256": "e30a7457f7f646e6c5e32cbdf633a629030ea242c7c0bb94a62ff4f3b4d632cf",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Title",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -3013,13 +3046,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 157,
+          "line": 160,
           "name": null,
           "id": null,
-          "controlSha256": "2db4db93e13ceefbef3085647df6c6c7df093ac694044bd13244bfb483d9063c",
+          "controlSha256": "0afcf5ec08dda9a57ebab5fa992afe4ebde5d00f0da0e1404293ac119264cfd7",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Title link (optional)",
             "title": null,
             "placeholder": "https://slipsurge.com/...",
             "role": null,
@@ -3039,7 +3072,7 @@
           "tag": "textarea",
           "sourceTag": "textarea",
           "type": null,
-          "line": 161,
+          "line": 164,
           "name": null,
           "id": null,
           "controlSha256": "59cd7ea8ba61391dfd387900a1594347f4c342daf45214c03660142664cf31d8",
@@ -3066,7 +3099,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Owner-frozen local .layout input.color[type=color] selector and explicit44px border-box height re-reviewed; specificity0,3,1 beats shared40px selector0,2,1. Native purpose and TSX unchanged; browser remeasurement remains root-owned.",
+            "referencedSources": [
+              {
+                "file": "src/app/admin/discord/compose/ComposeEmbedForm.module.css",
+                "sha256": "f4b05619964b719a9814fe984870dc075b9e7b7ce67c42c2441b94b137cc490e"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -3074,13 +3114,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 168,
+          "line": 171,
           "name": null,
           "id": null,
-          "controlSha256": "fcdc8999b63d23e7b8e043070c687d198ae97a6331d76c44dd0981597e101473",
+          "controlSha256": "e6ed58172c0ab7918d7852a3dd54443a1bab9c330c0ade47d15f53f41a9c9054",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Footer text",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -3102,10 +3142,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 175,
+          "line": 178,
           "name": null,
           "id": null,
-          "controlSha256": "7e95c566450399d008e554b72886ffdaf2d7008acc4f02ed0b92b0072143ff3b",
+          "controlSha256": "482af18cda16a9617a3d36b6832cd8fac1ffb82c18ac3a26e15ce66b1b0e0de1",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -3128,7 +3168,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 204,
+          "line": 207,
           "name": null,
           "id": null,
           "controlSha256": "a175999b249d299d083ca1ed6b4ff3b8bcfc08cf797dc03d29c2b33085ea1107",
@@ -3667,7 +3707,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "5fabab3fbff9894a7fab073d6d946995ec87b98de8a39a25b0c306e785452ae2",
+      "sha256": "650a990b19075d10837a17a0bc99ae3af59f73359c22a6db8f34a1ff8b76df4f",
       "controls": [
         {
           "tag": "WorkspaceButton",
@@ -3676,7 +3716,7 @@
           "line": 53,
           "name": null,
           "id": null,
-          "controlSha256": "5e11e885193766ac3b61d57d83f2f8a7a01267e15974b77f88fe8bea23b36c0e",
+          "controlSha256": "c19379a06212d94f74c57bf37da5bc649a13fa3b6e58d5c30c48b6c5263545c7",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -3702,7 +3742,7 @@
           "line": 77,
           "name": null,
           "id": null,
-          "controlSha256": "612e46e37b1487eb430272fc0eb78c48867af806a4e2fbac7b4d3c3bb1684b70",
+          "controlSha256": "605d048b744c3be9bde0b264a3aa2e888bb13695155d5662399e94a18fe36f4a",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -3727,10 +3767,10 @@
           "line": 272,
           "name": null,
           "id": null,
-          "controlSha256": "0fc1f844e1404ae948c4753bf9178e9747b54e4a23cab4c6ed118cc9bdb65905",
+          "controlSha256": "1f9f3c44dc5ba82f33679279494325ed475e928e13d538dc8320fc860711d39e",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Game Date",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -3748,7 +3788,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -3806,7 +3847,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -3817,7 +3859,7 @@
           "line": 294,
           "name": null,
           "id": null,
-          "controlSha256": "49cebb8ab43526bc00a6ff5052b584252ca936385acb6f449993fd43b6fe962b",
+          "controlSha256": "a97d1da9d88fe254cc29f492f06b7ef48b02ca6cac4ac35dc1125b823e771956",
           "evidence": {
             "caption": "",
             "ariaLabel": "Pasted JSON from scraper (one scrape, or the whole window.__fdAllScrapes array)",
@@ -3840,7 +3882,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -3851,7 +3894,7 @@
           "line": 303,
           "name": null,
           "id": null,
-          "controlSha256": "87b3977f70f72ab05bea5c2cf4ef080cb52666a42a6428c6a5bf8109150e6457",
+          "controlSha256": "7f3f6c620dac681bf700cd038736a23cf47bfb0459f61885855e452358549a7b",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -4768,7 +4811,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "c04295d24e2169628805a0ce01efa924f1c75730333d7fdc397ca3d3f2ff8997",
+      "sha256": "5e45ecb729dcd3d9fe0e8eab34344cf9bbdad1c85b6f28a2286dfc0acfd77649",
       "controls": [
         {
           "tag": "Pressable",
@@ -4777,7 +4820,7 @@
           "line": 31,
           "name": null,
           "id": null,
-          "controlSha256": "0148c13d021cbf81e6e0e31df0c14ac0a8d97d96e663167461ad7587307f9daa",
+          "controlSha256": "250a12fc928aead49ecf498c458ee3e2aa1aa93d1d5f60878ddb36fc37dc7b15",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -4801,10 +4844,10 @@
           "line": 116,
           "name": null,
           "id": null,
-          "controlSha256": "e51621a834d9db31b609f4497cc32909e0ddea4906be1586f39ab78181ee7b59",
+          "controlSha256": "b134eb4a2aa40e4fa4ee98e9ee97ec9aa7533d97756af7b7413f0cb76d875ac2",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Element Code",
             "title": null,
             "placeholder": "EL-XXXX-XXXX",
             "role": null,
@@ -4827,10 +4870,10 @@
           "line": 120,
           "name": null,
           "id": null,
-          "controlSha256": "63f39c9a090273e935dabc1558440566afb52e6b1412038b3b5b2d08f5d4ffcf",
+          "controlSha256": "5456deeaf4e218de81054ad649a1e80bb42982608ac1019b3fcae071fb5f1e76",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Start Date",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -4848,7 +4891,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -4859,10 +4903,10 @@
           "line": 124,
           "name": null,
           "id": null,
-          "controlSha256": "117f21e5202df8a03848e1cc2886654869be3ec33ac37f2f59dc88cd4be9bcf2",
+          "controlSha256": "0776df85a4c442e8c5837b887c02e8ed6704b0a0912c9a9031ebe4a3b5f7ab98",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "End Date (max 14 days)",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -4880,7 +4924,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -4891,7 +4936,7 @@
           "line": 128,
           "name": null,
           "id": null,
-          "controlSha256": "ba17585d7a85428c139b508fd2980beff5b973672a7fe7f1d21ff26f47d2cc03",
+          "controlSha256": "af078cd58eb13c45baaeb5b8cf01ddaded4538828e5f1bccade1b870bacf7738",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -5020,7 +5065,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "457a6878e46641524c182a17c6ae7868a175e93d6edfbe93a7a3223d0efe5fb8",
+      "sha256": "74a08e374350d220e2e70cda05df5d925fb841316719e7381e11974e74982394",
       "controls": [
         {
           "tag": "WorkspaceButton",
@@ -5029,7 +5074,7 @@
           "line": 53,
           "name": null,
           "id": null,
-          "controlSha256": "5e11e885193766ac3b61d57d83f2f8a7a01267e15974b77f88fe8bea23b36c0e",
+          "controlSha256": "c19379a06212d94f74c57bf37da5bc649a13fa3b6e58d5c30c48b6c5263545c7",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -5055,7 +5100,7 @@
           "line": 77,
           "name": null,
           "id": null,
-          "controlSha256": "612e46e37b1487eb430272fc0eb78c48867af806a4e2fbac7b4d3c3bb1684b70",
+          "controlSha256": "605d048b744c3be9bde0b264a3aa2e888bb13695155d5662399e94a18fe36f4a",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -5080,10 +5125,10 @@
           "line": 181,
           "name": null,
           "id": null,
-          "controlSha256": "0fc1f844e1404ae948c4753bf9178e9747b54e4a23cab4c6ed118cc9bdb65905",
+          "controlSha256": "1f9f3c44dc5ba82f33679279494325ed475e928e13d538dc8320fc860711d39e",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Game Date",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -5101,7 +5146,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -5159,7 +5205,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -5170,7 +5217,7 @@
           "line": 203,
           "name": null,
           "id": null,
-          "controlSha256": "c606f55d019d8d28f2c42f28f32b468eda616222006aa2cf86b9ba46d35b6175",
+          "controlSha256": "5cba8b7df7853becb49252b420ebbdce4d4fa00ee9afbf1e166ef3bde7071944",
           "evidence": {
             "caption": "",
             "ariaLabel": "Pasted JSON from scraper (one scrape, or the whole window.__mgmAllScrapes array)",
@@ -5193,7 +5240,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -5204,7 +5252,7 @@
           "line": 212,
           "name": null,
           "id": null,
-          "controlSha256": "87b3977f70f72ab05bea5c2cf4ef080cb52666a42a6428c6a5bf8109150e6457",
+          "controlSha256": "7f3f6c620dac681bf700cd038736a23cf47bfb0459f61885855e452358549a7b",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -5758,7 +5806,7 @@
       "route": "/admin/notifications",
       "kind": "route page",
       "owner": "business/settings/admin workspaces",
-      "sha256": "0cc18432e6103857c404f5e45f60e77ebde644d7f03bdaf2e5b86967fbf28e8c",
+      "sha256": "f49b699623977dab102615c70800b1dd150c84a75848d8073002a77af256b1a7",
       "controls": [
         {
           "tag": "SiteInput",
@@ -5767,10 +5815,10 @@
           "line": 69,
           "name": "q",
           "id": null,
-          "controlSha256": "107430d0b72ff9ac18698f405c0f12eb0e71a815a27044996fe3de44ccf8db37",
+          "controlSha256": "8d9ec84ae0ca24071a3d3feb75648d6eccca82d813ace165af16d367929cae51",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "User",
             "title": null,
             "placeholder": "Recipient or actor…",
             "role": null,
@@ -5789,10 +5837,10 @@
           "line": 74,
           "name": "from",
           "id": null,
-          "controlSha256": "61983d309275aba12e3291b07e51158911b3f28279e9b8ac658c6e1c854685d1",
+          "controlSha256": "ddaa605e01c01b04eb1f8a3ed2d6174f966c986739a6f6be44e09b74990f76e5",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "From",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -5806,7 +5854,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -5817,10 +5866,10 @@
           "line": 79,
           "name": "to",
           "id": null,
-          "controlSha256": "10822435634fbb1a6c88ff06a4e236023a2a1ae9ddcc2e607ad5fbbeb981ff9e",
+          "controlSha256": "61036305450f0419dc581ca00f74bf0b4779b65bebca95f52d6f71b968c2eafd",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "To",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -5834,7 +5883,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -5967,13 +6017,13 @@
       "route": "/admin",
       "kind": "route page",
       "owner": "business/settings/admin workspaces",
-      "sha256": "5ce47d9e21488ed02c4cc5ea28747e4683c26c85d95d39cbee30ade219b5ecf3",
+      "sha256": "5eb1eda1052b6af94bedff144acbb1611dd4f787963d77363d0dce08fdcc10d2",
       "controls": [
         {
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 124,
+          "line": 126,
           "name": null,
           "id": null,
           "controlSha256": "8828891788e8b832240b9493baa67a11cdb383db8856dc8b0ff9b2283e5f50b5",
@@ -5995,10 +6045,10 @@
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 168,
+          "line": 170,
           "name": null,
           "id": null,
-          "controlSha256": "0ba6e3c4cc3f35e93d1011a8b158a6da1e1c5960ba7d2ab370c8f684f241eeed",
+          "controlSha256": "e33a5334d50859129d690bc59664e8bed307c453a58b009f43294e03e91175b6",
           "evidence": {
             "caption": "Details",
             "ariaLabel": null,
@@ -6017,7 +6067,7 @@
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 229,
+          "line": 231,
           "name": null,
           "id": null,
           "controlSha256": "3383fffba3d035923241c8db4bbc0bca51a6b1c1f2bcc8f8405e30142a30bab2",
@@ -6039,7 +6089,7 @@
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 239,
+          "line": 241,
           "name": null,
           "id": null,
           "controlSha256": "bce799ddf10b0b001052436c9afea7f30d06e76e0fd345f5517a95d16ca91bd2",
@@ -6061,10 +6111,10 @@
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 251,
+          "line": 253,
           "name": null,
           "id": null,
-          "controlSha256": "bd316c884d1e25ca3d11666e5e2baae8cbb76a5676ca571781415eb92504f347",
+          "controlSha256": "427eda817a4acda0b575a792b2e0638a8cae885bc38f9deb509d7157ac49c274",
           "evidence": {
             "caption": "View all",
             "ariaLabel": null,
@@ -6113,7 +6163,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "f102c32345f6cb1d1d0de3f51a3b05b8165e73703ccbd557633dc4b2ca2c7296",
+      "sha256": "8e5eb8c956e41fb1d3faa5446167be92e20105952299b38530751181155d61fb",
       "controls": [
         {
           "tag": "WorkspaceButton",
@@ -6122,7 +6172,7 @@
           "line": 53,
           "name": null,
           "id": null,
-          "controlSha256": "5e11e885193766ac3b61d57d83f2f8a7a01267e15974b77f88fe8bea23b36c0e",
+          "controlSha256": "c19379a06212d94f74c57bf37da5bc649a13fa3b6e58d5c30c48b6c5263545c7",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -6148,7 +6198,7 @@
           "line": 77,
           "name": null,
           "id": null,
-          "controlSha256": "612e46e37b1487eb430272fc0eb78c48867af806a4e2fbac7b4d3c3bb1684b70",
+          "controlSha256": "605d048b744c3be9bde0b264a3aa2e888bb13695155d5662399e94a18fe36f4a",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -6173,10 +6223,10 @@
           "line": 172,
           "name": null,
           "id": null,
-          "controlSha256": "0fc1f844e1404ae948c4753bf9178e9747b54e4a23cab4c6ed118cc9bdb65905",
+          "controlSha256": "1f9f3c44dc5ba82f33679279494325ed475e928e13d538dc8320fc860711d39e",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Game Date",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -6194,7 +6244,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -6231,7 +6282,7 @@
           "line": 189,
           "name": null,
           "id": null,
-          "controlSha256": "c96141e66ac04ab4ea32478f470e3fb114f96787c662469146cc79fecadc4094",
+          "controlSha256": "c2fa5d2924ee75fa9bfb5eea353ed81c3260b110aeb86206e35806fa1679c43c",
           "evidence": {
             "caption": "",
             "ariaLabel": "Pasted JSON from bookmarklet",
@@ -6254,7 +6305,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -6265,7 +6317,7 @@
           "line": 198,
           "name": null,
           "id": null,
-          "controlSha256": "87b3977f70f72ab05bea5c2cf4ef080cb52666a42a6428c6a5bf8109150e6457",
+          "controlSha256": "7f3f6c620dac681bf700cd038736a23cf47bfb0459f61885855e452358549a7b",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -6561,16 +6613,16 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "e43cd0da0c9a2ee93e755a426cd06c8978553ed05d9cec7aa3380471696b5513",
+      "sha256": "0e57686174b64c761c74d2e95f26a926facbb028641d64f190b1944f8a328bcd",
       "controls": [
         {
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": "search",
-          "line": 266,
+          "line": 269,
           "name": null,
           "id": null,
-          "controlSha256": "36a9acb579757d4a617ff411e11c07e5753ae562043fbbe5d2d9d70ef33d2cac",
+          "controlSha256": "e5139c238e734514457fa673741ca9622987530da8c8d974baabd5a7505cb6b6",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -6593,7 +6645,7 @@
           "tag": "SiteSelect",
           "sourceTag": "SiteSelect",
           "type": null,
-          "line": 282,
+          "line": 285,
           "name": null,
           "id": null,
           "controlSha256": "715dc115fe90b19ffb3ef6f529857948e9ce8d6b17c02da0f3528e868ea223b2",
@@ -6619,10 +6671,10 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 286,
+          "line": 289,
           "name": null,
           "id": null,
-          "controlSha256": "4cf8471b0dd458e81678386067b6d2abe9bff76b7a63f073190d8a03cb4dc990",
+          "controlSha256": "d854bac8877cfc9576a0abd7ae352cfe6a5ddea267e824794d2f2694c32f2c39",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -6734,7 +6786,7 @@
       "route": "/admin/reports",
       "kind": "route page",
       "owner": "business/settings/admin workspaces",
-      "sha256": "27688abc5bdfad3184b7df5dabb48cf1ea6cff1dc605673efb8fad6daac80215",
+      "sha256": "2f3db41592c1ebc4c560a9eb138fbd7b46f644bc929e0741efb0ce3be0238f3e",
       "controls": [
         {
           "tag": "SiteInput",
@@ -6743,10 +6795,10 @@
           "line": 120,
           "name": "q",
           "id": null,
-          "controlSha256": "72d4d94f75bbea92f8cbd2f5c06ca0b4973086e563e6ae9ce8ff54e6a351eae4",
+          "controlSha256": "5670702bdb538ea84e816882822af0f492d18f4a7ecc83d83ea3ef1f5bea557d",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Reporter",
             "title": null,
             "placeholder": "Search by reporter…",
             "role": null,
@@ -7264,16 +7316,16 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "00fa45ff11708194b8068c5c36e978aa92793dfb4b17100246da7e5a3632fecd",
+      "sha256": "cec5cb5189da8d886e8f023417f781845dc7416d7508bd2acf599c8857133e3e",
       "controls": [
         {
           "tag": "textarea",
           "sourceTag": "textarea",
           "type": null,
-          "line": 103,
+          "line": 105,
           "name": null,
           "id": null,
-          "controlSha256": "629c522dbf4bdd5e4d1bac6c4853200448c7d194f3366690c73dad4d809a66ab",
+          "controlSha256": "174d2431291468251260e623851c8002fb07198fc5b6515eeb30d85f83c1ae97",
           "evidence": {
             "caption": "",
             "ariaLabel": "Message",
@@ -7297,7 +7349,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+            "referencedSources": [
+              {
+                "file": "src/components/admin/adminAuditControls.module.css",
+                "sha256": "609d4f8d4d6c7a232002aec1334fcea1817d1824c91d6f7ee9a4b74501f257dc"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -7305,7 +7364,7 @@
           "tag": "EmojiPicker",
           "sourceTag": "EmojiPicker",
           "type": null,
-          "line": 113,
+          "line": 115,
           "name": null,
           "id": null,
           "controlSha256": "2653fc15b15f6f80fb7ab5d6ba25e3069222d17125bddb31f6c114817051bf2a",
@@ -7329,13 +7388,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 121,
+          "line": 123,
           "name": null,
           "id": null,
-          "controlSha256": "49dc550eb0b3c87cc322fb40562d9e787722a0acdf76d092ff902a7bda841857",
+          "controlSha256": "cbcee1d50cb305616f41ebb93d5a891e3572bec8d4aceea40e419ce3e83ba3f0",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Link URL (optional)",
             "title": null,
             "placeholder": "https://…",
             "role": null,
@@ -7355,13 +7414,13 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 126,
+          "line": 128,
           "name": null,
           "id": null,
-          "controlSha256": "25fe7f59bbdbfb0e2357f241e2790952d1d75eab65cd92ca87377083f827a109",
+          "controlSha256": "33f69dec01278b141db7bf9e3d3793b0473462f91589e477a9830b8d5ec648d8",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Link label",
             "title": null,
             "placeholder": "Learn more",
             "role": null,
@@ -7381,13 +7440,13 @@
           "tag": "input",
           "sourceTag": "input",
           "type": "color",
-          "line": 135,
+          "line": 137,
           "name": null,
           "id": null,
-          "controlSha256": "a61c2f463fc02ce577ca047ff8f2f80fd4f3ee168e681cc60b1decbb83722264",
+          "controlSha256": "2fb93152d9986789c6dd09b665e997f625250eec850e6013d0a827c09eb1a852",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Background",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -7405,7 +7464,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+            "referencedSources": [
+              {
+                "file": "src/components/admin/adminAuditControls.module.css",
+                "sha256": "609d4f8d4d6c7a232002aec1334fcea1817d1824c91d6f7ee9a4b74501f257dc"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -7413,13 +7479,13 @@
           "tag": "input",
           "sourceTag": "input",
           "type": "color",
-          "line": 140,
+          "line": 142,
           "name": null,
           "id": null,
-          "controlSha256": "1a2c111e536b1648e510667cd0e07e469e6900dd5691356337470d3639e083ae",
+          "controlSha256": "a52e14c81bdfadef2e4df2793cc2501809100c375237960e740bfa91e7cd2ffa",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Text",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -7437,7 +7503,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+            "referencedSources": [
+              {
+                "file": "src/components/admin/adminAuditControls.module.css",
+                "sha256": "609d4f8d4d6c7a232002aec1334fcea1817d1824c91d6f7ee9a4b74501f257dc"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -7445,10 +7518,10 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 146,
+          "line": 148,
           "name": null,
           "id": null,
-          "controlSha256": "dfa9f7a904a2cf6b8d1d4887a9440a367fa3c9093009dea4c753147f05672745",
+          "controlSha256": "30ca8a390d022ede8c99586693229977ecbe39241c73fcc0598d25173ddf8e18",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -7470,10 +7543,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 164,
+          "line": 166,
           "name": null,
           "id": null,
-          "controlSha256": "08d80bb5e4ce34562af528af722f0996272d0254919ab343da729d29c47abd0b",
+          "controlSha256": "12a5babb2ced0bb2667b511b305e50dd6ccf7904f2179e69eef1cd8daf2fc187",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -7525,7 +7598,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "business/settings/admin workspaces",
-      "sha256": "1c0fe80441a8ad90f799ec71ae2405740a5b6853d55e2aca0f543e105d843840",
+      "sha256": "14d969a7d6e29b14169b821de098f564f4a9047a9dd35ba626d172032479766a",
       "controls": [
         {
           "tag": "SiteInput",
@@ -7534,10 +7607,10 @@
           "line": 92,
           "name": null,
           "id": null,
-          "controlSha256": "73c2e61d3cf90e8bd9d7c2b89a8b033dea1c4b3c5c45686d639f1835022b79b9",
+          "controlSha256": "5b613f82166c4b02f4cc10d8c3e905cb10a879b98b5a5deb72820360f66f62f2",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Key",
             "title": null,
             "placeholder": "twitter",
             "role": null,
@@ -7561,10 +7634,10 @@
           "line": 97,
           "name": null,
           "id": null,
-          "controlSha256": "6afb07c61a1abdf5b11b0c3875c50709f6047daed7ea4167c93eee1c1a88e9ef",
+          "controlSha256": "bcc5c0c74744a521fb744e85b88dc5373609f27df4ed11347a73d9189a5502e3",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Display Name",
             "title": null,
             "placeholder": "X (Twitter)",
             "role": null,
@@ -7587,10 +7660,10 @@
           "line": 102,
           "name": null,
           "id": null,
-          "controlSha256": "abda04a45c33d99eafdbcd25d6e0b4a41e600ef6f585b7a24086de2cf63c3d66",
+          "controlSha256": "4c46a2aeb6559ac4ce5d9c8e9c0431c361ba23eef17504b0862c91f79c3d5174",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "URL template (optional)",
             "title": null,
             "placeholder": "https://x.com/{handle}",
             "role": null,
@@ -7613,10 +7686,10 @@
           "line": 107,
           "name": null,
           "id": null,
-          "controlSha256": "d35054c59b9cfb1875f0297554d6bce5585950de02544c1adbeed05fc3320ad2",
+          "controlSha256": "6de1499ac4b58705fa1add9b0c975a1f18f74660c75292543137db219cbf44fb",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Icon",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -7711,10 +7784,10 @@
           "line": 164,
           "name": null,
           "id": null,
-          "controlSha256": "ef17160511fb382b80196e76dbb259d9e799cf156ddd793f41826865f95e27b7",
+          "controlSha256": "19808aec2a88c495e8b94cd8d5176fa53e16ea7c1629e75f069fcbd093219dc2",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Display Name",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -7737,10 +7810,10 @@
           "line": 169,
           "name": null,
           "id": null,
-          "controlSha256": "195c55022bd0e6a1a341375721396558e0f351ec8bb05f9a96d8475bf6b9ac35",
+          "controlSha256": "61b47224761962a01197b480b6ec3862e901faf2c505a644da0b0c291b9fa77b",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "URL template (optional)",
             "title": null,
             "placeholder": "https://x.com/{handle}",
             "role": null,
@@ -7763,10 +7836,10 @@
           "line": 174,
           "name": null,
           "id": null,
-          "controlSha256": "e4b9acfa6473294c11170f669acd559cf3efde155126ce07d73bcc43201ee72f",
+          "controlSha256": "306b2bf9188b813ea268621e561c63f0138bab60f9ccd1eadd853b93a4684e94",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Replace icon (optional)",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -11558,7 +11631,7 @@
       "route": "/api/volt/checkout",
       "kind": "backend route: no cosmetic change",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "ca60b7254461c6989d3acf4d87ae57221212c22be14c0a00a9a0ab4678d6499b",
+      "sha256": "860884e218f73c03239a156c4b0c16679e7901de314121a23b5018494bd17118",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -11578,7 +11651,7 @@
       "route": "/api/volt/plan",
       "kind": "backend route: no cosmetic change",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "bd56997cb22d6f01f8a2b9ffe177f9bb82687747bca0454a1aeebb90269b7086",
+      "sha256": "7ab18e3eacf78ddb17ba9ec4030681ad97831bcf04baca0d1b25f7dd18c3f27e",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -11589,6 +11662,16 @@
       "kind": "backend route: no cosmetic change",
       "owner": "root/shared/research or nonvisual support",
       "sha256": "eeaeb698db5897a2bf19a68b61bbb2806a3639d73c1948569a8bfe4af5de3451",
+      "controls": [],
+      "catalogFamilies": [],
+      "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
+    },
+    {
+      "file": "src/app/api/volt/reconcile/route.ts",
+      "route": "/api/volt/reconcile",
+      "kind": "backend route: no cosmetic change",
+      "owner": "root/shared/research or nonvisual support",
+      "sha256": "a6680085aad47b88d6d92a128067e8c6f409393cb224e0231cfe860be8185f92",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -13650,7 +13733,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "business/settings/admin workspaces",
-      "sha256": "5ed5ee1f2156841098bebb7e411516b0570dd85bedb76981ef5abc6b2f356629",
+      "sha256": "480d120854305d417a91386b681069ffc3b9ad8ec3cda56cb3cdd6b21b37e2d7",
       "controls": [],
       "catalogFamilies": [
         "operations and workspaces",
@@ -16791,13 +16874,13 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "861a2b8bd5808f318aba602decab7e32d566bf1ea35b5499e1242d63af714019",
+      "sha256": "9273a70590f825faeff1d9c6741759b50febf36128852e02fd623b6b4077697a",
       "controls": [
         {
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 68,
+          "line": 75,
           "name": null,
           "id": null,
           "controlSha256": "c41517bcacc07b0c1475b5977d46dccd6d9488ec1cf98db436ca9319638fcfd3",
@@ -16819,7 +16902,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 69,
+          "line": 76,
           "name": null,
           "id": null,
           "controlSha256": "78f512f6125dd5cc4b3f5fad02d3aa3155ba94a1ef4409be748e72e62887ef01",
@@ -16846,7 +16929,7 @@
           "tag": "select",
           "sourceTag": "select",
           "type": null,
-          "line": 69,
+          "line": 76,
           "name": null,
           "id": null,
           "controlSha256": "62e929e281a12ffab6b876ff100eb924cdb52f1c15ec11a88f8df348a8189882",
@@ -16865,11 +16948,44 @@
             ]
           },
           "decision": "native kept: private inspection control",
-          "purpose": "Owner explicitly retains native Audit surface selector for hundreds-entry private inspection stability and unchanged scroll. Isolated review-local gate; no customer control exception. Exact control: Audit surface; native action host. Bindings: {\"value\":\"item.id\"}. Handler references: onChange:select.",
+          "purpose": "Owner retains a native hundreds-entry Audit surface selector for reliable private inspection. It preserves current route/role/data query and is not a customer control exception.",
           "implementationStatus": "private QA only; not customer certification",
           "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "private local-gated QA source; explicit owner keep for FullAudit native selector"
+            "kind": "explicit owner-requested private native inspection controls",
+            "reason": "Surface selection remains native for catalog stability. Layout selection limits iframe count for heavy pages without changing the app data/query; health and confirmation are reset and iframe observers remount."
+          },
+          "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
+        },
+        {
+          "tag": "select",
+          "sourceTag": "select",
+          "type": null,
+          "line": 76,
+          "name": null,
+          "id": null,
+          "controlSha256": "5941dbc9dd651d235e10b74e0628bef64317f1376b4d067497e6c6f606767db5",
+          "evidence": {
+            "caption": "",
+            "ariaLabel": "Audit layout",
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [],
+            "bindings": {
+              "value": "selectedLayout"
+            },
+            "handlers": [
+              "onChange:chooseLayout"
+            ]
+          },
+          "decision": "native kept: private inspection control",
+          "purpose": "Owner requests native Audit layout selector: default All four, or one real desktop/phone light/dark viewport; narrow mode retains its configured full set. It changes only mounted review iframe count, resets measurements/confirmations and preserves every app URL/data input. It does not reduce page data or imply an interaction pass.",
+          "implementationStatus": "private QA only; not customer certification",
+          "requiredSourceWork": [],
+          "reviewEvidence": {
+            "kind": "explicit owner-requested private native inspection controls",
+            "reason": "Surface selection remains native for catalog stability. Layout selection limits iframe count for heavy pages without changing the app data/query; health and confirmation are reset and iframe observers remount."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -16877,7 +16993,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 69,
+          "line": 76,
           "name": null,
           "id": null,
           "controlSha256": "e6559ea1eddc613a3d7097bc860c09256e3000348ad8a9310dfa16e5c2259e0f",
@@ -16904,7 +17020,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 69,
+          "line": 76,
           "name": null,
           "id": null,
           "controlSha256": "1bb4c69d5a0e6dce78e4d6d8980962e114c5fa11b9dff899b0b6e1ffa8f3a803",
@@ -16929,7 +17045,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 69,
+          "line": 76,
           "name": null,
           "id": null,
           "controlSha256": "455c511870c8547b0ba0d30955aa5b6f02ea93e82e7ace894623dd452e5a9567",
@@ -16954,7 +17070,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 69,
+          "line": 76,
           "name": null,
           "id": null,
           "controlSha256": "934e832df8e058c0de78f2cf1e81ddb943a5839a97306af651dd358fdf99fc67",
@@ -16979,7 +17095,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 72,
+          "line": 79,
           "name": null,
           "id": null,
           "controlSha256": "3ffe5a0530eefc8fc0ce2ed6a64958b8c7ad67c3b06e47a1b923d86e0766091d",
@@ -17001,7 +17117,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 77,
+          "line": 84,
           "name": null,
           "id": null,
           "controlSha256": "b4832d7406af309514ecdf0695b186f08288d994f1fb33706a6b9f044ff8acab",
@@ -17023,7 +17139,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 77,
+          "line": 84,
           "name": null,
           "id": null,
           "controlSha256": "aceee4bea9e91fe4734608a76c7f49b22e1ece95f483621e38937ba2a8758c45",
@@ -17051,7 +17167,7 @@
           "tag": "details",
           "sourceTag": "details",
           "type": null,
-          "line": 81,
+          "line": 88,
           "name": null,
           "id": null,
           "controlSha256": "53c78ee5931ebf53c7dc6d37d3f63235b372692d52e24f67e4e7ffe4c926bcc5",
@@ -17073,7 +17189,7 @@
           "tag": "summary",
           "sourceTag": "summary",
           "type": null,
-          "line": 81,
+          "line": 88,
           "name": null,
           "id": null,
           "controlSha256": "ffbaafa6f1041afb53cd7ad0681c841898649a4ed452cca7c0406b9fe8b5ffd2",
@@ -17112,7 +17228,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "952eb3fd2369f2d1afce52d7a2db15f911aeeff9dc635a883b9a3d70d3e168a9",
+      "sha256": "ab1f02db3999c91af2fb76ff06bbb5897e761ddded2e633dd02c72a00a7f4ce4",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -17122,7 +17238,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "2c7e0143e4de78a0d01585e2ff9528dfbd31e680a98bc96d2178c22893f4e50b",
+      "sha256": "785e06c53104ee56f02c05529d6d99f9e1ee7a036dd02cd3b90239e30719e46b",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -17668,7 +17784,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "275a986daface61c012ef61fbb469c376c02dcdc3152c7bcac587f6c22726aaa",
+      "sha256": "f044a65fe77dc5abc1a4358bd8bff2c3f123f084c3f97c9d004ca432568d1bb9",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -19322,17 +19438,30 @@
       "reviewStatus": "implementation underway; owning domain/browser review pending"
     },
     {
+      "file": "src/app/groups/[slug]/settings/GroupSettingsPage.module.css",
+      "route": null,
+      "kind": "stylesheet: visual support",
+      "owner": "member/social journey",
+      "sha256": "95ea7b93fc2234e961e392434747d6d7d53a8db76ffeb110befa93143e322bda",
+      "controls": [],
+      "catalogFamilies": [
+        "social and notifications",
+        "settings and integrations"
+      ],
+      "reviewStatus": "implementation underway; owning domain/browser review pending"
+    },
+    {
       "file": "src/app/groups/[slug]/settings/page.tsx",
       "route": "/groups/[slug]/settings",
       "kind": "route page",
       "owner": "member/social journey",
-      "sha256": "345513216e80fc70d4af11a5c43dec47267ec8b537ac51ab9707cb9814d8ad85",
+      "sha256": "f33a4706cb82bcc63614b2a401ad40cce82c0114e19a8e90240048e7d028965d",
       "controls": [
         {
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 64,
+          "line": 65,
           "name": null,
           "id": null,
           "controlSha256": "4d2bb82a9a0f511df1a0ba1508c5ed183b39c44f64b2499ffc3534834e2133d1",
@@ -19354,7 +19483,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 66,
+          "line": 67,
           "name": null,
           "id": null,
           "controlSha256": "2b1db212a4f14f7c75322319f4ecbbeb3d86aaa7c72e6ae4339a9fc30d70f374",
@@ -19376,7 +19505,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 66,
+          "line": 67,
           "name": null,
           "id": null,
           "controlSha256": "13ad2acf86cb91fd7be0ca11bb9804cabdcc7ae62ce0f6f3bc6ea57bdb93a173",
@@ -19398,7 +19527,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 66,
+          "line": 67,
           "name": null,
           "id": null,
           "controlSha256": "07b36a23c2655e7f547eb628bfd1f1cea9d5b7e411bd4b7e8f2be73205a75748",
@@ -19420,7 +19549,7 @@
           "tag": "a",
           "sourceTag": "a",
           "type": null,
-          "line": 66,
+          "line": 67,
           "name": null,
           "id": null,
           "controlSha256": "2427167e296acc60018ce77c8570d02d2e01236f06862b452c937d5992ed2a84",
@@ -23624,7 +23753,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "b0be48ab01ed491a9408d9a1c7104f32193d0fea5013535bb915fc4cca147b08",
+      "sha256": "b9ee4998a018eb87786c7b5e5ebac0f6c9f2232a6729409adeb49712211dfa00",
       "controls": [],
       "catalogFamilies": [
         "tables and comparisons"
@@ -23636,7 +23765,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "ab770634a0cb229ed2b79a63bd64f428a38806a3e94f0d6bb61fb104057c88d9",
+      "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "implementation underway; owning domain/browser review pending"
@@ -23671,11 +23800,20 @@
             ]
           },
           "decision": "native kept: reviewed platform calendar/ISO date",
-          "purpose": "Native calendar preserves labelled game date and original ISO change path. Earlier/later game rail actions have named native hosts; licensed press adoption remains explicit. Exact control: date; platform calendar/ISO date. Bindings: {\"value\":\"date\"}. Handler references: onChange:changeDate.",
+          "purpose": "Native labelled Spray Charts date calendar retains ISO date/changeDate and workspace native-field theme; unrelated rail action exceptions are documented separately.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual source node, enclosing layout and native-control contract inspected"
+            "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+            "baseRevision": "db4df7f4",
+            "referencedSources": [
+              {
+                "file": "src/app/spray-charts/SprayChartsExplorer.module.css",
+                "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c"
+              }
+            ],
+            "reason": "Native translated geometry must survive; motion inline scale would replace translateY(-50%). Desktop-only rail arrows have44px width/min-height override at CSS line11.",
+            "targetFollowup": "Final44px phone/coarse/any-pointer-coarse date-input override re-reviewed; translated desktop rail exception and existing handler contracts retained. Cosmetic sheen removal and bounded selection pulse do not change native purposes."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -23701,14 +23839,21 @@
               "onClick:scrollGameRail"
             ]
           },
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Native calendar preserves labelled game date and original ISO change path. Earlier/later game rail actions have named native hosts; licensed press adoption remains explicit. Exact control: Show earlier games; native action host. Bindings: {}. Handler references: onClick:scrollGameRail.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ],
+          "decision": "native kept: transform-dependent host",
+          "purpose": "Earlier/later rail navigation keeps native translateY(-50%) geometry and matching hover transform. CSS line11 gives44px width/min-height on desktop; arrows are hidden below821px while the game rail remains directly scrollable. Original named disabled controls and scrollGameRail(-1/1) callbacks are unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual source node, enclosing layout and native-control contract inspected"
+            "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+            "baseRevision": "db4df7f4",
+            "referencedSources": [
+              {
+                "file": "src/app/spray-charts/SprayChartsExplorer.module.css",
+                "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c"
+              }
+            ],
+            "reason": "Native translated geometry must survive; motion inline scale would replace translateY(-50%). Desktop-only rail arrows have44px width/min-height override at CSS line11.",
+            "targetFollowup": "Final44px phone/coarse/any-pointer-coarse date-input override re-reviewed; translated desktop rail exception and existing handler contracts retained. Cosmetic sheen removal and bounded selection pulse do not change native purposes."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -23759,14 +23904,21 @@
               "onClick:scrollGameRail"
             ]
           },
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Native calendar preserves labelled game date and original ISO change path. Earlier/later game rail actions have named native hosts; licensed press adoption remains explicit. Exact control: Show later games; native action host. Bindings: {}. Handler references: onClick:scrollGameRail.",
-          "implementationStatus": "specific source correction/adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ],
+          "decision": "native kept: transform-dependent host",
+          "purpose": "Earlier/later rail navigation keeps native translateY(-50%) geometry and matching hover transform. CSS line11 gives44px width/min-height on desktop; arrows are hidden below821px while the game rail remains directly scrollable. Original named disabled controls and scrollGameRail(-1/1) callbacks are unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual source node, enclosing layout and native-control contract inspected"
+            "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+            "baseRevision": "db4df7f4",
+            "referencedSources": [
+              {
+                "file": "src/app/spray-charts/SprayChartsExplorer.module.css",
+                "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c"
+              }
+            ],
+            "reason": "Native translated geometry must survive; motion inline scale would replace translateY(-50%). Desktop-only rail arrows have44px width/min-height override at CSS line11.",
+            "targetFollowup": "Final44px phone/coarse/any-pointer-coarse date-input override re-reviewed; translated desktop rail exception and existing handler contracts retained. Cosmetic sheen removal and bounded selection pulse do not change native purposes."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -31464,7 +31616,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "7d5f5c59bff9e1f43deff90f12eaf36beec3fbfe4e2e38a31395661738aa2541",
+      "sha256": "cef5afcef5fb83059feefacdb49a98f424f8792fe29a6717d955d1db0003abcf",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -33815,7 +33967,14 @@
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual source node, enclosing layout and native-control contract inspected"
+            "kind": "individual source node, enclosing layout and native-control contract inspected",
+            "referencedSources": [
+              {
+                "file": "src/app/the-sideline/sidelineBoard.module.css",
+                "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994"
+              }
+            ],
+            "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -34267,7 +34426,14 @@
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual source node, enclosing layout and native-control contract inspected"
+            "kind": "individual source node, enclosing layout and native-control contract inspected",
+            "referencedSources": [
+              {
+                "file": "src/app/the-sideline/sidelineBoard.module.css",
+                "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994"
+              }
+            ],
+            "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -36395,7 +36561,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "eca01143d47866b8b81509bb2e433a4aeee1a241ff8e6ba398c722ff08119bf6",
+      "sha256": "2b842a63078ede1d2bf118f5db268aa8cabf65ae13b12abc395d003e81edc994",
       "controls": [],
       "catalogFamilies": [
         "charts and measured summaries",
@@ -38846,6 +39012,23 @@
           "sourceReview": "owning domain review pending"
         }
       ],
+      "catalogFamilies": [
+        "overlays and controls",
+        "operations and workspaces",
+        "charts and measured summaries",
+        "tables and comparisons",
+        "settings and integrations",
+        "agent workflows"
+      ],
+      "reviewStatus": "implementation underway; owning domain/browser review pending"
+    },
+    {
+      "file": "src/components/admin/adminAuditControls.module.css",
+      "route": null,
+      "kind": "stylesheet: visual support",
+      "owner": "business/settings/admin workspaces",
+      "sha256": "609d4f8d4d6c7a232002aec1334fcea1817d1824c91d6f7ee9a4b74501f257dc",
+      "controls": [],
       "catalogFamilies": [
         "overlays and controls",
         "operations and workspaces",
@@ -42545,7 +42728,7 @@
       "route": null,
       "kind": "component",
       "owner": "member/social journey",
-      "sha256": "f247c3318f9f5ea9f645e7d950109b628ad44b505ae5e68f0c889d9e62dc2ba1",
+      "sha256": "600cabfac619db9eee922abb44b3be9fc7bb4c73a243cf6f3415316c70212dfb",
       "controls": [
         {
           "tag": "Link",
@@ -42647,7 +42830,8 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
-            "receipt": "docs/design/beui-social-inventory-20261212.md"
+            "receipt": "docs/design/beui-social-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -42683,7 +42867,7 @@
           "line": 90,
           "name": null,
           "id": null,
-          "controlSha256": "a86fc377e8f0ed2081bb2de9388cbd9c6d88c0b44ecefb377a311dfe93097aa0",
+          "controlSha256": "8f3a8851396b47e32bd9d44f9eccc9a16e71de17cb95317c1251e4455f7b2fc1",
           "evidence": {
             "caption": "",
             "ariaLabel": "Search members",
@@ -43474,7 +43658,7 @@
       "route": null,
       "kind": "component",
       "owner": "business/settings/admin workspaces",
-      "sha256": "d2327f4b1eed5bae761fc7675d02a6e91fc3fac90220a3132e06793a50216962",
+      "sha256": "f18dd20777e1d5330c55b50141945facd40e0fc9aa423f11fe6a656bd08efaa3",
       "controls": [
         {
           "tag": "AnimatedModal",
@@ -43483,7 +43667,7 @@
           "line": 12,
           "name": null,
           "id": null,
-          "controlSha256": "4496fa212afbc01b328de30d4f8e1cbe7dafedff587661e830f885ac250d2fec",
+          "controlSha256": "462e1da659b8e81a07aa516fad904c1c490f25283730dc43a90c461debdce2e3",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -46112,7 +46296,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "business/settings/admin workspaces",
-      "sha256": "54f2ea29114720c5d7048b63b6af6e9816ffe3b30b0f0e49ea030857f1cf92ef",
+      "sha256": "5215035df0b601a176e69c2303f62a08644e132e7df712ec40706674fc4a12a8",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",
@@ -46127,7 +46311,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "business/settings/admin workspaces",
-      "sha256": "4fc55a0b1461854268a3dc3e5cd385ee05ee1b8c5e8b7a5b6fe9e45573c01adb",
+      "sha256": "3a1cba301696fb37b4ff5006300bf2c8af94d71284535120b0e26558ca61adc4",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",
@@ -46142,7 +46326,7 @@
       "route": null,
       "kind": "component",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "d2be6977cf568a327713af804aa3dc263593a13a569007ec758a7fbf83407743",
+      "sha256": "9dd5b591dd860b24224bdf690c0abeeb61c9bad17b8afb08211c111727be73a0",
       "controls": [
         {
           "tag": "Pressable",
@@ -46176,10 +46360,10 @@
           "line": 89,
           "name": null,
           "id": null,
-          "controlSha256": "c80c2141942cd5d83696674f75cda524f0b8a95dd61438fe7561e4e5acb86c18",
+          "controlSha256": "472b79c505cd445466e0ee2f068490ffc647ba7027360e4a18c838365015ccda",
           "evidence": {
             "caption": "",
-            "ariaLabel": null,
+            "ariaLabel": "Recap date",
             "title": null,
             "placeholder": null,
             "role": null,
@@ -46194,11 +46378,12 @@
             ]
           },
           "decision": "native kept: reviewed platform calendar/ISO date",
-          "purpose": "Native recap date preserves ISO date/max cutoff and existing archived request behavior; workspace native-field theme. Exact control: date; platform calendar/ISO date. Bindings: {\"value\":\"date\"}. Handler references: onChange:setDate.",
+          "purpose": "Native Recap date calendar retains actual ISO value, max=todayEt() and nonempty date-change guard; original refresh/matrix event behavior and44px target unchanged. Explicit Recap date accessible name added after rendered QA.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual source node, enclosing layout and native-control contract inspected"
+            "kind": "individual source node, enclosing layout and native-control contract inspected",
+            "followup": "Only missing accessible name was added to the product input. Review-only regular-date API fixture is separate; actual shared table renders its empty-outcome payload."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -54138,7 +54323,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "member/social journey",
-      "sha256": "357064f766eb08e74c5361f58704eac4edc6fb6170f7ff883698a19d941c1b33",
+      "sha256": "fe61c32f7a3f4a73b7004e8a4df99dc2cc59331123721b66089bdbe0fe225d9a",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",
@@ -55743,7 +55928,7 @@
       "route": null,
       "kind": "component",
       "owner": "member/social journey",
-      "sha256": "9cc34b9572065484f1bc0d375a42c0cd2be6dfb366789dcdb6512c5b92f63989",
+      "sha256": "bcd74b12c76de149d04d7d81165ecdba8e55638ba30928a7621607bbea409359",
       "controls": [
         {
           "tag": "SiteInput",
@@ -55752,7 +55937,7 @@
           "line": 48,
           "name": null,
           "id": null,
-          "controlSha256": "d9dc202c385825b7b608d4ca3c1c5d011120b0e1dc248f0d3c7a46056a7b0667",
+          "controlSha256": "abd917dc58951353cea37bd3d5dc28c9d8212b8a06b57a36435ae3b20886d793",
           "evidence": {
             "caption": "",
             "ariaLabel": "Find a group member",
@@ -70044,13 +70229,13 @@
       "route": null,
       "kind": "component",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "d7b207754107af59cb6e155e64edd3713218d9674e42d863d3f8c55565b856ea",
+      "sha256": "2f431282255a3e7113cb6bf64801cfee044064ef830e3d39aded79a7da8401f6",
       "controls": [
         {
           "tag": "Input",
           "sourceTag": "Input",
           "type": "text",
-          "line": 230,
+          "line": 233,
           "name": null,
           "id": null,
           "controlSha256": "ca27c7ae72038b4106c795e879fe494084bbe509b24335a238e439f698480671",
@@ -72276,7 +72461,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "79577af399412d48bfda32eb16f1cc52c082eab84022ab266e10240607543c00",
+      "sha256": "4d0b5fc35a7423385cc10167727ce949d34bd32f038e652f189ebbcd954d47dd",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",
@@ -72345,7 +72530,14 @@
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual current source and exact node re-reviewed after owner style/name update"
+            "kind": "individual current source and exact node re-reviewed after owner style/name update",
+            "referencedSources": [
+              {
+                "file": "src/components/research/ResearchGameWorkspace.module.css",
+                "sha256": "4d0b5fc35a7423385cc10167727ce949d34bd32f038e652f189ebbcd954d47dd"
+              }
+            ],
+            "targetFollowup": "Frozen phone/coarse candidate-search label now has44px minimum/auto height and native input16px type; actual owning-label hit-area interpretation retained. Source CSS verified; rendered evidence remains root-owned."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -76165,17 +76357,30 @@
       "reviewStatus": "implementation underway; owning domain/browser review pending"
     },
     {
+      "file": "src/components/settings/ProfileControls.module.css",
+      "route": null,
+      "kind": "stylesheet: visual support",
+      "owner": "business/settings/admin workspaces",
+      "sha256": "47f248b4003d00d023b2de95dc7a758ed3d8796ff0bd224ac88634c629b42208",
+      "controls": [],
+      "catalogFamilies": [
+        "overlays and controls",
+        "settings and integrations"
+      ],
+      "reviewStatus": "implementation underway; owning domain/browser review pending"
+    },
+    {
       "file": "src/components/settings/ProfileForm.tsx",
       "route": null,
       "kind": "component",
       "owner": "business/settings/admin workspaces",
-      "sha256": "fac089c22b37a4b6bb9587ccd028dae6343c8c6f6b8b42f9098cc84a0e259fcb",
+      "sha256": "253764e86420aebf9f6f764c684dac327d1c713c713a67e518e8747023a2df6c",
       "controls": [
         {
           "tag": "input",
           "sourceTag": "input",
           "type": "file",
-          "line": 162,
+          "line": 164,
           "name": null,
           "id": null,
           "controlSha256": "786d590e6dfa033039065ea8d379e8895998423feeeddcd409fc12da1124125e",
@@ -76199,7 +76404,7 @@
           "tag": "input",
           "sourceTag": "input",
           "type": "file",
-          "line": 164,
+          "line": 166,
           "name": null,
           "id": null,
           "controlSha256": "ea1a0bd81588d5b8bc3e67c96faedc0a7e0d0cbd96d5983b6b2166fe00bf676b",
@@ -76223,7 +76428,7 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 166,
+          "line": 168,
           "name": null,
           "id": null,
           "controlSha256": "eb29b4902f237af08f965bbad400a043c46932b059fd8ed00856fc490b239910",
@@ -76249,7 +76454,7 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 171,
+          "line": 173,
           "name": null,
           "id": null,
           "controlSha256": "962cb0ac1026323c132490623d4cffd47b4cac168a295b07794c2b5a671f30ac",
@@ -76275,7 +76480,7 @@
           "tag": "details",
           "sourceTag": "details",
           "type": null,
-          "line": 181,
+          "line": 183,
           "name": null,
           "id": null,
           "controlSha256": "eeb91d28b2bc8ade3faa3e64bf411f06e30a083f5235d0c379e65e9ae1053304",
@@ -76297,7 +76502,7 @@
           "tag": "summary",
           "sourceTag": "summary",
           "type": null,
-          "line": 181,
+          "line": 183,
           "name": null,
           "id": null,
           "controlSha256": "ffbaafa6f1041afb53cd7ad0681c841898649a4ed452cca7c0406b9fe8b5ffd2",
@@ -76319,7 +76524,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": "url",
-          "line": 181,
+          "line": 183,
           "name": null,
           "id": null,
           "controlSha256": "662feed86db54d3aa11de591c6c032e9c49783a90c89148c5b30fbba1c0fb390",
@@ -76347,7 +76552,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": "url",
-          "line": 181,
+          "line": 183,
           "name": null,
           "id": null,
           "controlSha256": "18d54985ad35c8a2dccfcbb8a349d13ab166b853886849b66caf97ed1353dcb8",
@@ -76375,7 +76580,7 @@
           "tag": "AvatarStylePicker",
           "sourceTag": "AvatarStylePicker",
           "type": null,
-          "line": 197,
+          "line": 199,
           "name": "dynamic",
           "id": null,
           "controlSha256": "d94997323d103fcec4340dfd2fa93d08c83cffcaab0bb8f0fb1d4ca06a352bc3",
@@ -76401,7 +76606,7 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 201,
+          "line": 203,
           "name": null,
           "id": null,
           "controlSha256": "3627ab71bcd1cec0eb738a27e631a71e5cecdf482967b74c6821a7cbe7208ea2",
@@ -76425,10 +76630,10 @@
           "tag": "input",
           "sourceTag": "input",
           "type": "color",
-          "line": 206,
+          "line": 208,
           "name": null,
           "id": null,
-          "controlSha256": "b6f4968a0dc5472114cf0adf92a44a93ef1d95374c201a5fb46a9b16cadaa404",
+          "controlSha256": "8a93a42f8f9806677cb6451ed5f907e07be0a753ed60df60ba34d4760f20c086",
           "evidence": {
             "caption": "Custom",
             "ariaLabel": null,
@@ -76449,7 +76654,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+            "referencedSources": [
+              {
+                "file": "src/components/settings/ProfileControls.module.css",
+                "sha256": "47f248b4003d00d023b2de95dc7a758ed3d8796ff0bd224ac88634c629b42208"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -76457,7 +76669,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 214,
+          "line": 216,
           "name": null,
           "id": null,
           "controlSha256": "f83af1641a5a46d98575f5c39e3e3bf69aa115870013d149c054d5c386c25772",
@@ -76485,7 +76697,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 218,
+          "line": 220,
           "name": null,
           "id": null,
           "controlSha256": "6ed7fe260821d1b28ae48684f4a54cbe3839db3f35ee631c59dcbd0d2256dd41",
@@ -76515,7 +76727,7 @@
           "tag": "textarea",
           "sourceTag": "textarea",
           "type": null,
-          "line": 224,
+          "line": 226,
           "name": null,
           "id": null,
           "controlSha256": "faef0a7cf78c407d9a8b562f7fc0ac47316842503eda2f4a7150675c63fb50b2",
@@ -76542,7 +76754,14 @@
           "requiredSourceWork": [],
           "reviewEvidence": {
             "kind": "specific native source inspection plus owning-domain source completion receipt",
-            "receipt": "docs/design/beui-workspaces-inventory-20261212.md"
+            "receipt": "docs/design/beui-workspaces-inventory-20261212.md",
+            "targetFollowup": "Current source attributes re-reviewed after accessible-name/phone target changes. Every native noncosmetic attribute compared with merged HEAD is unchanged; source purpose remains, visual evidence separate.",
+            "referencedSources": [
+              {
+                "file": "src/components/settings/ProfileControls.module.css",
+                "sha256": "47f248b4003d00d023b2de95dc7a758ed3d8796ff0bd224ac88634c629b42208"
+              }
+            ]
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -76550,7 +76769,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 230,
+          "line": 232,
           "name": null,
           "id": null,
           "controlSha256": "cb954667ce2cfbd865b35241473e62e1dea1715c29aa6b6b55b2391e7a7a290a",
@@ -76578,7 +76797,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": "url",
-          "line": 234,
+          "line": 236,
           "name": null,
           "id": null,
           "controlSha256": "6cb509ab8786603c697d4a10da3137ab2d62f33c21aa06fe45ad3d2f94a78656",
@@ -76606,7 +76825,7 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 244,
+          "line": 246,
           "name": null,
           "id": null,
           "controlSha256": "fb4906abae54d61096a2d6593c8a6e782931fc9b7ee899696fc24395a4347043",
@@ -76630,7 +76849,7 @@
           "tag": "FavoritePicker",
           "sourceTag": "FavoritePicker",
           "type": null,
-          "line": 255,
+          "line": 257,
           "name": null,
           "id": null,
           "controlSha256": "2873ca8346dfa7dbb99f1849045e032d3856be6f22e3dcda5faafc0fde76498d",
@@ -76655,7 +76874,7 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "button",
-          "line": 261,
+          "line": 263,
           "name": null,
           "id": null,
           "controlSha256": "62c78a58c3bb19fd07499024447eea22111d6421e6e9100e58803323348a3501",
@@ -76679,7 +76898,7 @@
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 270,
+          "line": 272,
           "name": null,
           "id": null,
           "controlSha256": "1c6622ba820241e7158f286fe52d62de8282c4d4af9299743181e8e5e6e6955e",
@@ -76701,7 +76920,7 @@
           "tag": "SiteInput",
           "sourceTag": "SiteInput",
           "type": null,
-          "line": 284,
+          "line": 286,
           "name": null,
           "id": null,
           "controlSha256": "6ad468878a429178cec1b610a67d7b06e226d0ddece8b3637594f658f0e9e31f",
@@ -76729,7 +76948,7 @@
           "tag": "WorkspaceButton",
           "sourceTag": "WorkspaceButton",
           "type": "submit",
-          "line": 299,
+          "line": 301,
           "name": null,
           "id": null,
           "controlSha256": "8b65c259b3b70b20689d8db743aaa9387a03e6dd12f42d9c46f79c79dc3f8e90",
@@ -78603,14 +78822,20 @@
               "onClick:act"
             ]
           },
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Watchlist/post icon action retains actual44px named CSS treatment, busy/pressed/public access checks and original stopPropagation/action callback. Plain native host remains a safe licensed Pressable adoption candidate.",
-          "implementationStatus": "specific source adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ],
+          "decision": "native kept: repeated quote-grid CSS feedback (owner exception)",
+          "purpose": "Explicit owner PURPOSE exception for repeated NFL quote-grid actions: preserve lightweight native hosts with CSS :active scale feedback,44px targets, focus/disabled/reduced-motion treatment and actual saved-state semantic tokens. Native labels/pressed state, busy lock, propagation guard, publicWorkspaceAccessOr and exact act(false/true) callbacks remain unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual current source and exact node re-reviewed after owner style/name update"
+            "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+            "baseRevision": "db4df7f4",
+            "referencedSources": [
+              {
+                "file": "src/components/sideline/NflPropActions.module.css",
+                "sha256": "ff85c94308558c919274e5c5a65ce5ee690770f8b1af270783868ee168073925"
+              }
+            ],
+            "reason": "Repeated quote-grid controls retain lightweight CSS press feedback as the explicit owner performance choice; no measured performance claim. Actual CSS supplies44px dimensions, focus/disabled/reduced-motion states and semantic selected light/dark tokens."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         },
@@ -78638,14 +78863,20 @@
               "onClick:act"
             ]
           },
-          "decision": "source reviewed: implementation needed",
-          "purpose": "Watchlist/post icon action retains actual44px named CSS treatment, busy/pressed/public access checks and original stopPropagation/action callback. Plain native host remains a safe licensed Pressable adoption candidate.",
-          "implementationStatus": "specific source adoption required; rendered pending",
-          "requiredSourceWork": [
-            "Adopt licensed Pressable preserving every native attribute/handler; verify target and active state."
-          ],
+          "decision": "native kept: repeated quote-grid CSS feedback (owner exception)",
+          "purpose": "Explicit owner PURPOSE exception for repeated NFL quote-grid actions: preserve lightweight native hosts with CSS :active scale feedback,44px targets, focus/disabled/reduced-motion treatment and actual saved-state semantic tokens. Native labels/pressed state, busy lock, propagation guard, publicWorkspaceAccessOr and exact act(false/true) callbacks remain unchanged.",
+          "implementationStatus": "reviewed native PURPOSE exception; rendered/keyboard/theme evidence pending",
+          "requiredSourceWork": [],
           "reviewEvidence": {
-            "kind": "individual current source and exact node re-reviewed after owner style/name update"
+            "kind": "specific native-host PURPOSE exception verified against actual source/CSS and explicit owner direction",
+            "baseRevision": "db4df7f4",
+            "referencedSources": [
+              {
+                "file": "src/components/sideline/NflPropActions.module.css",
+                "sha256": "ff85c94308558c919274e5c5a65ce5ee690770f8b1af270783868ee168073925"
+              }
+            ],
+            "reason": "Repeated quote-grid controls retain lightweight CSS press feedback as the explicit owner performance choice; no measured performance claim. Actual CSS supplies44px dimensions, focus/disabled/reduced-motion states and semantic selected light/dark tokens."
           },
           "sourceReview": "exact source and control hashes match the specific native-purpose review; visual pending"
         }
@@ -81324,7 +81555,7 @@
       "route": null,
       "kind": "component",
       "owner": "member/social journey",
-      "sha256": "732a81ea02f541275b7bae9114e92b77bf6d5d14b4aafac313f29ba1a842da58",
+      "sha256": "1fd6a5566f1db52732481dc3f483f997ba8be26c5b1c1ff8b5b6cc4e024e3738",
       "controls": [
         {
           "tag": "Pressable",
@@ -81429,7 +81660,7 @@
           "line": 93,
           "name": null,
           "id": null,
-          "controlSha256": "55397a06283da61c213b6e2dba74a0c596840129cfe9cd50f4192eb92b362ed6",
+          "controlSha256": "c5e8e11aac6e7f359a92b8641edc0f54b4d4fa80964c5b28af30588fc578d8fb",
           "evidence": {
             "caption": "",
             "ariaLabel": "Search conversations",
@@ -86720,7 +86951,7 @@
       "route": null,
       "kind": "component",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "ca15beb9e0551642cfcf9f05799139b7320d0f821660ad9e9e7ac47b734a3a14",
+      "sha256": "bbb159f7cb023e89833f42bfd20ce435a8cdf3436e3f1dda9b6136cfb02b2826",
       "controls": [
         {
           "tag": "a",
@@ -86892,13 +87123,13 @@
       "route": null,
       "kind": "component",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "5201aaf9917b9a6444f8b422f121ca367ba4859ffcf4005160beb947dacb0ea4",
+      "sha256": "e8d26f62f2e916b04c81929b806c02ce16ec45cce51c97e75f1ba0175a72b753",
       "controls": [
         {
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 20,
+          "line": 22,
           "name": null,
           "id": null,
           "controlSha256": "a65f18d370a46b873741acc95282acfa32d2685aa1d25167d4d29719bd126683",
@@ -86922,7 +87153,7 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 21,
+          "line": 23,
           "name": null,
           "id": null,
           "controlSha256": "36b8f8b7db4b6b6d31fc4cb7912a9a00656f9be06b327785629ab6ebaf8906a8",
@@ -88184,16 +88415,91 @@
       "route": null,
       "kind": "component",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "e69c745ebf35e8d90ba10a4cbc5e26c30916a5c7d2d105d96a30f3f93dbff64b",
+      "sha256": "39d5687a82d9920bf4353e437f838ac72ad066bbc1ed2dc615c5fb4d788be7cc",
       "controls": [
         {
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 33,
+          "line": 52,
           "name": null,
           "id": null,
-          "controlSha256": "2364c58e3afea01e20cc1a393960412e522fa78d9268814a56da64fe7d7940bd",
+          "controlSha256": "ea11f686ca96852326fa5c2c1e268092e06b934979bd5a6ba1718608d094b86b",
+          "evidence": {
+            "caption": "Check membership again",
+            "ariaLabel": null,
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [],
+            "bindings": {},
+            "handlers": [
+              "onClick:onRefresh"
+            ]
+          },
+          "decision": "wrapper in source; visual pending",
+          "purpose": "Shared/licensed component call; verify rendered state and behavior.",
+          "sourceReview": "owning domain review pending"
+        },
+        {
+          "tag": "Pressable",
+          "sourceTag": "Pressable",
+          "type": null,
+          "line": 54,
+          "name": null,
+          "id": null,
+          "controlSha256": "39b9df7dae0e6f1a0d3a180e85f94001427940902928f400963993ca84a83b60",
+          "evidence": {
+            "caption": "Check payment",
+            "ariaLabel": null,
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [],
+            "bindings": {},
+            "handlers": [
+              "onClick:setError",
+              "onClick:setPending"
+            ]
+          },
+          "decision": "wrapper in source; visual pending",
+          "purpose": "Shared/licensed component call; verify rendered state and behavior.",
+          "sourceReview": "owning domain review pending"
+        },
+        {
+          "tag": "Pressable",
+          "sourceTag": "Pressable",
+          "type": null,
+          "line": 54,
+          "name": null,
+          "id": null,
+          "controlSha256": "723d729257a574984e79eb3b09c249c6e8f3f10f3042e33c1e2e8e3849273ee7",
+          "evidence": {
+            "caption": "Continue checkout",
+            "ariaLabel": null,
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [
+              "disabled"
+            ],
+            "bindings": {},
+            "handlers": [
+              "onClick:buy"
+            ]
+          },
+          "decision": "wrapper in source; visual pending",
+          "purpose": "Shared/licensed component call; verify rendered state and behavior.",
+          "sourceReview": "owning domain review pending"
+        },
+        {
+          "tag": "Pressable",
+          "sourceTag": "Pressable",
+          "type": null,
+          "line": 56,
+          "name": null,
+          "id": null,
+          "controlSha256": "da59a38eee4479cf922060213aa4a8187bc3ccba73ea21929848270b9d2b8706",
           "evidence": {
             "caption": "Manage monthly plan",
             "ariaLabel": null,
@@ -88203,8 +88509,7 @@
             "constraints": [],
             "bindings": {},
             "handlers": [
-              "onClick:setError",
-              "onClick:setManage"
+              "onClick:loadPlan"
             ]
           },
           "decision": "wrapper in source; visual pending",
@@ -88215,7 +88520,7 @@
           "tag": "Link",
           "sourceTag": "Link",
           "type": null,
-          "line": 33,
+          "line": 57,
           "name": null,
           "id": null,
           "controlSha256": "a49b63b703f0d58490e8d7576fe1908fa3de8b929fd3e5cdb3120296d85687ed",
@@ -88239,10 +88544,10 @@
           "tag": "ModalSurface",
           "sourceTag": "ModalSurface",
           "type": null,
-          "line": 33,
+          "line": 59,
           "name": null,
           "id": null,
-          "controlSha256": "493121ee91cca55851de747d86e57151495a3b8cbff6e8d014f1e6820b672e33",
+          "controlSha256": "a219125b4e82317b54728f07021eee3eddcca359f63eed9867eab8f2aba7db6b",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -88252,8 +88557,7 @@
             "constraints": [],
             "bindings": {},
             "handlers": [
-              "onClose:setSession",
-              "onClose:setChecking"
+              "onClose:setSession"
             ]
           },
           "decision": "wrapper in source; visual pending",
@@ -88264,10 +88568,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 33,
+          "line": 60,
           "name": null,
           "id": null,
-          "controlSha256": "b47cb1c1a2c5a476977f182c3e80dd6e6576dce199a8b603cd945e026e2441b6",
+          "controlSha256": "7fce0901339f6f796a9b248422892669089946f1da5dd493ea41d10c2fefd453",
           "evidence": {
             "caption": "×",
             "ariaLabel": "Close checkout",
@@ -88277,8 +88581,7 @@
             "constraints": [],
             "bindings": {},
             "handlers": [
-              "onClick:setSession",
-              "onClick:setChecking"
+              "onClick:setSession"
             ]
           },
           "decision": "wrapper in source; visual pending",
@@ -88289,10 +88592,10 @@
           "tag": "ModalSurface",
           "sourceTag": "ModalSurface",
           "type": null,
-          "line": 33,
+          "line": 63,
           "name": null,
           "id": null,
-          "controlSha256": "cb11f9b7d97f6cc572ee0d3be2c41b2cf65cb06b925fdfd0cfded3653a1bf4e1",
+          "controlSha256": "3a4a794f53c1e49e974e1803102fe9a7c39b15adb5585d879d407403b9e9da13",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -88302,6 +88605,7 @@
             "constraints": [],
             "bindings": {},
             "handlers": [
+              "onClose:planAbort.current?.abort",
               "onClose:setManage"
             ]
           },
@@ -88313,10 +88617,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 33,
+          "line": 64,
           "name": null,
           "id": null,
-          "controlSha256": "e837d0a0e4a7f02f2f2f3fc219368993d61e2df3911729ccf8e2776c82a5af65",
+          "controlSha256": "43a43eb79e301457c7ee979a180a6c2650b5c21a31435e16f72e3dd76f60907f",
           "evidence": {
             "caption": "×",
             "ariaLabel": "Close plan settings",
@@ -88328,7 +88632,56 @@
             ],
             "bindings": {},
             "handlers": [
+              "onClick:planAbort.current?.abort",
               "onClick:setManage"
+            ]
+          },
+          "decision": "wrapper in source; visual pending",
+          "purpose": "Shared/licensed component call; verify rendered state and behavior.",
+          "sourceReview": "owning domain review pending"
+        },
+        {
+          "tag": "a",
+          "sourceTag": "a",
+          "type": null,
+          "line": 67,
+          "name": null,
+          "id": null,
+          "controlSha256": "5bd73868f7068f662526bb85234d90169a9d6916fae990767e0f058d76ed3871",
+          "evidence": {
+            "caption": "Manage payment details on Whop",
+            "ariaLabel": null,
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [],
+            "bindings": {},
+            "handlers": []
+          },
+          "decision": "native kept: link semantics; visual pending",
+          "purpose": "Native link preserves navigation, anchor, download or external action semantics.",
+          "sourceReview": "owning domain review pending"
+        },
+        {
+          "tag": "Pressable",
+          "sourceTag": "Pressable",
+          "type": null,
+          "line": 68,
+          "name": null,
+          "id": null,
+          "controlSha256": "5b6a293078e787158a49649f4ef57e841e9f2c0782996635477e89082647c6f9",
+          "evidence": {
+            "caption": "",
+            "ariaLabel": null,
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [
+              "disabled"
+            ],
+            "bindings": {},
+            "handlers": [
+              "onClick:checkRenewal"
             ]
           },
           "decision": "wrapper in source; visual pending",
@@ -88339,10 +88692,10 @@
           "tag": "Pressable",
           "sourceTag": "Pressable",
           "type": null,
-          "line": 33,
+          "line": 70,
           "name": null,
           "id": null,
-          "controlSha256": "fa72657015ea0a264266037ae1329e1bfa0875d8c58661b55864d4025e0a166f",
+          "controlSha256": "40317f21fc0af929c1c257796a5d860ef53f148756e7c0d18fd6c060c90ccbcd",
           "evidence": {
             "caption": "",
             "ariaLabel": null,
@@ -88355,6 +88708,30 @@
             "bindings": {},
             "handlers": [
               "onClick:stopRenewal"
+            ]
+          },
+          "decision": "wrapper in source; visual pending",
+          "purpose": "Shared/licensed component call; verify rendered state and behavior.",
+          "sourceReview": "owning domain review pending"
+        },
+        {
+          "tag": "Pressable",
+          "sourceTag": "Pressable",
+          "type": null,
+          "line": 71,
+          "name": null,
+          "id": null,
+          "controlSha256": "da59a38eee4479cf922060213aa4a8187bc3ccba73ea21929848270b9d2b8706",
+          "evidence": {
+            "caption": "Retry loading plan",
+            "ariaLabel": null,
+            "title": null,
+            "placeholder": null,
+            "role": null,
+            "constraints": [],
+            "bindings": {},
+            "handlers": [
+              "onClick:loadPlan"
             ]
           },
           "decision": "wrapper in source; visual pending",
@@ -88388,7 +88765,7 @@
       "route": null,
       "kind": "stylesheet: visual support",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "ac2e53088057305f185f65d339ecc764b8c25cf21ba6cc1499c52bf1fe1cdfd4",
+      "sha256": "7966b0084729039fa4119a0e0de0cce90e6aaba1a6d96fa714b6f3bc4b1a2ee2",
       "controls": [],
       "catalogFamilies": [
         "overlays and controls",
@@ -94025,7 +94402,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "da14143c2ae0b12ca061697632df1e32a8a6536231300044c501f08e93b4ac6b",
+      "sha256": "0818e3eeb3047405efebb76db55ed64bf9a922d86007ee389a58cb63601125ad",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94055,7 +94432,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "b7f97a274b54fc3b99bc0332346e8eb5210756048fecc45c423daf7905fa9dec",
+      "sha256": "febad5c9688eb9fc07fb55053a5fce7a08ef9109d087484d4c75461b7fc5ae86",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94125,7 +94502,27 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "00a44c73010e557d81479ba12616d9535de189afdf246ef1e300110ea262d6f3",
+      "sha256": "8b9f1ad12dafb059b129976f7a478199ce6add00b16aa1490b645c313773a4d4",
+      "controls": [],
+      "catalogFamilies": [],
+      "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
+    },
+    {
+      "file": "src/lib/volt/membershipAllowance.ts",
+      "route": null,
+      "kind": "support source: no cosmetic change inferred",
+      "owner": "root/shared/research or nonvisual support",
+      "sha256": "a886a7b20a269221a2a02de11b2996f879e31b9f5186b478d693bd85c57e341d",
+      "controls": [],
+      "catalogFamilies": [],
+      "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
+    },
+    {
+      "file": "src/lib/volt/membershipBilling.ts",
+      "route": null,
+      "kind": "support source: no cosmetic change inferred",
+      "owner": "root/shared/research or nonvisual support",
+      "sha256": "b24387ccb4e4a94a3f2466277e1babbd7292b14d0428596633adc62b1b1dac08",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94145,7 +94542,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "a085cde6850f31ac8c208b93e05113ae2f9c26ca861c92f5b14835c147e87c56",
+      "sha256": "07a60c3ea4b0ab2a246bfef9661285ccd517c9453070f58880f8c082be687a10",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94166,6 +94563,16 @@
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
       "sha256": "e7242b2c41a05fa062ea06d08b7bb1e0bc017e9896adadb0cc9df6e8e4377580",
+      "controls": [],
+      "catalogFamilies": [],
+      "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
+    },
+    {
+      "file": "src/lib/volt/recovery.ts",
+      "route": null,
+      "kind": "support source: no cosmetic change inferred",
+      "owner": "root/shared/research or nonvisual support",
+      "sha256": "2cf91259d15c0beeb944b70884783ce2828460b15fd9a445145134189b82197b",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94195,7 +94602,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "262259ad1976fc70a987d08d08944c388d4e065ae2cea65f2e061ef8766eec57",
+      "sha256": "7fd3e0fbe049a9a2076f981fb92764783eb8f0d18eaf04ae51d1814db785e01a",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94205,7 +94612,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "3a77ead94eb4a35527205f80f337369f50cefd6487150df8af9274fa29a3ef40",
+      "sha256": "ace23023cc7840808c1626d0834f26f7a104f60c18227a01c215cd15f5d61336",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94385,7 +94792,7 @@
       "route": null,
       "kind": "support source: no cosmetic change inferred",
       "owner": "root/shared/research or nonvisual support",
-      "sha256": "cc5f9688e530b549e930c22db2aa7da91a0d5504f77880688ebe30b2662e31fa",
+      "sha256": "f91574363d7b83f3b95c42e1155f2e4af5b25deaec2ce405ebf6258fe4f7315c",
       "controls": [],
       "catalogFamilies": [],
       "reviewStatus": "nonvisual behavior retained; excluded from cosmetic certification"
@@ -94432,10 +94839,10 @@
     }
   ],
   "nativePurposeCoverage": {
-    "matchedControls": 236,
+    "matchedControls": 237,
     "unreviewedControls": 0,
-    "sourceGaps": 4,
+    "sourceGaps": 0,
     "staleFiles": [],
-    "status": "Source purpose only. Kept native controls and private/retired exclusions still require applicable rendered/behavior evidence; source gaps remain explicit."
+    "status": "Source purpose only. Exact source/control and referenced stylesheet/routing hashes must match. Kept native controls and private/retired exclusions still require applicable rendered/behavior evidence; source gaps remain explicit."
   }
 }

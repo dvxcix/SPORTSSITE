@@ -1,0 +1,15 @@
+# Saved browser evidence context
+
+Use this note with [the generated observations](beui-rendered-observations-20261212.md) and its JSON companion. The generated totals retain the latest timestamp per surface/state ID and literal build labels; they do not merge all captures into a final-build certification.
+
+All285 current audit IDs have a saved receipt. Three private inspection routes intentionally have no frames: `/design-review`, `/design-review/visual-audit` and `/design-review/full-audit`. Of the282 measured surfaces,281 retain all four desktop/phone light/dark frames; `nba:cheatsheets` retains its latest single phone-light frame. This gives1,125 measured frames. The single-layout capture avoids four simultaneous heavy grids; it does not imply the three other layouts were measured in that latest receipt.
+
+Daily Recap, Discord Compose, admin badges/users, member messages/profile/settings, workspace and the VOLT teaser have newer four-frame route captures labelled `4188 frozen final source`. Their newer rows replace the earlier same-ID captures. Other rows retain older or absent build labels. The corrected receiving surface also retains its four-frame receipt.
+
+The operator separately recorded actual creator composer/menu interaction states in phone light/dark and1280px desktop light/dark, and actual NBA player drawers in both1280px themes. Their dialog names, geometry, focus, selected steps and literal build labels are preserved in the interaction summary. These observations address those opened states; base-route screenshots do not prove other overlays were opened.
+
+Later direct phone-light/dark heatmap captures are recorded as `final-phone-light-cheatsheets` and `final-phone-dark-cheatsheets`. The operator reported a44×44 MM target and contained heatmap scrolling, plus direct44px NFL Market Story slider and profile color-picker checks. These specific final target observations supersede the corresponding earlier small-target observations in those reviewed states. The saved interaction rows do not serialize every individual target's measured bounds, so this is explicitly operator-reported context. It does not clear unrelated small controls, unsettled grids, pending assets or other layouts. All original detector counts remain in the generated summary.
+
+The earlier `nfl-board:tracking` receipt (03:05:59 UTC, labelled `4186 final source before nested Portal fix`) reported image failures in desktop-dark and phone-light. Its final four-frame recheck at03:29:25 UTC, labelled `4188 frozen final source`, records zero failed images and replaces the earlier same-ID observation. The final `/research`, `/spray-charts` and NBA public-view rechecks likewise replace their earlier rows. Literal latest-receipt image failures are now zero; no unrelated asset observations were removed.
+
+The private captures use isolated illustrative fixtures. No all-site visual pass, full interaction coverage, production OAuth/payment/upload execution or completed live task is inferred from these counts.

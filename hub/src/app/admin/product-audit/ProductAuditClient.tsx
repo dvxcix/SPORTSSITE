@@ -1,5 +1,7 @@
 "use client";
 
+import auditControls from '@/components/admin/adminAuditControls.module.css'
+
 import { SiteInput } from '@/components/ui/SiteInput'
 
 import { Button as WorkspaceButton } from '@/components/motion/button'
@@ -148,6 +150,7 @@ export function ProductAuditClient({
       ...AUDIT_DIMENSIONS.map((dimension) => ({
         id: dimension,
         header: dimension,
+        className: auditControls.sortColumn,
         mobileLabel: dimension,
         sortValue: (route: ExperienceRoute) => route[dimension],
         align: "center" as const,

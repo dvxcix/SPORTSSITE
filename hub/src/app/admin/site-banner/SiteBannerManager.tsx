@@ -1,5 +1,7 @@
 'use client'
 
+import auditControls from '@/components/admin/adminAuditControls.module.css'
+
 import workspaceFields from '@/components/settings/workspaceFields.module.css'
 
 import { Pressable } from '@/components/ui/Pressable'
@@ -118,12 +120,12 @@ export function SiteBannerManager({ initialBanner }: { initialBanner: SiteBanner
         <div className="flex gap-3 flex-wrap">
           <div className="flex-1 min-w-[160px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Link URL (optional)</label>
-            <SiteInput value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://…"
+            <SiteInput aria-label="Link URL (optional)" value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://…"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Link label</label>
-            <SiteInput value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder="Learn more"
+            <SiteInput aria-label="Link label" value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder="Learn more"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
         </div>
@@ -132,13 +134,13 @@ export function SiteBannerManager({ initialBanner }: { initialBanner: SiteBanner
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Colors</label>
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)}
-                className={workspaceFields.nativeChoice + " ss-native-choice " + ("w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer")} />
+              <input aria-label="Background" type="color" value={bgColor} onChange={e => setBgColor(e.target.value)}
+                className={workspaceFields.nativeChoice + " ss-native-choice " + auditControls.nativeColor + " " + ("w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer")} />
               <span className="text-xs text-[var(--text-3)]">Background</span>
             </div>
             <div className="flex items-center gap-2">
-              <input type="color" value={textColor} onChange={e => setTextColor(e.target.value)}
-                className={workspaceFields.nativeChoice + " ss-native-choice " + ("w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer")} />
+              <input aria-label="Text" type="color" value={textColor} onChange={e => setTextColor(e.target.value)}
+                className={workspaceFields.nativeChoice + " ss-native-choice " + auditControls.nativeColor + " " + ("w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer")} />
               <span className="text-xs text-[var(--text-3)]">Text</span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">

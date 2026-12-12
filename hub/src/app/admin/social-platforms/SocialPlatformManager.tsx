@@ -89,22 +89,22 @@ export function SocialPlatformManager({ initialPlatforms }: { userId: string; in
         <div className="flex gap-3 flex-wrap">
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Key</label>
-            <SiteInput value={key} onChange={e => setKey(e.target.value.toLowerCase())} placeholder="twitter"
+            <SiteInput aria-label="Key" value={key} onChange={e => setKey(e.target.value.toLowerCase())} placeholder="twitter"
               className="w-28 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Display Name</label>
-            <SiteInput value={name} onChange={e => setName(e.target.value)} placeholder="X (Twitter)"
+            <SiteInput aria-label="Display Name" value={name} onChange={e => setName(e.target.value)} placeholder="X (Twitter)"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[200px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">URL template (optional)</label>
-            <SiteInput value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
+            <SiteInput aria-label="URL template (optional)" value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Icon</label>
-            <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
+            <input aria-label="Icon" type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
               className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
           </div>
         </div>
@@ -161,17 +161,17 @@ function PlatformEditRow({ platform, onSave, onCancel }: {
         <SafeImage src={preview} alt="" className="w-9 h-9 object-contain rounded shrink-0" />
         <div className="flex-1 min-w-[140px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Display Name</label>
-          <SiteInput value={name} onChange={e => setName(e.target.value)}
+          <SiteInput aria-label="Display Name" value={name} onChange={e => setName(e.target.value)}
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">URL template (optional)</label>
-          <SiteInput value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
+          <SiteInput aria-label="URL template (optional)" value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Replace icon (optional)</label>
-          <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
+          <input aria-label="Replace icon (optional)" type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
             className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
         </div>
       </div>

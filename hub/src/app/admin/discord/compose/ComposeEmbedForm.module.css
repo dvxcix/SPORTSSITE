@@ -1,0 +1,8 @@
+.layout{min-width:0;grid-template-columns:minmax(0,1fr)}
+.layout>div,.imageField{min-width:0;max-width:100%}
+.layout :global(.ss-input),.layout :global(.ss-input-field),.layout :where(input,textarea){min-width:0;max-width:100%}
+.imageRow{display:flex;align-items:center;gap:8px;min-width:0}
+.imageRow>:global(.ss-input){flex:1 1 0;min-width:0}
+.layout input.color[type=color]{height:44px;min-height:44px;min-width:44px;box-sizing:border-box}
+.preview :where(p,span,a){overflow-wrap:anywhere}
+@media(min-width:1024px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}}

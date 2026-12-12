@@ -146,17 +146,17 @@ export function BadgeManager({ userId, initialBadges, initialAssignments }: {
         <div className="flex gap-3 flex-wrap">
           <div className="flex-1 min-w-[160px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Name</label>
-            <SiteInput value={name} onChange={e => setName(e.target.value)} placeholder="Beta Tester"
+            <SiteInput aria-label="Name" value={name} onChange={e => setName(e.target.value)} placeholder="Beta Tester"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[220px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Description (shown on hover)</label>
-            <SiteInput value={description} onChange={e => setDescription(e.target.value)} placeholder="One of our first 120 beta testers"
+            <SiteInput aria-label="Description (shown on hover)" value={description} onChange={e => setDescription(e.target.value)} placeholder="One of our first 120 beta testers"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Icon</label>
-            <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
+            <input aria-label="Icon" type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
               className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
           </div>
         </div>
@@ -244,17 +244,17 @@ function BadgeEditPanel({ badge, onSave, onCancel }: {
       <div className="flex gap-3 flex-wrap">
         <div className="flex-1 min-w-[160px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Name</label>
-          <SiteInput value={name} onChange={e => setName(e.target.value)}
+          <SiteInput aria-label="Name" value={name} onChange={e => setName(e.target.value)}
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div className="flex-1 min-w-[220px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Description (shown on hover)</label>
-          <SiteInput value={description} onChange={e => setDescription(e.target.value)}
+          <SiteInput aria-label="Description (shown on hover)" value={description} onChange={e => setDescription(e.target.value)}
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Icon (leave blank to keep current)</label>
-          <input type="file" accept="image/*" onChange={e => setIconFile(e.target.files?.[0] ?? null)}
+          <input aria-label="Icon (leave blank to keep current)" type="file" accept="image/*" onChange={e => setIconFile(e.target.files?.[0] ?? null)}
             className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
         </div>
       </div>
@@ -272,7 +272,7 @@ function BadgeEditPanel({ badge, onSave, onCancel }: {
               <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">
                 {badge.card_image_url ? 'Replace card image' : 'Upload card image'}
               </label>
-              <input type="file" accept="image/*" onChange={e => setCardFile(e.target.files?.[0] ?? null)}
+              <input aria-label={badge.card_image_url ? 'Replace card image' : 'Upload card image'} type="file" accept="image/*" onChange={e => setCardFile(e.target.files?.[0] ?? null)}
                 className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
             </div>
           </div>
@@ -326,7 +326,7 @@ function BadgeMembersPanel({ badge, members, onAward, onRevoke, onAwardAll }: {
         <Users size={13} /> Award to All Members
       </Pressable>
       <div className="flex gap-2">
-        <SiteInput value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && search(q)}
+        <SiteInput aria-label="Search to narrow the list" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && search(q)}
           placeholder="Search to narrow the list…"
           className="flex-1 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         <Pressable onClick={() => search(q)} disabled={searching}

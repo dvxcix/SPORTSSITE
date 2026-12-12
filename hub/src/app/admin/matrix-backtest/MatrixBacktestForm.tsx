@@ -113,15 +113,15 @@ export function MatrixBacktestForm() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Element Code</label>
-          <SiteInput type="text" value={elementCode} onChange={e => setElementCode(e.target.value)} placeholder="EL-XXXX-XXXX" className={inputClass + ' uppercase'} />
+          <SiteInput aria-label="Element Code" type="text" value={elementCode} onChange={e => setElementCode(e.target.value)} placeholder="EL-XXXX-XXXX" className={inputClass + ' uppercase'} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Start Date</label>
-          <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
+          <input aria-label="Start Date" type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">End Date (max 14 days)</label>
-          <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
+          <input aria-label="End Date (max 14 days)" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
         </div>
       </div>
 

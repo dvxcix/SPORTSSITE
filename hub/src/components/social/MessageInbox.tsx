@@ -96,7 +96,7 @@ export function MessageInbox({ conversations, currentUserId, groupConversations 
         onChange={event => setQuery(event.target.value)}
         label="Search conversations"
         placeholder="Name or message…"
-        classNames={{ root: 'ss-message-search !w-auto !border-0 !bg-transparent !p-0 !shadow-none', field: 'min-h-11 bg-[var(--surface-2)]', input: 'text-[16px] sm:text-sm' }}
+        classNames={{ root: 'ss-message-search !w-auto !border-0 !bg-transparent !p-0 !shadow-none', field: 'h-[46px] min-h-[46px] bg-[var(--surface-2)]', input: 'min-h-11 text-[16px] sm:text-sm' }}
         leftIcon={<Search size={16} aria-hidden="true" />}
         rightIcon={query ? <Button type="button" variant="ghost" size="icon" onClick={() => setQuery('')} aria-label="Clear conversation search" className="min-h-11 min-w-11"><X size={16} aria-hidden="true" /></Button> : undefined}
       />

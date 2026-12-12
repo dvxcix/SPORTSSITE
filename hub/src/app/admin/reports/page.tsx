@@ -117,7 +117,7 @@ export default async function AdminReportsPage({
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">Reporter</label>
           <Search size={14} className="absolute left-3 top-1/2 mt-1 -translate-y-1/2 text-[var(--text-3)]" />
-          <SiteInput name="q" defaultValue={q} placeholder="Search by reporter…"
+          <SiteInput aria-label="Reporter" name="q" defaultValue={q} placeholder="Search by reporter…"
             className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         {status && <input type="hidden" name="status" value={status} />}

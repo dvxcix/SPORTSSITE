@@ -66,17 +66,17 @@ export default async function AdminNotificationsPage({
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">User</label>
           <Search size={14} className="absolute left-3 top-1/2 mt-1 -translate-y-1/2 text-[var(--text-3)]" />
-          <SiteInput name="q" defaultValue={q} placeholder="Recipient or actor…"
+          <SiteInput aria-label="User" name="q" defaultValue={q} placeholder="Recipient or actor…"
             className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">From</label>
-          <input type="date" name="from" defaultValue={from}
+          <input aria-label="From" type="date" name="from" defaultValue={from}
             className={workspaceFields.nativeField + " ss-native-field " + ("bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]")} />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">To</label>
-          <input type="date" name="to" defaultValue={to}
+          <input aria-label="To" type="date" name="to" defaultValue={to}
             className={workspaceFields.nativeField + " ss-native-field " + ("bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]")} />
         </div>
         {type && <input type="hidden" name="type" value={type} />}

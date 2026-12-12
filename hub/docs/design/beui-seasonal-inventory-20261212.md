@@ -104,3 +104,18 @@ Counts below are source instances, not rendered row/control totals. A zero-contr
 | hub/src/components/creator/creatorStoreSetup.module.css | 44px step target around 28px indicator | f2cd36d9828110b2684cfaf16c3829e64123d1c07f010c453c1cb2ad05c2f6c1 |
 | hub/src/components/settings/workspaceFields.module.css | Existing scoped theme/focus styling reused by seven platform fields | 9f2d4ea54e672133f37630153eb76a7e3181cd6c5749843dc03e80ce49e511dd |
 | hub/src/components/dugout/SlateEdgeOverlay.module.css | Theme-aware subtle label contrast | 2c9fefd927865a8535cb1cd8b1cb43bcdd3ae1b71ac506b95130bd30f037ea84 |
+
+
+## Final local navigation and native-field targets
+
+The main agent reported Dugout Previous day/Next day links at 38px wide, sports/scores league links at 34px high, Spray Charts Date input at 42px high, and the profile Custom input at 34x28px on phones. Source inspection confirms the profile flag is the visible native color picker; both hidden avatar/banner file inputs remain unchanged. Named local modules now define 44px arrow columns, 44px narrow/coarse league-link and Spray-date minimum heights, and 44x44px narrow/coarse color-picker minima (32px on desktop). No shared or global button rule was added. The scores route already redirects to sports, preserving the date query.
+
+Checks: affected Dugout/profile/control suite **40/40 PASS**; full TypeScript PASS; all four CSS modules and local 44px target rules parse. Profile preserves all 91 JSX sites' original behavior attributes and both hidden uploads; lint remains its existing 2 errors with no additions. A broader cross-sport selection passes 5/6: the NBA composer route harness lacks new bestbookResearch/nbaSupplementalProps import stubs. Root received the precise fixture cause; no NBA route or test assertion was changed in this batch. The local target sources are frozen pending root's rebuilt browser verification.
+
+| Frozen file | SHA-256 |
+| --- | --- |
+| hub/src/app/dugout/dugout-page.module.css | f044a65fe77dc5abc1a4358bd8bff2c3f123f084c3f97c9d004ca432568d1bb9 |
+| hub/src/app/sports/scores.module.css | b9ee4998a018eb87786c7b5e5ebac0f6c9f2232a6729409adeb49712211dfa00 |
+| hub/src/app/spray-charts/SprayChartsExplorer.module.css | f089659d9f5b42f003412a39404b0365e881fbf86b47038b86eb8b26bbc7ca6e |
+| hub/src/components/settings/ProfileForm.tsx | 253764e86420aebf9f6f764c684dac327d1c713c713a67e518e8747023a2df6c |
+| hub/src/components/settings/ProfileControls.module.css | 47f248b4003d00d023b2de95dc7a758ed3d8796ff0bd224ac88634c629b42208 |

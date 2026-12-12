@@ -30,7 +30,9 @@ test('redirects and retired route exclusions retain routing proof without recurs
   const retired=items.filter(item=>item.kind==='Legacy redirect only')
   assert.ok(retired.some(item=>item.href.startsWith('/forum')))
   for(const item of retired){assert.ok(['/groups','/admin/groups'].includes(item.redirect?.destination??''));assert.equal(item.redirect?.source,'next.config.ts');assert.match(item.redirect?.sourceSha256??'',/^[a-f0-9]{64}$/)}
-  assert.equal(items.find(item=>item.href==='/design-review/full-audit')?.inspectionOnly,true)
+  for(const href of ['/design-review','/design-review/visual-audit','/design-review/full-audit'])assert.equal(items.find(item=>item.href===href)?.inspectionOnly,true,href)
+  assert.equal(items.find(item=>item.source==='src/app/players/[id]/page.tsx')?.href,'/players/592450')
+  assert.ok(items.some(item=>item.href==='/research?date=2030-11-20'))
   assert.ok(items.some(item=>item.href.startsWith('/the-paint?')&&item.href.includes('game=900001')))
 })
 
@@ -63,6 +65,18 @@ test('semantic recovery and busy nodes are recognized after copy changes, while 
 test('field accessible names and both touch-target dimensions are measured; native checkbox labels supply their real hit area',()=>{
   const ui=frame('<main><h1>Choose research filters</h1><input placeholder="Unlabelled search"><label for="named">Player search</label><input id="named"><button data-width="20" data-height="48" aria-label="Small width">X</button><label data-width="44" data-height="44"><input type="checkbox" aria-label="Select player" data-width="16" data-height="16"></label></main>')
   try{const health=measureFrame(ui.win,true);assert.deepEqual(health.unnamedFields,['input']);assert.ok(health.smallControls.some(issue=>issue.label==='Small width'&&issue.width===20));assert.ok(!health.smallControls.some(issue=>issue.label==='Select player'));assert.equal(health.unnamed,0)}finally{ui.close()}
+})
+
+test('nested native input labels supply the real hit area while div-wrapped and unlabelled small fields remain measured',()=>{
+  const ui=frame('<main><h1>Research field targets</h1><label data-width="240" data-height="44">Find a player<input aria-label="Find a player" data-width="200" data-height="20"></label><div><input aria-label="Small SiteInput" data-width="180" data-height="43"></div><input aria-label="Tiny ordinary field" data-width="1" data-height="1"><label for="upload" data-width="160" data-height="44">Upload portrait</label><input id="upload" type="file" style="position:absolute;clip-path:inset(50%);overflow:hidden" data-width="1" data-height="1"><input type="file" aria-label="Orphan tiny upload" data-width="1" data-height="1"></main>')
+  try{const health=measureFrame(ui.win,true),names=health.smallControls.map(issue=>issue.label);assert.ok(!names.includes('Find a player'));assert.ok(!names.includes('Upload portrait'));assert.ok(names.includes('Small SiteInput'));assert.ok(names.includes('Tiny ordinary field'));assert.ok(names.includes('Orphan tiny upload'))}finally{ui.close()}
+})
+
+test('isolated busy feedback examples do not block a loaded page, while real route fallback and scope busy states do',()=>{
+  const demo=frame('<main><h1>Design system</h1><p>Available controls and field examples for this page.</p><section aria-busy="true"><h3>Loading movement</h3><p>Retrieving captured prices.</p></section><button aria-busy="true">Submit preview</button></main>')
+  const route=frame('<main><section data-kind="loading" aria-busy="true"><h1>Loading player profile</h1><p>Preparing current and historical performance.</p></section></main>')
+  const scope=frame('<main aria-busy="true"><h1>Loading research</h1><p>Preparing the selected game workspace.</p></main>')
+  try{assert.equal(measureFrame(demo.win,true).loading,false);assert.equal(measureFrame(demo.win,true).settled,true);assert.equal(measureFrame(route.win,true).loading,true);assert.equal(measureFrame(route.win,true).settled,false);assert.equal(measureFrame(scope.win,true).loading,true)}finally{demo.close();route.close();scope.close()}
 })
 
 test('settling waits for quiet state/assets and frame metadata redacts auth tokens',()=>{

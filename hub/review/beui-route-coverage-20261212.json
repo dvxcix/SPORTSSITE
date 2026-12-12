@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:51:16.969Z",
+  "generatedAt": "2026-12-12T03:14:19.208Z",
   "status": "Current source coverage; no visual completion inferred",
   "routes": [
     {
@@ -118,7 +118,7 @@
     },
     {
       "source": "src/app/admin/content/posts/page.tsx",
-      "sourceSha256": "4430c81c49612ecd88cffd708601fb25f8742734463f6a556dc0dea8045c93e2",
+      "sourceSha256": "04321ace1b955fd785e3d7fc75cc42d2ef60a109fcbad5a373d8ac44342ef37b",
       "template": "/admin/content/posts",
       "href": "/admin/content/posts",
       "role": "admin",
@@ -406,7 +406,7 @@
     },
     {
       "source": "src/app/admin/notifications/page.tsx",
-      "sourceSha256": "0cc18432e6103857c404f5e45f60e77ebde644d7f03bdaf2e5b86967fbf28e8c",
+      "sourceSha256": "f49b699623977dab102615c70800b1dd150c84a75848d8073002a77af256b1a7",
       "template": "/admin/notifications",
       "href": "/admin/notifications",
       "role": "admin",
@@ -418,7 +418,7 @@
     },
     {
       "source": "src/app/admin/page.tsx",
-      "sourceSha256": "5ce47d9e21488ed02c4cc5ea28747e4683c26c85d95d39cbee30ade219b5ecf3",
+      "sourceSha256": "5eb1eda1052b6af94bedff144acbb1611dd4f787963d77363d0dce08fdcc10d2",
       "template": "/admin",
       "href": "/admin",
       "role": "admin",
@@ -484,7 +484,7 @@
     },
     {
       "source": "src/app/admin/reports/page.tsx",
-      "sourceSha256": "27688abc5bdfad3184b7df5dabb48cf1ea6cff1dc605673efb8fad6daac80215",
+      "sourceSha256": "2f3db41592c1ebc4c560a9eb138fbd7b46f644bc929e0741efb0ce3be0238f3e",
       "template": "/admin/reports",
       "href": "/admin/reports",
       "role": "admin",
@@ -1091,7 +1091,7 @@
       "kind": "private harness",
       "label": "Design Review",
       "group": "Platform",
-      "inspectionOnly": false,
+      "inspectionOnly": true,
       "status": "Pending current BEUI browser review"
     },
     {
@@ -1103,7 +1103,7 @@
       "kind": "private harness",
       "label": "/design-review/visual-audit",
       "group": "Private review harness",
-      "inspectionOnly": false,
+      "inspectionOnly": true,
       "status": "Pending current BEUI browser review"
     },
     {
@@ -1294,7 +1294,7 @@
     },
     {
       "source": "src/app/groups/[slug]/settings/page.tsx",
-      "sourceSha256": "345513216e80fc70d4af11a5c43dec47267ec8b537ac51ab9707cb9814d8ad85",
+      "sourceSha256": "f33a4706cb82bcc63614b2a401ad40cce82c0114e19a8e90240048e7d028965d",
       "template": "/groups/[slug]/settings",
       "href": "/groups/nba-lounge/settings",
       "role": "member",
@@ -1692,7 +1692,7 @@
       "source": "src/app/players/[id]/page.tsx",
       "sourceSha256": "a5abc6359756eb3dcaba5cd028ebcddc02e205d0660a1225f02cb449cd8dd113",
       "template": "/players/[id]",
-      "href": "/players/00000000-0000-4000-8000-000000000101",
+      "href": "/players/592450",
       "role": "member",
       "kind": "page",
       "label": "Players / 00000000 0000 4000 8000 000000000101",

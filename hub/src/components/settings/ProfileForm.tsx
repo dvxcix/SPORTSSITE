@@ -1,5 +1,7 @@
 'use client'
 
+import controlStyles from './ProfileControls.module.css'
+
 import workspaceFields from '@/components/settings/workspaceFields.module.css'
 
 import { Button as WorkspaceButton } from '@/components/motion/button'
@@ -203,7 +205,7 @@ export function ProfileForm({ profile }: { profile: any }) {
               style={{ '--ring-swatch': color } as React.CSSProperties}
               onClick={() => setForm(current => ({ ...current, avatar_ring_color: color }))} />
           ))}
-          <label className="ss-profile-ring-custom">Custom <input className={workspaceFields.nativeChoice + " ss-native-choice"} type="color" value={form.avatar_ring_color}
+          <label className="ss-profile-ring-custom">Custom <input className={controlStyles.customColor + " " + workspaceFields.nativeChoice + " ss-native-choice"} type="color" value={form.avatar_ring_color}
             onChange={event => setForm(current => ({ ...current, avatar_ring_color: event.target.value }))} /></label>
         </div>}
       </section>

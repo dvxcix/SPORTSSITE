@@ -178,7 +178,7 @@ export function MgmImportForm() {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Game Date</label>
-          <input type="date" value={gameDate} onChange={e => setGameDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
+          <input aria-label="Game Date" type="date" value={gameDate} onChange={e => setGameDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Game</label>

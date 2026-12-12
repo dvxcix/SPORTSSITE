@@ -30,3 +30,5 @@
 .page :global(.ss-scores-date[data-selected='true'] small) { color: var(--accent-fg); }
 .page :global(.ss-scores-board) { box-shadow: none; }
 .page :global(.ss-scores-live-count i) { box-shadow: none; animation: none; }
+
+@media(max-width:700px),(pointer:coarse),(any-pointer:coarse){.page :global(.ss-scores-sport-nav a){display:inline-flex;align-items:center;min-height:44px}}

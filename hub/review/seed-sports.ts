@@ -1,7 +1,9 @@
 import {table,tables} from './database'
 import {games,makeBoard,observedAt} from './nba'
 import {nflGames,makeLens} from './nfl'
+import {reviewMlbPlayer} from './mlb'
 export function seedReviewSports(){
+ tables.players=[reviewMlbPlayer]
  const boards=games.map(makeBoard),players=boards.flatMap(b=>b.players),teams=[...new Map(games.flatMap(g=>[g.home_team,g.visitor_team]).map(t=>[t.id,t])).values()]
  tables.nba_teams=teams.map(t=>({id:t.id,payload:{...t,conference:t.id===2||t.id===20?'East':'West',division:'Illustrative'}}))
  tables.nba_players=players.map(p=>({id:p.id,payload:p,fetched_at:observedAt}))

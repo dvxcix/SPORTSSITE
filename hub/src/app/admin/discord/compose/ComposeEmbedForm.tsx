@@ -1,5 +1,7 @@
 'use client'
 
+import styles from './ComposeEmbedForm.module.css'
+
 import workspaceFields from '@/components/settings/workspaceFields.module.css'
 
 import { Pressable } from '@/components/ui/Pressable'
@@ -50,19 +52,20 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
   }
 
   return (
-    <div>
+    <div className={styles.imageField}>
       <label className={labelClass}>{label}</label>
-      <div className="flex items-center gap-2">
-        <SiteInput value={value} onChange={e => onChange(e.target.value)} placeholder="Image URL" className={inputClass} />
+      <div className={styles.imageRow}>
+        <SiteInput aria-label={label} value={value} onChange={e => onChange(e.target.value)} placeholder="Image URL" className={inputClass} />
         <WorkspaceButton variant="plain"
           type="button"
+          aria-label={`Upload ${label}`}
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
           className="shrink-0 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] disabled:opacity-40 text-[var(--text-1)] text-xs font-bold px-3 py-2 rounded-lg border border-[var(--border-2)]"
         >
           {uploading ? '…' : 'Upload'}
         </WorkspaceButton>
-        <input ref={fileRef} type="file" accept="image/*" className={workspaceFields.file + " ss-native-file " + ("hidden")} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
+        <input aria-label={`${label} upload`} ref={fileRef} type="file" accept="image/*" className={workspaceFields.file + " ss-native-file " + ("hidden")} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
       </div>
     </div>
   )
@@ -122,12 +125,12 @@ export function ComposeEmbedForm() {
   const hasEmbed = title || description || authorName || imageUrl || thumbnailUrl || footerText
 
   return (
-    <div className="grid lg:grid-cols-2 gap-6">
+    <div className={`${styles.layout} grid lg:grid-cols-2 gap-6`}>
       <div className="space-y-4">
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 space-y-4">
           <div>
             <label className={labelClass}>Channel</label>
-            <SiteSelect value={String(channelId)} onValueChange={nextValue => setChannelId(nextValue)} className={inputClass} options={[...(channels.length === 0 ? [({ value: String(""), label: ("No channels found — check bot is in a server").trim() })] : []), ...(channels.map(c => ({ value: String(c.id), label: ("#" + String(c.name)).trim() })))]}/>
+            <SiteSelect aria-label="Channel" value={String(channelId)} onValueChange={nextValue => setChannelId(nextValue)} className={inputClass} options={[...(channels.length === 0 ? [({ value: String(""), label: ("No channels found — check bot is in a server").trim() })] : []), ...(channels.map(c => ({ value: String(c.id), label: ("#" + String(c.name)).trim() })))]}/>
           </div>
           <div>
             <label className={labelClass}>Message (shown above the embed, optional)</label>
@@ -137,24 +140,24 @@ export function ComposeEmbedForm() {
 
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 space-y-4">
           <p className="text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">Embed</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>Header / author name</label>
-              <SiteInput value={authorName} onChange={e => setAuthorName(e.target.value)} className={inputClass} />
+              <SiteInput aria-label="Header / author name" value={authorName} onChange={e => setAuthorName(e.target.value)} className={inputClass} />
             </div>
             <div>
               <label className={labelClass}>Accent color</label>
-              <input type="color" value={color} onChange={e => setColor(e.target.value)} className={workspaceFields.nativeChoice + " ss-native-choice " + ("h-[38px] w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg cursor-pointer")} />
+              <input aria-label="Accent color" type="color" value={color} onChange={e => setColor(e.target.value)} className={workspaceFields.nativeChoice + " ss-native-choice " + (styles.color + " w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg cursor-pointer")} />
             </div>
           </div>
           <ImageField label="Header icon" value={authorIconUrl} onChange={setAuthorIconUrl} />
           <div>
             <label className={labelClass}>Title</label>
-            <SiteInput value={title} onChange={e => setTitle(e.target.value)} maxLength={256} className={inputClass} />
+            <SiteInput aria-label="Title" value={title} onChange={e => setTitle(e.target.value)} maxLength={256} className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>Title link (optional)</label>
-            <SiteInput value={url} onChange={e => setUrl(e.target.value)} placeholder="https://slipsurge.com/..." className={inputClass} />
+            <SiteInput aria-label="Title link (optional)" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://slipsurge.com/..." className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>Bio / info body</label>
@@ -162,16 +165,16 @@ export function ComposeEmbedForm() {
           </div>
           <ImageField label="Thumbnail (small, top-right)" value={thumbnailUrl} onChange={setThumbnailUrl} />
           <ImageField label="Banner image (large)" value={imageUrl} onChange={setImageUrl} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>Footer text</label>
-              <SiteInput value={footerText} onChange={e => setFooterText(e.target.value)} maxLength={2048} className={inputClass} />
+              <SiteInput aria-label="Footer text" value={footerText} onChange={e => setFooterText(e.target.value)} maxLength={2048} className={inputClass} />
             </div>
             <ImageField label="Footer icon" value={footerIconUrl} onChange={setFooterIconUrl} />
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Pressable
             onClick={send}
             disabled={sending || !channelId}
@@ -183,7 +186,7 @@ export function ComposeEmbedForm() {
         </div>
       </div>
 
-      <div className="lg:sticky lg:top-6 self-start">
+      <div className={`${styles.preview} lg:sticky lg:top-6 self-start`}>
         <p className="text-xs font-bold text-[var(--text-2)] uppercase tracking-wider mb-2">Preview</p>
         <div className="ss-on-dark bg-[#313338] rounded-lg p-4 space-y-2">
           {content && <p className="text-[#dbdee1] text-sm whitespace-pre-wrap break-words"><EmojiText text={content} /></p>}

@@ -19,6 +19,7 @@ import {nbaOddsBoardPhaseHeader,nbaOddsBoardPhaseSignature} from '../src/lib/nba
 import {nbaMilestoneSignals} from '../src/lib/nbaMilestoneSignals'
 import {DEFAULT_RESEARCH_PREFERENCES,validResearchPreferences} from '../src/lib/researchPreferences'
 import {creatorJourneyHttp} from './creator-journey-http'
+import {reviewMlbData} from './mlb'
 /** Complete interception of local review API requests. No request falls through to a real handler. */
 export async function reviewHttp(request:NextRequest){
  const security=await securityMediaReview(request);if(security)return security
@@ -94,6 +95,7 @@ export async function reviewHttp(request:NextRequest){
   // Only UI editing in the isolated in-memory adapter is allowed. APIs never execute operational actions.
   return json({error:'This action is disabled in private design review. No live changes were made.',code:'PRIVATE_REVIEW_ONLY'},409)
  }
+ const mlb=reviewMlbData(path,q);if(mlb!==undefined)return json(mlb)
  if(path==='/api/account/me')return role==='guest'?json({profile:null},401):json({profile:reviewProfile(role),user:authUser(role)})
  if(path==='/api/messages/recipients')return role==='guest'?json({error:'Sign in to search members.'},401):json({users:table('users').filter(u=>u.id!==authUser(role)?.id&&u.allow_dms&&(`${u.username} ${u.display_name}`).toLowerCase().includes((q.get('q')??'').trim().toLowerCase())).map(({id,username,display_name,avatar_url,avatar_ring_style,avatar_ring_color,is_verified})=>({id,username,display_name,avatar_url,avatar_ring_style,avatar_ring_color,is_verified}))})
  if(path==='/api/account/nfl-access')return json({allowed:role!=='guest'})

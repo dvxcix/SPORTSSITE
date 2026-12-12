@@ -350,3 +350,67 @@ The new owned style source is hub/src/components/settings/workspaceFields.module
 | Additional current source | SHA-256 |
 | --- | --- |
 | hub/src/components/settings/workspaceFields.module.css | 9f2d4ea54e672133f37630153eb76a7e3181cd6c5749843dc03e80ce49e511dd |
+
+
+## Final browser findings correction batch
+
+The main agent's settled four-layout audit supplied actual missing field names, Discord compose overflow and small purposeful targets. This follow-up adds visible-text aria-label values to Badge create/edit/card/award-search states; Content Posts query/date/sort fields; Reports query (also the Content Reports redirect destination); Discord compose and configuration fields; import dates; Matrix Backtest fields; Notifications filters; Site Banner text/colors; and Social Platforms create/edit fields. File, color and date controls retain their native types and handlers.
+
+Discord compose now constrains grid/flex children and licensed input wrappers with min-width:0, stacks paired fields below sm, wraps actions and long preview text, and gives its color input a 44px height. Dashboard Details/View all links have 44px hit areas. Product Audit dimension-sort headers use a scoped minimum width of 32px on desktop and 44px on coarse/narrow layouts. Banner colors have 44x44px minima. The payout View analytics link has a 44px coarse/narrow height. Shared primitives, globals, research, APIs, provider permissions and persistence are unchanged.
+
+Final verification: **60/60 focused tests PASS**, full TypeScript PASS, three style modules parse. **913 JSX sites** retain all original attributes except added names/classes; **274 non-JSX functions** and **136 remote/query expressions** are unchanged across 15 compared sources. Scoped lint remains exactly its baseline **38 errors / 0 warnings**, no additions. Rendered correctness awaits the main agent's rebuilt settled browser recheck. This receipt does not claim full visual certification.
+
+Separate read-only findings: All-Star2026 has no review HTTP fixture; its real route's external game-feed fetch is blocked by the review network guard, so the existing 502 and PageState error are expected fixture fallthrough. No MLB endpoint, backend or research behavior was changed. Admin Design System's loading flag comes from its deliberate Loading movement feedback example, alongside empty/error/offline examples; the page is already rendered.
+
+Frozen application paths and hashes:
+
+| File | SHA-256 |
+| --- | --- |
+| hub/src/app/admin/badges/BadgeManager.tsx | 7764a49f211fefe26086492fbf5c8f8d0e52b928e76d6f570ec4330a113cc377 |
+| hub/src/app/admin/content/posts/page.tsx | 04321ace1b955fd785e3d7fc75cc42d2ef60a109fcbad5a373d8ac44342ef37b |
+| hub/src/app/admin/reports/page.tsx | 2f3db41592c1ebc4c560a9eb138fbd7b46f644bc929e0741efb0ce3be0238f3e |
+| hub/src/app/admin/discord/compose/ComposeEmbedForm.tsx | 5278def706c7340506a54d67f7efcc449c952e7bca93280a59ba77b01aaf5249 |
+| hub/src/app/admin/discord/DiscordBotManager.tsx | 362b31b5f7030815b301c381d41d0ebfdf98a9922429cc2fec20b2d3f91e01bc |
+| hub/src/app/admin/fanduel-import/FanduelImportForm.tsx | 650a990b19075d10837a17a0bc99ae3af59f73359c22a6db8f34a1ff8b76df4f |
+| hub/src/app/admin/mgm-import/MgmImportForm.tsx | 74a08e374350d220e2e70cda05df5d925fb841316719e7381e11974e74982394 |
+| hub/src/app/admin/pikkit-import/PikkitImportForm.tsx | 8e5eb8c956e41fb1d3faa5446167be92e20105952299b38530751181155d61fb |
+| hub/src/app/admin/matrix-backtest/MatrixBacktestForm.tsx | 5e45ecb729dcd3d9fe0e8eab34344cf9bbdad1c85b6f28a2286dfc0acfd77649 |
+| hub/src/app/admin/notifications/page.tsx | f49b699623977dab102615c70800b1dd150c84a75848d8073002a77af256b1a7 |
+| hub/src/app/admin/page.tsx | 5eb1eda1052b6af94bedff144acbb1611dd4f787963d77363d0dce08fdcc10d2 |
+| hub/src/app/admin/product-audit/ProductAuditClient.tsx | 0e57686174b64c761c74d2e95f26a926facbb028641d64f190b1944f8a328bcd |
+| hub/src/app/admin/site-banner/SiteBannerManager.tsx | cec5cb5189da8d886e8f023417f781845dc7416d7508bd2acf599c8857133e3e |
+| hub/src/app/admin/social-platforms/SocialPlatformManager.tsx | 14d969a7d6e29b14169b821de098f564f4a9047a9dd35ba626d172032479766a |
+| hub/src/app/admin/discord/compose/ComposeEmbedForm.module.css | f4b05619964b719a9814fe984870dc075b9e7b7ce67c42c2441b94b137cc490e |
+| hub/src/components/admin/adminAuditControls.module.css | 609d4f8d4d6c7a232002aec1334fcea1817d1824c91d6f7ee9a4b74501f257dc |
+| hub/src/components/creator/creatorWallet.module.css | 5215035df0b601a176e69c2303f62a08644e132e7df712ec40706674fc4a12a8 |
+
+
+## Final local navigation and native-field targets
+
+The main agent reported Dugout Previous day/Next day links at 38px wide, sports/scores league links at 34px high, Spray Charts Date input at 42px high, and the profile Custom input at 34x28px on phones. Source inspection confirms the profile flag is the visible native color picker; both hidden avatar/banner file inputs remain unchanged. Named local modules now define 44px arrow columns, 44px narrow/coarse league-link and Spray-date minimum heights, and 44x44px narrow/coarse color-picker minima (32px on desktop). No shared or global button rule was added. The scores route already redirects to sports, preserving the date query.
+
+Checks: affected Dugout/profile/control suite **40/40 PASS**; full TypeScript PASS; all four CSS modules and local 44px target rules parse. Profile preserves all 91 JSX sites' original behavior attributes and both hidden uploads; lint remains its existing 2 errors with no additions. A broader cross-sport selection passes 5/6: the NBA composer route harness lacks new bestbookResearch/nbaSupplementalProps import stubs. Root received the precise fixture cause; no NBA route or test assertion was changed in this batch. The local target sources are frozen pending root's rebuilt browser verification.
+
+| Frozen file | SHA-256 |
+| --- | --- |
+| hub/src/app/dugout/dugout-page.module.css | f044a65fe77dc5abc1a4358bd8bff2c3f123f084c3f97c9d004ca432568d1bb9 |
+| hub/src/app/sports/scores.module.css | b9ee4998a018eb87786c7b5e5ebac0f6c9f2232a6729409adeb49712211dfa00 |
+| hub/src/app/spray-charts/SprayChartsExplorer.module.css | f089659d9f5b42f003412a39404b0365e881fbf86b47038b86eb8b26bbc7ca6e |
+| hub/src/components/settings/ProfileForm.tsx | 253764e86420aebf9f6f764c684dac327d1c713c713a67e518e8747023a2df6c |
+| hub/src/components/settings/ProfileControls.module.css | 47f248b4003d00d023b2de95dc7a758ed3d8796ff0bd224ac88634c629b42208 |
+
+
+Final compose color recheck: the shared admin color selector (specificity 0,2,1) overrode the earlier local minimum (0,1,0). The compose module now uses `.layout input.color[type=color]` (0,3,1) with explicit 44px border-box height and 44px minima. CSS parsing, specificity comparison and scoped diff checks PASS. Only that local CSS source changed; TSX, native behavior and shared rules are unchanged. Root owns the rebuilt visible-height verification.
+
+
+## CreatorDialog open-state stacking correction
+
+A real open-state browser check exposed a modal defect that closed-page grids did not test: CreatorDialog applied the global modal 500 layer again to its internal backdrop, while the licensed viewport was 101 inside the same context. The panel existed but was painted behind the blurred backdrop. The adapter now keeps the outer application modal layer unchanged, uses local backdrop 0, and supplies viewport `z-[1]` so the licensed utility merge removes z101. No shared modal, portal, focus or busy-dismiss code changed.
+
+The new creator-dialog-layering.test.mts renders the actual adapter, licensed modal, Headless UI, compiled Tailwind utilities and compiled CSS module. It asserts same-context backdrop 0/viewport 1, retained outer modal layer, focus within the real dialog, busy close/Escape guards and opener restoration. **16/16 focused modal/control tests PASS**, full TypeScript PASS, scoped ESLint PASS, diff check PASS. JSDOM verifies DOM/CSS contracts and events; it does not certify paint or physical hit testing. Rebuilt browser open-state and nested-select checks remain with root. The separate body-portal/select layer concern was reported to root without altering shared popup behavior.
+
+| Frozen file | SHA-256 |
+| --- | --- |
+| hub/src/components/creator/CreatorDialog.tsx | f18dd20777e1d5330c55b50141945facd40e0fc9aa423f11fe6a656bd08efaa3 |
+| hub/src/components/creator/creatorWorkspace.module.css | 3a1cba301696fb37b4ff5006300bf2c8af94d71284535120b0e26558ca61adc4 |
+| hub/scripts/creator-dialog-layering.test.mts | 7846520c5a4bf636b0cb05732639fa162a070c9328e6c0cf9a004da2efa0607c |

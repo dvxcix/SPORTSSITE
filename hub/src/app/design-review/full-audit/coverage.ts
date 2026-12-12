@@ -9,6 +9,7 @@ type InventoryRow={id:string;label:string;group:string;source?:string|null;route
 
 export function auditHref(href:string) {
   const url=new URL(href,'http://127.0.0.1')
+  if(url.pathname==='/research'&&!url.searchParams.has('date'))url.searchParams.set('date','2030-11-20')
   if(['/sports','/scores'].includes(url.pathname)&&!url.searchParams.has('date'))url.searchParams.set('date','2030-11-20')
   if(url.pathname==='/the-paint') {
     if(!url.searchParams.has('date'))url.searchParams.set('date','2030-11-20')
@@ -44,7 +45,8 @@ export function buildAuditItems(routes:readonly RouteRow[],catalog:readonly Cata
     if(ids.has(item.id))return
     const href=auditHref(item.href)
     const legacy=/^\/(blog|forum|pages|events)(\/|$)/.test(href)
-    result.push({...item,href,kind:legacy?(item.redirect||item.kind?.toLowerCase().includes('redirect only')?'Legacy redirect only':'Legacy direct route'):item.kind,status:'Pending current BEUI browser review'})
+    const inspectionOnly=item.inspectionOnly||['/design-review','/design-review/visual-audit','/design-review/full-audit'].includes(new URL(href,'http://127.0.0.1').pathname)
+    result.push({...item,href,inspectionOnly,kind:legacy?(item.redirect||item.kind?.toLowerCase().includes('redirect only')?'Legacy redirect only':'Legacy direct route'):item.kind,status:'Pending current BEUI browser review'})
     ids.add(item.id);destinations.add(href+'|'+item.role)
   }
   for(const row of routes)add({id:'route:'+row.template,label:row.label,group:row.group,href:row.href,role:role(row.href,row.group,row.role),source:row.source,kind:row.kind,inspectionOnly:row.inspectionOnly,redirect:row.redirect})

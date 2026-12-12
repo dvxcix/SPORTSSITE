@@ -45,7 +45,7 @@ export function GroupMemberManager({ groupId, initialMembers, canChangeSystemRol
 
   return <section className={styles.panel}>
     <header><div><span><ShieldCheck size={14}/> ACCESS</span><h2>Members and roles</h2></div><b>{members.length}</b></header>
-    <SiteInput aria-label="Find a group member" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a member" leftIcon={<Search size={16} aria-hidden="true" />} />
+    <SiteInput aria-label="Find a group member" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a member" classNames={{ field: 'h-[46px] min-h-[46px]', input: 'min-h-11' }} leftIcon={<Search size={16} aria-hidden="true" />} />
     <div className={styles.list}>
       {filtered.map(member => <article key={member.user_id}>
         <MemberAvatar src={member.user?.avatar_url} ringStyle={member.user?.avatar_ring_style} ringColor={member.user?.avatar_ring_color} name={member.user?.display_name || member.user?.username || 'Member'} size={38}/>

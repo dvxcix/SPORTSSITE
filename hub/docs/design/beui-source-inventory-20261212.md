@@ -1,8 +1,8 @@
 # Complete web route and component source inventory
 
-Generated 2026-12-12T01:51:16.969Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
+Generated 2026-12-12T03:14:19.208Z. Source snapshot while implementation is underway. Counts are code coverage, not visual/behavior certification. Rerun after concurrent edits and attach real browser evidence separately.
 
-Scanned **1935** source files, **645** route entries, **378** component files and **2818** actual JSX controls. Every source hash, control line, native-keep purpose and mapped pattern family is in the JSON companion. API/support entries are retained and explicitly excluded from cosmetic certification.
+Scanned **1943** source files, **646** route entries, **378** component files and **2825** actual JSX controls. Every source hash, control line, native-keep purpose and mapped pattern family is in the JSON companion. API/support entries are retained and explicitly excluded from cosmetic certification.
 
 ## Control coverage
 
@@ -58,7 +58,7 @@ Scanned **1935** source files, **645** route entries, **378** component files an
 | PlayerModal | 1 |
 | PlayerPicker | 2 |
 | PostBetModal | 1 |
-| Pressable | 991 |
+| Pressable | 996 |
 | PricingCheckoutButton | 2 |
 | ProviderButton | 6 |
 | PublishMatrixModal | 1 |
@@ -79,12 +79,12 @@ Scanned **1935** source files, **645** route entries, **378** component files an
 | ToolbarButton | 2 |
 | WatchlistStarButton | 4 |
 | WorkspaceButton | 149 |
-| a | 85 |
+| a | 86 |
 | button | 59 |
 | details | 51 |
 | dialog | 1 |
 | input | 169 |
-| select | 11 |
+| select | 12 |
 | summary | 51 |
 | textarea | 49 |
 
@@ -96,11 +96,12 @@ Scanned **1935** source files, **645** route entries, **378** component files an
 | excluded: no static consumer in current source | 3 |
 | native kept: browser modal contract | 1 |
 | native kept: disclosure semantics; visual pending | 102 |
-| native kept: link semantics; visual pending | 84 |
+| native kept: link semantics; visual pending | 85 |
 | native kept: native form adapter | 2 |
 | native kept: platform/form behavior | 36 |
 | native kept: primitive implementation | 15 |
-| native kept: private inspection control | 9 |
+| native kept: private inspection control | 10 |
+| native kept: repeated quote-grid CSS feedback (owner exception) | 2 |
 | native kept: reviewed OS color picker | 5 |
 | native kept: reviewed keyboard/pointer range | 6 |
 | native kept: reviewed multiline semantics; rendered pending | 1 |
@@ -112,11 +113,10 @@ Scanned **1935** source files, **645** route entries, **378** component files an
 | native kept: reviewed platform calendar/ISO date | 20 |
 | native kept: reviewed platform local date-time | 1 |
 | native kept: reviewed platform time | 2 |
-| native kept: transform-dependent host | 3 |
-| source reviewed: implementation needed | 4 |
-| wrapper in source; visual pending | 2342 |
+| native kept: transform-dependent host | 5 |
+| wrapper in source; visual pending | 2347 |
 
-The hash-bound native-purpose review currently matches **236** exact control nodes. **0** nodes still lack a matching purpose receipt; **4** reviewed nodes require explicit source work. 0 file receipts have changed source hashes and are not applied. See the native-purpose JSON/Markdown companions for individual reasons and exclusions. These source decisions do not certify rendered quality.
+The hash-bound native-purpose review currently matches **237** exact control nodes. **0** nodes still lack a matching purpose receipt; **0** reviewed nodes require explicit source work. 0 file receipts have changed source hashes and are not applied. See the native-purpose JSON/Markdown companions for individual reasons and exclusions. These source decisions do not certify rendered quality.
 
 ## Every UI route and component
 
@@ -138,6 +138,7 @@ The hash-bound native-purpose review currently matches **236** exact control nod
 | src/app/admin/creators/AdminCreators.module.css | stylesheet: visual support | business/settings/admin workspaces | 0 | operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows, pricing and checkout | implementation underway; owning domain/browser review pending |
 | src/app/admin/creators/page.tsx | /admin/creators | business/settings/admin workspaces | 7 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows, pricing and checkout | implementation underway; owning domain/browser review pending |
 | src/app/admin/design-system/page.tsx | /admin/design-system | business/settings/admin workspaces | 0 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
+| src/app/admin/discord/compose/ComposeEmbedForm.module.css | stylesheet: visual support | business/settings/admin workspaces | 0 | operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/app/admin/discord/compose/page.tsx | /admin/discord/compose | business/settings/admin workspaces | 1 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/app/admin/discord/page.tsx | /admin/discord | business/settings/admin workspaces | 1 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/app/admin/emojis/page.tsx | /admin/emojis | business/settings/admin workspaces | 0 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
@@ -285,6 +286,7 @@ The hash-bound native-purpose review currently matches **236** exact control nod
 | src/app/globals.css | stylesheet: visual support | root/shared/research or nonvisual support | 0 | manual mapping pending | implementation underway; owning domain/browser review pending |
 | src/app/groups/[slug]/GroupPage.module.css | stylesheet: visual support | member/social journey | 0 | social and notifications | implementation underway; owning domain/browser review pending |
 | src/app/groups/[slug]/page.tsx | /groups/[slug] | member/social journey | 10 | overlays and controls, social and notifications | implementation underway; owning domain/browser review pending |
+| src/app/groups/[slug]/settings/GroupSettingsPage.module.css | stylesheet: visual support | member/social journey | 0 | social and notifications, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/app/groups/[slug]/settings/page.tsx | /groups/[slug]/settings | member/social journey | 5 | overlays and controls, social and notifications, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/app/groups/create/page.tsx | /groups/create | member/social journey | 0 | overlays and controls, social and notifications | implementation underway; owning domain/browser review pending |
 | src/app/groups/error.tsx | /groups | member/social journey | 0 | overlays and controls, social and notifications, recovery and empty states | implementation underway; owning domain/browser review pending |
@@ -478,6 +480,7 @@ The hash-bound native-purpose review currently matches **236** exact control nod
 | src/components/admin/MonetizationSettingsForm.tsx | component | business/settings/admin workspaces | 2 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/admin/TerminateMembershipTool.tsx | component | business/settings/admin workspaces | 4 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/admin/WhopFeeSchedule.tsx | component | business/settings/admin workspaces | 1 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
+| src/components/admin/adminAuditControls.module.css | stylesheet: visual support | business/settings/admin workspaces | 0 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/admin/adminWorkspace.module.css | stylesheet: visual support | business/settings/admin workspaces | 0 | overlays and controls, operations and workspaces, charts and measured summaries, tables and comparisons, settings and integrations, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/allstar/AllStarClient.tsx | component | root/shared/research or nonvisual support | 8 | overlays and controls | implementation underway; owning domain/browser review pending |
 | src/components/auth/AuthExperience.module.css | stylesheet: visual support | root/shared/research or nonvisual support | 0 | overlays and controls, marketing and information, auth and onboarding | implementation underway; owning domain/browser review pending |
@@ -791,6 +794,7 @@ The hash-bound native-purpose review currently matches **236** exact control nod
 | src/components/settings/MutedUsersList.tsx | component | business/settings/admin workspaces | 2 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/components/settings/NotificationSettingsForm.tsx | component | business/settings/admin workspaces | 12 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/components/settings/PrivacySettingsForm.tsx | component | business/settings/admin workspaces | 2 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
+| src/components/settings/ProfileControls.module.css | stylesheet: visual support | business/settings/admin workspaces | 0 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/components/settings/ProfileForm.tsx | component | business/settings/admin workspaces | 22 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/components/settings/PushNotificationToggle.tsx | component | business/settings/admin workspaces | 1 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
 | src/components/settings/ResearchPreferencesForm.module.css | stylesheet: visual support | business/settings/admin workspaces | 0 | overlays and controls, settings and integrations | implementation underway; owning domain/browser review pending |
@@ -917,7 +921,7 @@ The hash-bound native-purpose review currently matches **236** exact control nod
 | src/components/volt/VoltPilot.tsx | component | root/shared/research or nonvisual support | 1 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/volt/VoltResearchCard.tsx | component | root/shared/research or nonvisual support | 10 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/volt/VoltTeaser.tsx | component | root/shared/research or nonvisual support | 2 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
-| src/components/volt/VoltUsageExperience.tsx | component | root/shared/research or nonvisual support | 7 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
+| src/components/volt/VoltUsageExperience.tsx | component | root/shared/research or nonvisual support | 13 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/volt/admin.module.css | stylesheet: visual support | root/shared/research or nonvisual support | 0 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/volt/member.module.css | stylesheet: visual support | root/shared/research or nonvisual support | 0 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |
 | src/components/volt/pilot.module.css | stylesheet: visual support | root/shared/research or nonvisual support | 0 | overlays and controls, voice products, agent workflows | implementation underway; owning domain/browser review pending |

@@ -15,10 +15,10 @@ shared `volt-ui-polish/SPORTSSITE` worktree. Existing root BEUI dependency and
 primitive edits were present and preserved. Workspace continuity documents were
 read from origin/main because sparse checkout omits their working copies.
 
-PASS below means the source/control inventory is recorded, not browser or visual
-certification. Every implementation and desktop/mobile light/dark observation is
-PENDING until explicitly updated with evidence. No CUA/browser was operated by
-this agent. No numeric performance or accessibility certification is claimed.
+PASS in the inventory means the source/control inventory is recorded. Final
+source checks and root-operated browser observations are recorded separately
+below; unrecorded interaction states remain PENDING. No CUA/browser was operated
+by this agent. No numeric performance or accessibility certification is claimed.
 
 ## Direction and matching rules
 
@@ -71,9 +71,9 @@ Root supplies their supported SlipSurge wrapper APIs before implementation.
 ## Per-page and control inventory
 
 All rows: inventory PASS. Implemented component families and source verification
-are recorded below. Browser desktop/mobile, light/dark and intermediate-width
-checks remain PENDING for the root browser operator. Controls separated by commas
-belong to the same repeated component/state family and must all be exercised.
+are recorded below. Root's route-frame and selected interaction evidence is in
+the final checklist. Controls separated by commas belong to the same repeated
+component/state family; a frame does not verify each listed interaction state.
 
 | Route / surface and source owner | Displays and controls inventoried | BEUI match | Protected behavior / required states |
 | --- | --- | --- | --- |
@@ -265,18 +265,38 @@ Both local corrections are applied; their final browser recheck remains root's
 responsibility. The shared SiteInput root also inherited legacy native `.ss-input`
 styling; root was informed so its general wrapper reset can cover all domains.
 
+Root's later phone sweep reported the community search input at 355×43px and
+the creator profile About tab at 34×44px. Local rules now give the community
+search field a 46px border box with an input minimum height of 44px, and creator
+section links a minimum width of 44px. Search handlers and section destinations
+are unchanged. These two source corrections await root's browser measurement;
+the old-build captures are not verification of the corrected build.
+
+A further root phone sweep measured group settings section links at 83×34px,
+and the group member, inbox and new-conversation searches at 329×43px.
+The settings route now has a local 44px minimum on both link dimensions; its
+existing equal-width navigation layout is retained. The three SiteInput callers
+now request a 46px field border box and 44px input minimum without changing
+their width constraints, labels, queries or actions. Hidden 1px upload inputs
+remain clipped behind their visible upload controls. These measured corrections
+are implemented and source-frozen, with browser remeasurement still pending.
+Follow-up validation passed: scoped ESLint on all four touched TSX callers,
+`npx tsc --noEmit --incremental false`, and both existing inbox view/request
+recovery checks. The local diff check passed with tracked CRLF treated as line
+endings. No new test or behavioral assertion was introduced for these size rules.
+
 ## Verification plan and current ledger
 
 | Check | Current state | Evidence / next action |
 | --- | --- | --- |
 | Domain source and control inventory | PASS | Source routes/components above inspected with rg and direct reads |
 | Exact licensed catalog mapping | PASS | Registry keys/descriptions inspected, no credentials used |
-| Application source edits | IMPLEMENTED, visual checks PENDING | Component families above; backend/schema/API/model source unchanged |
+| Application source edits | IMPLEMENTED, source FROZEN | Component families above; selected root browser interactions recorded below; backend/schema/API/model source unchanged |
 | TypeScript | PASS at last completed run | `npx tsc --noEmit --incremental false`; default incremental invocation could not write tsconfig.tsbuildinfo under this sandbox |
 | Scoped lint | PASS with one warning | No errors. Licensed TanStack useVirtualizer triggers React Compiler incompatible-library warning; rule remains enabled |
-| Existing social/member invariants | PASS for scoped completed batches, one known stale contract remains | Initial 61/61, adapter 38/38; expanded batch 66 passing plus one harness launch failure and one unchanged obsolete navigation assertion; harness corrected without altering assertions and its full 35/35 passed |
+| Existing social/member invariants | PASS, final focused batch 72/72 | Zero failures/skips; the separately reported stale retired-navigation contract is outside this focused batch |
 | Licensed emoji interaction | PASS | New `social-emoji-picker.test.mts`: Unicode/custom choice, retained recents, close-on-choice and search/grid keyboard return |
-| Browser light/dark desktop/mobile/tablet | PENDING | Root sole browser operator; record actual states/captures separately |
+| Browser light/dark route frames and selected phone interactions | RECORDED, limited to observed states | Root sole browser operator; route frames cover themes; interactive checks below are specific to their recorded theme and viewport |
 | Real communications/payments/production writes | NOT RUN | Outside this agent's task, no certification claimed |
 
 The expanded batch's remaining `unified-social-flows` expectation requires
@@ -303,6 +323,38 @@ refactored for cosmetic work. Scoped source lint retains unrelated pre-existing
 bulk suppressions using the documented pass-on-unpruned-suppressions option.
 The broader earlier source batch still contains the separately reported stale
 retired-navigation assertion and is not described as fully green.
+
+## Final social checklist and observed browser evidence
+
+App source is frozen. The final focused run passed 72/72 checks with zero failures
+or skips across social workflow repair, licensed emoji, inbox views, mobile
+comments, screenshot review, Watchlist confirmation/share pages, group workspace,
+member identity and share-image behavior. Scoped component/new-emoji-test lint
+passed with zero errors and the documented TanStack virtualizer warning. No rule
+was disabled. TypeScript was not rerun during root's active optimized build;
+the last completed `npx tsc --noEmit --incremental false` passed after the local
+touch-size changes. No app source, commit or push was made in this final check.
+
+Root's receipts are in the original workspace's
+`outputs/beui-20261212/interaction-receipts.json`. These are observed browser
+interactions, separate from the isolated automated fixtures above.
+
+| Surface | Root interaction actually observed | Evidence and limits |
+| --- | --- | --- |
+| Feed, phone Light, 390×844 | Opened first-post badges and closed them; opened 12 Comments and inspected the inline composer/pick cards | `phone-light-feed-comments`, 02:42:33 UTC; no page overflow |
+| Comment emoji, phone Light, 390×844 | Opened the actual emoji picker, chose fire, saw picker close and emoji enter the existing comment composer with focus restored | `phone-light-comment-emoji`, 02:43:14 UTC; no comment sent |
+| Pick builder, phone Light, 390×844 | Chose NBA, NYK @ BOS, Tatum, Points 25 and FanDuel -110; added one leg to the local draft | `phone-light-pick-builder`, 02:45:20 UTC, with exact displayed price confirmed by root; no post sent |
+| Direct Messages, phone Dark, 390×844 | Opened reply, searched the conversation, opened Pins and Media, closed tools/cancelled reply and entered a local draft | `phone-dark-message-compose`, 02:47:27 UTC; no message sent and no page overflow |
+
+`release-browser-receipts.json` separately records desktop/phone Light/Dark
+route frames for Feed, Picks, Bookmarks, profile, Explore, Messages/new/direct/
+group, and community/group/settings routes. Those frames cover the themes and
+page layouts shown in the receipts. They do not establish that every picker,
+menu, overlay, error, empty state or draft interaction was opened in all four
+layouts. Intermediate widths, unrecorded interactive states and the corrected
+touch-target remeasurement remain pending unless root records later evidence.
+No live communications, payment, membership or upload operation was performed
+by this agent; local draft construction is not a publish/send verification.
 
 React review: no new data fetching, polling, effects that copy derived data,
 CSS-in-JS library, source-math changes or synthetic activity. Existing dynamic

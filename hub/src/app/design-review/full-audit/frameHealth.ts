@@ -31,14 +31,25 @@ export function measureFrame(win:Window,quiet:boolean):FrameHealth {
   const actionableLinks=Array.from(scope.querySelectorAll<HTMLAnchorElement>('a')).filter(el=>visible(el)&&!!el.closest('nav,[role="navigation"],footer')||visible(el)&&(/button|action|submit|primary|secondary/i.test(el.className)||el.getAttribute('role')==='button'))
   const controlIssue=(el:HTMLElement):ControlIssue|null=>{
     let target:HTMLElement=el
-    if(el.tagName==='INPUT'&&['checkbox','radio'].includes((el as HTMLInputElement).type))target=el.closest('label')??el
+    if(el.tagName==='INPUT') {
+      const input=el as HTMLInputElement
+      const labels=Array.from(input.labels??[]).filter(visible)
+      // A label owning a nested input is itself an activation/focus target.
+      // External file/choice labels also supply the platform control's hit area.
+      const enclosing=input.closest('label')
+      const label=labels.find(label=>label===enclosing)??(['checkbox','radio','file'].includes(input.type)?labels[0]:undefined)
+      if(label)target=label
+    }
     const rect=target.getBoundingClientRect(),minimum=win.innerWidth<900?44:28
     return rect.width>0&&rect.height>0&&(rect.width<minimum-.1||rect.height<minimum-.1)?{tag:el.tagName.toLowerCase(),label:accessibleControlName(el,doc),width:Math.round(rect.width),height:Math.round(rect.height)}:null
   }
   const smallButtons=buttons.map(controlIssue).filter((value):value is ControlIssue=>!!value)
   const smallControls=[...buttons,...fields,...actionableLinks].map(controlIssue).filter((value):value is ControlIssue=>!!value)
   const tables=Array.from(scope.querySelectorAll<HTMLTableElement>('table')).filter(visible)
-  const busy=Array.from(scope.querySelectorAll<HTMLElement>('[aria-busy="true"],.ss-route-loading,[data-loading="true"]')).some(visible)||scope.matches('[aria-busy="true"],.ss-route-loading')
+  // Component examples, buttons and table refreshes can be busy while the page
+  // remains usable. Only the active scope or an explicit route fallback blocks it.
+  const routeLoading='.ss-route-loading,[data-kind="loading"]:not([data-compact="true"])'
+  const busy=scope.matches('[aria-busy="true"],'+routeLoading)||Array.from(scope.querySelectorAll<HTMLElement>(routeLoading)).some(visible)
   const error=Array.from(scope.querySelectorAll('[data-kind="error"]')).some(visible)||scope.matches('[data-kind="error"]')||/Application error|Internal Server Error|This page could not be found|That page is not here|We could not load (?:this view|the app)|This page hit a snag/.test(text)
   const images=Array.from(scope.querySelectorAll<HTMLImageElement>('img')).filter(visible)
   const pendingImages=images.filter(image=>!image.complete).length,failedImages=images.filter(image=>image.complete&&image.currentSrc&&image.naturalWidth===0).length

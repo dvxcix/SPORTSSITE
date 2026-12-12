@@ -1,5 +1,6 @@
 "use client";
 
+import { Portal } from "@headlessui/react";
 import { Search } from "lucide-react";
 import {
   AnimatePresence,
@@ -50,7 +51,7 @@ export type AnimatedSelectContentProps = {
   align?: "start" | "end";
   /** Tallest the menu gets in px, shrunk to fit the viewport. Defaults to 320. */
   maxHeight?: number;
-  /** Where the menu mounts. Defaults to the nearest `[data-portal-container]`, else the body. */
+  /** Explicit host, then nearest `[data-portal-container]`, else the enclosing Headless UI portal group. */
   container?: HTMLElement | null;
   className?: string;
 };
@@ -81,6 +82,26 @@ export function AnimatedSelectContent({
   // Portals need the document, so they wait until after hydration.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const portalContainer = mounted
+    ? container ??
+      select.triggerRef.current?.closest<HTMLElement>("[data-portal-container]")
+    : null;
+  const menu = (
+    <AnimatePresence>
+      {select.open && position ? (
+        <Menu
+          key="menu"
+          position={position}
+          searchable={searchable}
+          searchPlaceholder={searchPlaceholder}
+          emptyText={emptyText}
+          className={className}
+        >
+          {children}
+        </Menu>
+      ) : null}
+    </AnimatePresence>
+  );
 
   return (
     <>
@@ -89,29 +110,11 @@ export function AnimatedSelectContent({
           {children}
         </CollectingContext.Provider>
       )}
-      {!mounted
-        ? null
-        : createPortal(
-            <AnimatePresence>
-              {select.open && position ? (
-                <Menu
-                  key="menu"
-                  position={position}
-                  searchable={searchable}
-                  searchPlaceholder={searchPlaceholder}
-                  emptyText={emptyText}
-                  className={className}
-                >
-                  {children}
-                </Menu>
-              ) : null}
-            </AnimatePresence>,
-            container ??
-              select.triggerRef.current?.closest<HTMLElement>(
-                "[data-portal-container]",
-              ) ??
-              document.body,
-          )}
+      {!mounted ? null : portalContainer ? (
+        createPortal(menu, portalContainer)
+      ) : (
+        <Portal>{menu}</Portal>
+      )}
     </>
   );
 }
