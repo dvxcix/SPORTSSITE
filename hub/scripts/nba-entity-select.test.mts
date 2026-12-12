@@ -3,6 +3,7 @@ import test from 'node:test'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
+import { SPORTSBOOKS } from '../src/lib/sportsbooks'
 import { act, createElement as h, useState, type ComponentType, type ReactNode } from 'react'
 
 const require = createRequire(import.meta.url)
@@ -64,8 +65,27 @@ test('sportsbook selector shows a real logo and uses a portalled keyboard menu t
     assert.equal(choice('Bally Bet').querySelector('img')?.getAttribute('src'), '/sportsbooks/ballybet.webp')
     assert.equal(choice('betPARX').querySelector('img')?.getAttribute('src'), '/sportsbooks/betparx.png')
     assert.equal(choice('FanDuel').getAttribute('aria-checked'), 'true')
+    assert.ok(menu.querySelector('[data-beui-dropdown-highlight]'), 'team and book menus share the moving highlight')
+    const hovered = choice('DraftKings')
+    const pointer = new win.MouseEvent('pointermove', { bubbles: true })
+    Object.defineProperty(pointer, 'pointerType', { value: 'mouse' })
+    await act(async () => hovered.dispatchEvent(pointer))
+    assert.ok(hovered.hasAttribute('data-highlighted'))
+    assert.equal(hovered.getAttribute('aria-checked'), 'false')
+    assert.equal(choice('FanDuel').getAttribute('aria-checked'), 'true')
+    assert.deepEqual(changes, [], 'hovering cannot change the active vendor')
+    const priority = ['FanDuel', 'DraftKings', 'Bally Bet', 'betPARX']
+    const others = SPORTSBOOKS.filter(book => !priority.includes(book.label))
+    assert.deepEqual([...menu.querySelectorAll('[role="menuitemradio"]')].map(item => item.textContent),
+      ['All sportsbooks', ...priority, ...others.map(book => book.label)])
     await press(document.activeElement!, 'End')
-    assert.equal(document.activeElement, choice('betPARX'))
+    assert.ok(document.activeElement === choice(others.at(-1)!.label), 'End reaches the final catalog book')
+    await press(document.activeElement!, 'Home')
+    assert.ok(document.activeElement === choice('All sportsbooks'))
+    for (const name of priority) {
+      await press(document.activeElement!, 'ArrowDown')
+      assert.ok(document.activeElement === choice(name), 'ArrowDown reaches ' + name)
+    }
     await press(document.activeElement!, 'Enter')
     assert.deepEqual(changes, ['betparx'])
     assert.equal(document.querySelector('[role="menu"]'), null)
@@ -81,7 +101,7 @@ test('sportsbook menu preserves all-books selection and supports market-story si
     const trigger = ui.host.querySelector('button')!
     trigger.focus(); await press(trigger, 'ArrowDown'); await click(choice('All sportsbooks'))
     assert.deepEqual(changes, ['all']); assert.equal(trigger.getAttribute('data-value'), 'all')
-    assert.deepEqual([...trigger.querySelectorAll('img')].map(image => image.getAttribute('src')), ['/sportsbooks/fanduel.ico', '/sportsbooks/draftkings.png', '/sportsbooks/ballybet.webp'])
+    assert.deepEqual([...trigger.querySelectorAll('img')].map(image => image.getAttribute('src')), ['/sportsbooks/fanduel.ico', '/sportsbooks/draftkings.png', '/sportsbooks/betmgm.png'])
     assert.equal(trigger.querySelector('[data-sportsbook-mark="all"]')?.getAttribute('aria-hidden'), 'true')
     assert.equal(trigger.getAttribute('aria-label'), 'Player sportsbook: All sportsbooks')
   } finally { await ui.close() }
@@ -89,7 +109,9 @@ test('sportsbook menu preserves all-books selection and supports market-story si
   try {
     const trigger = single.host.querySelector('button')!
     trigger.focus(); await press(trigger, 'ArrowDown')
-    assert.equal(document.querySelectorAll('[role="menuitemradio"]').length, 1)
+    // Single-book mode omits “All sportsbooks” but still offers the full catalog.
+    assert.deepEqual([...document.querySelectorAll('[role="menuitemradio"]')].map(item => item.textContent),
+      ['betPARX', ...SPORTSBOOKS.filter(book => book.key !== 'betparx').map(book => book.label)])
     assert.equal(choice('betPARX').getAttribute('aria-checked'), 'true')
   } finally { await single.close() }
 })

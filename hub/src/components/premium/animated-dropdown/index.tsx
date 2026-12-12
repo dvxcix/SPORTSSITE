@@ -17,6 +17,7 @@ import {
 } from "react";
 import { EASE_OUT_CSS, SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
+import styles from "../MenuInteraction.module.css";
 
 const MOTION_CLASS = "beui-animated-dropdown";
 const SUB_MOTION_CLASS = "beui-animated-dropdown-sub";
@@ -134,16 +135,16 @@ const DROPDOWN_MOTION_STYLES = `
   .${MOTION_CLASS}[data-state="open"],
   .${SUB_MOTION_CLASS}[data-state="open"] {
     animation:
-      beui-dropdown-panel-enter 360ms ${DROPDOWN_PANEL_EASE_CSS} both,
-      beui-dropdown-clip-enter 320ms ${EASE_OUT_CSS} both;
+      beui-dropdown-panel-enter 180ms ${DROPDOWN_PANEL_EASE_CSS} both,
+      beui-dropdown-clip-enter 165ms ${EASE_OUT_CSS} backwards;
   }
 
   .${MOTION_CLASS}[data-state="closed"],
   .${SUB_MOTION_CLASS}[data-state="closed"] {
     pointer-events: none;
     animation:
-      beui-dropdown-panel-exit 260ms ${DROPDOWN_PANEL_EASE_CSS} both,
-      beui-dropdown-clip-exit 260ms ${EASE_OUT_CSS} both;
+      beui-dropdown-panel-exit 120ms ${DROPDOWN_PANEL_EASE_CSS} both,
+      beui-dropdown-clip-exit 120ms ${EASE_OUT_CSS} both;
   }
 
   .${MOTION_CLASS}::-webkit-scrollbar,
@@ -169,7 +170,6 @@ interface DropdownHighlight {
   destructive: boolean;
   height: number;
   instant: boolean;
-  key: string;
   /** The hovered item's corner radius, so round items get a round highlight. */
   radius: string;
   width: number;
@@ -190,7 +190,7 @@ function useDropdownHighlight<T extends HTMLElement>(
 ) {
   const reduceMotion = useReducedMotion();
   const surfaceRef = useRef<T | null>(null);
-  const activeKeyRef = useRef<string | null>(null);
+  const activeItemRef = useRef<HTMLElement | null>(null);
   const [highlight, setHighlight] = useState<DropdownHighlight | null>(null);
 
   const setSurfaceRef = useCallback(
@@ -198,17 +198,11 @@ function useDropdownHighlight<T extends HTMLElement>(
       surfaceRef.current = node;
       setForwardedRef(forwardedRef, node);
 
-      if (!node) {
-        return;
+      // The portal unmounts between openings while the parent can stay mounted.
+      if (!node && activeItemRef.current) {
+        activeItemRef.current = null;
+        setHighlight(null);
       }
-
-      const items = Array.from(
-        node.querySelectorAll<HTMLElement>("[data-beui-dropdown-item]"),
-      );
-
-      items.forEach((item, index) => {
-        item.dataset.beuiDropdownIndex = String(index);
-      });
     },
     [forwardedRef],
   );
@@ -220,50 +214,48 @@ function useDropdownHighlight<T extends HTMLElement>(
         ? target.closest<HTMLElement>("[data-beui-dropdown-item]")
         : null;
 
-    if (!surface || !item || !surface.contains(item)) {
-      if (target instanceof Element && target.closest("input, textarea")) {
-        activeKeyRef.current = null;
-        setHighlight((current) =>
-          current?.visible
-            ? { ...current, visible: false, instant: false }
-            : current,
-        );
-      }
+    if (!surface || !item || !surface.contains(item) || item.hasAttribute("data-disabled")) {
+      if (!activeItemRef.current) return;
+      activeItemRef.current = null;
+      setHighlight((current) =>
+        current ? { ...current, visible: false, instant: false } : current,
+      );
       return;
     }
 
-    const key = item.dataset.beuiDropdownIndex ?? "";
+    if (activeItemRef.current === item) return;
+    activeItemRef.current = item;
 
-    if (activeKeyRef.current === key) {
-      return;
-    }
-
-    activeKeyRef.current = key;
-
+    // Both rectangles are scaled while the panel opens. The plate's absolute
+    // coordinates belong to the unscaled padding box, including its scroll.
     const surfaceRect = surface.getBoundingClientRect();
     const itemRect = item.getBoundingClientRect();
+    const scale = surface.offsetWidth && surfaceRect.width
+      ? surfaceRect.width / surface.offsetWidth : 1;
+    const radius = getComputedStyle(item).borderRadius;
+    const destructive = item.dataset.destructive === "true";
+    const x = (itemRect.left - surfaceRect.left) / scale + surface.scrollLeft - surface.clientLeft;
+    const y = (itemRect.top - surfaceRect.top) / scale + surface.scrollTop - surface.clientTop;
 
-    setHighlight((current) => {
-      return {
-        visible: true,
-        destructive: item.dataset.destructive === "true",
-        height: itemRect.height,
-        instant: current === null,
-        key,
-        radius: getComputedStyle(item).borderRadius,
-        width: itemRect.width,
-        x: itemRect.left - surfaceRect.left + surface.scrollLeft,
-        y: itemRect.top - surfaceRect.top + surface.scrollTop,
-      };
-    });
+    setHighlight((current) => ({
+      visible: true,
+      destructive,
+      height: itemRect.height / scale,
+      instant: !current?.visible,
+      radius,
+      width: itemRect.width / scale,
+      x,
+      y,
+    }));
   }, []);
 
   return {
     highlight,
     onFocusCapture: (event: ReactFocusEvent<T>) =>
       updateHighlight(event.target),
-    onPointerMove: (event: ReactPointerEvent<T>) =>
-      updateHighlight(event.target),
+    onPointerMove: (event: ReactPointerEvent<T>) => {
+      if (event.pointerType !== "touch") updateHighlight(event.target);
+    },
     reduceMotion,
     setSurfaceRef,
   };
@@ -293,7 +285,7 @@ function AnimatedDropdownHighlight({
       transition={
         reduceMotion || highlight?.instant ? { duration: 0 } : SPRING_LAYOUT
       }
-      className="pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-muted data-[destructive=true]:bg-destructive/10"
+      className={cn("pointer-events-none absolute top-0 left-0 z-0 rounded-lg", styles.highlight)}
     />
   );
 }
@@ -310,6 +302,7 @@ export const AnimatedDropdownTrigger = forwardRef<
     <DropdownMenuPrimitive.Trigger
       ref={ref}
       className={cn(
+        styles.trigger,
         "hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "data-[beui-pointer-focus]:focus-visible:shadow-none data-[beui-pointer-focus]:focus-visible:ring-0 data-[beui-pointer-focus]:focus-visible:ring-offset-0",
         className,
@@ -396,6 +389,7 @@ export const AnimatedDropdownContent = forwardRef<
         }}
         className={cn(
           MOTION_CLASS,
+          styles.surface,
           "relative isolate z-[120] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-56 overflow-y-auto rounded-xl border border-border bg-background p-1.5 text-foreground outline-none",
           className,
         )}
@@ -452,19 +446,20 @@ export const AnimatedDropdownCheckboxItem = forwardRef<
     indicatorSide?: "right";
   }
 >(function AnimatedDropdownCheckboxItem(
-  { className, children, indicatorSide: _indicatorSide, ...props },
+  { className, children, indicatorSide, ...props },
   ref,
 ) {
   return (
     <DropdownMenuPrimitive.CheckboxItem
       ref={ref}
+      data-indicator-side={indicatorSide}
       data-beui-dropdown-item=""
       className={cn(itemClassName, "pr-9", className)}
       {...props}
     >
       <span
         aria-hidden
-        className="absolute right-2.5 grid size-5 place-items-center"
+        className={cn("absolute right-2.5 grid size-5 place-items-center", styles.check)}
       >
         <Check className="absolute size-3.5 scale-50 opacity-0 transition-[opacity,transform] duration-150 group-data-[state=checked]:scale-100 group-data-[state=checked]:opacity-100" />
         <Minus className="absolute size-3.5 scale-50 opacity-0 transition-[opacity,transform] duration-150 group-data-[state=indeterminate]:scale-100 group-data-[state=indeterminate]:opacity-100" />
@@ -487,7 +482,7 @@ export const AnimatedDropdownRadioItem = forwardRef<
     >
       <span
         aria-hidden
-        className="absolute right-2.5 grid size-5 place-items-center"
+        className={cn("absolute right-2.5 grid size-5 place-items-center", styles.check)}
       >
         <Check className="size-3.5 scale-50 opacity-0 transition-[opacity,transform] duration-150 group-data-[state=checked]:scale-100 group-data-[state=checked]:opacity-100" />
       </span>
@@ -685,6 +680,7 @@ export const AnimatedDropdownSubContent = forwardRef<
         }}
         className={cn(
           SUB_MOTION_CLASS,
+          styles.surface,
           "relative isolate z-[120] max-h-[var(--radix-popper-available-height)] min-w-48 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-background p-1.5 text-foreground outline-none",
           className,
         )}

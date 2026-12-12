@@ -71,7 +71,9 @@ test('NFL drawer filters keep every market accessible and scope actual book offe
 
 test('First Basket pages retain every selection, reset for filters and update an existing quote without refresh',async()=>{
   let price=650
-  const makeSlate=()=>({mode:'pregame',date:game.date,requestedDate:game.date,games:1,loaded:1,failed:0,status:'ready',fetchedAt:new Date().toISOString(),rows:Array.from({length:85},(_,index)=>({game,player:{...player([],index+1),first_name:'Player',last_name:String(index+1).padStart(3,'0')},offer:{...offer(index===84?'fanatics':'fanduel',index+1,price),player_id:index+1,prop_type:index===84?'first_field_goal':'first_score',line_value:'0.5',updated_at:new Date().toISOString()}}))})
+  const scheduledGame={...game,datetime:game.date+'T23:30:00Z',status:'Scheduled',status_state:'scheduled'}
+  const capturedAt=game.date+'T23:15:00Z'
+  const makeSlate=()=>({mode:'pregame',date:game.date,requestedDate:game.date,games:1,loaded:1,failed:0,status:'ready',fetchedAt:capturedAt,rows:Array.from({length:85},(_,index)=>({game:scheduledGame,player:{...player([],index+1),first_name:'Player',last_name:String(index+1).padStart(3,'0')},offer:{...offer(index===84?'fanatics':'fanduel',index+1,price),player_id:index+1,prop_type:index===84?'first_field_goal':'first_score',line_value:'0.5',updated_at:capturedAt}}))})
   const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(makeSlate())
   const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
   try{

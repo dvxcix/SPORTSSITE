@@ -34,8 +34,8 @@ const client = {
 }
 Object.assign(globalThis, { mlbSearchFixture: { fixture, client } })
 const stubs: Record<string, string> = {
-  'next/navigation': 'export const useSearchParams=()=>({get:()=>"smith"});export const useRouter=()=>({push(){}})',
-  'next/link': 'import React from "react";export default ({children,...props})=>React.createElement("a",props,children)',
+  'next/navigation': 'export const usePathname=()=>window.location.pathname;export const useSearchParams=()=>new URLSearchParams(window.location.search);export const useRouter=()=>({push(){}})',
+  'next/link': 'import React from "react";export default ({children,prefetch,...props})=>React.createElement("a",props,children)',
   '@/context/AuthContext': 'export const useAuth=()=>globalThis.mlbSearchFixture.fixture.auth',
   '@/lib/supabase/client': 'export const createClient=()=>globalThis.mlbSearchFixture.client',
   '@/lib/blocks': 'export const getBlockedEitherWayIds=async()=>[]',
@@ -46,7 +46,6 @@ const stubs: Record<string, string> = {
   '@/lib/sportLogos': 'export const sportLogoUrl=()=>null',
   '@/lib/emoji': 'export const useCustomEmojis=()=>[]',
   '@/components/social/NotificationsList': 'export const collapseConsecutiveFollows=items=>items',
-  '@slipsurge/core/tiers': 'export const effectiveTier=()=>"free";export const hasFullAccessOverride=()=>false',
   '@/components/ui/badge': 'import React from "react";export const Badge=({children})=>React.createElement("span",null,children)',
   '@/components/social/MemberAvatar': 'export const MemberAvatar=()=>null',
   '@/components/social/UserBadges': 'export const UserBadges=()=>null',
@@ -55,7 +54,7 @@ const stubs: Record<string, string> = {
   '@/components/social/EmojiText': 'import React from "react";export const EmojiText=({text})=>React.createElement("span",null,text)',
   '@/components/social/LinkifiedText': 'import React from "react";export const LinkifiedText=({text})=>React.createElement("span",null,text)',
   '@/components/product/ProductPage': 'import React from "react";export const ProductHero=()=>null;export const ProductPageShell=({children})=>React.createElement("div",null,children)',
-  '@/lib/nbaAccessPolicy': 'export const hasNbaAccess=()=>false',
+  '@/lib/useNflAccess': 'export const useNflAccess=()=>({allowed:true})',
 }
 const bundle = await build({
   stdin: { contents: 'export { SearchClient } from "./src/components/search/SearchClient"; export { TopBar } from "./src/components/layout/TopBar"', resolveDir: resolve('.'), loader: 'tsx' },
@@ -71,7 +70,13 @@ const pause = () => new Promise(done => setTimeout(done, 380))
 
 for (const name of ['SearchClient', 'TopBar'] as const) test(`${name} hides MLB posts from members but keeps NFL and admin results`, async () => {
   const originalFetch = globalThis.fetch
-  globalThis.fetch = async () => Response.json({ players: [], teams: [] })
+  // The full page owns its own input. Quick search is only rendered on other routes.
+  dom.reconfigure({ url: name === 'TopBar' ? 'https://www.slipsurge.com/feed' : 'https://www.slipsurge.com/search?q=smith' })
+  const requests: string[] = []
+  globalThis.fetch = async input => {
+    requests.push(new URL(String(input), dom.window.location.origin).pathname)
+    return Response.json({ players: [], teams: [] })
+  }
   fixture.selectedPostColumns.length = 0
   fixture.auth.profile = { account_type: 'admin' }
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host)
@@ -82,14 +87,20 @@ for (const name of ['SearchClient', 'TopBar'] as const) test(`${name} hides MLB 
       await act(async () => { Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, 'smith'); input.dispatchEvent(new dom.window.Event('input', { bubbles: true })) })
     }
     await act(async () => { await pause() })
+    assert.ok(requests.includes('/api/search/sports'), 'admin searches MLB identities')
     assert.ok(host.textContent?.includes('baseball1'), 'admin sees MLB post')
+    assert.ok(host.textContent?.includes('baseball2'), 'admin sees mixed-case MLB post')
     assert.ok(host.textContent?.includes('football'), 'NFL post remains visible')
+    assert.ok(fixture.selectedPostColumns.length > 0)
     assert.ok(fixture.selectedPostColumns.every(columns => /\bsport\b/.test(columns)), 'post query includes sport')
+    requests.length = 0
     fixture.auth.profile = { account_type: 'user' }
     await act(async () => { root.render(createElement(compiled.exports[name])) })
     assert.ok(!host.textContent?.includes('baseball1'), 'stale admin search results are hidden immediately')
     await act(async () => { await pause() })
     assert.ok(host.textContent?.includes('football'), 'NFL remains available after role change')
-    assert.ok(!host.textContent?.includes('baseball2'), 'refetched member results hide MLB')
+    assert.ok(!host.textContent?.includes('baseball1') && !host.textContent?.includes('baseball2'), 'refetched member results hide MLB')
+    assert.ok(requests.includes('/api/search/nfl'), 'member search refreshes NFL identities')
+    assert.ok(!requests.includes('/api/search/sports'), 'member search does not request MLB identities')
   } finally { await act(async () => root.unmount()); host.remove(); globalThis.fetch = originalFetch }
 })

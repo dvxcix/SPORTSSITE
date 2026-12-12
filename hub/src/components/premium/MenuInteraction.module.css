@@ -1,0 +1,111 @@
+/* Shared by the select's moving option background and Radix's sliding plate. */
+.trigger[aria-haspopup] {
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.trigger[aria-haspopup]:enabled[aria-expanded="true"]:not([aria-invalid="true"]) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.trigger[aria-haspopup]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.trigger .arrow { transition: color 140ms ease; }
+.trigger[aria-expanded="true"] .arrow { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .trigger[aria-haspopup]:enabled:hover:not([aria-invalid="true"]) {
+    border-color: color-mix(in srgb, var(--accent) 64%, var(--border-2));
+    background-color: var(--accent-dim);
+    box-shadow: 0 2px 6px var(--accent-glow);
+  }
+  .trigger:enabled:hover .arrow { color: var(--accent); }
+}
+
+.surface[role="menu"], .surface:has([role="listbox"]) {
+  border-color: var(--border-2);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--shadow-overlay);
+  overscroll-behavior: contain;
+}
+.surface [role="listbox"]:has([role="option"]) > [data-empty] { display: none; }
+.surface [role="option"], .surface [data-beui-dropdown-item] {
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.surface [aria-disabled="true"] { cursor: not-allowed; }
+.surface [role="option"][aria-selected="true"],
+.surface [data-beui-dropdown-item][data-state="checked"] {
+  color: var(--accent);
+}
+.surface [role="option"][aria-selected="true"] { font-weight: 600; }
+.surface [data-beui-dropdown-item][data-highlighted],
+.surface [role="option"][data-active] { color: var(--text-1); }
+.surface [data-beui-dropdown-item][data-destructive] { color: var(--red); }
+.surface [data-beui-dropdown-item][data-disabled] { cursor: default; }
+.surface [data-beui-dropdown-item]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.surface [role="option"]:not([aria-disabled]):active,
+.surface [data-beui-dropdown-item]:not([data-disabled]):active {
+  background-color: var(--accent-dim);
+}
+.surface [data-beui-dropdown-item][data-destructive]:active { background-color: var(--red-dim); }
+
+/* Choice and focus are independent. Hovering never moves the checkmark. */
+.surface .check {
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  color: var(--accent-fg);
+  background-color: var(--accent-fill);
+  box-shadow: inset 0 0 0 1px var(--selected-border);
+}
+.surface .check > svg { width: 13px; height: 13px; stroke-width: 2.5px; }
+.surface [role="menuitemcheckbox"] .check {
+  border-radius: 6px;
+  border: 1px solid var(--border-3);
+}
+.surface [role="menuitemcheckbox"][data-state="unchecked"] .check {
+  background-color: transparent;
+  box-shadow: none;
+}
+.surface [role="menuitemradio"][data-state="unchecked"] .check {
+  visibility: hidden;
+}
+
+.surface .highlight {
+  --ink: var(--accent);
+  pointer-events: none;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--ink) 18%, transparent),
+    color-mix(in srgb, var(--ink) 8%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.surface .highlight[data-destructive] { --ink: var(--red); }
+.highlight::before {
+  content: "";
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-start: 2px;
+  width: 3px;
+  border-radius: 4px;
+  background-color: var(--ink);
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .surface [role="option"], .surface [data-beui-dropdown-item] { min-height: 44px; }
+  .surface .search { min-height: 44px; }
+  .surface .search input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trigger[aria-haspopup], .trigger .arrow, .surface [role="option"],
+  .surface [data-beui-dropdown-item], .surface .check > svg { transition: none; }
+}
+@media (forced-colors: active) {
+  .surface [role="option"][data-active], .surface [data-beui-dropdown-item][data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

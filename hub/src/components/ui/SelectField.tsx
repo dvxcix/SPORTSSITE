@@ -3,14 +3,31 @@
 import { Children, Fragment, forwardRef, isValidElement, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { SiteSelect, type SiteSelectOption } from './SiteSelect'
 
-function optionsOf(children: ReactNode, group?: string, disabledGroup = false): SiteSelectOption[] {
-  return Children.toArray(children).flatMap(child => {
-    if (!isValidElement<{ value?: string | number; children?: ReactNode; label?: string; disabled?: boolean }>(child)) return []
-    if (child.type === Fragment) return optionsOf(child.props.children, group, disabledGroup)
-    if (child.type === 'optgroup') return optionsOf(child.props.children, child.props.label, disabledGroup || !!child.props.disabled)
-    if (child.type !== 'option') return []
-    const text = Children.toArray(child.props.children).filter(value => typeof value === 'string' || typeof value === 'number').join('')
-    return [{ value: String(child.props.value ?? text), label: child.props.children, textValue: text, disabled: disabledGroup || child.props.disabled, group }]
+function optionsOf(children: ReactNode, group?: string, disabledGroup = false): SiteSelectOption[] | null {
+  const options: SiteSelectOption[] = []
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement<{ value?: string | number; children?: ReactNode; label?: string; disabled?: boolean }>(child)) continue
+    const { children: content, label, disabled, value } = child.props
+    if (child.type === Fragment || child.type === 'optgroup') {
+      const nested = optionsOf(content, child.type === Fragment ? group : label, disabledGroup || !!disabled)
+      if (!nested) return null
+      options.push(...nested)
+    } else if (child.type === 'option') {
+      const text = label ?? Children.toArray(content).filter(item => typeof item === 'string' || typeof item === 'number').join('')
+      options.push({ value: String(value ?? text), label: label ?? content, textValue: text, disabled: disabledGroup || disabled, group })
+    } else {
+      // Components such as PublicShareSortOptions are opaque to React.Children.
+      // Let React render them, then mirror the native collection in DOM order.
+      return null
+    }
+  }
+  return options
+}
+
+function renderedOptions(field: HTMLSelectElement): SiteSelectOption[] {
+  return Array.from(field.options, option => {
+    const group = option.closest('optgroup')
+    return { value: option.value, label: option.label, textValue: option.label, disabled: option.disabled || !!group?.disabled, group: group?.label }
   })
 }
 
@@ -19,7 +36,10 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
   const nativeRef = useRef<HTMLSelectElement>(null)
   const labelId = useId()
   const [nativeLabels, setNativeLabels] = useState<string>()
-  const options = optionsOf(children)
+  const direct = optionsOf(children)
+  const [resolved, setResolved] = useState<SiteSelectOption[]>([])
+  const options = direct ?? resolved
+  const mirror = !direct && !multiple && !(size && size > 1)
   const firstValue = options[0]?.value ?? ''
   const layoutStyle: CSSProperties = {}, controlStyle: CSSProperties = {}
   for (const [key, entry] of Object.entries(style ?? {})) {
@@ -28,6 +48,23 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
   }
   const [uncontrolled, setUncontrolled] = useState(String(defaultValue ?? firstValue))
   useImperativeHandle(forwardedRef, () => nativeRef.current!, [])
+  useLayoutEffect(() => {
+    const field = nativeRef.current
+    if (!field || !mirror) return
+    const sync = () => {
+      setResolved(renderedOptions(field))
+      setUncontrolled(field.value)
+    }
+    sync()
+    const Observer = field.ownerDocument.defaultView?.MutationObserver
+    if (!Observer) return
+    const observer = new Observer(sync)
+    observer.observe(field, {
+      subtree: true, childList: true, characterData: true,
+      attributeFilter: ['label', 'value', 'disabled'],
+    })
+    return () => observer.disconnect()
+  }, [mirror])
   useLayoutEffect(() => {
     const labels = Array.from(nativeRef.current?.labels ?? [])
     const ids = labels.map((label, index) => {

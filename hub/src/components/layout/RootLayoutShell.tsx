@@ -4,6 +4,9 @@ import { Suspense, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { Sidebar } from './Sidebar'
+import { MemberNavigation } from './MemberNavigation'
+import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
+import Link from 'next/link'
 import { TopBar } from './TopBar'
 import { WatchlistProvider } from '@/context/WatchlistContext'
 import { DesktopCommandBar } from './DesktopCommandBar'
@@ -43,9 +46,7 @@ function RootLayoutShellContent({ children }: { children: React.ReactNode }) {
   const isAuthPage = path.startsWith('/auth/') || path === '/onboarding'
   const isLandingPage = path === '/'
   const productArea = getProductArea(path)
-  // Sidebar is a fixed-width column on desktop but an off-canvas drawer
-  // below the md breakpoint — this is the shared toggle both the topbar's
-  // hamburger button and the sidebar's own backdrop/close button drive.
+  // On the web the masthead owns desktop navigation. More opens the phone drawer.
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const isDesktop = useDesktopPlatform()
   const { user, loading, authUnavailable } = useAuth()
@@ -112,10 +113,16 @@ function RootLayoutShellContent({ children }: { children: React.ReactNode }) {
       <div className={`flex min-h-dvh ss-site-shell ${isDesktop ? 'ss-desktop-shell' : ''}`} data-product-area={productArea}>
         {isDesktop
           ? <Suspense fallback={null}><DesktopNavigation /></Suspense>
-          : <Suspense fallback={null}><Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} /></Suspense>}
+          : mobileNavOpen && <Suspense fallback={null}><Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} /></Suspense>}
         <div className="flex-1 min-w-0 flex flex-col">
           {isDesktop && <Suspense fallback={null}><DesktopCommandBar /></Suspense>}
-          {!isDesktop && <TopBar onMenuClick={() => setMobileNavOpen(v => !v)} />}
+          {!isDesktop && <TopBar>
+            <Link href="/launch" aria-label="SlipSurge home" className="ss-masthead-brand" prefetch={false}>
+              <SlipSurgeLogo width={134} decorative priority />
+              <SlipSurgeLogo variant="symbol" width={32} decorative />
+            </Link>
+            <Suspense fallback={null}><MemberNavigation /></Suspense>
+          </TopBar>}
           <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 ss-site-main">
             {children}
           </main>

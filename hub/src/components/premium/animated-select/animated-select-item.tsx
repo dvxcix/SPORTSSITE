@@ -15,6 +15,7 @@ import {
 } from "react";
 import { SPRING_SWAP } from "@/lib/ease";
 import { cn } from "@/lib/utils";
+import styles from "../MenuInteraction.module.css";
 import {
   CollectingContext,
   GroupContext,
@@ -96,8 +97,8 @@ export function AnimatedSelectItem({
       aria-disabled={disabled || undefined}
       data-value={value}
       data-active={active || undefined}
-      onPointerMove={() => {
-        if (!disabled && !active) select.setActiveValue(value);
+      onPointerMove={(event) => {
+        if (event.pointerType !== "touch" && !disabled && !active) select.setActiveValue(value);
       }}
       onClick={() => {
         if (!disabled) select.choose(value);
@@ -113,21 +114,21 @@ export function AnimatedSelectItem({
           aria-hidden="true"
           layoutId={highlightId}
           transition={highlightTransition(reduce)}
-          className="absolute inset-0 rounded-xl bg-muted"
+          className={cn("absolute inset-0 rounded-[inherit]", styles.highlight)}
         />
       ) : null}
       {Icon ? (
         <Icon className="relative size-4 shrink-0 text-muted-foreground" />
       ) : null}
       <span className="relative min-w-0 flex-1">
-        <span className="block truncate">{children}</span>
+        <span className="block break-words whitespace-normal">{children}</span>
         {description ? (
-          <span className="block truncate text-muted-foreground text-xs">
+          <span className="block break-words whitespace-normal text-muted-foreground text-xs">
             {description}
           </span>
         ) : null}
       </span>
-      <span className="relative grid size-4 shrink-0 place-items-center">
+      <span className="relative grid size-[18px] shrink-0 place-items-center">
         <AnimatePresence initial={false}>
           {selected ? (
             <motion.span
@@ -136,7 +137,7 @@ export function AnimatedSelectItem({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.08 } }}
               transition={reduce ? { duration: 0.1 } : SPRING_SWAP}
-              className="absolute"
+              className={cn("absolute", styles.check)}
             >
               <Check aria-hidden="true" className="size-4" strokeWidth={2.25} />
             </motion.span>

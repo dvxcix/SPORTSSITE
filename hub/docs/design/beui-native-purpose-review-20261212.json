@@ -2332,19 +2332,20 @@
     },
     {
       "file": "src/components/layout/ResearchBoardTabs.tsx",
-      "sourceSha256": "1d7a65fbd168aa4f7915e814da4d2c6675eaf2fac769b712914cb9b4b4aaacad",
+      "sourceSha256": "025f7416a4c677e275fc798f7b5f47b6d0163dec49a0338abcc3d5fcbf55b585",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
+        "kind": "individual source node, enclosing layout and native-control contract inspected",
+        "reviewedAt": "2026-12-12T12:27:24.597Z"
       },
       "controls": [
         {
-          "line": 35,
+          "line": 123,
           "tag": "input",
           "type": "search",
-          "controlSha256": "ea2398eb63e44bb8527e0b687cad44b2d0f1a1786c19b74fda1a6bd4dd891ade",
+          "controlSha256": "003e5d5854b16b4116d15f3bb14f7d29396ab03056537b5de44d38f1a51985bd",
           "decision": "native kept: reviewed native controlled single-line field",
-          "purpose": "Tool query keeps input ref/modal autofocus marker/clear-focus and dynamically named tool search inside icon wrapper; research-field theme. Exact control: query; native controlled single-line field. Bindings: {\"value\":\"query\"}. Handler references: onChange:setQuery.",
+          "purpose": "The tool filter uses the same named search input for the mouse flyout and the touch sheet. Only keyboard invocation requests autofocus. Clear returns focus to the query field.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         }
@@ -2372,19 +2373,20 @@
     },
     {
       "file": "src/components/layout/TopBar.tsx",
-      "sourceSha256": "e5e269f4df22976339f2f88a80f4e5ebbb7c56f352c4f7a49d1d8914f03a6e19",
+      "sourceSha256": "b96e715bca85656f362e2117e1c43d2af4d9b7186e95aa4282385e00b75e9642",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
-        "kind": "individual source node, enclosing layout and native-control contract inspected"
+        "kind": "individual source node, enclosing layout and native-control contract inspected",
+        "reviewedAt": "2026-12-12T12:27:24.652Z"
       },
       "controls": [
         {
-          "line": 452,
+          "line": 448,
           "tag": "input",
           "type": null,
-          "controlSha256": "7acb407a2388bf602d4c658506b412d3edf805d9d6fbdebfe2b9bb32629d844a",
+          "controlSha256": "1636cf160c4cd87b66aad0fd0e8518c07480c531e078105c3f2ce9cc562cb458",
           "decision": "native kept: reviewed native controlled single-line field",
-          "purpose": "Header search preserves input ref/quick-result focus/query state and composite positioned icon/clear layout; explicit name/research-field theme. Exact control: Search SlipSurge; native controlled single-line field. Bindings: {\"value\":\"search\"}. Handler references: onChange:setSearch, onChange:setQuickOpen, onFocus:setQuickOpen.",
+          "purpose": "Search SlipSurge keeps a named input and its focus target while the phone header expands. Arrow keys move through suggestions, Escape closes and the field retains native editing.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         }

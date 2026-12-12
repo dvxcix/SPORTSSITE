@@ -26,12 +26,12 @@ const compiled = {exports: {} as Record<string, React.ComponentType<Record<strin
 new Function('require','module','exports',bundled.outputFiles.find(file=>file.path.endsWith('.cjs'))!.text)(require,compiled,compiled.exports)
 const noop = () => {}
 const render = (name: string, props: Record<string,unknown> = {}) => renderToStaticMarkup(createElement(compiled.exports[name],props))
-test('expanded and phone menus use the horizontal brand; only the collapsed rail uses the symbol, with no second search field', () => {
+test('phone drawer always uses the horizontal brand irrespective of any prior rail preference, with no second search field', () => {
   try {
     for (const collapsed of [false, true]) for (const open of [false, true]) {
       state.collapsed = collapsed
       const html = render('Sidebar', { open, onClose: noop })
-      assert.match(html, new RegExp(`data-brand-logo="${collapsed && !open ? 'symbol' : 'horizontal'}"`))
+      assert.match(html, /data-brand-logo="horizontal"/)
       assert.doesNotMatch(html, /Find a page|Clear menu search|<input/)
     }
   } finally { state.collapsed = false }
@@ -211,7 +211,7 @@ test('web menu uses league selection without repeated research tools, preserves 
       Object.assign(state,{tier,role:'user',granted:null,beta:false,path:'/the-paint',mode:'live',pushes:[]})
       await renderClient('Sidebar',{},async host=>{
         assert.equal(host.querySelectorAll('a[href^="/the-paint"]').length,0)
-        assert.ok(host.querySelector('details a[href="/workspace"]'))
+        assert.ok(host.querySelector('nav[aria-label="All navigation"] a[href="/workspace"]'))
         assert.ok(host.querySelector('nav[aria-label="Social navigation"] a[href="/messages"]'))
         await act(async()=>host.querySelector('button[aria-label^="NBA research"]')!.dispatchEvent(new window.MouseEvent('click',{bubbles:true})))
         if(tier==='free') assert.equal(state.pushes.at(-1),'/pricing#plan-ultimate')

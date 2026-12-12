@@ -3,7 +3,7 @@
 import { Pressable } from '@/components/ui/Pressable'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu } from 'lucide-react'
+import { Ellipsis, ChevronDown } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { primaryNavigation, routeMatches } from './navigationConfig'
@@ -11,7 +11,7 @@ import { useResearchSport } from './useResearchSport'
 import { useNflAccess } from '@/lib/useNflAccess'
 import { useAuth } from '@/context/AuthContext'
 import { hasNbaAccess } from '@/lib/nbaAccessPolicy'
-import { availableResearchSports } from './researchNavigation'
+import { resolveResearchSport } from './researchNavigation'
 import { effectiveTier, hasFullAccessOverride, hasTierAccess, type Tier } from '@slipsurge/core/tiers'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { MobileResearchPicker } from './MobileResearchPicker'
@@ -26,19 +26,21 @@ export function MobileDock({ onMenuClick, hidden = false }: { onMenuClick: () =>
   const nbaAccess = hasNbaAccess(profile)
   const mlbAccess = !MLB_HIBERNATING || profile?.account_type === 'admin'
   const [pickerPath, setPickerPath] = useState<string | null>(null)
+  if (pickerPath !== null && (hidden || pickerPath !== pathname)) setPickerPath(null)
+  const league = resolveResearchSport(sport,nflAccess,mlbAccess)
   const pickerOpen = pickerPath === pathname && !hidden
   const tier = effectiveTier((profile?.tier as Tier | undefined) ?? 'free', profile?.discord_advanced_claimed, profile?.admin_granted_tier as Tier | null)
   const hasUltimate = !!profile && (hasFullAccessOverride(profile.account_type, profile.beta_access_active) || hasTierAccess(tier, 'ultimate'))
 
   return (
     <>
-    <nav className="ss-mobile-dock md:hidden" data-hidden={hidden} aria-label="Primary navigation" aria-hidden={hidden}>
+    <nav className="ss-mobile-dock ss-member-dock md:hidden" data-hidden={hidden} aria-label="Primary navigation" aria-hidden={hidden}>
       <div className="ss-mobile-dock-surface">
         {primaryNavigation.map((item) => {
           const Icon = item.icon
           const active = routeMatches(pathname, item)
           if (item.label === 'Research') return <Pressable key={item.href} type="button" data-label="Research" className={cn('ss-mobile-dock-item', (active || pickerOpen) && 'is-active')} aria-label="Choose sport and research tools" aria-haspopup="dialog" aria-expanded={pickerOpen} onClick={() => setPickerPath(pathname)}>
-            <span className={styles.marks}>{availableResearchSports(nflAccess, mlbAccess).sort((a,b) => a === 'nfl' ? -1 : b === 'nfl' ? 1 : 0).map(league => <SafeImage key={league} src={`https://a.espncdn.com/i/teamlogos/leagues/500/${league}.png`} alt="" fallback={<span>{league.toUpperCase()}</span>} />)}</span>
+            <span className={styles.marks}><SafeImage src={`https://a.espncdn.com/i/teamlogos/leagues/500/${league}.png`} alt="" fallback={<span>{league.toUpperCase()}</span>} /><ChevronDown size={12}/></span>
             <span>Research</span>
           </Pressable>
           return (
@@ -49,7 +51,7 @@ export function MobileDock({ onMenuClick, hidden = false }: { onMenuClick: () =>
           )
         })}
         <Pressable type="button" className="ss-mobile-dock-item" onClick={onMenuClick} aria-label="Open all navigation">
-          <span className="ss-mobile-dock-icon"><Menu size={19} aria-hidden="true" /></span>
+          <span className="ss-mobile-dock-icon"><Ellipsis size={21} aria-hidden="true" /></span>
           <span>More</span>
         </Pressable>
       </div>

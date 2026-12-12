@@ -15,12 +15,12 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
 } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@/components/motion/input";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { cn } from "@/lib/utils";
+import styles from "../MenuInteraction.module.css";
 import {
   CollectingContext,
   HighlightContext,
@@ -79,13 +79,9 @@ export function AnimatedSelectContent({
     maxHeight,
     align,
   });
-  // Portals need the document, so they wait until after hydration.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const portalContainer = mounted
-    ? container ??
-      select.triggerRef.current?.closest<HTMLElement>("[data-portal-container]")
-    : null;
+  // Geometry is available only after mounting. Avoid a portal and an extra
+  // hydration render for every menu that the member never opens.
+  const portalContainer = container ?? position?.portalHost;
   const menu = (
     <AnimatePresence>
       {select.open && position ? (
@@ -110,7 +106,7 @@ export function AnimatedSelectContent({
           {children}
         </CollectingContext.Provider>
       )}
-      {!mounted ? null : portalContainer ? (
+      {!position ? null : portalContainer ? (
         createPortal(menu, portalContainer)
       ) : (
         <Portal>{menu}</Portal>
@@ -144,11 +140,12 @@ function Menu({
   const searchRef = useRef<HTMLInputElement>(null);
   const typeahead = useRef(createTypeahead());
   const { activeValue, setActiveValue, value, setOpen, choose } = select;
-  const activeId = activeValue ? select.optionId(activeValue) : undefined;
+  const activeId = activeValue === undefined ? undefined : select.optionId(activeValue);
+  const followSelection = useRef(true);
 
   // Keep the highlight on something listed: on open the chosen item (else the
   // first that can be picked), and the first match as a search narrows.
-  const { query } = select;
+  const { query, registryVersion } = select;
   useEffect(() => {
     const values = enabledValues(listRef.current);
     if (activeValue !== undefined && values.includes(activeValue)) return;
@@ -157,16 +154,18 @@ function Menu({
     setActiveValue(
       start !== undefined && values.includes(start) ? start : values[0],
     );
-  }, [query, activeValue, value, setActiveValue]);
+  }, [query, activeValue, value, setActiveValue, registryVersion]);
 
   useEffect(() => {
-    (searchable ? searchRef.current : listRef.current)?.focus({
+    // Touch users can browse the choices before bringing up the software keyboard.
+    const touchOnly = window.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+    (searchable && !touchOnly ? searchRef.current : listRef.current)?.focus({
       preventScroll: true,
     });
   }, [searchable]);
 
   useEffect(() => {
-    if (!activeId) return;
+    if (!activeId || !followSelection.current) return;
     document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   }, [activeId]);
 
@@ -186,11 +185,13 @@ function Menu({
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
+    followSelection.current = true;
+    const editingSearch = event.currentTarget === searchRef.current;
     const move = KEY_MOVES[event.key];
     if (move) {
       event.preventDefault();
       setActiveValue(step(enabledValues(listRef.current), activeValue, move));
-    } else if (event.key === "Enter" || (!searchable && event.key === " ")) {
+    } else if (event.key === "Enter" || (!editingSearch && event.key === " ")) {
       event.preventDefault();
       if (activeValue !== undefined) choose(activeValue);
     } else if (event.key === "Escape") {
@@ -200,14 +201,14 @@ function Menu({
     } else if (event.key === "Tab") {
       event.preventDefault();
       setOpen(false);
-    } else if (!searchable && event.key.length === 1) {
+    } else if (!editingSearch && event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
       const match = typeahead.current(
         event.key,
         enabledValues(listRef.current),
         (option) => select.entry(option)?.textValue ?? "",
         activeValue,
       );
-      if (match) setActiveValue(match);
+      if (match !== undefined) setActiveValue(match);
     }
   };
 
@@ -225,6 +226,7 @@ function Menu({
       }}
       className={cn(
         "fixed z-[120] flex flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground",
+        styles.surface,
         className,
       )}
     >
@@ -243,10 +245,13 @@ function Menu({
             spellCheck={false}
             placeholder={searchPlaceholder}
             value={select.query}
-            onChange={select.setQuery}
+            onChange={(next) => {
+              followSelection.current = true;
+              select.setQuery(next);
+            }}
             onKeyDown={onKeyDown}
             leftIcon={<Search aria-hidden="true" className="size-4" />}
-            classNames={{ field: "h-9 border-0 bg-transparent" }}
+            classNames={{ field: cn("h-9 border-0 bg-transparent", styles.search) }}
           />
         </div>
       ) : null}
@@ -255,20 +260,20 @@ function Menu({
         id={select.listId}
         role="listbox"
         aria-labelledby={select.triggerId}
-        aria-activedescendant={searchable ? undefined : activeId}
+        aria-activedescendant={activeId}
         aria-required={select.required || undefined}
-        tabIndex={searchable ? undefined : -1}
-        onKeyDown={searchable ? undefined : onKeyDown}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
+        onPointerMoveCapture={() => { followSelection.current = false; }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 outline-none"
       >
         <HighlightContext.Provider value={highlightId}>
           <LayoutGroup id={highlightId}>{children}</LayoutGroup>
         </HighlightContext.Provider>
-        {select.matchCount === 0 ? (
-          <p className="px-3 py-6 text-center text-muted-foreground text-sm">
-            {emptyText}
-          </p>
-        ) : null}
+        {/* Only matching items render. Reuse that result, including disabled options. */}
+        <p data-empty="" role="status" className="px-3 py-6 text-center text-muted-foreground text-sm">
+          {emptyText}
+        </p>
       </div>
     </motion.div>
   );

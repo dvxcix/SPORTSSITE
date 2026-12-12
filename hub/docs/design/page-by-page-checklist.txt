@@ -603,3 +603,17 @@ tablet/landscape and coarse pointers. Rebuilt4191: eight routes x six layouts,
 48frames, zero overflow/unnamed/ordinary target findings. Previous five-route
 target findings are retained in Git27434714 and explicitly superseded by the
 updated live-verification JSON. Final source/native hash integrity has0 gaps.
+
+2026-12-12 · Signed-in web navigation
+[x] Retire the fixed desktop sidebar. Give boards the full content width.
+[x] Put league tools, community links, Picks and More in the header.
+[x] Support pointer preview, pinning, Escape, keyboard selection and touch.
+[x] Check locked access and preserve game, sample and book on board changes.
+[x] Split phone research tools from the full page directory. Keep search,
+    messages, notifications, profile, settings and What's new accessible.
+[x] Check account hover without page prefetch, tool search, sportsbook menus,
+    and the four public-share sort options in generated selects.
+[x] Render the NFL schedule before slower panel data. Preserve game cutoffs.
+[x] Recheck the two changed native search fields against the BEUI inventory.
+Release checks cover 299 targeted and smoke tests plus 48 mobile checks.
+These counts do not certify every account, device or private transaction.

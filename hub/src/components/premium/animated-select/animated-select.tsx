@@ -93,7 +93,7 @@ export function AnimatedSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const entries = useRef(new Map<string, AnimatedSelectEntry>());
-  const [, setVersion] = useState(0);
+  const [registryVersion, setVersion] = useState(0);
   // Set when a required, empty select stops a form submit; picking clears it.
   const [missing, setMissing] = useState(false);
 
@@ -172,11 +172,6 @@ export function AnimatedSelect({
     return () => owner.removeEventListener("reset", reset);
   }, [defaultValue]);
 
-  let matchCount = 0;
-  for (const entry of entries.current.values()) {
-    if (matches(entry.textValue)) matchCount += 1;
-  }
-
   const context: AnimatedSelectContextValue = useMemo(
     () => ({
       value,
@@ -205,7 +200,7 @@ export function AnimatedSelect({
           .filter(([, item]) => !item.disabled)
           .map(([key]) => key),
       matches,
-      matchCount,
+      registryVersion,
     }),
     [
       value,
@@ -224,7 +219,7 @@ export function AnimatedSelect({
       retain,
       unregister,
       matches,
-      matchCount,
+      registryVersion,
     ],
   );
 

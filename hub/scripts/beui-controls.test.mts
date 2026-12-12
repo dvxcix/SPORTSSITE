@@ -9,7 +9,8 @@ const require = createRequire(import.meta.url)
 const { JSDOM } = require('jsdom')
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://slipsurge.invalid/design-review', pretendToBeVisual: true })
 const win = dom.window
-Object.defineProperty(win, 'matchMedia', { value: (query: string) => ({ matches: query.includes('prefers-reduced-motion'), media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true } }) })
+let touchOnly = false
+Object.defineProperty(win, 'matchMedia', { value: (query: string) => ({ matches: query.includes('prefers-reduced-motion') || (touchOnly && query.includes('pointer: coarse')), media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true } }) })
 class ResizeObserverFixture { observe() {} unobserve() {} disconnect() {} }
 Object.assign(globalThis, {
   window: win, document: win.document, HTMLElement: win.HTMLElement, Element: win.Element,
@@ -28,13 +29,13 @@ const { createRoot } = await import('react-dom/client')
 // The licensed select, portal, native event bridge and form adapter are real.
 // Only browser layout APIs absent from JSDOM are supplied above.
 const bundle = await build({
-  stdin: { contents: "export { SelectField } from './src/components/ui/SelectField'; export { PlayerPicker } from './src/components/players/PlayerPicker'", resolveDir: resolve('.'), loader: 'tsx' },
-  bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', tsconfig: 'tsconfig.json',
+  stdin: { contents: "export { SelectField } from './src/components/ui/SelectField'; export { PlayerPicker } from './src/components/players/PlayerPicker'; export { PublicShareSortOptions } from './src/components/research/OddsResearchFilters'; export { SiteSelect } from './src/components/ui/SiteSelect'", resolveDir: resolve('.'), loader: 'tsx' },
+  bundle: true, write: false, outfile: 'beui-controls.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', tsconfig: 'tsconfig.json',
   external: ['react', 'react-dom', 'react-dom/client', 'motion/react'],
 })
-const compiled = { exports: {} as { SelectField: ComponentType<SelectHTMLAttributes<HTMLSelectElement> & { ref?: ReturnType<typeof createRef<HTMLSelectElement>> }>; PlayerPicker: typeof import('../src/components/players/PlayerPicker').PlayerPicker } }
-new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(require, compiled, compiled.exports)
-const { SelectField, PlayerPicker } = compiled.exports
+const compiled = { exports: {} as { SelectField: ComponentType<SelectHTMLAttributes<HTMLSelectElement> & { ref?: ReturnType<typeof createRef<HTMLSelectElement>> }>; SiteSelect: typeof import('../src/components/ui/SiteSelect').SiteSelect; PublicShareSortOptions: ComponentType; PlayerPicker: typeof import('../src/components/players/PlayerPicker').PlayerPicker } }
+new Function('require', 'module', 'exports', bundle.outputFiles.find(file => file.path.endsWith('.cjs'))!.text)(require, compiled, compiled.exports)
+const { SelectField, PlayerPicker, PublicShareSortOptions, SiteSelect } = compiled.exports
 
 const options = () => [
   h('option', { key: 'all', value: '' }, 'All markets'),
@@ -212,6 +213,131 @@ test('player selection keeps numeric/all callbacks and exposes search, expanded 
     assert.deepEqual(changes,[42,'all'])
     assert.match(ui.trigger().textContent??'',/All batters/)
   } finally {await ui.close();Object.defineProperty(win,'innerWidth',{value:priorWidth,configurable:true})}
+})
+
+function pointAt(target: HTMLElement, pointerType: 'mouse' | 'touch') {
+  const pointer = new win.MouseEvent('pointermove', { bubbles: true })
+  Object.defineProperty(pointer, 'pointerType', { value: pointerType })
+  target.dispatchEvent(pointer)
+}
+
+test('mouse highlights, touch scrolls and keyboard moves stay distinct from selecting a market', async () => {
+  const changes: string[] = []
+  function Fixture() { return h(SelectField, { defaultValue: 'a', 'aria-label': 'Market', onChange: event => changes.push(event.currentTarget.value) }, options()) }
+  const ui = await mount(Fixture)
+  try {
+    await act(async () => pointAt(ui.trigger(), 'mouse'))
+    assert.equal(ui.trigger().getAttribute('aria-expanded'), 'false', 'hover alone never opens a form field')
+    await ui.open()
+    const list = document.querySelector<HTMLElement>('[role="listbox"]')!
+    const moneyline = list.querySelector<HTMLElement>('[data-value="a"]')!
+    const spread = list.querySelector<HTMLElement>('[data-value="b"]')!
+    const disabled = list.querySelector<HTMLElement>('[aria-disabled="true"]')!
+    const all = list.querySelector<HTMLElement>('[data-value=""]')!
+    let scrolls = 0
+    spread.scrollIntoView = () => { scrolls++ }
+    assert.equal(list.getAttribute('aria-activedescendant'), moneyline.id)
+    await act(async () => pointAt(spread, 'touch'))
+    assert.equal(list.getAttribute('aria-activedescendant'), moneyline.id)
+    await act(async () => pointAt(spread, 'mouse'))
+    assert.equal(list.getAttribute('aria-activedescendant'), spread.id)
+    assert.equal(scrolls, 0, 'hover must not scroll the page or menu')
+    assert.equal(spread.getAttribute('data-active'), 'true')
+    assert.equal(spread.getAttribute('aria-selected'), 'false')
+    assert.equal(moneyline.getAttribute('aria-selected'), 'true')
+    await act(async () => pointAt(disabled, 'mouse'))
+    assert.equal(list.getAttribute('aria-activedescendant'), spread.id)
+    await act(async () => list.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true })))
+    assert.equal(list.getAttribute('aria-activedescendant'), all.id, 'empty string is an option, not missing')
+    await act(async () => list.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true })))
+    assert.equal(scrolls, 1, 'keyboard navigation still brings the active row into view')
+    assert.deepEqual(changes, [])
+    await act(async () => list.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    assert.deepEqual(changes, ['b'])
+  } finally { await ui.close() }
+})
+
+test('coarse-pointer player picker opens for browsing without forcing the software keyboard', async () => {
+  const changes: (number | 'all')[] = []
+  function Fixture() { return h(PlayerPicker, { options: [{ id: 8, name: 'Player One', count: 10 }], value: 'all', onChange: next => changes.push(next), placeholder: 'All players' }) }
+  const ui = await mount(Fixture)
+  try {
+    touchOnly = true
+    await ui.open()
+    const list = document.querySelector<HTMLElement>('[role="listbox"]')!
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    assert.ok(document.activeElement === list)
+    await act(async () => search.focus())
+    assert.ok(document.activeElement === search)
+    await act(async () => search.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    assert.ok(document.activeElement === ui.trigger())
+    assert.deepEqual(changes, [])
+  } finally { touchOnly = false; await ui.close() }
+})
+
+test('the visible menu mirrors composite share sort options in order with exact native change values', async () => {
+  const changes: string[] = []
+  function Fixture() {
+    return h('form', null, h(SelectField, { name: 'sort', defaultValue: 'none', 'aria-label': 'Then by', onChange: event => changes.push(event.currentTarget.value) },
+      h('option', { value: 'none' }, 'Player name'), h(PublicShareSortOptions), h('option', { value: 'game' }, 'Game time')))
+  }
+  const ui = await mount(Fixture)
+  try {
+    await ui.open()
+    const visible = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    assert.deepEqual(visible.map(item => item.dataset.value), ['none', 'team_gain', 'team_loss', 'category_gain', 'category_loss', 'game'])
+    assert.deepEqual(visible.map(item => item.textContent), [...ui.field().options].map(option => option.label))
+    await act(async () => visible[4].click())
+    assert.deepEqual(changes, ['category_loss'])
+    assert.equal(new FormData(ui.form()).get('sort'), 'category_loss')
+    assert.match(ui.trigger().textContent ?? '', /Category share/)
+  } finally { await ui.close() }
+})
+
+test('registry changes refresh the chosen label even when the number of options is unchanged', async () => {
+  function Fixture() {
+    const [label, setLabel] = useState('First')
+    return h('div', null, h('button', { type: 'button', onClick: () => setLabel('Updated') }, 'Rename'),
+      h(SiteSelect, { 'aria-label': 'Market', defaultValue: 'a', options: [{ value: 'a', label }] }))
+  }
+  const ui = await mount(Fixture)
+  try {
+    assert.equal(ui.trigger().getAttribute('aria-label'), 'Market, First')
+    await act(async () => ui.host.querySelector('button')!.click())
+    assert.equal(ui.trigger().getAttribute('aria-label'), 'Market, Updated')
+    assert.match(ui.trigger().textContent ?? '', /Updated/)
+  } finally { await ui.close() }
+})
+
+test('the compiled empty-state selector follows the rendered search results, including disabled rows', async () => {
+  function Fixture() {
+    return h(SiteSelect, { 'aria-label': 'Market', defaultValue: 'a', searchable: true, options: [
+      { value: 'a', label: 'Spread' }, { value: 'b', label: 'Total', disabled: true },
+    ] })
+  }
+  const ui = await mount(Fixture)
+  const style = document.createElement('style')
+  try {
+    await ui.open()
+    const list = document.querySelector<HTMLElement>('[role="listbox"]')!
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    const empty = list.querySelector<HTMLElement>('[data-empty]')!
+    style.textContent = bundle.outputFiles.filter(file => file.path.endsWith('.css')).map(file => file.text).join('\n')
+    document.head.append(style)
+    const type = async (value: string) => {
+      Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value')!.set!.call(search, value)
+      await act(async () => search.dispatchEvent(new win.Event('input', { bubbles: true })))
+    }
+    assert.equal(getComputedStyle(empty).display, 'none')
+    await type('not a market')
+    assert.equal(list.querySelector('[role="option"]'), null)
+    assert.notEqual(getComputedStyle(empty).display, 'none')
+    await type('total')
+    assert.equal(list.querySelector('[role="option"]')?.getAttribute('aria-disabled'), 'true')
+    assert.equal(getComputedStyle(empty).display, 'none')
+    await type('spread')
+    assert.equal(search.getAttribute('aria-activedescendant'), list.querySelector('[role="option"]')?.id)
+  } finally { style.remove(); await ui.close() }
 })
 
 after(() => dom.window.close())

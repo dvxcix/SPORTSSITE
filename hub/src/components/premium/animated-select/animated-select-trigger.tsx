@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
 import { Button, type ButtonProps } from "@/components/motion/button";
 import { cn } from "@/lib/utils";
+import styles from "../MenuInteraction.module.css";
 import { useAnimatedSelect } from "./animated-select-context";
 import { createTypeahead } from "./animated-select-keyboard";
 import { labelSwap } from "./animated-select-motion";
@@ -26,7 +27,7 @@ export function AnimatedSelectTrigger({
   "aria-labelledby": labelledBy,
   ...props
 }: AnimatedSelectTriggerProps) {
-  const select = useAnimatedSelect("AnimatedSelectTrigger");
+  const { triggerRef, ...select } = useAnimatedSelect("AnimatedSelectTrigger");
   const reduce = useReducedMotion();
   const typeahead = useRef(createTypeahead());
   // A name on its own would hide the value. Read both, as a native select
@@ -65,7 +66,7 @@ export function AnimatedSelectTrigger({
 
   return (
     <Button
-      ref={select.triggerRef}
+      ref={triggerRef}
       id={select.triggerId}
       type="button"
       variant="outline"
@@ -82,6 +83,7 @@ export function AnimatedSelectTrigger({
       onKeyDown={handleKeyDown}
       className={cn(
         "h-10 w-56 justify-between gap-2 px-4 font-normal text-sm hover:border-foreground/25 hover:bg-transparent",
+        styles.trigger,
         select.invalid && "border-destructive hover:border-destructive",
         className,
       )}
@@ -93,7 +95,7 @@ export function AnimatedSelectTrigger({
         aria-hidden="true"
         animate={{ rotate: select.open ? 180 : 0 }}
         transition={reduce ? { duration: 0 } : { duration: 0.2 }}
-        className="shrink-0 text-muted-foreground"
+        className={cn("shrink-0 text-muted-foreground", styles.arrow)}
       >
         <ChevronDown className="size-4" />
       </motion.span>

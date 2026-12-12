@@ -4,17 +4,14 @@ import { Pressable } from '@/components/ui/Pressable'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import {
   Home, TrendingUp, MessageCircle, Users, Search, Compass,
   Bookmark, ShoppingBag,
   Bell, Star, Trophy, Activity, FlaskConical, Sparkles, CloudSun, Crosshair, Table2, Coins, Megaphone, Link2, X, Flame,
-  ChevronLeft, ChevronRight, ChartSpline, Layers3, Award, History, LockKeyhole, Settings, Ellipsis,
+  ChartSpline, Layers3, Award, History, Settings,
   type LucideIcon,
 } from 'lucide-react'
-import { fetchFeatureFlagsClient } from '@/lib/featureFlags'
-import { useSidebarCollapsed } from '@/lib/useSidebarCollapsed'
-import { SafeImage } from '@/components/ui/SafeImage'
 import { useAuth } from '@/context/AuthContext'
 import { useNflAccess } from '@/lib/useNflAccess'
 import { effectiveTier, hasFullAccessOverride, hasTierAccess, type Tier } from '@slipsurge/core/tiers'
@@ -25,8 +22,6 @@ import { hasNbaAccess } from '@/lib/nbaAccessPolicy'
 import { nbaResearchNavigation } from './navigationConfig'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { UpdateCenter } from './UpdateCenter'
-import { AccountMenu } from './AccountMenu'
-import navigationStyles from './researchNavigation.module.css'
 
 // MLB league logo, hotlinked from ESPN's CDN — same pattern the rest of the
 // app already uses for team logos (mlbstatic.com) rather than self-hosting.
@@ -34,13 +29,6 @@ const MLB_LOGO_URL = 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png'
 const NFL_LOGO_URL = 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png'
 const NBA_LOGO_URL = 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png'
 
-// Mirrors --sidebar-w / --sidebar-w-collapsed in globals.css — kept as
-// plain numbers here because the collapse toggle transitions this value,
-// and animating between two var() references (rather than one) doesn't
-// transition reliably (confirmed live); those CSS vars remain the source
-// of truth for anything reading the sidebar's width statically.
-const SIDEBAR_W = 220
-const SIDEBAR_W_COLLAPSED = 64
 const socialShortcuts = [
   { href: '/feed', label: 'Feed', icon: Home },
   { href: '/groups', label: 'Communities', icon: Users },
@@ -51,7 +39,7 @@ const hydrationSubscribe=()=>()=>{}
 
 type NavLink = {
   href: string; icon: LucideIcon; label: string
-  flagKey?: string; badge?: string; badgeColor?: string; ultimateOnly?: boolean; nflOnly?: boolean; nbaOnly?: boolean
+  badge?: string; badgeColor?: string; ultimateOnly?: boolean; nflOnly?: boolean; nbaOnly?: boolean
 }
 type NavItem = NavLink | { section: string; logo?: string; nflOnly?: boolean; nbaOnly?: boolean } | null
 
@@ -129,29 +117,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   const drawerRef = useRef<HTMLElement>(null)
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose }, [onClose])
-  const { collapsed, toggle: toggleCollapsed } = useSidebarCollapsed()
-  // The persisted collapse preference is desktop/tablet-only — if it's on
-  // and the user then opens the mobile drawer (e.g. after resizing down),
-  // the drawer should still show full nav, not a useless icon rail they
-  // can't reach the toggle button for (it's hidden on mobile).
-  const isCollapsed = collapsed && !open
-  // Beta launch default: assume the gated sections are off until the real
-  // flags load, so testers don't see items flash on then disappear — matches
-  // the site_settings rows we ship disabled by default.
-  const [flags, setFlags] = useState<Record<string, boolean>>({
-    feature_marketplace: false,
-  })
-
+  // Ignore the opening render. The drawer mounts on demand.
+  const navigationKey = [path,sidelineMode,paintView].join(':')
+  const openedAt = useRef(navigationKey)
   useEffect(() => {
-    let cancelled = false
-    fetchFeatureFlagsClient().then(f => { if (!cancelled) setFlags(f) })
-    return () => { cancelled = true }
-  }, [])
-
-  // Tapping a nav link should close the drawer on mobile — otherwise the
-  // new page loads underneath a sidebar that's still covering half the
-  // screen until you notice and dismiss it yourself.
-  useEffect(() => { onClose() }, [path, sidelineMode, paintView]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (openedAt.current !== navigationKey) closeRef.current()
+  }, [navigationKey])
 
   // Keep the page behind the mobile drawer stationary while it is open.
   useEffect(() => {
@@ -171,9 +142,10 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     }
 
     syncScrollLock()
-    mobileQuery.addEventListener('change', syncScrollLock)
+    const resize = () => { if (!mobileQuery.matches) closeRef.current(); syncScrollLock() }
+    mobileQuery.addEventListener('change', resize)
     return () => {
-      mobileQuery.removeEventListener('change', syncScrollLock)
+      mobileQuery.removeEventListener('change', resize)
       if (locked) document.body.style.overflow = previousOverflow
     }
   }, [open])
@@ -183,6 +155,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     const previous = document.activeElement as HTMLElement | null
     drawerRef.current?.querySelector<HTMLButtonElement>('[aria-label="Close menu"]')?.focus()
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || document.body.classList.contains('ss-modal-open')) return
       if (event.key === 'Escape') { event.preventDefault(); closeRef.current(); return }
       if (event.key !== 'Tab') return
       const focusable = Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input') ?? []).filter(element => element.getClientRects().length > 0)
@@ -202,7 +175,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     if (item.nflOnly && !nflAccess) return false
     if (!('href' in item)) return true
     if (item.ultimateOnly && !hasUltimate) return false
-    return !item.flagKey || flags[item.flagKey] !== false
+    return true
   })
   const groups: { heading: Extract<NavItem, { section: string }>; links: NavLink[] }[] = []
   for (const item of permittedNav) {
@@ -218,7 +191,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     return links.length ? [group.heading, ...links] : []
   })
   const links = visibleNav.filter((item): item is NavLink => !!item && 'href' in item)
-  const primaryPages = new Set(['/explore', '/creators', '/channels'])
+  const primaryPages = new Set(['/explore', '/creators', '/channels', '/sports'])
   const primaryLinks = links.filter(item => primaryPages.has(item.href))
   const moreLinks = links.filter(item => !primaryPages.has(item.href))
 
@@ -226,65 +199,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     return researchToolActive(href, path, searchParams)
   }
 
-  const renderNavItem = (item: NavItem, i: number) => {
-          if (item === null) {
-            return <div key={`div-${i}`} style={{ height: 1, background: 'var(--border)', margin: '6px 8px' }} />
-          }
-          if ('section' in item) {
-            return (
-              <div key={`section-${item.section}`} style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                justifyContent: isCollapsed ? 'center' : 'flex-start',
-                padding: isCollapsed ? '10px 0 4px' : '10px 10px 4px',
-              }}>
-                {item.logo
-                  ? <SafeImage src={item.logo} alt="" title={isCollapsed && !item.nbaOnly ? item.section : undefined} style={{ width: 14, height: 14, objectFit: 'contain', flexShrink: 0 }} />
-                  : <span aria-hidden="true" style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--text-3)', flexShrink: 0 }} />}
-                {!isCollapsed && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)' }}>{item.section}</span>}
-              </div>
-            )
-          }
-          const Icon = item.icon
-          const locked = !!item.nbaOnly && !nbaAccess
-          const isActive = !locked && active(item.href)
-          const idleBg = 'transparent'
-          const link = (
-            <Link key={item.href} href={researchNavigationHref(item.href, path, searchParams, nbaAccess)} prefetch={false} className="nav-item" data-active={isActive} aria-current={isActive ? 'page' : undefined} aria-label={locked ? `${item.label} · Ultimate required` : isCollapsed ? item.label : undefined} title={!item.nbaOnly && isCollapsed ? item.label : undefined} style={{
-              position: 'relative', display: 'flex', alignItems: 'center', gap: isCollapsed ? 0 : 10,
-              minHeight: item.nbaOnly || item.nflOnly ? 44 : 36,
-              justifyContent: isCollapsed ? 'center' : 'flex-start',
-              padding: isCollapsed ? '8px' : '8px 10px', borderRadius: 8,
-              fontSize: 13, fontWeight: isActive ? 600 : 450,
-              color: isActive ? 'var(--accent)' : 'var(--text-2)',
-              background: isActive ? 'var(--accent-dim)' : idleBg,
-              transition: 'all 130ms',
-              textDecoration: 'none',
-              userSelect: 'none',
-            }}
-            onClick={onClose}
-            onMouseEnter={e => { if (!isActive) { (e.currentTarget as HTMLElement).style.background = 'var(--surface-3)'; (e.currentTarget as HTMLElement).style.color = 'var(--text-1)'; } }}
-            onMouseLeave={e => { if (!isActive) { (e.currentTarget as HTMLElement).style.background = idleBg; (e.currentTarget as HTMLElement).style.color = 'var(--text-2)'; } }}>
-              <Icon size={16} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.7 }} />
-              {!isCollapsed && <span style={{ flex: 1, lineHeight: 1.2 }}>{item.label}</span>}
-              {!isCollapsed && locked && <LockKeyhole size={13} className={navigationStyles.lock} aria-hidden="true" />}
-              {!isCollapsed && item.badge && (
-                <span style={{
-                  fontSize: 11, fontWeight: 700, letterSpacing: '0.04em',
-                  background: item.badgeColor ?? 'var(--red)', color: 'var(--text-1)',
-                  padding: '2px 5px', borderRadius: 99,
-                }}>
-                  {item.badge}
-                </span>
-              )}
-              {isCollapsed && item.badge && (
-                <span style={{
-                  position: 'absolute', top: 4, right: 4, width: 6, height: 6, borderRadius: '50%',
-                  background: item.badgeColor ?? 'var(--red)',
-                }} aria-hidden="true" />
-              )}
-            </Link>
-          )
-          return link
+  function renderNavItem(item: NavLink) {
+    const Icon = item.icon
+    return <Link key={item.href} href={researchNavigationHref(item.href,path,searchParams,nbaAccess)} prefetch={false}
+      aria-current={active(item.href) ? 'page' : undefined} onClick={onClose}>
+      <Icon size={18} aria-hidden="true"/><span>{item.label}</span>
+    </Link>
   }
 
   return (
@@ -295,73 +215,26 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       )}
       <aside
         ref={drawerRef}
-        // md:top-[var(--banner-h,0px)] instead of md:top-0 — SiteBanner sets
-        // that custom property (0px when it's not showing) so this sticks
-        // right below the banner instead of overlapping it once scrolled.
-        className={`ss-site-sidebar fixed inset-y-0 left-0 z-50 md:sticky md:top-[var(--banner-h,0px)] md:z-30 md:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
-        style={{
-          // Confirmed live: a `width` transition on this element never
-          // resolves — it commits the inline style and the DOM value
-          // instantly but getComputedStyle/getBoundingClientRect stay
-          // pinned to the pre-toggle width indefinitely (reflow, resize,
-          // and scroll events don't unstick it either). That reproduced
-          // identically whether width referenced CSS custom properties or
-          // plain numbers, so it's specific to `position: sticky` + a
-          // `width` transition on this element, not the value source.
-          // Collapse/expand snaps instantly instead; only `transform`
-          // (the mobile drawer's slide) stays animated.
-          width: isCollapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W,
-          transitionProperty: 'transform',
-          transitionDuration: '200ms',
-          transitionTimingFunction: 'ease-out',
-          background: 'var(--surface)',
-          borderRight: '1px solid var(--border)',
-          // Shared chrome accounts for the notice above both the sticky
-          // desktop sidebar and the fixed phone drawer.
-          height: 'var(--sidebar-height,100dvh)',
-          display: 'flex',
-          flexDirection: 'column',
-          flexShrink: 0,
-        }}
+        className="ss-site-sidebar ss-member-drawer translate-x-0"
+        role="dialog" aria-modal="true" aria-label="All pages"
       >
-      <div className="ss-sidebar-brand" data-collapsed={isCollapsed}>
-        <Link href="/launch" prefetch={false} onClick={onClose} aria-label="SlipSurge home"><SlipSurgeLogo variant={isCollapsed ? 'symbol' : 'horizontal'} width={isCollapsed ? 32 : 136} decorative priority /></Link>
-        <Pressable type="button" onClick={toggleCollapsed} className="ss-sidebar-collapse hidden md:flex" aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</Pressable>
+      <div className="ss-sidebar-brand" data-collapsed="false">
+        <Link href="/launch" prefetch={false} onClick={onClose} aria-label="SlipSurge home"><SlipSurgeLogo variant="horizontal" width={136} decorative priority /></Link>
         <Pressable type="button" onClick={onClose} className="ss-sidebar-close md:hidden" aria-label="Close menu"><X size={18}/></Pressable>
       </div>
 
-      <nav className="ss-sidebar-social" data-compact={isCollapsed} aria-label="Social navigation">
-        {socialShortcuts.map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} onClick={onClose} aria-label={label} aria-current={path === href || path.startsWith(`${href}/`) ? 'page' : undefined}><Icon size={17} aria-hidden="true"/>{!isCollapsed && <span>{label}</span>}</Link>)}
-      </nav>
-      <div className={navigationStyles.controls}>
-        <ResearchSportSwitcher sport={selectedSport} nflAccess={nflAccess} nbaAccess={nbaAccess} mlbAccess={mlbAccess} compact={isCollapsed} onChange={openResearch} />
-      </div>
-      {/* Remount the scroll area when switching sports so its first tool is visible. */}
-      <nav key={selectedSport} aria-label="All navigation" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '8px 8px', display: 'flex', flexDirection: 'column', gap: 1 }}>
-        {primaryLinks.map(renderNavItem)}
-        <details className="ss-sidebar-more" data-compact={isCollapsed} open={moreLinks.some(item => active(item.href)) || undefined}>
-          <summary aria-label="More pages"><Ellipsis size={18}/>{!isCollapsed && <><span>More</span><ChevronRight size={14}/></>}</summary>
-          <div>{moreLinks.map(renderNavItem)}</div>
-        </details>
-      </nav>
-
-      {/* Bottom: Settings */}
-      <div className="ss-sidebar-footer">
-        <UpdateCenter compact={isCollapsed} />
-        <Link href="/settings" prefetch={false} className="ss-sidebar-settings" aria-label={isCollapsed ? 'Settings & Help' : undefined} style={{
-          display: 'flex', alignItems: 'center', gap: isCollapsed ? 0 : 10,
-          minHeight: 44,
-          justifyContent: isCollapsed ? 'center' : 'flex-start',
-          padding: isCollapsed ? '8px' : '8px 10px', borderRadius: 8,
-          fontSize: 12, fontWeight: 500, color: 'var(--text-3)',
-          textDecoration: 'none', transition: 'all 130ms',
-        }}
-        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-3)'; (e.currentTarget as HTMLElement).style.color = 'var(--text-2)'; }}
-        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = 'var(--text-3)'; }}>
-          <Settings size={16} aria-hidden="true" />
-          {!isCollapsed && <span>Settings</span>}
-        </Link>
-        {hydrated && <AccountMenu placement="sidebar" compact={isCollapsed} onNavigate={onClose} />}
+      <div className="ss-drawer-content">
+        <ResearchSportSwitcher sport={selectedSport} nflAccess={nflAccess} nbaAccess={nbaAccess} mlbAccess={mlbAccess} onChange={openResearch}/>
+        <nav className="ss-drawer-grid" aria-label="Social navigation">{socialShortcuts.map(renderNavItem)}</nav>
+        <nav aria-label="All navigation">
+          <h2>Discover</h2>
+          <div className="ss-drawer-grid">{primaryLinks.map(renderNavItem)}</div>
+          {moreLinks.length > 0 && <div className="ss-drawer-grid">{moreLinks.map(renderNavItem)}</div>}
+        </nav>
+        <div className="ss-drawer-footer">
+          <UpdateCenter/>
+          <Link href="/settings" prefetch={false} onClick={onClose}><Settings size={17}/>Settings</Link>
+        </div>
       </div>
       </aside>
     </>

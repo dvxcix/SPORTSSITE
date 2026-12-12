@@ -1,4 +1,4 @@
-import { Store, LifeBuoy } from 'lucide-react'
+import { Store, LifeBuoy, Trophy, TrendingUp } from 'lucide-react'
 import { isNbaToolHref } from '@/lib/nbaAccessPolicy'
 import { researchSportForPath } from './researchNavigation'
 import { areaNavigation, type ProductArea, type ProductNavItem } from './navigationConfig'
@@ -9,6 +9,8 @@ export type NavigationDestination = ProductNavItem & { area: ProductArea; sport:
 export const navigationDestinations: NavigationDestination[] = (() => {
   const seen = new Set<string>()
   const extras: Array<ProductNavItem & { area: ProductArea }> = [
+    { href: '/picks', label: 'Picks', icon: TrendingUp, area: 'social' },
+    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy, area: 'social' },
     { href: '/creators', label: 'Creators', icon: Store, area: 'commerce' },
     { href: '/creators/studio', label: 'Creator Studio', icon: Store, area: 'commerce' },
     { href: '/support', label: 'Help & support', icon: LifeBuoy, area: 'account' },

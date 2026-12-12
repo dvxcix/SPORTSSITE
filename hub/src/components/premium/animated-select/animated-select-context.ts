@@ -51,8 +51,8 @@ export type AnimatedSelectContextValue = {
   enabledValues: () => string[];
   /** Whether an item's text passes the current search. */
   matches: (textValue: string) => boolean;
-  /** How many items pass the current search. */
-  matchCount: number;
+  /** Refresh consumers for label, icon, enabled-state or membership changes. */
+  registryVersion: number;
 };
 
 export const AnimatedSelectContext =

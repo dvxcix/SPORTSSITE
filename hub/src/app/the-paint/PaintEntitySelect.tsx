@@ -1,8 +1,8 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Check, ChevronDown, UsersRound } from 'lucide-react'
+import * as DropdownMenu from '@/components/ui/AnimatedDropdown'
+import { ChevronDown, UsersRound } from 'lucide-react'
 import { bookName } from '@/components/BookLogo'
 import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { SportsbookMark } from '@/components/SportsbookMark'
@@ -28,18 +28,15 @@ function PaintEntitySelect({ value, onChange, label, options, className, kind, s
       {showLabel&&<span className={styles.triggerLabel}>{selected?.label??value}</span>}
       <ChevronDown className={styles.chevron} size={13} aria-hidden="true"/>
     </DropdownMenu.Trigger>
-    <DropdownMenu.Portal>
-      <DropdownMenu.Content className={styles.menu} sideOffset={7} align="start" collisionPadding={12} avoidCollisions onEscapeKeyDown={event => event.stopPropagation()}>
-        <DropdownMenu.Label className={styles.heading}>{label}</DropdownMenu.Label>
-        <DropdownMenu.RadioGroup value={value} onValueChange={onChange} aria-label={label}>
-          {options.map(option => <DropdownMenu.RadioItem key={option.value} value={option.value} textValue={option.label} className={styles.option}>
-            <span className={styles.optionMark} aria-hidden="true">{option.icon}</span>
-            <span className={styles.optionLabel}>{option.label}</span>
-            <DropdownMenu.ItemIndicator className={styles.selected}><Check size={15} aria-hidden="true"/></DropdownMenu.ItemIndicator>
-          </DropdownMenu.RadioItem>)}
-        </DropdownMenu.RadioGroup>
-      </DropdownMenu.Content>
-    </DropdownMenu.Portal>
+    <DropdownMenu.Content className={styles.menu} sideOffset={7} align="start" collisionPadding={12} avoidCollisions onEscapeKeyDown={event => event.stopPropagation()}>
+      <DropdownMenu.Label className={styles.heading}>{label}</DropdownMenu.Label>
+      <DropdownMenu.RadioGroup value={value} onValueChange={onChange} aria-label={label}>
+        {options.map(option => <DropdownMenu.RadioItem key={option.value} value={option.value} textValue={option.label} className={styles.option}>
+          <span className={styles.optionMark} aria-hidden="true">{option.icon}</span>
+          <span className={styles.optionLabel}>{option.label}</span>
+        </DropdownMenu.RadioItem>)}
+      </DropdownMenu.RadioGroup>
+    </DropdownMenu.Content>
   </DropdownMenu.Root>
 }
 

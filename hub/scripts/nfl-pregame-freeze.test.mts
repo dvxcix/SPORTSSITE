@@ -10,6 +10,9 @@ import * as unavailable from '../src/lib/nflResearchUnavailable.ts'
 import * as pausedProjection from '../src/lib/nflPausedProjection.ts'
 import * as spendingPause from '../src/lib/browserbaseSpendingPause.ts'
 import * as scoreIntegrity from '../src/lib/nflScoreIntegrity.ts'
+import * as quoteScopes from '../src/lib/nflQuoteScopes.ts'
+import * as yardage from '../src/lib/nflYardageContracts.ts'
+import * as primaryMarket from '../src/lib/nflPrimaryMarket.ts'
 import * as nflAvailability from '../src/lib/nflAvailability.ts'
 import * as nflDesignations from '../src/lib/nflDesignations.ts'
 import * as publicResearchPreview from '../src/lib/publicResearchPreview.ts'
@@ -77,9 +80,11 @@ async function slateHarness() {
   const archive={NflPregameResearchUnavailable:Unavailable,nflPregameOpen:(g:SidelineGame)=>now<nflKickoffAt(g)!.getTime(),readNflPregameResearch:read,saveNflPregameResearch:save,
     nflPregameResearch:async(g:SidelineGame,r:string,load:()=>Promise<any>)=>{if(now>=nflKickoffAt(g)!.getTime()){const prior=await read(g,r);if(!prior)throw new Unavailable();return prior}return save(g,r,await load())}}
   const boards={getSidelineGames:async()=>({games:[game(),game('g2','16:00')]}),getCachedSidelineCheatsheetLens:async()=>({status:'calculated'}),
-    getSidelineOddsBundle:async(g:SidelineGame)=>{sources.push(g.id);loadHook?.(g);return {odds:{status:'ready',players:[{id:1,gsisId:g.id,name:g.id,team:'A',position:'WR',markets:[]}],gameLines:[],openingOnly}}},
+    getSidelineOddsBundle:async(g:SidelineGame)=>{sources.push(g.id);loadHook?.(g);return {odds:{status:'ready',players:[{id:1,gsisId:g.id,name:g.id,team:'A',position:'WR',
+      markets:[{key:'receiving_yards:5',propType:'receiving_yards',label:'Receiving Yards',category:'receiving',line:5,
+        offers:[{vendor:'fanduel',line:5,openingLine:5,type:'milestone',current:{odds:200},opening:{odds:150}}]}]}],gameLines:[],openingOnly}}},
     getCachedSidelineBoardLens:async(g:SidelineGame)=>({status:'calculated',windows:{season:{teams:[],players:[{id:g.id,name:g.id,index:g.id==='g1'?50:version===1?20:90,games:5,dvp:{}}]}}})}
-  const api=await compiled('src/lib/nflSlateData.ts',{'server-only':{},'next/cache':{unstable_cache:(fn:any)=>fn},'./nflPregameResearchData':archive,'@/lib/nflMarketMath':{americanImpliedProbability:(n:number)=>n==null?null:100/(n+100)},'@/lib/nflContextScore':{contextualNflScore:(p:any)=>({score:p.index})},'@/lib/nflPrimaryMarket':{nflPrimaryMarket:()=>({line:5,offers:[{vendor:'fanduel',type:'milestone',current:{odds:200},opening:{odds:150}}]})},'@/lib/nflAvailability':{nflAvailability:()=>({eligible:true})},'@/lib/browserbaseSpendingPause':{...spendingPause,NFL_PAUSED_PROJECTION_ENFORCE_ENABLED:true},'@/lib/nflScoreIntegrity':scoreIntegrity,'@/lib/nflWatchlist':{nflWatchlistSelection:()=>null},'@/lib/nflPlayerName':{normalizeNflPlayerName:(s:string)=>s.toLowerCase()},'@/lib/nflSample':samples,'@/lib/nflSlateEdge':markets,'@/app/the-sideline/data':boards},Clock as DateConstructor)
+  const api=await compiled('src/lib/nflSlateData.ts',{'server-only':{},'next/cache':{unstable_cache:(fn:any)=>fn},'./nflPregameResearchData':archive,'@/lib/nflMarketMath':{americanImpliedProbability:(n:number)=>n==null?null:100/(n+100)},'@/lib/nflContextScore':{contextualNflScore:(p:any)=>({score:p.index})},'@/lib/nflPrimaryMarket':primaryMarket,'@/lib/nflAvailability':nflAvailability,'@/lib/browserbaseSpendingPause':{...spendingPause,NFL_PAUSED_PROJECTION_ENFORCE_ENABLED:true},'@/lib/nflScoreIntegrity':scoreIntegrity,'@/lib/nflWatchlist':{nflWatchlistSelection:()=>null},'@/lib/nflPlayerName':{normalizeNflPlayerName:(s:string)=>s.toLowerCase()},'@/lib/nflSample':samples,'@/lib/nflSlateEdge':markets,'@/app/the-sideline/data':boards},Clock as DateConstructor)
   return {api,stored,calls,sources,setTime:(n:number)=>{now=n},setVersion:(n:number)=>{version=n},setOpeningOnly:(value:any)=>{openingOnly=value},setSaveHook:(f:typeof saveHook)=>{saveHook=f},setLoadHook:(f:typeof loadHook)=>{loadHook=f},seed:(g:SidelineGame,r:string,value:any)=>stored.set(g.id+':'+r,snapshot(g,value))}
 }
 test('later games update while an earlier game retains original whole-slate MM and scores',async()=>{
@@ -143,7 +148,7 @@ test('existing scheduled warmer rotates successful games and only reads peers fo
 })
 
 async function dataHarness(writesEnabled = true, spendingPaused = false, state = 'in_progress') {
-  const h=await archiveHarness(), tables:string[]=[], cutoffs:string[]=[]
+  const h=await archiveHarness(), tables:string[]=[], cutoffs:string[]=[], bestBookCutoffs:string[]=[]
   let original:any=null, gameStateHook:null|(()=>void)=null, analyses=0, directoryReads=0, supplement:any=null, currentFailure=false
   const board={...EMPTY_SIDELINE_ODDS,status:'ready',source:'snapshot',bdlGameId:9,capturedAt:new Date(start-5000).toISOString(),players:[{id:1,name:'Captured Name',team:'A',position:'WR',jersey:7,markets:[],tdBaselines:[{averageOdds:333}]}]}
   let currentBoard:any=board
@@ -151,12 +156,17 @@ async function dataHarness(writesEnabled = true, spendingPaused = false, state =
     maybeSingle:async()=>({data:table==='nfl_odds_snapshot_history'?original:table==='nfl_odds_current'?{board:currentBoard,captured_at:currentBoard.capturedAt}:null,error:table==='nfl_odds_current' && currentFailure ? {message:'unavailable'} : null}),
     then:(resolve:any)=>Promise.resolve({data:[],error:null}).then(resolve)};return query}}
   const api=await compiled('src/app/the-sideline/data.ts',{'server-only':{},'next/cache':{unstable_cache:(fn:any)=>fn},'@/lib/supabase/admin':{createAdminClient:()=>db},
+    '@/lib/nflQuoteScopes':quoteScopes,'@/lib/nflYardageContracts':yardage,
+    '@/lib/bestbookResearch':{withBestBookNfl:async(_game:SidelineGame,base:any,at:string)=>{bestBookCutoffs.push(at);return base}},
     '@/lib/nbaSharedCache':{nbaSharedCache:async(_key:string,_ttl:number,_stale:number,load:()=>Promise<unknown>)=>{tables.push('nba_source_cache');return {value:await load()}}},
     '@/lib/nflMarketArchive':{attachNflTdBaselines:(b:any)=>b},'@/lib/nflOddsTypes':{EMPTY_SIDELINE_ODDS},'@/lib/nflPikkit':{attachNflPikkitSnapshot:(b:any)=>b},'@/lib/sidelinePublicBoard':{sidelinePublicBoard:(b:any)=>b},'@/lib/nflFanduel':{attachNflFanduel:(b:any,s:any)=>s??b,loadNflFanduel:async(_id:string,at:string)=>{if(at)cutoffs.push(at);return supplement}},
     '@/lib/browserbaseSpendingPause':{...spendingPause,BROWSERBASE_SPENDING_PAUSED:spendingPaused,NFL_PAUSED_PROJECTION_WRITES_ENABLED:writesEnabled,NFL_PAUSED_PROJECTION_ENFORCE_ENABLED:writesEnabled},'@/lib/nflPausedProjection':pausedProjection,
     './analysis':{getSidelineLens:async()=>{analyses++;return {status:'calculated'}}},'./boardAnalysis':{getSidelineBoardLens:async()=>{analyses++;return {status:'calculated'}}},'@/lib/nflSample':samples,'@/lib/nflPregameResearchData':h.api,'@/lib/nflResearchUnavailable':unavailable,'@/lib/nflWeatherServer':{getNflWeather:async()=>''},
-    './playerIdentity':{enrichSidelineOddsBoards:async(_g:any,boards:any[])=>{directoryReads++;return boards.map(b=>({...b,players:b.players.map((p:any)=>({...p,jersey:99}))}))}},'@/lib/nflPlayerName':{normalizeNflPlayerName:(s:string)=>s},'@/lib/nflMatchupBoard':{nflMatchupBoard:(b:any)=>b,nflMatchupTeam:(team:string)=>team},'@/lib/nflAvailability':nflAvailability,'@/lib/nflDesignations':nflDesignations,'./scheduleNavigation':{},'@/lib/nflOdds':{getNflBdlDesignations:async()=>[],getNflBdlGame:async()=>{gameStateHook?.();return {status:state==='scheduled'?'Scheduled':'In Progress',status_state:state}}},'./kickoff':{nflKickoffAt,sidelinePregameCutoff:(g:SidelineGame)=>h.api.nflPregameOpen(g)?null:nflKickoffAt(g)!.toISOString()}},h.clock as DateConstructor)
-  return {...h,api,tables,cutoffs,board,setCurrent:(value:any)=>{currentBoard=value},setCurrentFailure:(value:boolean)=>{currentFailure=value},setSupplement:(value:any)=>{supplement=value},setOriginal:(value:any)=>{original=value},setGameStateHook:(f:()=>void)=>{gameStateHook=f},analyses:()=>analyses,directoryReads:()=>directoryReads}
+    './playerIdentity':{enrichSidelineOddsBoards:async(_g:any,boards:any[])=>{directoryReads++;return boards.map(b=>({...b,players:b.players.map((p:any)=>({...p,jersey:99}))}))}},'@/lib/nflPlayerName':{normalizeNflPlayerName:(s:string)=>s},'@/lib/nflMatchupBoard':{nflMatchupBoard:(b:any)=>b,nflMatchupTeam:(team:string)=>team},'@/lib/nflAvailability':nflAvailability,'@/lib/nflDesignations':nflDesignations,'./scheduleNavigation':{},'@/lib/nflOdds':{
+      // Supply an actual game report without overwriting the tested player's captured status.
+      getNflBdlDesignations:async()=>[{game_id:9,player:{id:99,first_name:'Reserve',last_name:'Teammate'},team:{abbreviation:currentBoard.players[0]?.team??'A'},active:true}],
+      getNflBdlGame:async()=>{gameStateHook?.();return {status:state==='scheduled'?'Scheduled':'In Progress',status_state:state}}},'./kickoff':{nflKickoffAt,sidelinePregameCutoff:(g:SidelineGame)=>h.api.nflPregameOpen(g)?null:nflKickoffAt(g)!.toISOString()}},h.clock as DateConstructor)
+  return {...h,api,tables,cutoffs,bestBookCutoffs,board,setCurrent:(value:any)=>{currentBoard=value},setCurrentFailure:(value:boolean)=>{currentFailure=value},setSupplement:(value:any)=>{supplement=value},setOriginal:(value:any)=>{original=value},setGameStateHook:(f:()=>void)=>{gameStateHook=f},analyses:()=>analyses,directoryReads:()=>directoryReads}
 }
 test('missing closed odds are unavailable without reading current odds or baseline tables',async()=>{
   const h=await dataHarness();h.setTime(start)
@@ -183,6 +193,7 @@ test('JAX–NYG valid archived quotes survive a later displayed schedule without
   assert.equal(result.odds.players[0].markets[0].offers[0].current.odds,450)
   assert.equal(result.odds.availabilityStale,undefined)
   assert.equal(result.odds.availabilityCutoffAt,new Date(cutoff).toISOString())
+  assert.deepEqual(h.bestBookCutoffs,[new Date(cutoff).toISOString()],'supplemental prices must use the earlier verified kickoff')
   assert.equal(result.pickCutoff,null,'a later displayed time cannot reopen the saved cutoff for new picks')
   assert.deepEqual(h.getRow(),saved,'original pregame observations remain unchanged')
   assert.equal(h.directoryReads(),0,'no current roster was substituted into the archived board')
@@ -301,7 +312,7 @@ test('a verified earlier durable kickoff preserves an older frozen board despite
   const h=await dataHarness(), target={...game('g1','21:00'),gameday:'2026-11-02'}
   h.setRow(h.board,start-5000,start);h.setTime(Date.parse('2026-11-02T23:00:00Z'))
   const result=await h.api.getSidelineOddsBundle(target)
-  assert.deepEqual(result.odds,{...h.board,legacyUnverified:true});assert.equal(result.odds.lastSeen,undefined)
+  assert.deepEqual(result.odds,{...h.board,legacyUnverified:true,availabilityCutoffAt:new Date(start).toISOString()});assert.equal(result.odds.lastSeen,undefined)
 })
 test('the composer withdraws NFL markets at the verified earlier cutoff before scheduled kickoff', async () => {
   const h = await dataHarness()
@@ -309,8 +320,11 @@ test('the composer withdraws NFL markets at the verified earlier cutoff before s
   const frozen = { ...h.board, bdlGameId: null }
   h.setRow(frozen, start - 5000, start)
   h.setTime(start + 1)
-  assert.equal((await h.api.getSidelineOddsBundle(target)).pickCutoff, start)
+  const bundle = await h.api.getSidelineOddsBundle(target)
+  assert.equal(bundle.odds.availabilityCutoffAt, new Date(start).toISOString())
+  assert.equal(bundle.pickCutoff, null, 'the expired cutoff must not be offered for new picks')
   const route = await compiled('src/app/api/composer/nfl-games/route.ts', {
+    '@/lib/supabase/nativeAccount':{requireNativeAccount:()=>assert.fail('web request must not use native credentials')},
     'next/server': { NextResponse: { json: Response.json } },
     '@/lib/supabase/server': { createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'fixture' } } }) } }) },
     '@/app/the-sideline/data': { getSidelineGames: async () => ({ games: [target], date: target.gameday }), getSidelineOddsBundle: h.api.getSidelineOddsBundle },
@@ -365,6 +379,11 @@ test('historical unavailable research is visible on board, matchup and cheatshee
   const jsx=(type:any,props:any)=>({type,props})
   const components:any={SidelineBoardClient:'Board',SidelineResearchClient:'Research',SidelineNavigation:'Navigation',SidelineMatchupLab:'Matchup',SidelineCheatsheets:'Cheatsheets'}
   const imports:any={
+    'react':{Suspense:'Suspense'},'@/components/layout/DataRouteState':{DataRouteLoading:'Loading'},
+    '@/lib/publicWorkspaceScope':await compiled('src/lib/publicWorkspaceScope.ts',{'server-only':{},'node:async_hooks':await import('node:async_hooks')}),
+    '@/lib/nflSidelineFinalsServer':{readNflVerifiedPlayerResults:async()=>null},
+    '@/lib/researchPreferences':{DEFAULT_RESEARCH_PREFERENCES},
+    './NflOddsBoardWorkspace':{NflOddsBoardWorkspace:'OddsWorkspace'},'./NflGameSummary':{NflGameSummary:'GameSummary'},
     'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},
     '@/lib/sidelineWire':{packSidelineBoard:(value:any)=>value},'next/navigation':{notFound:()=>assert.fail('access')},
     '@/lib/nflSample':samples,'@/lib/nflAccess':{requireNflAccess:async()=>({isAdmin:true})},'@/lib/supabase/authErrors':{},
@@ -377,14 +396,20 @@ test('historical unavailable research is visible on board, matchup and cheatshee
   }
   for(const [name,value] of Object.entries(components)) imports['./'+name]={[name]:value}
   const page=await compiled('src/app/the-sideline/page.tsx',imports)
-  function rendered(node:any):any[] {
+  async function rendered(value:any):Promise<any[]> {
+    const node=await value
     if(!node || typeof node!=='object')return[]
-    if(Array.isArray(node))return node.flatMap(rendered)
+    if(Array.isArray(node))return (await Promise.all(node.map(rendered))).flat()
     if(typeof node.type==='function')return rendered(node.type(node.props))
-    return [node,...rendered(node.props?.children)]
+    return [node,...await rendered(node.props?.children)]
   }
   for(const mode of ['', 'research', 'cheatsheets']) {
-    const nodes=rendered(await page.default({searchParams:Promise.resolve({date:'2026-10-25',mode})}))
+    const shell=await page.default({searchParams:Promise.resolve({date:'2026-10-25',mode})})
+    const [navigation,workspace]=shell.props.children
+    assert.ok((await rendered(navigation)).some(node=>node.type==='Navigation'))
+    assert.equal(workspace.type,'Suspense')
+    assert.equal(workspace.props.fallback.type,'Loading')
+    const nodes=await rendered(shell)
     const notice=nodes.find(node=>node.props?.role==='status')
     assert.ok(notice,'missing research has a visible accessible notice in '+(mode||'board'))
     assert.match(JSON.stringify(notice),/No verified pregame research snapshot/)
@@ -393,7 +418,7 @@ test('historical unavailable research is visible on board, matchup and cheatshee
   }
   for(const healthy of [{...lens,status:'calculated'}, {...lens,headline:'Waiting for season sample'}]) {
     lens=healthy
-    const nodes=rendered(await page.default({searchParams:Promise.resolve({})}))
+    const nodes=await rendered(await page.default({searchParams:Promise.resolve({})}))
     assert.equal(nodes.some(node=>node.props?.role==='status'),false,'specific archive notice must not label transient awaiting states')
   }
 })

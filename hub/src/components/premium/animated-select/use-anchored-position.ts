@@ -3,6 +3,7 @@
 import { type RefObject, useLayoutEffect, useState } from "react";
 
 export type AnchoredPosition = {
+  portalHost: HTMLElement | null;
   left: number;
   width: number;
   /** Below the trigger: distance from the top. Above: from the bottom. */
@@ -33,9 +34,11 @@ export function useAnchoredPosition(
 
   useLayoutEffect(() => {
     if (!open) return;
-    const update = () => {
+    const update = (event?: Event) => {
       const anchor = anchorRef.current;
       if (!anchor) return;
+      // Scrolling within the menu doesn't move its trigger.
+      if (event?.type === "scroll" && event.target instanceof Element && !event.target.contains(anchor)) return;
       const rect = anchor.getBoundingClientRect();
       const width = Math.min(
         Math.max(rect.width, minWidth),
@@ -51,6 +54,7 @@ export function useAnchoredPosition(
       const side =
         below < Math.min(maxHeight, 240) && above > below ? "top" : "bottom";
       setPosition({
+        portalHost: anchor.closest<HTMLElement>("[data-portal-container]"),
         left,
         width,
         side,

@@ -6,7 +6,7 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Search, Bell, ChevronRight, Settings, Heart, MessageCircle, UserPlus, AtSign, Trophy, Zap, Repeat2, Users, Menu, TrendingUp, X, CheckCheck, Home, MessagesSquare } from 'lucide-react'
+import { Search, Bell, ChevronRight, Settings, Heart, MessageCircle, UserPlus, AtSign, Trophy, Zap, Repeat2, Users, TrendingUp, X, CheckCheck } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/context/AuthContext'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
@@ -33,14 +33,6 @@ const NOTIF_ICONS: Record<string, any> = {
   mention: AtSign, pick_result: Trophy, message: MessageCircle, subscription: Zap, repost: Repeat2,
   group_invite: Users, new_pick: TrendingUp,
 }
-
-const socialDestinations = [
-  { href: '/feed', label: 'Feed', icon: Home },
-  { href: '/groups', label: 'Communities', icon: Users },
-  { href: '/channels', label: 'Live rooms', icon: MessagesSquare },
-  { href: '/messages', label: 'Messages', icon: MessageCircle },
-  { href: '/picks', label: 'Picks', icon: TrendingUp },
-]
 
 type NotifRow = {
   id: string; type: string; message: string | null; body: string | null
@@ -138,7 +130,7 @@ function TopbarNotificationEntry({
   )
 }
 
-export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
+export function TopBar({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname()
   const { user, profile, loading, authUnavailable, retrySession } = useAuth()
   const nbaAccess = hasNbaAccess(profile)
@@ -190,6 +182,12 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
       window.removeEventListener('slipsurge:open-command', closeQuick)
     }
   }, [])
+  const [lastSearchPath,setLastSearchPath] = useState(pathname)
+  if (lastSearchPath !== pathname) {
+    setLastSearchPath(pathname)
+    setQuickOpen(false)
+    setSearch('')
+  }
   const [quickLoading, setQuickLoading] = useState(false)
   const searchRef = useRef<HTMLFormElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -206,7 +204,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
 
   useEffect(() => {
     const query = search.trim()
-    if (pathname === '/search' || query.length < 2) { setQuickResults(EMPTY_RESULTS); setQuickLoading(false); return }
+    if (!quickOpen || pathname === '/search' || query.length < 2) { setQuickResults(EMPTY_RESULTS); setQuickLoading(false); return }
     const controller = new AbortController()
     setQuickResults(EMPTY_RESULTS)
     setQuickLoading(true)
@@ -268,7 +266,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
       }
     }, 250)
     return () => { controller.abort(); clearTimeout(t) }
-  }, [search, pathname, supabase, nbaAccess, mlbAccess, userId, currentBlockIds, accountGeneration])
+  }, [quickOpen, search, pathname, supabase, nbaAccess, mlbAccess, userId, currentBlockIds, accountGeneration])
 
   const showSocialQuick = quickResultsOwner === userId && quickResultsGeneration === accountGeneration && currentBlockIds !== null
   const activeBlocked = new Set(currentBlockIds ?? [])
@@ -414,7 +412,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   }
 
   return (
-    <header className="ss-site-topbar" style={{
+    <header className="ss-site-topbar ss-masthead" style={{
       height: 'var(--topbar-h)',
       background: 'var(--surface)',
       borderBottom: '1px solid var(--border)',
@@ -425,27 +423,25 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
       // y:0 and overlapping once you scroll past the banner.
       position: 'sticky', top: 'var(--banner-h, 0px)', zIndex: 'var(--layer-floating)',
     }}>
-      {/* Hamburger — mobile only, opens the off-canvas sidebar drawer.
-          display must live in the className (flex / md:hidden), not inline
-          style — an inline style="display:flex" would always beat the
-          md:hidden class (inline styles win over any stylesheet rule
-          regardless of specificity), so the button would never actually
-          hide on desktop. */}
-      {onMenuClick && (
-        <Pressable type="button" onClick={onMenuClick} className="flex md:hidden items-center justify-center" style={{
-          width: 44, height: 44, borderRadius: 11, flexShrink: 0,
-          background: 'transparent', border: '1px solid var(--border)',
-          color: 'var(--text-2)', cursor: 'pointer',
-        }}
-        aria-label="Open menu">
-          <Menu size={16} />
-        </Pressable>
-      )}
-
-      {!user && <div className="ss-topbar-theme"><ThemeToggle /></div>}
+      {children}
+      {!user && !loading && <div className="ss-topbar-theme"><ThemeToggle /></div>}
       {/* Search */}
-      {pathname === '/search' ? <strong className="ss-topbar-page-title">Search</strong> : <form ref={searchRef} onSubmit={handleSearch} className="ss-topbar-search" data-has-query={!!search}>
-        <Search size={14} style={{
+      {pathname === '/search' ? <strong className="ss-topbar-page-title">Search</strong> : <form ref={searchRef} onSubmit={handleSearch} className="ss-topbar-search" data-has-query={!!search} data-searching={quickOpen} onKeyDown={event => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            searchInputRef.current?.focus()
+            setQuickOpen(false)
+            return
+          }
+          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+          const targets = Array.from(document.querySelectorAll<HTMLButtonElement>('.ss-topbar-search-results button:not(:disabled)'))
+          if (!targets.length) return
+          event.preventDefault()
+          const current = targets.indexOf(document.activeElement as HTMLButtonElement)
+          const next = event.key === 'ArrowDown' ? current + 1 : current === -1 ? targets.length - 1 : current - 1
+          ;(targets[next] ?? searchInputRef.current)?.focus()
+        }}>
+        <Search size={18} style={{
           position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)',
           color: 'var(--text-3)', pointerEvents: 'none',
         }} />
@@ -455,11 +451,17 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
           maxLength={64}
           onChange={e => { setSearch(e.target.value); setQuickOpen(true) }}
           onFocus={() => setQuickOpen(true)}
+          onClick={() => setQuickOpen(true)}
+          onBlur={event => {
+            if (!searchRef.current?.contains(event.relatedTarget) && !(event.relatedTarget as Element | null)?.closest?.('.ss-topbar-search-results') && search.trim().length < 2) setQuickOpen(false)
+          }}
           placeholder="Search"
           className="ss-topbar-search-input"
           aria-label="Search SlipSurge"
         />
 
+        {!search && <kbd className="ss-search-key" aria-hidden="true">Ctrl K</kbd>}
+        {quickOpen && <Pressable type="button" className="ss-search-cancel" aria-label="Close search" onClick={()=>{setQuickOpen(false);setSearch('')}}><X size={18}/></Pressable>}
         {search && (
           <Pressable type="button" className="ss-topbar-search-clear" aria-label="Clear search"
             onClick={() => { setSearch(''); setQuickResults(EMPTY_RESULTS); searchInputRef.current?.focus() }}>
@@ -573,13 +575,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
         </FloatingSurface>
       </form>}
 
-      <nav className="ss-topbar-social" aria-label="Social shortcuts">
-        {socialDestinations.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`)
-          return <Link key={href} href={href} prefetch={false} aria-label={label} aria-current={active ? 'page' : undefined} data-destination={label}><Icon size={17} aria-hidden="true"/><span>{label}</span></Link>
-        })}
-      </nav>
-
+      {user && <Link prefetch={false} aria-label="Messages" href="/messages" className="ss-member-messages" aria-current={pathname.startsWith('/messages') ? 'page' : undefined}><MessageCircle size={19}/></Link>}
       {/* Right controls */}
       <div className="ss-topbar-actions">
         {user ? (
@@ -592,7 +588,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
                 background: 'transparent', border: '1px solid var(--border)',
                 color: 'var(--text-2)', cursor: 'pointer', transition: 'all 130ms',
               }}>
-                <Bell size={15} />
+                <Bell size={19} />
                 {visibleUnread > 0 && (
                   <span style={{
                     position: 'absolute', top: -4, right: -4,

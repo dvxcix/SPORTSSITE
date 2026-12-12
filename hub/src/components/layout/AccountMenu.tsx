@@ -19,6 +19,35 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
   const path = usePathname()
   const hydrated = useSyncExternalStore(subscribeToClient, () => true, () => false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const preview = useRef(false)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  function stopHover() {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current)
+    hoverTimer.current = null
+  }
+  useEffect(() => stopHover, [path, user?.id])
+  function previewMenu(event:React.PointerEvent) {
+    stopHover()
+    if (menuOpen || event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine) and (min-width:768px)').matches) return
+    if (document.body.classList.contains('ss-modal-open') || document.querySelector('.ss-topbar-notifications,.ss-topbar-search-results')) return
+    hoverTimer.current = setTimeout(() => { preview.current = true; setMenuOpen(true) },160)
+  }
+  function leaveMenu() {
+    stopHover()
+    if (preview.current) hoverTimer.current = setTimeout(() => {
+      if (preview.current) { preview.current = false; setMenuOpen(false) }
+    },240)
+  }
+  function toggleMenu() {
+    stopHover()
+    if (menuOpen && preview.current) {
+      preview.current = false
+      document.getElementById(menuId)?.querySelector<HTMLElement>('a[href]')?.focus({preventScroll:true})
+    } else {
+      preview.current = false
+      setMenuOpen(value => !value)
+    }
+  }
   const [signOutError, setSignOutError] = useState('')
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const menuId = placement === 'sidebar' ? 'sidebar-account-menu' : 'topbar-account-menu'
@@ -50,7 +79,7 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
   const closeMenu = () => { setMenuOpen(false); menuTriggerRef.current?.focus({ preventScroll: true }) }
   const openSaved = (event: string) => { closeMenu(); onNavigate?.(); requestAnimationFrame(() => window.dispatchEvent(new Event(event))) }
   useEffect(() => {
-    if (!menuOpen) return
+    if (!menuOpen || preview.current) return
     const frame = window.requestAnimationFrame(() => document.getElementById(menuId)?.querySelector<HTMLElement>('a[href],button:not([disabled])')?.focus({ preventScroll: true }))
     return () => window.cancelAnimationFrame(frame)
   }, [menuId, menuOpen])
@@ -61,12 +90,12 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length
-      items[next]?.focus({ preventScroll: true })
+      items[next]?.focus()
     }
     if (event.key === 'Tab' && items.length) {
       const first = items[0], last = items[items.length - 1]
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus({ preventScroll: true }) }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus({ preventScroll: true }) }
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
     }
   }
   async function signOut() {
@@ -79,7 +108,7 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
 
   if (!user || !hydrated) return null
   return (<div className={`ss-account-control ${placement === 'sidebar' ? 'is-sidebar' : 'is-topbar'}`} data-compact={compact}>
-              <Pressable ref={menuTriggerRef} type="button" onClick={() => { setMenuOpen(v => !v) }} className="ss-topbar-profile-trigger ss-account-trigger" aria-label="Open account menu" aria-haspopup="menu" aria-controls={menuId} aria-expanded={menuOpen} style={{
+              <Pressable ref={menuTriggerRef} type="button" onPointerEnter={previewMenu} onPointerLeave={leaveMenu} onClick={toggleMenu} className="ss-topbar-profile-trigger ss-account-trigger" aria-label="Open account menu" aria-haspopup="menu" aria-controls={menuId} aria-expanded={menuOpen} style={{
                 display: 'flex', alignItems: 'center', gap: 8,
                 padding: '5px 8px 5px 5px', borderRadius: 8,
                 background: 'transparent', border: '1px solid var(--border)',
@@ -93,7 +122,8 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
               <FloatingSurface
                 open={menuOpen}
                 anchorRef={menuTriggerRef}
-                onClose={() => setMenuOpen(false)}
+                onClose={() => { stopHover(); preview.current = false; setMenuOpen(false) }}
+                onPointerEnter={stopHover} onPointerLeave={leaveMenu}
                 className="ss-dropdown ss-topbar-profile-menu"
                 width={292}
                 align={placement === 'sidebar' ? 'start' : 'end'}
@@ -101,7 +131,7 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
                 role="menu"
                 ariaLabel="Account menu"
               >
-                <div id={menuId} className="ss-topbar-profile-menu-shell" onKeyDown={handleMenuKey}>
+                <div id={menuId} className="ss-topbar-profile-menu-shell" onKeyDown={handleMenuKey} onFocus={() => { preview.current = false; stopHover() }}>
                   <div className="ss-topbar-account-card">
                     <MemberAvatar src={profile?.avatar_url} name={accountName} size={46} tone={avatarTone} ringStyle={profile?.avatar_ring_style} ringColor={profile?.avatar_ring_color} />
                     <div className="ss-topbar-account-copy">
@@ -111,41 +141,41 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
                     </div>
                   </div>
 
-                  <Link role="menuitem" href={profileHref} className="ss-dropdown-item" onClick={navigate}>
+                  <Link prefetch={false} role="menuitem" href={profileHref} className="ss-dropdown-item" onClick={navigate}>
                     <User size={15} /><span>Profile</span><ChevronRight size={13} />
                   </Link>
                   <Pressable type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-my-picks')}><ClipboardList size={15} /><span>My picks</span><ChevronRight size={13} /></Pressable>
                   <Pressable type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-watchlist')}><Star size={15} /><span>Watchlist</span><ChevronRight size={13} /></Pressable>
                   {(path === '/dugout' || path === '/daily-recap') && <Pressable type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-mlb-matrices')}><Grid3X3 size={15} /><span>MLB matrices</span><ChevronRight size={13} /></Pressable>}
-                  <Link role="menuitem" href="/bookmarks" className="ss-dropdown-item" onClick={navigate}>
+                  <Link prefetch={false} role="menuitem" href="/bookmarks" className="ss-dropdown-item" onClick={navigate}>
                     <Bookmark size={15} /><span>Bookmarks</span><ChevronRight size={13} />
                   </Link>
-                  <Link role="menuitem" href="/settings" className="ss-dropdown-item" onClick={navigate}>
+                  <Link prefetch={false} role="menuitem" href="/settings" className="ss-dropdown-item" onClick={navigate}>
                     <Settings size={15} /><span>Settings</span><ChevronRight size={13} />
                   </Link>
-                  <Link role="menuitem" href="/settings/connections" className="ss-dropdown-item" onClick={navigate}>
+                  <Link prefetch={false} role="menuitem" href="/settings/connections" className="ss-dropdown-item" onClick={navigate}>
                     <AtSign size={15} /><span>Connected accounts</span><ChevronRight size={13} />
                   </Link>
-                  <Link role="menuitem" href="/settings/membership" className="ss-dropdown-item" onClick={navigate}>
+                  <Link prefetch={false} role="menuitem" href="/settings/membership" className="ss-dropdown-item" onClick={navigate}>
                     <CreditCard size={15} /><span>Membership</span><ChevronRight size={13} />
                   </Link>
                   {Boolean(profile) && (
                     <>
                       <p className="ss-topbar-menu-label">Creator</p>
-                      <Link role="menuitem" href="/creators/studio" className="ss-dropdown-item" onClick={navigate}>
+                      <Link prefetch={false} role="menuitem" href="/creators/studio" className="ss-dropdown-item" onClick={navigate}>
                         <Sparkles size={15} /><span>Creator Studio</span><ChevronRight size={13} />
                       </Link>
-                      <Link role="menuitem" href="/creators/payouts" className="ss-dropdown-item" onClick={navigate}>
+                      <Link prefetch={false} role="menuitem" href="/creators/payouts" className="ss-dropdown-item" onClick={navigate}>
                         <WalletCards size={15} /><span>Payouts</span><ChevronRight size={13} />
                       </Link>
                     </>
                   )}
                   {profile?.account_type === 'admin' && (
-                    <Link role="menuitem" href="/admin" className="ss-dropdown-item" onClick={navigate}>
+                    <Link prefetch={false} role="menuitem" href="/admin" className="ss-dropdown-item" onClick={navigate}>
                       <Shield size={15} /><span>Admin</span><ChevronRight size={13} />
                     </Link>
                   )}
-                  <Link role="menuitem" href="/support" className="ss-dropdown-item" onClick={navigate}>
+                  <Link prefetch={false} role="menuitem" href="/support" className="ss-dropdown-item" onClick={navigate}>
                     <CircleHelp size={15} /><span>Help & support</span><ChevronRight size={13} />
                   </Link>
                   <div className="ss-account-appearance"><ThemeToggle full menu /></div>
