@@ -636,3 +636,10 @@ Member navigation walkthrough on 02e33a30
     Targeted checks passed 347/347 plus type checking and scoped lint.
     Live checks used an owner session on member routes. No live purchase,
     post or message was submitted.
+
+[x] Rechecked all 23 NBA and NFL tool destinations in light mode at 390
+    and desktop width. The full NFL board still took 7.8 to 9.3 seconds
+    in the post-release sample. A route check does not exercise each menu.
+[x] Removed duplicate NFL week and sample arrows discovered on the live
+    site. Give saved actions, tabs and selectors separate space on mobile.
+    Checks passed 348/348 and mobile 48/48, scoped lint and TypeScript.

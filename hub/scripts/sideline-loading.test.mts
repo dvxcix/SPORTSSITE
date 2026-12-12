@@ -36,3 +36,14 @@ test('NFL navigation remains entitlement-gated and follows query-only changes', 
   assert.match(source, /useSearchParams\(\)/)
   assert.match(source, /searchParams.get\('mode'\)/)
 })
+
+test('NFL schedule fields reserve one chevron and keep the tabs below saved actions on phones', () => {
+  const view = readFileSync(new URL('../src/app/the-sideline/SidelineNavigation.tsx', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../src/app/the-sideline/sidelineNavigation.module.css', import.meta.url), 'utf8')
+  assert.equal(view.match(/<SelectField aria-label="NFL (?:week|stat sample)"/g)?.length, 2)
+  assert.doesNotMatch(view, /<\/SelectField>\s*<ChevronDown/)
+  assert.doesNotMatch(css, /\.selectControl\s+svg\s*\{[^}]*position:\s*absolute/)
+  for (const [selector, row] of [['savedActions', 1], ['boardHeading>nav', 2], ['contextControls', 3]] as const) {
+    assert.ok(css.split('.' + selector + '{').some(rule => rule.split('}')[0].includes('grid-row:' + row)))
+  }
+})

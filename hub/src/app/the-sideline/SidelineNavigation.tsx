@@ -6,7 +6,6 @@ import { publicWorkspaceHref } from '@/lib/publicWorkspaceClient'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useTransition, type CSSProperties } from 'react'
-import { ChevronDown } from 'lucide-react'
 import type { SidelineGame, SidelineTeam } from './types'
 import styles from './sidelineNavigation.module.css'
 import { scheduleWeekKey, scheduleWeekLabel, type SidelineScheduleDay } from './scheduleNavigation'
@@ -52,11 +51,11 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
       <div className={styles.contextControls}>
         <label className={styles.selectControl}>
           <span>Week</span>
-          <span><SelectField aria-label="NFL week" value={weekKey} disabled={pending} onChange={event => { const day = days.find(item => scheduleWeekKey(item) === event.target.value); if (day) change(href(workspace, '', day.date)) }}>{weeks.map(day => <option key={scheduleWeekKey(day)} value={scheduleWeekKey(day)}>{scheduleWeekLabel(day)}</option>)}</SelectField><ChevronDown size={14} /></span>
+          <span><SelectField aria-label="NFL week" value={weekKey} disabled={pending} onChange={event => { const day = days.find(item => scheduleWeekKey(item) === event.target.value); if (day) change(href(workspace, '', day.date)) }}>{weeks.map(day => <option key={scheduleWeekKey(day)} value={scheduleWeekKey(day)}>{scheduleWeekLabel(day)}</option>)}</SelectField></span>
         </label>
         <label className={styles.selectControl}>
           <span>Stat sample</span>
-          <span><SelectField aria-label="NFL stat sample" value={sample} disabled={pending} onChange={event => change(href(workspace, selected.id, selected.gameday, event.target.value))}><option value="previous">{selected.season - 1} regular</option><option value="preseason">{selected.season} preseason</option><option value="regular">{selected.season} regular</option></SelectField><ChevronDown size={14} /></span>
+          <span><SelectField aria-label="NFL stat sample" value={sample} disabled={pending} onChange={event => change(href(workspace, selected.id, selected.gameday, event.target.value))}><option value="previous">{selected.season - 1} regular</option><option value="preseason">{selected.season} preseason</option><option value="regular">{selected.season} regular</option></SelectField></span>
         </label>
       </div>
     </header>
