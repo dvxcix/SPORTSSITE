@@ -1,5 +1,6 @@
 'use client'
 import type { CSSProperties } from 'react'
+import { OddsBoardLoading } from '@/components/research/OddsBoardLoading'
 import grid from '@/components/research/OddsMatrix.module.css'
 import { SelectField } from '@/components/ui/SelectField'
 import { LiveOdds } from '@/components/research/LiveOdds'
@@ -171,7 +172,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
   }
   return <section className={styles.panel} aria-label="NFL odds board" data-verification-state={waitingForClock?'clock-wait':trust?.reason??'loading'}>
     <h1 className="sr-only">NFL Odds Board</h1>
-    <div className={`${styles.controls} ${styles.primaryControls}`}>
+    <div className={`${styles.controls} ${styles.primaryControls} ${grid.selectors}`}>
       <label><span className={styles.controlLabel}>Market</span><SelectField aria-label="Odds board market" value={shownMarket} onChange={e=>{onMarket(e.target.value);setSortLine('all')}}>{marketOptions.map(item=><option key={item} value={item}>{nflOddsBoardScorerLabel(item) ?? label(item)}</option>)}</SelectField></label>
       <label><span className={styles.controlLabel}>Sportsbook</span><span className={styles.book}><BookLogo vendor={shownBook||'fanduel'} size={20}/><SelectField aria-label="Odds board sportsbook" value={shownBook} onChange={e=>{onVendor(e.target.value);setSortLine('all')}}>{[...new Set([vendor,...(catalog?.books??[])])].map(item=><option key={item} value={item}>{bookName(item)}</option>)}</SelectField></span></label>
       <label><span className={styles.controlLabel}>Sort</span><SelectField aria-label="Sort odds board" value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="shortened">Most shortened</option><option value="lengthened">Most lengthened</option><option value="player">Player A–Z</option><PublicShareSortOptions/></SelectField></label>
@@ -194,7 +195,7 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     {accessDenied&&<p role="status">Odds Board access unavailable.</p>}
     {lastSeen&&<p role="status">Showing last verified prices while game times are checked.</p>}
     {!accessDenied&&!lastSeen&&errorKey===requestKey&&<p role="status">{payload?'Latest update unavailable. Showing saved observations.':'Odds board unavailable.'}</p>}
-    {!accessDenied&&!payload&&errorKey!==requestKey&&<p role="status">{raw?'Checking pregame prices…':'Loading saved odds…'}</p>}
+    {!accessDenied&&!payload&&errorKey!==requestKey&&<OddsBoardLoading checking={!!raw}/>}
     {selectedGameHasPartialCoverage && <p role="status">Showing saved prices. Additional source coverage is incomplete for this game.</p>}
     {!!payload?.availabilityUnavailable?.length && <p role="status">Checking player availability for {payload.games.filter(item=>payload.availabilityUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}. Prices are withheld until verified.</p>}
     {!!payload?.resultsUnavailable?.length && <p role="status">Final results are being verified for {payload.games.filter(item=>payload.resultsUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}.</p>}

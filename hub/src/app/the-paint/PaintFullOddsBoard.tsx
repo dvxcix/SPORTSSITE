@@ -1,5 +1,6 @@
 'use client'
 import type { CSSProperties } from 'react'
+import { OddsBoardLoading } from '@/components/research/OddsBoardLoading'
 import grid from '@/components/research/OddsMatrix.module.css'
 import { nbaTeamColors } from '@/lib/nbaTeamColors'
 import { SelectField } from '@/components/ui/SelectField'
@@ -169,7 +170,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
   return <section className={styles.board}>
     <h3 className="sr-only">Odds Board</h3>
     <div className={styles.controlPanel}>
-    <div className={`${styles.controls} ${styles.primaryControls}`}>
+    <div className={`${styles.controls} ${styles.primaryControls} ${grid.selectors}`}>
       <label><span className={styles.controlLabel}>Market</span><SelectField aria-label="Odds board market" value={market} onChange={event=>{setMarket(event.target.value as PaintMarket);setTarget('all')}}>{PAINT_MARKETS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</SelectField></label>
       <div className={styles.control}><span>Sportsbook</span><div className={styles.bookSelect}><PaintBookSelect label="Odds board sportsbook" value={actualBook} onChange={setBook} books={books.length?books:[actualBook]} allowAll={false}/><span>{bookName(actualBook)}</span></div></div>
       <label><span className={styles.controlLabel}>Sort</span><SelectField aria-label="Sort odds board" value={sort} onChange={event=>setSort(event.target.value as OddsResearchSort)}><option value="name">Player A–Z</option><option value="lengthened">Most lengthened</option><option value="shortened">Most shortened</option><PublicShareSortOptions/></SelectField></label>
@@ -188,7 +189,7 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
     </details>
     </div>
     {supported&&(error||phaseUnsafe)&&<p role="status">{accessDenied?'Odds Board access unavailable.':lastSeen?'Showing last verified prices while game times are checked.':phaseUnsafe?'Game times unavailable.':slate?'Latest refresh unavailable. Showing last observed prices.':'Odds board unavailable.'}</p>}
-    {!supported?<p role="status">Choose an available market.</p>:!slate?!error&&!phaseUnsafe&&<p role="status">Loading odds board…</p>:<>
+    {!supported?<p role="status">Choose an available market.</p>:!slate?!error&&!phaseUnsafe&&<OddsBoardLoading/>:<>
       {(slate.stale||unavailable.length>0||(!slate.complete&&!firstUnavailable.length))&&<p role="status">{slate.stale?'Last observed prices shown. ':''}{unavailable.length?`Unavailable: ${unavailable.join(', ')}.`:!slate.complete&&!firstUnavailable.length?'Some games are unavailable.':''}</p>}
       {activeComparison==='opening'&&firstUnavailable.length>0&&<p role="status">{mode==='live'?'First seen':'Opening'} unavailable: {firstUnavailable.join(', ')}.</p>}
       {captureWarning.length>0&&<p role="status">Prices may be out of date: {captureWarning.join(', ')}.</p>}

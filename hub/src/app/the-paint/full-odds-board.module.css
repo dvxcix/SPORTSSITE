@@ -58,3 +58,5 @@
 
 @container(max-width:620px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .scroll tbody th .injuryStatus{color:var(--text-1);font-weight:650;border-left:2px solid var(--text-2);padding-left:6px;line-height:1.4}
+
+@media (max-width: 720px) { .bookSelect > span { white-space:normal; overflow-wrap:anywhere; line-height:1.3 } }

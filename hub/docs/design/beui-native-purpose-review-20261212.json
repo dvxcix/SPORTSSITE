@@ -793,14 +793,14 @@
     },
     {
       "file": "src/app/the-paint/PaintFullOddsBoard.tsx",
-      "sourceSha256": "40c9e8135a4e31f2a43498848bb01be7908303f870bb164feb1292df9ab749d4",
+      "sourceSha256": "17d95c44c8bf5702d2b78a1365983242a064e40c873be34e1f14fa63bc58a95d",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 176,
+          "line": 177,
           "tag": "input",
           "type": null,
           "controlSha256": "9ee007e50530495961c355c4a3892c9b91d042213e380ea464c52f95dd0157af",
@@ -873,7 +873,7 @@
     },
     {
       "file": "src/app/the-paint/PaintPublic.tsx",
-      "sourceSha256": "9ffbef58afa4daa542d54b0ff4cb16a813f06955f531dcacf88b4cd916189c92",
+      "sourceSha256": "734be9c283767cbbdba2eb2f460fd1f251135f0f02cfec31dfae2a4fb502c2d0",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
@@ -933,14 +933,14 @@
     },
     {
       "file": "src/app/the-sideline/NflOddsBoard.tsx",
-      "sourceSha256": "0aeabda999f4cfb779a8e27009a01c96e48d3cd5c5c66b3565755e0e431a552f",
+      "sourceSha256": "ea1044cd56aeaea85bd11d158093139537be2e0c8907cf9be6c1cdfa972caedb",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 178,
+          "line": 179,
           "tag": "input",
           "type": null,
           "controlSha256": "d832ef7e14582dd85994cda8793e811d484ebf53362577189ea6c6cea57a2f12",

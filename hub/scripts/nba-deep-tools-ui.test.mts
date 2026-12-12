@@ -95,6 +95,7 @@ test('ThePublic renders exact carried deltas, captured time, zero and First Bask
     assert.equal(zero.querySelector('time')?.getAttribute('datetime'),priorAt)
     assert.equal(first.querySelector('time')?.getAttribute('datetime'),capturedAt)
     assert.equal(rows.find(row=>row.textContent?.includes('First field goal'))?.querySelectorAll('td')[2]?.textContent,'+65')
+    assert.ok(ui.host.querySelector('[aria-label="Analyze Wendell Carter Jr. Steals + blocks"]'))
     assert.equal(rows.find(row=>row.textContent?.includes('Steals + blocks'))?.querySelectorAll('td')[2]?.textContent,'+9')
     assert.ok(ui.host.querySelector('option[value="first_field_goal"]'))
     assert.equal(ui.host.querySelectorAll('option[value="steals_blocks"]').length,1,'each public market appears exactly once')

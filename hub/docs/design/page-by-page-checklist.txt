@@ -1,3 +1,9 @@
+12 December 2026 · Production browser observations on 02c27d65
+[x] Signed-in ChatGPT browser, desktop (1280 and 1126 wide) and 390 × 844 phone viewport. Checked dark and light mode. Verified the production alias before interacting.
+[x] Hover NBA and NFL, open the mobile research sheet, switch leagues, focus a search shortcut with the keyboard. Checked The Public → Steals + blocks → Kyle Kuzma → Ladders. One option, no render loop. Selected Anytime Touchdown on the mobile NFL Odds Board. 346 rows loaded, with some unavailable public shares. Follow-up addresses clipped trigger labels and waiting feedback. Cold request latency is not resolved by this visual work.
+[x] Feed → Take, Pick, Poll, Add option, Research. Inbox Direct, Groups, Unread and Requests. Community Discover and NFL filter. Opened member profile, settings, picks, Studio overview and admin Control center. Expanded People & community in the mobile admin menu. Opened VOLT, Customize Sparks, Usage and Minimize. Restored dark mode.
+[ ] Full role matrix, real device testing and remaining route/control combinations. No public posts, DM sends, purchases, AI calls, auth changes or admin mutations for this review.
+
 12 December 2026 · BEUI catalog and member experience
 See beui-365-20261212.md for the 365 individual decisions, their scope and source locations. Catalog review and browser certification are tracked separately.
 [x] Member navigation and search. League group, illustrated shortcuts, motion, keyboard navigation, touch picker and access-aware search shortcuts.
