@@ -140,3 +140,21 @@ test('community discovery reports filtered results, clears them and keeps the gu
   const storefront=await mount(h(compiled.exports.CommunityDirectory,{groups,joinedIds:[],invitations:[],userId:null,variant:'storefront',headingLevel:3}))
   try{assert.equal(storefront.host.querySelectorAll('article h3').length,2);assert.equal(storefront.host.querySelectorAll('h2').length,0)}finally{await storefront.close()}
 })
+
+test('compact timeline opens the complete editor, while pick links and post types open directly', async () => {
+  const ui = await mount(h(compiled.exports.FeedComposer, { compact: true }))
+  try {
+    assert.equal(ui.host.querySelector('textarea'), null)
+    await ui.click('Write a post')
+    assert.equal(document.activeElement, ui.host.querySelector('textarea'))
+    assert.ok(ui.host.querySelector('input[type=file]'))
+    assert.ok(ui.host.querySelector('[aria-label="Mark post as spoiler"]'))
+  } finally { await ui.close() }
+  const picked = await mount(h(compiled.exports.FeedComposer, { compact: true, openPickBuilder: true }))
+  try { assert.ok(picked.host.querySelector('[data-draft-legs]')) } finally { await picked.close() }
+  const polled = await mount(h(compiled.exports.FeedComposer, { compact: true }))
+  try {
+    await polled.click('Poll')
+    assert.ok(polled.host.querySelector('[aria-label="Poll option 1"]'))
+  } finally { await polled.close() }
+})

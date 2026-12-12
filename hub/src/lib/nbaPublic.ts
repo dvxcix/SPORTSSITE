@@ -10,7 +10,6 @@ export const NBA_PUBLIC_MARKETS = [
   {key:'first_basket',label:'First basket'},
   {key:'first_basket_including_ft',label:'First basket · Incl. FT'},
   {key:'first_field_goal',label:'First field goal'},
-  {key:'steals_blocks',label:'Steals + Blocks'},
 ] as const
 export type NbaPublicMarket=typeof NBA_PUBLIC_MARKETS[number]['key']
 export type NbaPublicMarketState={label:string;value:string;status:'captured'|'empty'|'unavailable'|'deadline';rows:number;observedAt:string}

@@ -23,7 +23,7 @@ import { EmojiText } from '@/components/social/EmojiText'
 import { hasNbaAccess } from '@/lib/nbaAccessPolicy'
 import type { NbaSearchPlayer, NbaSearchTeam } from '@/lib/nbaEntities'
 import { useNflAccess } from '@/lib/useNflAccess'
-import { navigationMatches } from './navigationSearch'
+import { navigationMatches, navigationShortcuts } from './navigationSearch'
 import { researchNavigationHref } from './researchNavigation'
 import { sportLogoUrl } from '@/lib/sportLogos'
 
@@ -272,6 +272,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
   const activeBlocked = new Set(currentBlockIds ?? [])
   const visibleQuickUsers = showSocialQuick ? quickResults.users.filter(item => !activeBlocked.has(item.id)) : []
   const visibleQuickPosts = showSocialQuick ? quickResults.posts.filter(item => !activeBlocked.has(item.author_id) && (mlbAccess || item.sport?.toUpperCase() !== 'MLB')) : []
+  const showShortcuts = quickOpen && !!userId && search.trim().length < 2
   const quickDestinations = navigationMatches(search, { mlb: mlbAccess, nfl: nflAccess })
   const hasQuickResults = quickDestinations.length > 0 || visibleQuickUsers.length > 0 || visibleQuickPosts.length > 0 || mlbAccess && (quickResults.players.length > 0 || quickResults.teams.length > 0) || quickResults.nflPlayers.length > 0 || quickResults.nflTeams.length > 0 || nbaAccess && (quickResults.nbaPlayers.length > 0 || quickResults.nbaTeams.length > 0)
   const visibleNotifications = useMemo(() => {
@@ -470,7 +471,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
         )}
 
         <FloatingSurface
-          open={quickOpen && search.trim().length >= 2}
+          open={quickOpen && (showShortcuts || search.trim().length >= 2)}
           anchorRef={searchRef}
           onClose={() => setQuickOpen(false)}
           className="ss-dropdown ss-topbar-search-results"
@@ -480,6 +481,20 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
           role="dialog"
           ariaLabel="Search suggestions"
         >
+          {showShortcuts ? (
+            <section className="ss-search-launch" aria-label="Quick access">
+              {navigationShortcuts(pathname, nflAccess, nbaAccess).map(item => (
+                <Pressable key={item.href} type="button" data-sport={item.sport}
+                  onClick={() => goTo(researchNavigationHref(item.href, pathname, new URLSearchParams(window.location.search), nbaAccess))}>
+                  {item.sport
+                    ? <SafeImage src={sportLogoUrl(item.sport)} alt="" width={24} height={26}/>
+                    : <item.icon size={18}/>}
+                  <span>{item.sport && <small>{item.sport.toUpperCase()}</small>}{item.shortLabel ?? item.label}</span>
+                  <ChevronRight size={14}/>
+                </Pressable>
+              ))}
+            </section>
+          ) : <>
             <div className="ss-topbar-panel-heading"><Search size={13} /><span>Search results</span></div>
             {quickLoading && !hasQuickResults ? (
               <div style={{ padding: '16px 14px', textAlign: 'center', fontSize: 12, color: 'var(--text-3)' }}>Searching…</div>
@@ -572,6 +587,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
                 </Pressable>
               </>
             )}
+          </>}
         </FloatingSurface>
       </form>}
 

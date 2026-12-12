@@ -1,4 +1,4 @@
-import { Activity, ArrowDownRight, ArrowUpRight, BadgeDollarSign, CircleDollarSign, Eye, MousePointerClick, Repeat2, ShieldCheck, UserMinus, UserPlus, Users } from 'lucide-react'
+import { Activity, ArrowDownRight, ArrowUpRight, BadgeDollarSign, CircleDollarSign, Eye, Minus, MousePointerClick, Repeat2, ShieldCheck, UserMinus, UserPlus, Users } from 'lucide-react'
 import styles from './CreatorAnalyticsDashboard.module.css'
 import { CreatorPerformanceTable } from './CreatorPerformanceTable'
 import { CreatorFunnelChart } from './CreatorFunnelChart'
@@ -23,8 +23,33 @@ export type CreatorAnalytics = {
 }
 
 function Trend({ value, money = false }: { value: number; money?: boolean }) {
-  const positive = value >= 0
-  return <span className={positive ? styles.positive : styles.negative}>{positive ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}{money ? `$${Math.abs(value).toFixed(2)}` : Math.abs(value)} vs prior 30d</span>
+  if (!value) return <span className={styles.flat}><Minus size={14} aria-hidden /> No change</span>
+  const up = value > 0
+  const Arrow = up ? ArrowUpRight : ArrowDownRight
+  return <span className={up ? styles.positive : styles.negative}>
+    <Arrow size={14} aria-hidden />
+    <span>{up ? '+' : '−'}{money ? `$${Math.abs(value).toFixed(2)}` : Math.abs(value)}</span>
+  </span>
+}
+
+function SourceActivity({ sources }: Pick<CreatorAnalytics, 'sources'>) {
+  // The query ranks sources by event count, including repeat visits and checkout activity.
+  const total = sources.reduce((sum, item) => sum + item.count, 0)
+  if (!total) return <p className={styles.empty}>No activity in the last 30 days.</p>
+  const items = sources.slice(0, 6)
+  const remaining = total - items.reduce((sum, item) => sum + item.count, 0)
+  if (remaining > 0) items.push({ source: 'Other sources', count: remaining })
+  return <ul className={styles.sourceList}>
+    {items.map(({ source, count }, index) => {
+      const percent = count * 100 / total
+      return <li key={index + source}>
+        <span>{source.replaceAll('_', ' ')}</span>
+        <strong>{count.toLocaleString('en-US')}</strong>
+        <small>{percent < .1 ? '<0.1' : Number(percent.toFixed(1))}%</small>
+        <div aria-hidden="true"><div style={{ width: `${percent}%` }} /></div>
+      </li>
+    })}
+  </ul>
 }
 
 export function CreatorAnalyticsDashboard({ analytics }: { analytics: CreatorAnalytics }) {
@@ -40,22 +65,38 @@ export function CreatorAnalyticsDashboard({ analytics }: { analytics: CreatorAna
       <header><div><h2 id="creator-analytics-title">Last 30 days</h2><p>Compared with the previous 30 days.</p></div><Activity size={20} /></header>
 
       <div className={styles.kpis}>
-        <article><span><UserPlus size={15} /></span><div><small>New members</small><strong><DigitSwap value={analytics.newMembers30}/></strong><Trend value={analytics.memberGrowth} /></div></article>
-        <article><span><BadgeDollarSign size={15} /></span><div><small>Revenue</small><strong><DigitSwap value={'$' + analytics.revenue30.toFixed(2)}/></strong><Trend value={analytics.revenueGrowth} money /></div></article>
-        <article><span><ShieldCheck size={15} /></span><div><small>Retention</small><strong><DigitSwap value={analytics.retentionRate.toFixed(1) + '%'}/></strong><em>{analytics.churned30} lost · {analytics.atRiskMembers} at risk</em></div></article>
-        <article><span><Repeat2 size={15} /></span><div><small>Engagement</small><strong><DigitSwap value={analytics.engagement30}/></strong><em>Across {analytics.posts30} posts</em></div></article>
+        <article>
+          <h3><UserPlus size={18} aria-hidden />New members</h3>
+          <strong><DigitSwap value={analytics.newMembers30}/></strong>
+          <Trend value={analytics.memberGrowth} />
+        </article>
+        <article>
+          <h3><BadgeDollarSign size={18} aria-hidden />Revenue</h3>
+          <strong><DigitSwap value={'$' + analytics.revenue30.toFixed(2)}/></strong>
+          <Trend value={analytics.revenueGrowth} money />
+        </article>
+        <article>
+          <h3><ShieldCheck size={18} aria-hidden />Retention</h3>
+          <strong><DigitSwap value={analytics.retentionRate.toFixed(1) + '%'}/></strong>
+          <span>{analytics.churned30} lost · {analytics.atRiskMembers} at risk</span>
+        </article>
+        <article>
+          <h3><Repeat2 size={18} aria-hidden />Engagement</h3>
+          <strong><DigitSwap value={analytics.engagement30}/></strong>
+          <span>{analytics.posts30} {analytics.posts30 === 1 ? 'post' : 'posts'}</span>
+        </article>
       </div>
 
       <div className={styles.analyticsGrid}>
         <article className={styles.funnelCard}>
-          <header><div><strong>From discovery to access</strong></div><Users size={16} /></header>
+          <header><div><strong>Storefront activity</strong></div><Users size={16} /></header>
           <CreatorFunnelChart steps={funnel}/>
           <footer><span><b>{analytics.followers}</b> followers</span><span><b>{analytics.activeMembers}</b> active</span><span><b>{analytics.trialingMembers}</b> trialing</span></footer>
         </article>
 
         <article className={styles.sourceCard}>
-          <header><div><strong>Audience sources</strong></div><Eye size={16} /></header>
-          <div>{analytics.sources.length ? analytics.sources.slice(0, 6).map(source => <span key={source.source}><b>{source.source}</b><strong>{source.count}</strong></span>) : <p>Source data begins with new storefront visits.</p>}</div>
+          <header><strong>Activity by source</strong><Eye size={16} aria-hidden /></header>
+          <SourceActivity sources={analytics.sources} />
         </article>
       </div>
 

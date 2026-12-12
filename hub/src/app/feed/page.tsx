@@ -4,13 +4,14 @@ import { authVisibilityUnavailable, getBlockedEitherWayIds } from '@/lib/blocks'
 import { fetchFeedPage, feedSport, type FeedFilter } from '@/lib/feedQuery'
 import { FeedComposer } from '@/components/social/FeedComposer'
 import { FeedList } from '@/components/social/FeedList'
+import journey from '@/components/social/MemberJourney.module.css'
 import { StoriesBar } from '@/components/social/StoriesBar'
 import { RightSidebar } from '@/components/layout/RightSidebar'
 import { SuggestedUsers } from '@/components/social/SuggestedUsers'
 import { isFeatureEnabledServer } from '@/lib/featureFlags.server'
 import { FEATURE_FLAGS } from '@/lib/featureFlags'
 import Link from 'next/link'
-import { Zap, TrendingUp, Clock, Users, Compass } from 'lucide-react'
+import { Zap, TrendingUp, Clock, Users, Compass, CirclePlus } from 'lucide-react'
 import { PageState } from '@/components/layout/PageState'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { FeedSportFilter } from '@/components/social/FeedSportFilter'
@@ -62,7 +63,7 @@ export default async function FeedPage({
   ]
 
   return (
-    <div className="ss-feed-page">
+    <div className={`ss-feed-page ${journey.feed}`}>
       <div className="ss-feed-layout">
       <section className="ss-feed-primary" aria-labelledby="feed-title">
         <div className="ss-feed-timeline">
@@ -70,7 +71,17 @@ export default async function FeedPage({
             <div>
               <h1 id="feed-title">The Feed</h1>
             </div>
-            <div className="ss-member-header-actions">{user && <ResearchSavedActions />}<Link href="/explore" className="ss-feed-explore" aria-label="Explore members and research"><Compass size={15} /><span>Explore</span></Link></div>
+            <div className="ss-member-header-actions">
+              {user && <ResearchSavedActions />}
+              {storiesEnabled && user && (
+                <Link href="/stories/create" className="ss-feed-explore" aria-label="Add story">
+                  <CirclePlus size={17} aria-hidden="true" /><span>Add story</span>
+                </Link>
+              )}
+              <Link href="/explore" className="ss-feed-explore" aria-label="Explore members and research">
+                <Compass size={17} aria-hidden="true" /><span>Explore</span>
+              </Link>
+            </div>
           </header>
           <div className="ss-feed-toolbar">
           <nav className="ss-feed-filters" aria-label="Feed filters">
@@ -94,7 +105,7 @@ export default async function FeedPage({
           {storiesEnabled && <StoriesBar />}
 
           <div className="ss-feed-composer-wrap">
-            <FeedComposer key={`${sport ?? 'all'}:${game ?? ''}:${pick ?? ''}`} preferredSport={sport} initialGameId={game && /^[a-zA-Z0-9_-]{1,80}$/.test(game) ? game : undefined} openPickBuilder={pick === 'true'} />
+            <FeedComposer compact key={`${sport ?? 'all'}:${game ?? ''}:${pick ?? ''}`} preferredSport={sport} initialGameId={game && /^[a-zA-Z0-9_-]{1,80}$/.test(game) ? game : undefined} openPickBuilder={pick === 'true'} />
           </div>
 
           {posts.length === 0 && !hasMore ? (

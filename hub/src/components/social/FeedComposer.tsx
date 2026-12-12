@@ -30,6 +30,7 @@ const SPORTS = ['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA', 'CFB', 'CBB']
 const PickComposer = dynamic(() => import('./PickComposer').then(module => module.PickComposer), { loading: () => <div className="ss-pick-builder-loading" role="status">Opening pick builder…</div> })
 
 interface FeedComposerProps {
+  compact?: boolean
   initialMode?: 'take' | 'pick' | 'poll' | 'research'
   onPost?: () => void
   groupId?: string
@@ -40,11 +41,13 @@ interface FeedComposerProps {
   openPickBuilder?: boolean
 }
 
-export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferredSport, initialGameId, openPickBuilder = false, initialMode = 'take' }: FeedComposerProps) {
+export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferredSport, initialGameId, openPickBuilder = false, compact = false, initialMode = 'take' }: FeedComposerProps) {
   const router=useRouter()
   const { user, profile, loading: authLoading, authUnavailable } = useAuth()
   const mlbAccess = !MLB_HIBERNATING || profile?.account_type === 'admin'
   const [content, setContent] = useState('')
+  const [editor, setEditor] = useState<'prompt' | 'writing' | 'tools'>(compact && !openPickBuilder && initialMode === 'take' ? 'prompt' : 'tools')
+  const expanded = editor !== 'prompt'
   const [composerMode, setComposerMode] = useState<'take' | 'pick' | 'poll' | 'research'>(openPickBuilder ? 'pick' : initialMode)
   const [showPickForm, setShowPickForm] = useState(openPickBuilder || initialMode === 'pick')
   const [showPollForm, setShowPollForm] = useState(initialMode === 'poll')
@@ -70,6 +73,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
   const modePanelId = useId()
 
   function activateMode(mode: 'take' | 'pick' | 'poll' | 'research') {
+    setEditor('tools')
     setComposerMode(mode)
     setShowPickForm(mode === 'pick')
     setShowPollForm(mode === 'poll')
@@ -161,6 +165,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
       }
       setContent(''); setLegs([]); setWager(''); setImageUrl(''); setIsSpoiler(false)
       setShowPickForm(false); setComposerMode('take'); setPosting(false)
+      if (compact && data?.picksTracked !== false) setEditor('prompt')
       if(onPost)onPost();else router.refresh()
       return
     }
@@ -203,6 +208,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
     setShowPollForm(false)
     setComposerMode('take')
     setPosting(false)
+    if (compact) setEditor('prompt')
     if(onPost)onPost();else router.refresh()
     } catch {
       setError('Failed to post. Try again.')
@@ -213,7 +219,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
   const charLimit = 500
   const remaining = charLimit - content.length
   return (
-    <div className={`ss-feed-composer ${journey.composer}`}>
+    <div className={`ss-feed-composer ${journey.composer}`} data-compact={!expanded}>
       <div className="ss-feed-composer-layout">
         <MemberAvatar src={profile.avatar_url} name={profile.display_name || profile.username || 'Member'} size={40} tone={memberTone(profile)}
           ringStyle={profile.avatar_ring_style} ringColor={profile.avatar_ring_color} />
@@ -238,7 +244,19 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
             ))}
           </div>
           <div role="tabpanel" id={modePanelId} aria-labelledby={`${modePanelId}-${composerMode}`}>
+          {!expanded && (
+            <Pressable
+              type="button"
+              className={journey.composePrompt}
+              aria-label="Write a post or add media"
+              onClick={() => setEditor('writing')}
+            >
+              <span>What are you seeing?</span><ImageIcon size={18} aria-hidden="true" />
+            </Pressable>
+          )}
+          {expanded && <>
           <MentionInput
+            autoFocus={editor === 'writing'}
             ref={textareaRef}
             value={content}
             onValueChange={setContent}
@@ -449,6 +467,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
               })()}
             </div>
           </div>
+          </>}
           </div>
         </div>
       </div>

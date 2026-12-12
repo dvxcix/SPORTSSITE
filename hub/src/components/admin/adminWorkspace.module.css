@@ -93,3 +93,113 @@
 
 /* BEUI operation-table treatment across the existing server-rendered admin records. */
 .shell :global(.ss-admin-content) table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.55}.shell :global(.ss-admin-content) thead th{padding-block:14px;border-bottom:1px solid var(--border);background:var(--surface-2);color:var(--text-2);font-weight:550;white-space:nowrap}.shell :global(.ss-admin-content) tbody td{border-bottom:1px solid var(--border);vertical-align:middle}.shell :global(.ss-admin-content) tbody tr:last-child>td{border-bottom:0}.shell :global(.ss-admin-content) tbody tr:hover>td{background:color-mix(in srgb,var(--surface-2) 75%,transparent)}.shell :global(.ss-admin-content) :is(th,td):first-child{padding-left:20px}.shell :global(.ss-admin-content) :is(th,td):last-child{padding-right:20px}@media(prefers-reduced-motion:no-preference){.shell :global(.ss-admin-content) tbody td{transition:background-color 120ms ease-out}}@media(max-width:700px){.shell :global(.ss-admin-content) table{font-size:12px}.shell :global(.ss-admin-content) :is(th,td):first-child{padding-left:16px}.shell :global(.ss-admin-content) :is(th,td):last-child{padding-right:16px}}
+
+/* Workspace disclosure tree, shared by the docked and mobile admin menus. */
+.navSection>button {
+  color:var(--text-2);
+  font-weight:550;
+  min-height:46px;
+}
+.navSection>button>span:first-of-type>span:first-child {font-size:13px;line-height:1.35}
+.navSection>button[aria-expanded=true] {background:var(--surface-2);color:var(--text-1)}
+.navSection[data-current=true]>button>svg:first-child {color:var(--accent)}
+.navSection .linkCount {font-size:12px;font-weight:500;color:var(--text-2);font-variant-numeric:tabular-nums}
+.navChildren {
+  display:grid;
+  gap:2px;
+  margin:6px 0 0 17px;
+  border-inline-start:1px solid var(--border-2);
+  padding-inline-start:6px;
+}
+.navChildren a {min-width:0;padding:7px 8px;gap:8px}
+.navChildren a[aria-current=page] {
+  background:var(--selected-bg);
+  border-color:var(--selected-border);
+  color:var(--accent);
+  box-shadow:inset 3px 0 var(--accent);
+}
+.navChildren a span:first-child {white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.navSection :is(button,a):focus-visible,.queueLink:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.search kbd {padding:4px 6px;border-radius:6px;border:1px solid var(--border-2);background:var(--surface);color:var(--text-2)}
+.sidebarHeader {background:linear-gradient(115deg,color-mix(in srgb,var(--accent-fill) 7%,var(--surface)),var(--surface) 86%)}
+
+/* Operations overview. Unavailable data is always distinct from an empty queue. */
+.attention {border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent-fill) 5%,var(--surface)),var(--surface) 54%)}
+.attentionHeader {align-items:center;flex-wrap:wrap}
+.attentionCount {display:flex;align-items:center;gap:8px;color:var(--text-2)}
+.attentionCount[data-state="clear"] {color:var(--green)}
+.attentionCount[data-state="warning"] {color:var(--gold)}
+.attentionCount strong {font-size:24px;letter-spacing:-.03em}
+.attentionCount small {color:var(--text-2);font-size:13px}
+.queueGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.queueLink {
+  --state-color:var(--text-2);
+  display:grid;
+  align-items:center;
+  grid-template-columns:36px minmax(0,1fr) max-content 15px;
+  gap:12px;
+  min-height:72px;
+  padding:12px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text-1);
+  border-radius:14px;
+  text-decoration:none;
+}
+.queueLink[data-status=danger] {--state-color:var(--red)}
+.queueLink[data-status=warning] {--state-color:var(--gold)}
+.queueLink[data-status=clear] {--state-color:var(--green)}
+.queueIcon,.queueLink b {
+  display:grid;
+  place-items:center;
+  font-variant-numeric:tabular-nums;
+  color:var(--state-color);
+  background:color-mix(in srgb,var(--state-color) 10%,var(--surface));
+}
+.queueIcon {border-radius:11px;width:36px;height:36px}
+.queueLink b {min-width:28px;min-height:26px;padding:2px 6px;border-radius:8px;font-size:14px}
+.queueLink[data-status=clear] b {color:var(--text-2);background:var(--surface-2)}
+.queueDescription {display:grid;gap:2px;line-height:1.4;overflow-wrap:anywhere}
+.queueDescription strong {font-size:14px;font-weight:600}
+.queueDescription>span {font-size:12px;color:var(--text-2)}
+.queueLink>svg {color:var(--text-2)}
+.metricStrip {border-radius:16px}
+.metricStrip dt {display:flex;align-items:center;gap:8px;font-weight:550;font-size:13px;color:var(--text-2)}
+.metricStrip dt svg {color:var(--accent);flex:none}
+.metricStrip dd {letter-spacing:-.03em;overflow-wrap:anywhere}
+.metricStrip dd[data-missing=true] {font-size:14px;color:var(--text-2);letter-spacing:normal}
+.healthBreakdown {padding:16px 20px;border-bottom:1px solid var(--border)}
+.healthBreakdown>div {display:flex;gap:3px;height:8px;overflow:hidden;border-radius:6px}
+.healthBreakdown [data-state=healthy] {--pipeline-color:var(--green)}
+.healthBreakdown [data-state=issue] {--pipeline-color:var(--gold)}
+.healthBreakdown [data-state=unknown] {--pipeline-color:var(--text-3)}
+.healthBreakdown>div span,.healthBreakdown li::before {background:var(--pipeline-color)}
+.healthBreakdown ul {display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:10px 0 0}
+.healthBreakdown li {display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:12px;font-weight:550}
+.healthBreakdown li::before {content:"";width:8px;height:8px;border-radius:50%}
+@container (max-width:760px) {
+  .queueGrid {grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:560px) {
+  .attention {padding:14px}
+  .queueGrid {gap:6px}
+  .queueLink {padding:9px;gap:8px;min-height:64px}
+  .queueDescription strong {font-size:13px}
+  .metricStrip {grid-template-columns:1fr}
+  .metricStrip>div {display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .metricStrip>div+div {border-inline-start:0;border-top:1px solid var(--border)}
+  .metricStrip dd {margin:0;font-size:19px}
+}
+@media (hover:hover) {
+  .queueLink:hover,.navSection>button:hover {background:var(--surface-2);color:var(--text-1);border-color:var(--border-2)}
+  .queueLink:hover>svg {color:var(--accent)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .navChildren {animation:adminExpand .16s ease-out}
+  .queueLink,.queueLink>svg,.navSection>button {transition:background-color .16s,border-color .16s,transform .16s}
+  .queueLink:hover>svg {transform:translateX(2px)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .navSection :is(button,svg,a) {transition:none!important}
+}
+@keyframes adminExpand {from {transform:translateY(-4px);opacity:0} to {transform:none;opacity:1}}

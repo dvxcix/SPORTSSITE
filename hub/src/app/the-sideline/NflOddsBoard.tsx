@@ -1,4 +1,6 @@
 'use client'
+import type { CSSProperties } from 'react'
+import grid from '@/components/research/OddsMatrix.module.css'
 import { SelectField } from '@/components/ui/SelectField'
 import { LiveOdds } from '@/components/research/LiveOdds'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
@@ -164,7 +166,8 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     const saved=identities.get(nflBoardIdentityKey(row.gameId,row.playerId,row.team,row.player)),visual=visuals.get(`${row.gameId}:${row.team}`)
     const color=(value:unknown,fallback:string)=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:fallback
     const actual=finalValue(row)
-    return <><span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:color(visual?.[2],'#1b2430'),color2:color(visual?.[3],'#111820'),logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span><PlayerMarketActivity key={shownMarket} player={row.player} market={shownMarket} series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'} labels={marketLabels}/></>
+    const primary=color(visual?.[2],'#1b2430'),secondary=color(visual?.[3],'#111820')
+    return <th scope="row" style={{'--club': primary, '--club-alt': secondary} as CSSProperties}><span className={styles.player}><SidelinePlayerAvatar player={{name:row.player,headshot:nflBoardImage(saved?.[4]),headshotFallbacks:(saved?.[5]??[]).map(nflBoardImage).filter((value):value is string=>!!value)}} team={{abbr:row.team,name:row.team,color:primary,color2:secondary,logo:nflBoardImage(visual?.[4])}}/><span className={styles.playerText}><b>{row.player}</b><small>{row.team} · {row.position} · {row.matchup}</small>{actual!=null?<small className={styles.finalTotal}>Final <strong>{shownMarket==='first_td'?(actual===1?'First TD':'Not first TD'):actual}</strong></small>:payload?.finalGames?.includes(row.gameId)?<small className={styles.muted}>Final · stat unavailable</small>:null}</span></span><PlayerMarketActivity key={shownMarket} player={row.player} market={shownMarket} series={publicSeries(row)} baseline={comparison==='opening'?'opening':'previous'} labels={marketLabels}/></th>
   }
   return <section className={styles.panel} aria-label="NFL odds board" data-verification-state={waitingForClock?'clock-wait':trust?.reason??'loading'}>
     <h1 className="sr-only">NFL Odds Board</h1>
@@ -197,9 +200,9 @@ export function NflOddsBoard({date,phase=null,market,onMarket,vendor,onVendor}:{
     {!!payload?.resultsUnavailable?.length && <p role="status">Final results are being verified for {payload.games.filter(item=>payload.resultsUnavailable?.includes(item.id)).map(item=>`${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length && !!gamesWithoutPrices.length && <p role="status">No saved prices for this market and sportsbook in {gamesWithoutPrices.map(item => `${item.away} @ ${item.home}`).join(', ')}.</p>}
     {!!rows.length&&<OddsBoardGuide players={rows.length} className={styles.boardMeta}/>}
-    {!!rows.length&&<div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={styles.scroll} role="region" aria-label={scorerLabel ? `${scorerLabel} odds and movement` : "NFL milestone odds and movement"} tabIndex={0}>
+    {!!rows.length&&<div ref={scroll} onScroll={event=>{scrollLeft.current=event.currentTarget.scrollLeft}} className={`${styles.scroll} ${grid.matrix}`} role="region" aria-label={scorerLabel ? `${scorerLabel} odds and movement` : "NFL milestone odds and movement"} tabIndex={0}>
       <table><thead><tr><th scope="col">Player</th>{lines.map(line=><th scope="col" key={line}>{scorerLabel ?? lineLabel(line)}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}>
-        <th scope="row">{playerCard(row)}</th>{lines.map(line=>{
+        {playerCard(row)}{lines.map(line=>{
           const q=row.cells.get(line)
           if(!q)return <td key={line} className={styles.unknown}>—</td>
           const baseline=comparison==='opening'?q.opening:q.previous,move=nflOddsBoardMove(q.current,baseline),count=picks.get(nflBoardPickKey(q.gameId,q.playerId,q.team,q.market,q.vendor,q.line)),actual=finalValue(row),result=actual==null?null:oddsContractResult(actual,line,selection)

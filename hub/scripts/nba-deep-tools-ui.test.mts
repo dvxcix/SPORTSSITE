@@ -39,7 +39,7 @@ const board = { game: { id: 123, date: '2026-10-20', datetime:'2026-10-20T23:00:
 test('research refresh scope stays stable while open and isolates exact frozen and missing-snapshot boundaries', () => {
   const now=Date.now
   const tip=Date.parse('2030-10-20T23:00:00Z')
-  const game={...board.game,datetime:new Date(tip).toISOString(),status:'Scheduled',status_state:'scheduled',period:0}
+  const game={...board.game,date:'2030-10-20',datetime:new Date(tip).toISOString(),status:'Scheduled',status_state:'scheduled',period:0}
   const open={...board,game,fetchedAt:'2030-10-20T21:00:00Z',researchSnapshot:{observedAt:'2030-10-20T21:00:00Z',frozen:false}}
   try {
     Date.now=()=>tip-1
@@ -97,7 +97,7 @@ test('ThePublic renders exact carried deltas, captured time, zero and First Bask
     assert.equal(rows.find(row=>row.textContent?.includes('First field goal'))?.querySelectorAll('td')[2]?.textContent,'+65')
     assert.equal(rows.find(row=>row.textContent?.includes('Steals + blocks'))?.querySelectorAll('td')[2]?.textContent,'+9')
     assert.ok(ui.host.querySelector('option[value="first_field_goal"]'))
-    assert.ok(ui.host.querySelector('option[value="steals_blocks"]'))
+    assert.equal(ui.host.querySelectorAll('option[value="steals_blocks"]').length,1,'each public market appears exactly once')
     assert.equal(zero.querySelector('[role="img"]')?.getAttribute('aria-label'),'Observed market picks: 0')
     assert.equal(ui.host.querySelectorAll('article').length,4,'mobile cards retain all observed markets')
   }finally{await ui.close()}
@@ -198,7 +198,7 @@ test('new slate proof removes header quotes beyond an earlier tip before the rep
 })
 
 test('membership denial clears loaded public activity and independent header prices', async () => {
-  const upcoming={...board,game:{...board.game,datetime:'2030-10-20T23:00:00Z'}}
+  const upcoming={...board,game:{...board.game,date:'2030-10-20',datetime:'2030-10-20T23:00:00Z'}}
   const overview={gameId:123,observedAt:'2030-10-20T20:00:00Z',totalBets:21613,totalHandleDollars:null,splits:[]}
   const ui=await harness('PaintMatchup',{board:upcoming,refreshPrices:true},{overview,gameOdds:[{id:1,vendor:'draftkings',moneyline_home_odds:-175,updated_at:'2030-10-20T20:00:00Z'}]})
   try {
@@ -284,7 +284,7 @@ test('First Basket sorts signed movement and changes baseline without dropping t
   try {
     ui.succeed();await ui.click('Retry')
     assert.equal(ui.host.querySelectorAll('button[aria-label^="Show sportsbooks:"]').length,1,'one selector handles single and multiple books')
-    const disclosure=ui.host.querySelector('summary[aria-label="First-basket movement filters"]')!
+    const disclosure=ui.host.querySelector('summary[aria-label="First-basket research filters"]')!
     assert.ok(disclosure)
     assert.equal(disclosure.parentElement?.hasAttribute('open'),false,'secondary movement filters start collapsed')
     assert.deepEqual(names(),['Alpha Player','Beta Player','Gamma Player'])

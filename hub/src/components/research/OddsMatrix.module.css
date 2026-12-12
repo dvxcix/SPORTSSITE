@@ -1,0 +1,48 @@
+/* Keep the frozen player column opaque when a quote slides underneath it. */
+.matrix[role=region] {
+  border-radius:14px;
+  background:var(--surface);
+  color:var(--text-1);
+  font-variant-numeric:tabular-nums;
+  scrollbar-color:var(--border-3) transparent;
+}
+.matrix table thead th {
+  color:var(--text-1);
+  background:var(--surface-3);
+  padding-block:12px;
+  font-weight:650;
+  box-shadow:0 2px 6px #04112809;
+}
+.matrix table tbody th[scope=row] {
+  background:
+    linear-gradient(var(--club),var(--club-alt)) left center / 3px 100% no-repeat,
+    radial-gradient(ellipse at 2% 20%,color-mix(in srgb,var(--club) 13%,transparent),transparent 74%),
+    var(--surface-2);
+  box-shadow:3px 0 7px #0715290a;
+}
+.matrix [data-player-portrait] {
+  box-shadow:0 1px 2px #0715291c, 0 4px 12px color-mix(in srgb,var(--club) 20%,transparent);
+}
+.matrix[role=region] table tbody td {
+  background:
+    linear-gradient(to bottom,color-mix(in srgb,var(--move, transparent) 7%,transparent),transparent min(70%,105px)),
+    var(--surface);
+}
+.matrix table tbody tr:focus-within>th {
+  box-shadow:inset 0 0 0 1px var(--accent),3px 0 7px #0715290a;
+}
+.matrix table tbody td:focus-within {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .matrix tbody td { transition:background-color .15s ease, box-shadow .15s ease }
+  .matrix[role=region] tbody tr:hover>td { background-color:color-mix(in srgb,var(--text-1) 3%,var(--surface)) }
+  .matrix[role=region] tbody tr:hover>td:hover { box-shadow:inset 0 0 0 1px var(--border-3); background-color:color-mix(in srgb,var(--accent) 7%,var(--surface)) }
+  .matrix tbody tr:hover [data-player-portrait-frame] img { scale:1.06 }
+  .matrix [data-player-portrait-frame] img { transition:scale .18s ease-out }
+}
+@media (prefers-reduced-motion:reduce) {
+  .matrix tbody td, .matrix [data-player-portrait-frame] img { transition:none }
+  .matrix tbody tr:hover [data-player-portrait-frame] img { scale:none }
+}

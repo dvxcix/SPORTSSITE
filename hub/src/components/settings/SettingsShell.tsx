@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import styles from './SettingsShell.module.css'
 import { SettingsSectionSelect } from './SettingsSectionSelect'
 import { VoltSettingsLink } from './VoltSettingsLink'
 import { AtSign, Bell, Compass, CreditCard, KeyRound, LayoutDashboard, LockKeyhole, Shield, SlidersHorizontal, Sparkles, UserRound, UserX } from 'lucide-react'
@@ -21,8 +22,13 @@ const items = [
 export function SettingsShell({ active, eyebrow, title, description, children }: {
   active: string; eyebrow?: string; title: string; description: string; children: React.ReactNode
 }) {
-  return <div className="ss-settings-shell">
-    <header className="ss-settings-hero"><div>{eyebrow && <p className="ss-settings-eyebrow">{eyebrow}</p>}<h1 id="settings-page-title">{title}</h1><p>{description}</p></div></header>
+  const overview = active === '/settings'
+  const Icon = items.find(item => item.href === active)?.icon ?? Sparkles
+  return <div className={['ss-settings-shell', styles.shell].join(' ')}>
+    <header className="ss-settings-hero" data-overview={overview}>
+      {!overview && <span className={styles.badge} aria-hidden="true"><Icon size={22} /></span>}
+      <div>{eyebrow && <p className="ss-settings-eyebrow">{eyebrow}</p>}<h1 id="settings-page-title">{title}</h1>{!overview && <p>{description}</p>}</div>
+    </header>
     {active !== '/settings' && <SettingsSectionSelect active={active} items={items.map(({ href, label }) => ({ href, label }))}/>}
     <div className="ss-settings-layout" data-overview={active === '/settings'}>
       {active !== '/settings' && <nav className="ss-settings-nav" aria-label="Settings sections">

@@ -1,6 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react'
+import { SPRING_SWAP } from '@/lib/ease'
+import { BoardArt } from './BoardArt'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from 'react'
 import { ChevronDown, ChevronRight, Home, LockKeyhole, TrendingUp, Users, Trophy, Star, Settings, LifeBuoy } from 'lucide-react'
@@ -45,6 +48,7 @@ export function MemberNavigation() {
   const tier = effectiveTier((profile?.tier as Tier | undefined) ?? 'free',profile?.discord_advanced_claimed,profile?.admin_granted_tier as Tier | null)
   const ultimate = hydrated && !!profile && (hasFullAccessOverride(profile.account_type,profile.beta_access_active) || hasTierAccess(tier,'ultimate'))
   const leagues = availableResearchSports(hydrated && allowed,!MLB_HIBERNATING || (hydrated && profile?.account_type === 'admin'))
+  const reduceMotion = useReducedMotion()
   const currentLeague = researchSportForPath(path)
   const [menu, setMenu] = useState<Menu | null>(null)
   const [pinned, setPinned] = useState(false)
@@ -121,6 +125,7 @@ export function MemberNavigation() {
   }
   function dropdown(key:Menu, label:string, groups:Group[], href?:string) {
     const league = isLeague(key)
+    const featured = key === 'nba' || key === 'nfl'
     const locked = key === 'nba' && !nba
     const expanded = menu === key
     const active = league ? currentLeague === key && !locked : groups.some(group=>group.items.some(item=>researchToolActive(item.href,path,search)))
@@ -128,6 +133,7 @@ export function MemberNavigation() {
     const title = league ? label + ' tools' : label + ' pages'
     return <div key={key} className="ss-nav-group" data-current={active} data-open={expanded}
       onPointerEnter={event=>preview(event,key)} onPointerLeave={leave} onKeyDown={event=>move(event,key)}>
+      {expanded && <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "menu-hover"} transition={SPRING_SWAP} className="ss-nav-hover"/>}
       {href && <Link href={researchNavigationHref(href,path,search,nba)} prefetch={false} onClick={close}
         aria-label={locked ? label+' research · Ultimate required' : league ? label+' research' : label}
         aria-current={active ? 'location' : undefined}>
@@ -137,26 +143,26 @@ export function MemberNavigation() {
       <Pressable type="button" aria-expanded={expanded} aria-controls={id} aria-label={title} onClick={()=>toggle(key)}>
         {!href && <span>{label}</span>}<ChevronDown size={14} aria-hidden="true"/>
       </Pressable>
-      {(expanded || key === 'more') && <div id={id} hidden={!expanded} className="ss-nav-panel" data-menu={key} aria-label={title} role="group">
-        {league && <div className="ss-nav-league"><SafeImage src={sportLogoUrl(key)} alt="" width={30} height={30}/>{label}</div>}
-        <div className="ss-nav-links">{groups.map((group,i)=><section key={group.label+i}>
-          {groups.length > 1 && <h3>{league && i === 0 ? 'Featured' : group.label}</h3>}
-          {group.items.map(item => <Link key={item.href} href={researchNavigationHref(item.href,path,search,nba)}
+      {(expanded || key === 'more') && <motion.div id={id} hidden={!expanded} layoutId={expanded && !reduceMotion ? "member-menu" : undefined} transition={SPRING_SWAP} className="ss-nav-panel" data-menu={key} aria-label={title} role="group">
+        {league && !featured && <div className="ss-nav-league"><SafeImage src={sportLogoUrl(key)} alt="" width={30} height={30}/>{label}</div>}
+        <div className="ss-nav-links">{groups.map((group,i)=><section data-featured={featured && i === 0 || undefined} key={group.label+i}>
+          {groups.length > 1 && !(featured && i === 0) && <h3>{league && i === 0 ? 'Featured' : group.label}</h3>}
+          {group.items.map(item => <Link key={item.href} data-workspace={featured && i === 0 ? key : undefined} href={researchNavigationHref(item.href,path,search,nba)}
             aria-current={!locked && researchToolActive(item.href,path,search) ? 'page' : undefined}
             prefetch={false} onClick={close}>
-            <item.icon size={17} aria-hidden="true"/><span>{item.shortLabel ?? item.label}</span>
+            {featured && i === 0 ? <BoardArt sport={key} odds={item.href.includes("odds-board")} /> : <item.icon size={17} aria-hidden="true"/>}<span>{item.shortLabel ?? item.label}</span>
             {locked ? <LockKeyhole size={14} aria-label="Ultimate required"/> : <ChevronRight size={14} aria-hidden="true"/>}
           </Link>)}
         </section>)}</div>
         {key === 'more' && <UpdateCenter />}
-      </div>}
+      </motion.div>}
     </div>
   }
-  return <nav className="ss-member-nav" ref={nav} aria-label="Member navigation">
+  return <LayoutGroup id="member-navigation"><nav className="ss-member-nav" ref={nav} aria-label="Member navigation">
     <div className="ss-member-leagues">{leagues.map(league => dropdown(league, league.toUpperCase(), researchToolSections(league,ultimate), home[league]))}</div>
     <Link href="/feed" prefetch={false} onClick={close} aria-current={path === '/feed' ? 'page' : undefined}><Home size={17}/>Feed</Link>
     {dropdown('community','Communities',community,'/groups')}
     <Link href="/picks" prefetch={false} onClick={close} aria-current={path.startsWith('/picks') ? 'page' : undefined}><TrendingUp size={17}/>Picks</Link>
     {dropdown('more','More',more.map(group=>({...group,items:group.items.filter(item=>!item.ultimateOnly || ultimate)})))}
-  </nav>
+  </nav></LayoutGroup>
 }

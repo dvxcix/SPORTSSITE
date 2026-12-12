@@ -171,18 +171,25 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const postsWithReactions = await attachUserReactions(rawPosts, authUser?.id)
   const mappedPosts = postsWithReactions
 
-  const favoriteBrand = (visibleProfile.favorite_teams ?? []).map((team: string) => {
+  const favoriteIdentity = (visibleProfile.favorite_teams ?? []).map((team: string) => {
     const resolved = resolveFavoriteTeam(team, favoriteCatalog, visibleProfile.favorite_sports ?? [])
-    if (resolved) return sportTeamColors(resolved.sport, resolved.abbr)
+    if (resolved) return { colors: sportTeamColors(resolved.sport, resolved.abbr), logo: resolved.logo }
     const [sport, abbreviation] = team.split(':')
-    return sportTeamColors(sport, abbreviation)
+    const colors = sportTeamColors(sport, abbreviation)
+    return colors ? { colors, logo: null } : null
   }).find(Boolean)
+  const favoriteBrand = favoriteIdentity?.colors
 
   return (
     <div className={`mx-auto w-full max-w-5xl px-3 pb-28 pt-3 sm:px-5 sm:pt-5 ${journey.profile}`}>
       <div className="ss-member-profile overflow-hidden rounded-xl border border-[rgba(var(--line-rgb),0.09)] bg-[var(--surface)]">
       {/* Banner */}
       <div className={`ss-member-cover ${profile.banner_url ? 'has-image' : ''}`} style={favoriteBrand ? { '--atmosphere-primary': favoriteBrand[0], '--atmosphere-secondary': favoriteBrand[1] } as CSSProperties : undefined}>
+        {!profile.banner_url && canViewContent && favoriteIdentity?.logo && (
+          <span className={journey.favoriteEmblem} aria-hidden="true">
+            <SafeImage src={favoriteIdentity.logo} alt="" />
+          </span>
+        )}
         {profile.banner_url && <SafeImage src={profile.banner_url} alt="" className="h-full w-full object-cover" />}
       </div>
 

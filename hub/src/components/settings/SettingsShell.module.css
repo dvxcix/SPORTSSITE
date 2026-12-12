@@ -1,0 +1,110 @@
+.shell :global(.ss-settings-hero) {
+  min-height:0;
+  justify-content:flex-start;
+  align-items:center;
+  gap:14px;
+  padding:0 0 18px;
+  border:0;
+  border-bottom:1px solid var(--border);
+  border-radius:0;
+  background:transparent;
+}
+.shell :global(.ss-settings-hero)[data-overview=true] { border:0; padding:0 }
+.shell :global(.ss-settings-hero) h1 { font-size:clamp(23px,3vw,30px); letter-spacing:-.036em }
+.shell :global(.ss-settings-hero) p:not(:first-child) { margin-top:5px; line-height:1.45; color:var(--text-2) }
+.badge {
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  flex:none;
+  color:var(--accent);
+  background:linear-gradient(145deg,var(--selected-bg),var(--surface));
+  border:1px solid var(--selected-border);
+  border-radius:15px;
+}
+.shell :global(.ss-settings-nav) {
+  max-height:calc(100dvh - var(--header-height,64px) - 48px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+.shell :global(.ss-settings-nav) a { min-height:44px; border-radius:11px; gap:10px; transition:background .16s,color .16s }
+.shell :global(.ss-settings-nav) a[aria-current=page] {
+  background:var(--selected-bg);
+  color:var(--accent);
+  box-shadow:inset 3px 0 var(--accent);
+}
+.shell :global(.ss-settings-nav) a:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+.identity,.placeholder {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  min-height:116px;
+  margin-bottom:18px;
+  padding:20px clamp(18px,3vw,28px);
+  border:1px solid var(--border-2);
+  background:var(--surface);
+  color:var(--text-1);
+  border-radius:20px;
+  text-decoration:none;
+  gap:20px;
+  overflow:hidden;
+}
+.cover {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:radial-gradient(ellipse 42% 140% at 75% 100%,color-mix(in srgb,var(--accent-fill) 40%,transparent),transparent),
+    linear-gradient(115deg,var(--surface-2) 28%,var(--surface) 44%,color-mix(in srgb,var(--accent-fill) 20%,var(--surface-2)));
+}
+.cover::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--accent);
+  mask:url('/brand/2027/symbol-on-dark.svg') no-repeat 74% 44% / auto 158%;
+  opacity:.18;
+}
+.cover img { display:block;position:relative;width:100%;height:100%;object-fit:cover;transition:transform .36s ease }
+.cover::after { content:""; position:absolute; inset:0; background:linear-gradient(95deg,var(--surface) 16%,color-mix(in srgb,var(--surface) 94%,transparent) 40%,transparent 77%) }
+.identityText { flex:1; min-width:0; display:grid; gap:3px; overflow-wrap:anywhere; max-width:42% }
+.identityText strong { font-size:clamp(18px,2.4vw,25px); letter-spacing:-.035em; font-weight:650; line-height:1.18 }
+.identityText small { font-size:14px; color:var(--text-2) }
+.profileAction {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:0 14px;
+  min-height:44px;
+  min-width:44px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  color:var(--text-1);
+  background:var(--surface);
+  box-shadow:var(--shadow-sm);
+  font-size:13px;
+  font-weight:600;
+}
+.profileAction svg { transition:transform .16s ease }
+.identity:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+@media(hover:hover) {
+  .identity:hover .profileAction svg {transform:translate(2px,-2px)}
+  .identity:hover .cover img {transform:scale(1.025)}
+  .shell :global(.ss-settings-nav) a:not([aria-current]):hover { background:var(--surface-2); color:var(--text-1) }
+}
+@media(max-width:640px) {
+  .identity,.placeholder { gap:14px; padding:16px; border-radius:16px; min-height:106px; margin-bottom:12px }
+  .identityText { max-width:none }
+  .cover::after { background:linear-gradient(95deg,var(--surface) 6%,color-mix(in srgb,var(--surface) 93%,transparent) 76%,transparent) }
+  .profileAction { padding:0 }
+  .profileAction span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+  .shell :global(.ss-settings-hero) { align-items:flex-start; gap:10px; padding-bottom:14px }
+  .badge { width:38px; height:38px; border-radius:12px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .identity .cover img,.identity .profileAction svg,.shell :global(.ss-settings-nav) a { transition:none; transform:none!important }
+}

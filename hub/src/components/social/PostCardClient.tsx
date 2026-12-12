@@ -991,7 +991,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                             ? <SafeImage src={customEmoji.image_url} alt={emoji} style={{ width: 14, height: 14, objectFit: 'contain' }} />
                             : <span style={{ fontSize: 13, lineHeight: 1 }}>{emoji}</span>
                           }
-                          <span style={{ fontWeight: 700, color: mine ? 'var(--accent)' : 'var(--text-2)' }}>{count}</span>
+                          <span key={count} className={journey.reactionCount} style={{ fontWeight: 700, color: mine ? 'var(--accent)' : 'var(--text-2)' }}>{count}</span>
                         </Pressable>
                       </Tooltip>
                     )

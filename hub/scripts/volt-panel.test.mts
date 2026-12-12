@@ -83,7 +83,12 @@ test('member usage shows remaining allowance, not administrator costs or token a
  globalThis.fetch=(async()=>Response.json({sparks:[{id,name:'VOLT',color:'#b4f64a',jersey:'nba',number:7}],chats:[],providerReady:true,paidCredits:false,memberUsage:{status:'active',available:3250,extra:1000,monthly:{total:2500,remaining:2250,endsAt:'2027-01-11T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:[{key:'topup',name:'1,000 credits',kind:'topup',credits:1000,priceCents:600}]}})) as typeof fetch
  try{
   await act(async()=>root.render(createElement(target.exports.VoltPanel,{open:true,onClose:()=>{}})))
-  const usage=[...document.querySelectorAll('button')].find(b=>b.textContent==='Usage')!;await act(async()=>usage.click())
+  const usage=[...document.querySelectorAll('button')].find(b=>b.textContent==='Usage')!
+  assert.equal(usage.getAttribute('aria-label'), 'Usage, 90% remaining this month')
+  assert.equal(usage.querySelector('circle:last-child')?.getAttribute('stroke-dasharray'), '90 100')
+  assert.equal(usage.type, 'button')
+  assert.equal([...document.querySelectorAll('form button')].find(b=>b.textContent==='New chat')?.getAttribute('type'), 'button')
+  await act(async()=>usage.click())
   assert.equal(document.querySelector('[role="meter"]')?.getAttribute('aria-valuenow'),'90')
   assert.match(document.body.textContent??'',/90%/);assert.match(document.body.textContent??'',new RegExp(`${(2250).toLocaleString()} of ${(2500).toLocaleString()}`.replaceAll('.', '\\.')))
   assert.doesNotMatch(document.body.textContent??'',/Provider|tokens|estimatedCost|Opus|Private evaluation|Research tools/)

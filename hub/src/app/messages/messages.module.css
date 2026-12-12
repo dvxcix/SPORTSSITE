@@ -1,8 +1,8 @@
+/* One timeline, with requests kept in their own tab. */
 .page :global(.ss-messages-inbox-shell) {
   background: var(--surface);
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
-
 .page :global(.ss-messages-section-heading > span) {
   color: var(--text-2);
   font-size: 12px;
@@ -10,33 +10,117 @@
   letter-spacing: 0;
   text-transform: none;
 }
-
+.page :global(.ss-message-inbox) {
+  container: inbox / inline-size;
+  padding: 0;
+}
+.page :global(.ss-message-sections) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.25fr);
+  margin: 0 16px 12px;
+  background: var(--surface-2);
+  gap: 3px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  padding: 4px;
+}
 .page :global(.ss-message-sections button) {
   min-height: 44px;
+  min-width: 0;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-2);
+  padding: 0 5px;
+  border-radius: 12px;
+  transition: background-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.page :global(.ss-message-sections button[aria-selected=true]) {
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: 0 1px 5px #0001, inset 0 0 0 1px var(--border);
+}
+.page :global(.ss-message-sections b) { font-size: 11px; }
+.page :global(.ss-inbox-tools) {
+  display: flex;
+  align-items: center;
+  margin: 0 16px 12px;
+  gap: 8px;
+}
+.page :global(.ss-message-search) { flex: 1; min-width: 0; margin: 0; }
+.page :global(.ss-inbox-unread) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 86px;
+  min-height: 46px;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
-.page :global(.ss-message-sections button[aria-selected=true]) { color: var(--text-1); }
-
-.page :global(.ss-message-sections b) { font-size: 12px; }
-.page :global(.ss-message-search-input) { min-height: 44px; font-size: 16px; }
+.page :global(.ss-inbox-unread[aria-pressed=true]) {
+  border-color: var(--selected-border);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
 .page :global(.ss-message-request-actions button) { min-height: 44px; font-size: 12px; font-weight: 600; }
-.page :global(.ss-message-request-error) { font-size: 12px; }
-.page :global(.ss-conversation-copy > div span),
-.page :global(.ss-conversation-copy > p),
-.page :global(.ss-conversation-meta span),
+.page :global(.ss-message-request-error),
 .page :global(.ss-message-inbox-foot) { font-size: 12px; }
-.page :global(.ss-conversation-meta span) { text-transform: none; }
-.page :global(.ss-conversation-row:hover) { transform: none; background: var(--surface-2); }
-.page :global(.ss-message-inbox){padding:0}
-.page :global(.ss-message-sections){border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;gap:16px;padding:0 16px;margin-bottom:16px}
-.page :global(.ss-message-sections button){flex:0 1 auto;padding:12px 4px;position:relative;background:transparent;box-shadow:none;border-radius:0;gap:5px}
-.page :global(.ss-message-sections button[aria-selected=true]){color:var(--accent);box-shadow:inset 0 -2px var(--accent);background:transparent}
-.page :global(.ss-message-search){margin:0 16px 12px}.page :global(.ss-conversation-list),.page :global(.ss-group-inbox){padding:0 8px}
-.page :global(.ss-message-search>button){min-width:44px;min-height:44px}.page :global(.ss-conversation-row){min-height:84px;border-radius:0;border-bottom:1px solid var(--hairline);gap:14px}
-.page :global(.ss-conversation-copy>div strong){font-size:14px;font-weight:600}.page :global(.ss-conversation-copy>div){flex-wrap:wrap;row-gap:2px}
-.page :global(.ss-group-conversation-row){display:grid;grid-template-columns:74px minmax(0,1fr) 40px}
-.page :global(.ss-group-conversation-row .ss-conversation-copy){display:block;min-width:0}
-@media(max-width:600px){.page :global(.ss-group-conversation-row){grid-template-columns:66px minmax(0,1fr) 40px;gap:10px}}
-@media(max-width:600px){.page :global(.ss-message-sections){gap:12px;padding-inline:12px}.page :global(.ss-message-sections button){font-size:12px}.page :global(.ss-message-search){margin-inline:12px}.page :global(.ss-conversation-copy>div span){display:none}}
+.page :global(.ss-conversation-list) { padding: 0 8px 8px; gap: 4px; }
+.page :global(.ss-group-inbox) { padding: 0; }
+.page :global(.ss-conversation-row) {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 48px minmax(0, 1fr) max-content;
+  min-height: 80px;
+  padding-inline: 14px;
+  border-radius: 15px;
+  gap: 14px;
+}
+.page :global(.ss-conversation-row.is-unread) {
+  background-image: linear-gradient(105deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 95%);
+  background-color: var(--surface-2);
+}
+.page :global(.ss-conversation-row.is-unread .ss-conversation-copy p) { color: var(--text-1); font-weight: 550; }
+.page :global(.ss-conversation-copy) { display: block; min-width: 0; }
+.page :global(.ss-conversation-copy > div strong) { font-size: 15px; font-weight: 650; }
+.page :global(.ss-conversation-copy > div span) { font-size: 12px; }
+.page :global(.ss-conversation-copy > p) { margin-top: 4px; font-size: 13px; }
+.page :global(.ss-conversation-meta span) { font-weight: 500; font-family: inherit; font-size: 12px; text-transform: none; }
+.page :global(.ss-conversation-meta b + svg) { display: none; }
+.page :global(.ss-group-inbox-avatars) {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  justify-content: center;
+}
+.page :global(.ss-group-inbox-avatars > :not(:only-child)) {
+  margin: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.page :global(.ss-group-inbox-avatars > :nth-child(2)) { inset: auto 0 0 auto; }
+.page :global(.ss-group-inbox-avatars > :nth-child(n+3)) { display: none; }
+@media (hover: hover) {
+  .page :global(.ss-conversation-row:hover) { transform: none; background-color: var(--surface-2); border-color: var(--border); }
+  .page :global(.ss-message-sections button:hover),
+  .page :global(.ss-inbox-unread:hover) { color: var(--accent); background-color: var(--accent-dim); }
+}
+@container inbox (max-width: 480px) {
+  .page :global(.ss-message-sections),
+  .page :global(.ss-inbox-tools) { margin-inline: 8px; }
+  .page :global(.ss-message-sections) { grid-template-columns: repeat(3,1fr) auto; gap: 2px; }
+  .page :global(.ss-message-sections button) { padding: 0 4px; font-size: 12px; gap: 3px; }
+  .page :global(.ss-message-sections button svg),
+  .page :global(.ss-conversation-copy > div span) { display: none; }
+  .page :global(.ss-conversation-row) { padding-inline: 8px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page :global(.ss-message-sections button) { transition: none; }
+}

@@ -3,8 +3,7 @@
 import { Pressable } from '@/components/ui/Pressable'
 
 import { useState, useEffect, useMemo } from 'react'
-import Link from 'next/link'
-import { Plus, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import dynamic from 'next/dynamic'
 import { MemberAvatar } from './MemberAvatar'
@@ -17,16 +16,12 @@ export function StoriesBar() {
   const { profile } = useAuth()
   const showMlb = !MLB_HIBERNATING || profile?.account_type === 'admin'
   const [stories, setStories] = useState<any[]>([])
-  const [userId, setUserId] = useState<string | null>(null)
   const [viewerOpen, setViewerOpen] = useState(false)
   const [viewerStart, setViewerStart] = useState(0)
   const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     async function load() {
-      const { data: { user } } = await supabase.auth.getUser()
-      setUserId(user?.id ?? null)
-
       const { data } = await supabase
         .from('stories')
         .select('id, sport, author:users(id, username, display_name, avatar_url, avatar_ring_style, avatar_ring_color), media_url, story_type, content, bg_color, created_at')
@@ -41,6 +36,8 @@ export function StoriesBar() {
   const groups = groupStories(stories.filter(story => showMlb || story.sport?.toUpperCase() !== 'MLB'))
   const visibleStories = groups.flatMap(group => group.stories)
 
+  if (!visibleStories.length) return null
+
   function openViewer(idx: number) {
     setViewerStart(idx)
     setViewerOpen(true)
@@ -48,18 +45,9 @@ export function StoriesBar() {
 
   return (
     <>
-      <section className="ss-stories-bar" aria-label="Community stories" data-empty={visibleStories.length === 0}>
-        <div className="ss-stories-heading"><span><Sparkles size={12}/> Stories</span><small>{visibleStories.length ? `${visibleStories.length} live` : 'Share the moment'}</small></div>
+      <section className="ss-stories-bar" aria-label="Community stories">
+        <div className="ss-stories-heading"><span><Sparkles size={12}/> Stories</span><small>{visibleStories.length} live</small></div>
         <div className="ss-stories-rail">
-          {userId && (
-            <Link href="/stories/create" className="ss-story-item is-create">
-              <div className="ss-story-ring">
-                <Plus size={20} />
-              </div>
-              <span>Your story</span>
-            </Link>
-          )}
-
           {groups.map(({stories:items,start}) => { const s=items[0]; return (
             <Pressable type="button" key={s.id} onClick={() => openViewer(start)} className="ss-story-item" aria-label={`View ${s.author?.display_name || s.author?.username || 'member'}'s ${items.length > 1 ? `${items.length} stories` : 'story'}`}>
               <div className="ss-story-ring">

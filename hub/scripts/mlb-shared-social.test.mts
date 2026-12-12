@@ -19,7 +19,7 @@ const groups = [{ id: 'b', slug: 'baseball-group', name: 'Baseball Group', sport
 const stories = [{ id: 'b', sport: 'mlb', author: { username: 'baseball-story' } }, { id: 'f', sport: 'NFL', author: { username: 'football-story' } }]
 const state = { admin: false, attached: [] as string[], hideRecord: false, recordError: false, recordCalls: 0 }
 const client = {
-  auth: { getUser: async () => ({ data: { user: { id: 'viewer' } }, error: null }) },
+  auth: { getUser: async () => ({ data: { user: { id: '00000000-0000-0000-0000-000000000003' } }, error: null }) },
   rpc(name: string, args: { target_ids: string[] }) {
     assert.equal(name, 'get_visible_pick_records')
     state.recordCalls++
@@ -27,6 +27,7 @@ const client = {
   },
   from(table: string) {
     const query = {
+      range: () => query, abortSignal: () => query,
       select: () => query, eq: () => query, neq: () => query, in: () => query, ilike: () => query, or: () => query, gte: () => query, gt: () => query, not: () => query, order: () => query, limit: () => query,
       single: async () => ({ data: table === 'users' ? { account_type: state.admin ? 'admin' : 'user' } : table === 'groups' ? groups[0] : table === 'posts' ? posts[1] : table === 'pages' ? { id: 'page', slug: 'page', name: 'Page', created_at: '2026-01-01' } : null }),
       maybeSingle: async () => ({ data: null }),
@@ -40,7 +41,9 @@ const client = {
 }
 Object.assign(globalThis, { mlbSocialFixture: { client, state } })
 const stubs: Record<string, string> = {
-  'next/navigation': 'export const notFound=()=>{throw Error("not-found")};export const redirect=()=>{throw Error("redirect")}',
+  'server-only': 'export {}',
+  '@/lib/creatorCommunityDirectory': 'export const invitedCommunityEntry=async()=>null;export const publishedPaidCommunities=async()=>[];export const invitedCommunityEntries=async()=>[]',
+  'next/navigation': 'export const useRouter=()=>({});export const notFound=()=>{throw Error("not-found")};export const redirect=()=>{throw Error("redirect")}',
   'next/cache': 'export const unstable_cache=(fn)=>fn',
   'next/link': 'import React from "react";export default ({children,...props})=>React.createElement("a",props,children)',
   'next/image': 'export default ()=>null',
@@ -74,7 +77,7 @@ const stubs: Record<string, string> = {
   '@/lib/nflGameCenterServer': 'export const getNflGameCenter=async()=>null',
   '@/lib/nbaGameReference': 'export const nbaGameReference=async()=>null',
   '@slipsurge/core/mlbSchedule': 'export const fetchScheduleWithRetry=async()=>[]',
-  '@slipsurge/core/mlb-api': 'export const getMLBGameFeed=async()=>null',
+  '@slipsurge/core/mlb-api': 'export const mlbHeadshot=()=>null;export const getMLBGameFeed=async()=>null',
   '@slipsurge/core/espn-api': 'export const getScoreboard=async sport=>sport==="nfl"?[{id:"123",status:{type:{state:"pre"}}}]:[];export const getGameSummary=async()=>null;export const getGameStatus=()=>({state:"pre",label:"",isLive:false});export const getTeams=()=>({})',
   './GameDetailClient': 'import React from "react";export const GameDetailClient=({communityPicks})=>React.createElement("div",null,communityPicks.map(p=>React.createElement("span",{key:p.id},p.id+":"+(p.author?.pick_record?p.author.pick_record.wins:"hidden"))))',
   './MLBGameClient': 'export const MLBGameClient=()=>null',
@@ -82,10 +85,11 @@ const stubs: Record<string, string> = {
   '@/components/ui/SafeImage': 'export const SafeImage=()=>null',
   '@/components/layout/TierGate': 'export const TierGate=({children})=>children',
   '@/components/layout/PageState': 'export const PageState=()=>null',
-  '@/components/community/CommunityNav': 'export const CommunityNav=()=>null',
+  '@/components/community/CommunityNav': 'export const CommunityNav=()=>null;export const CommunityMore=()=>null',
   '@/components/product/ProductPage': 'import React from "react";export const ProductHero=()=>null;export const ProductAction=()=>null;export const ProductSectionHeader=()=>null;export const ProductPanel=({children})=>React.createElement("div",null,children);export const ProductPageShell=({children})=>React.createElement("main",null,children)',
   './StoriesViewer': 'export const StoriesViewer=()=>null',
 }
+stubs['./queries'] = stubs['@/lib/queries']
 const result = await build({
   stdin: { contents: 'export { default as Hashtag } from "./src/app/hashtag/[tag]/page";export { default as Bookmarks } from "./src/app/bookmarks/page";export { default as Picks } from "./src/app/picks/page";export { default as Post } from "./src/app/posts/[id]/page";export { default as Page } from "./src/app/pages/[slug]/page";export { default as Explore } from "./src/app/explore/page";export { default as Game } from "./src/app/sports/[sport]/[gameId]/page";export { default as Groups } from "./src/app/groups/page";export { default as GroupDetail, generateMetadata as groupMetadata } from "./src/app/groups/[slug]/page";export { default as GroupSettings } from "./src/app/groups/[slug]/settings/page";export { StoriesBar } from "./src/components/social/StoriesBar"', resolveDir: resolve('.'), loader: 'tsx' },
   bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json',

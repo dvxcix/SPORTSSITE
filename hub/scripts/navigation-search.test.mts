@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { navigationDestinations, navigationMatches } from '../src/components/layout/navigationSearch.ts'
+import { navigationDestinations, navigationMatches, navigationShortcuts } from '../src/components/layout/navigationSearch.ts'
 import { researchNavigationHref } from '../src/components/layout/researchNavigation.ts'
 
 test('one search discovers every existing NBA/NFL tool by name without duplicate destinations', () => {
@@ -29,4 +29,12 @@ test('opening a searched tool retains the research game and mode without retaini
   for (const [key, value] of Object.entries({ game: '123', date: '2026-12-11', mode: 'live', book: 'fanduel' })) assert.equal(result.searchParams.get(key), value)
   assert.equal(result.searchParams.has('player'), false)
   assert.equal(result.searchParams.has('panel'), false)
+})
+
+test('quick access follows the active league and never offers unavailable boards', () => {
+  const shortcuts = (path: string, nfl = true, nba = true) => navigationShortcuts(path, nfl, nba).map(item => item.href)
+  assert.deepEqual(shortcuts('/the-sideline'), ['/the-sideline', '/the-sideline?view=odds-board', '/the-paint', '/the-paint?view=odds-board', '/picks', '/groups'])
+  assert.deepEqual(shortcuts('/the-paint', false), ['/the-paint', '/the-paint?view=odds-board', '/picks', '/groups'])
+  assert.deepEqual(shortcuts('/feed', true, false), ['/the-sideline', '/the-sideline?view=odds-board', '/picks', '/groups'])
+  assert.deepEqual(shortcuts('/feed', false, false), ['/picks', '/groups'])
 })

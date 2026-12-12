@@ -53,8 +53,9 @@ function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSea
             {visibleGroups.map(group => {
               const hasActiveLink = group.label === activeGroup
               const isOpen = expanded.includes(group.label)
+              const GroupIcon = group.links[0].icon
               return (
-                <section key={group.label} aria-labelledby={`${id}-${group.label.replaceAll(' ', '-').toLowerCase()}`}>
+                <section key={group.label} className={styles.navSection} data-current={hasActiveLink} aria-labelledby={`${id}-${group.label.replaceAll(' ', '-').toLowerCase()}`}>
                   <WorkspaceButton variant="plain"
                     type="button"
                     id={`${id}-${group.label.replaceAll(' ', '-').toLowerCase()}`}
@@ -65,15 +66,17 @@ function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSea
                       hasActiveLink ? 'text-[var(--text-1)]' : 'text-[var(--text-3)] hover:bg-[var(--surface-2)] hover:text-[var(--text-2)]',
                     )}
                   >
+                    <GroupIcon size={17} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-xs font-semibold">{group.label}</span>
                       <span className="sr-only">{group.description}</span>
                     </span>
+                    <span className={styles.linkCount} aria-hidden="true">{group.links.length}</span>
                     <ChevronDown size={14} aria-hidden="true" className={cn('shrink-0 transition-transform', !isOpen && '-rotate-90')} />
                   </WorkspaceButton>
 
                   {isOpen ? (
-                    <div className="mt-1 space-y-1">
+                    <div className={styles.navChildren}>
                       {group.links.map(link => {
                         const Icon = link.icon
                         const active = activeRoute?.href === link.href

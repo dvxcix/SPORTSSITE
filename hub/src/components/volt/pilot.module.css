@@ -212,3 +212,107 @@ to{opacity:1;transform:none}
 .capturedQuote>div:first-child{font-size:12px}.sourceHeading strong{font-size:13px}
 }
 .agentComposer{grid-column:1/-1;min-width:0}.agentComposer>div{background:var(--surface-2);border-radius:16px;border-color:var(--border-2)}.agentComposer textarea{display:block;width:100%;min-height:74px;padding:14px 14px 6px;border:0;background:transparent;resize:none}.composerActions{display:flex;justify-content:flex-end;align-items:center;padding:0 10px 10px;min-height:44px}.composerActions .send{position:static;flex:none;width:40px;height:40px;border-radius:12px}.agentComposer:focus-within{border-radius:16px;box-shadow:0 0 0 3px var(--accent-dim)}
+
+/* Carry the active Spark through the chat, saved sessions and editor. */
+.header {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--spark-tint) 11%, var(--surface)), var(--surface) 78%);
+}
+.welcome {align-items:center;text-align:center;padding:8px 0}
+.welcomeCharacter,.sparkPreview {
+  position:relative;
+  isolation:isolate;
+}
+.welcomeCharacter {width:90px;height:98px;margin-bottom:14px}
+.welcomeCharacter::before,.sparkPreview::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-12px -52px;
+  pointer-events:none;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--spark-tint) 23%,transparent),transparent 69%);
+}
+.welcome h2 {text-wrap:balance;margin-bottom:6px}
+.prompts,.quickActions {display:grid;gap:7px;margin:18px 0 0;border:0}
+.quickActions + .prompts {margin-top:7px}
+.prompts button,.quickActions button {
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) 16px;
+  align-items:center;
+  gap:10px;
+  min-height:52px;
+  padding:8px 12px 8px 8px;
+  font:inherit;
+  font-size:14px;
+  line-height:1.35;
+  font-weight:550;
+  border:1px solid var(--border-2);
+  background:var(--surface);
+  color:var(--text-1);
+  border-radius:14px;
+}
+.promptIcon {
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  color:var(--accent);
+  background:color-mix(in srgb,var(--spark-tint) 11%,var(--surface-2));
+}
+.promptIcon img {object-fit:contain}
+.promptIcon[data-kind=loss] {color:var(--red,#cf3854);background:color-mix(in srgb,currentColor 10%,var(--surface))}
+.promptIcon[data-kind=gain] {color:var(--green,#128253);background:color-mix(in srgb,currentColor 10%,var(--surface))}
+.prompts button>svg,.quickActions button>svg,.chatItem>svg:last-child {color:var(--text-2)}
+.chatItem .sparkBadge,.sparkBadge {
+  flex:none;
+  display:block;
+  width:38px;
+  height:40px;
+  padding:3px;
+  background:color-mix(in srgb,var(--spark-tint) 12%,var(--surface));
+  border-radius:11px;
+}
+.chatItem {padding:10px;gap:10px;border:1px solid transparent;border-radius:14px}
+.chatItem b {font-size:14px}
+.chatItem small {font-size:12px;margin-top:3px}
+.chatItem[aria-current=true] {border-color:color-mix(in srgb,var(--accent) 42%,transparent)}
+.sparkList button {padding:5px 12px 5px 5px;max-width:100%;border-radius:14px;overflow-wrap:anywhere}
+.sparkList button[aria-pressed=true] {background:var(--accent-dim)}
+.sparkList button:last-child:not(:has(.sparkBadge)) {padding-inline:12px}
+
+/* One input frame. Keep the primary action and account tools in thumb reach. */
+.composerArea {padding:10px 14px max(14px,env(safe-area-inset-bottom))}
+.composer {display:block;border:0;background:transparent;padding:0}
+.agentComposer>div {background:transparent}
+.agentComposer [data-textarea-focused] {
+  border-radius:16px;
+  border:1px solid var(--border-2);
+  background:var(--surface-2);
+}
+.agentComposer [data-textarea-focused=true] {border-color:var(--accent)}
+.composerActions {justify-content:space-between;gap:4px;padding:2px 8px 8px}
+.composerActions .send {width:44px;height:44px}
+.composerMeta {margin:0;gap:4px}
+.composerMeta button {font-size:13px;font-weight:550;border-radius:10px}
+.composerMeta button:hover {background:var(--surface)}
+.usageDial {width:18px;height:18px;fill:none;stroke:var(--border-2);stroke-width:3;transform:rotate(-90deg)}
+.usageDial circle+circle {stroke:var(--accent)}
+@media (hover:hover) {
+  .prompts button:enabled:hover,.quickActions button:enabled:hover,.sparkList button:hover {
+    color:var(--text-1);
+    border-color:color-mix(in srgb,var(--accent) 54%,var(--border-2));
+    background:color-mix(in srgb,var(--spark-tint) 8%,var(--surface));
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .prompts button,.quickActions button,.sparkList button,.chatItem,.composerMeta button {
+    transition:background-color .16s ease,border-color .16s ease;
+  }
+  .prompts button>svg,.quickActions button>svg,.chatItem>svg:last-child {transition:transform .16s ease}
+  .prompts button:enabled:hover>svg,.quickActions button:enabled:hover>svg,.chatItem:hover>svg:last-child {transform:translateX(2px)}
+}
+@media (max-width:360px) {
+  .composerArea {padding-inline:9px}
+  .composerMeta button {font-size:12px;gap:4px;padding-inline:5px}
+  .prompts button,.quickActions button {font-size:13px}
+}

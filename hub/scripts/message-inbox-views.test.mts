@@ -19,12 +19,14 @@ const bundle=await build({entryPoints:['src/components/social/MessageInbox.tsx']
 const compiled={exports:{} as {MessageInbox:typeof import('../src/components/social/MessageInbox').MessageInbox}}
 new Function('require','module','exports',bundle.outputFiles[0].text)(require,compiled,compiled.exports)
 
-async function mount(){
+async function mount(withRead = false){
   const {JSDOM}=require('jsdom'),dom=new JSDOM('<div id="root"></div>',{url:'https://www.slipsurge.com/messages'})
   Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true})
   const {createRoot}=await import('react-dom/client'),root=createRoot(document.getElementById('root')!)
   const partner={id:'partner',username:'jordan',displayName:'Jordan',avatarUrl:null,avatarRingColor:null,avatarRingStyle:null}
-  await act(async()=>root.render(h(compiled.exports.MessageInbox,{currentUserId:'owner',conversations:[{id:'dm',content:'Points research',createdAt:'2030-11-20T12:00:00Z',unreadCount:2,lastIsMine:false,isRequest:true,partner}],groupConversations:[{id:'group',name:'Sunday slate',lastMessage:'Game chat',updatedAt:'2030-11-20T12:00:00Z',unreadCount:1,members:[partner]}]})))
+  await act(async()=>root.render(h(compiled.exports.MessageInbox,{currentUserId:'owner',conversations:[
+    ...(withRead ? [{id:'read',content:'Late slate',createdAt:'2030-11-20T14:00:00Z',unreadCount:0,lastIsMine:false,isRequest:false,partner:{...partner,id:'other', username:'ash'}}] : []),
+    {id:'dm',content:'Points research',createdAt:'2030-11-20T12:00:00Z',unreadCount:2,lastIsMine:false,isRequest:true,partner}],groupConversations:[{id:'group',name:'Sunday slate',lastMessage:'Game chat',updatedAt:'2030-11-20T12:00:00Z',unreadCount:1,members:[partner]}]})))
   return {async close(){await act(async()=>root.unmount());dom.window.close();fixture.fail=false;fixture.writes=[]}}
 }
 const click=async(element:Element)=>act(async()=>{element.dispatchEvent(new window.MouseEvent('click',{bubbles:true}))})
@@ -57,4 +59,22 @@ test('failed request acceptance stays retryable and successful acceptance enters
     await click(tab('Direct'));assert.ok(document.querySelector('a[href="/messages/jordan"]'))
     assert.equal(document.querySelector('a[href="/messages/group/group"]'),null)
   }finally{await ui.close()}
+})
+
+test('inbox interleaves groups and DMs by recency, filters unread and keeps requests isolated', async () => {
+  const ui = await mount(true)
+  try {
+    const links = () => [...document.querySelectorAll('.ss-conversation-list a')].map(link => link.getAttribute('href'))
+    assert.deepEqual(links(), ['/messages/ash', '/messages/group/group'])
+    await click(document.querySelector('button[aria-pressed=false]')!)
+    assert.deepEqual(links(), ['/messages/group/group'])
+    await click(tab('Direct'))
+    assert.ok(document.body.textContent?.includes('All caught up'))
+    await click(tab('Requests'))
+    assert.deepEqual(links(), ['/messages/jordan'])
+    await click(tab('Inbox'))
+    await click(document.querySelector('button[aria-pressed=true]')!)
+    assert.deepEqual(links(), ['/messages/ash', '/messages/group/group'])
+    assert.equal(fixture.writes.length, 0)
+  } finally { await ui.close() }
 })

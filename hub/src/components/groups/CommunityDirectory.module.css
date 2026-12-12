@@ -24,3 +24,94 @@
   .searchControl { flex-basis: 100%; }
   .filterControl { min-width: 0; flex: 1 1 130px; }
 }
+
+/* Keep identity, membership and actions aligned across varied cover art. */
+.directory { row-gap: 18px; }
+.directory .tabs {
+  border: 1px solid var(--hairline);
+  border-radius: 15px;
+  background: var(--surface-2);
+  padding: 3px;
+  gap: 3px;
+  align-self: center;
+}
+.directory .tabs button {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  transition: background-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.directory .tabs button[aria-pressed=true] {
+  background: var(--surface);
+  box-shadow: 0 1px 4px #0001, inset 0 0 0 1px var(--border);
+}
+.tabs button[aria-pressed=true] span { color: var(--accent); }
+.tabs button span { font-variant-numeric: tabular-nums; }
+.results[data-filtering=false] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.grid { align-items: stretch; }
+.grid .card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.card .cover {
+  height: clamp(110px, 11vw, 154px);
+  flex-shrink: 0;
+}
+.card .cover > * { transition: scale .35s ease; }
+.cardBody { flex: 1; display: flex; flex-direction: column; padding-top: 44px; }
+.card .avatar { width: 62px; height: 62px; top: -31px; border-radius: 18px; }
+.card .member { color: var(--accent); font-weight: 600; font-size: 12px; }
+.card .meta { font-size: 12px; margin-top: auto; padding-top: 12px; }
+.card .description { min-height: 0; margin-bottom: 0; }
+.card .actions > a { font-size: 13px; }
+.card .actions > a:first-child {
+  background: var(--text-1);
+  color: var(--surface);
+  border-color: transparent;
+}
+.card .actions svg { transition: transform .18s ease; }
+@media (hover:hover) {
+  .grid .card:hover {
+    box-shadow: 0 8px 24px #0001;
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+  }
+  .card:hover .cover > * { scale: 1.035; }
+  .directory .tabs button:hover, .card .actions > a.chat:hover { background: var(--accent-dim); color: var(--accent); }
+  .card .actions > a:first-child:hover { background: var(--accent-fill); color: var(--accent-fg); }
+  .card .actions > a:first-child:hover svg { transform: translateX(3px); }
+}
+@media (min-width: 700px) {
+  .directory .grid > .card:only-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(180px, 38%) minmax(0,1fr);
+  }
+  .directory .card:only-child .cover { height: 100%; }
+  .directory .card:only-child .avatar { position: static; margin-bottom: 12px; }
+  .directory .card:only-child .cardBody { padding: 22px; }
+  .directory .card:only-child .member { top: 25px; right: 22px; }
+  .directory .card:only-child .title { font-size: 21px; }
+}
+@media (max-width: 1150px) {
+  .directory .tabs { flex: 0 1 auto; }
+}
+@media (max-width: 650px) {
+  .directory .tabs { flex: 1 1 100%; }
+  .directory .tabs button { flex: 1 0 auto; padding-inline: 4px; font-size: 13px; gap: 5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .directory .tabs button, .grid .card, .card .cover > *, .card .actions svg { transition: none; }
+  .card:hover .cover > * { scale: none; }
+  .card .actions > a:first-child:hover svg { transform: none; }
+}

@@ -12,6 +12,7 @@ import {
   Flag,
   LayoutDashboard,
   Radio,
+  MessageSquareText,
   Settings,
   Trash2,
   Users,
@@ -102,9 +103,9 @@ export default async function AdminDashboard() {
   const actionTotal = statusIncomplete ? null : queueCounts.reduce<number>((sum, value) => sum + (value ?? 0), pipelineIssues)
 
   const stats = [
-    { label: 'Members', value: countValue(userCount, userError), detail: 'Registered accounts' },
-    { label: 'Published posts', value: countValue(postCount, postError), detail: 'Community content' },
-    { label: 'Community spaces', value: countValue(groupCount, groupError), detail: 'Created groups' },
+    { label: 'Members', value: countValue(userCount, userError), icon: Users },
+    { label: 'Published posts', value: countValue(postCount, postError), icon: MessageSquareText },
+    { label: 'Community spaces', value: countValue(groupCount, groupError), icon: Radio },
   ]
 
   const queues = [
@@ -135,23 +136,27 @@ export default async function AdminDashboard() {
             <h2 id="operations-heading">What needs attention</h2>
             <p>Member support, moderation and delivery.</p>
           </div>
-          <span className={styles.attentionCount}><strong>{actionTotal == null ? 'Unknown' : actionTotal.toLocaleString()}</strong><small>{actionTotal == null ? 'Status incomplete' : actionTotal > 0 ? 'Items to review' : 'Queues clear'}</small></span>
+          <span className={styles.attentionCount} data-state={actionTotal == null ? "unknown" : actionTotal > 0 ? "warning" : "clear"}><strong>{actionTotal == null ? 'Unknown' : actionTotal.toLocaleString()}</strong><small>{actionTotal == null ? 'Status incomplete' : actionTotal > 0 ? 'Items to review' : 'Queues clear'}</small></span>
         </div>
         {statusIncomplete && <p className={styles.notice}>Some status checks are unavailable. Open the relevant tool to inspect its latest activity.</p>}
-        <div className="grid gap-x-6 sm:grid-cols-2">
+        <div className={styles.queueGrid}>
           {[...queues].sort((a,b) => (b.value ?? -1) - (a.value ?? -1)).map(queue => <QueueCard key={queue.label} {...queue} />)}
         </div>
       </section>
 
       <dl aria-label="Platform overview" className={styles.metricStrip}>
-        {stats.map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value == null ? 'Unavailable' : stat.value.toLocaleString()}<small>{stat.detail}</small></dd></div>)}
+        {stats.map(({ label, value, icon: Icon }) => (
+          <div key={label}>
+            <dt><Icon size={17} aria-hidden />{label}</dt>
+            <dd data-missing={value == null}>{value == null ? 'Unavailable' : value.toLocaleString()}</dd>
+          </div>
+        ))}
       </dl>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,.65fr)]">
         <section className={sectionClass} aria-labelledby="quick-actions-heading">
           <div className="border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Workspaces</p>
-            <h2 id="quick-actions-heading" className="mt-1 text-base font-semibold text-[var(--text-primary)]">Run the platform</h2>
+            <h2 id="quick-actions-heading" className="text-base font-semibold text-[var(--text-primary)]">Workspaces</h2>
           </div>
           <div className="grid gap-px bg-[var(--border-subtle)] sm:grid-cols-2">
             <WorkspaceLink href="/admin/users" icon={Users} label="Members" detail="Accounts, access, tiers, and restrictions" />
@@ -169,6 +174,22 @@ export default async function AdminDashboard() {
             <div><p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Production</p><h2 id="pipeline-snapshot-heading" className="mt-1 text-base font-semibold text-[var(--text-primary)]">Pipeline snapshot</h2></div>
             <Link href="/admin/pipeline-health" className={`${auditControls.actionLink} text-xs font-extrabold text-[var(--accent-primary)] hover:underline`}>Details</Link>
           </div>
+
+          {!pipelineError && pipelineRows.length > 0 && (
+            <div className={styles.healthBreakdown}>
+              <div aria-hidden="true">
+                {pipelineHealthy > 0 && <span data-state="healthy" style={{ flex: pipelineHealthy }} />}
+                {pipelineIssues > 0 && <span data-state="issue" style={{ flex: pipelineIssues }} />}
+                {pipelineUnknown > 0 && <span data-state="unknown" style={{ flex: pipelineUnknown }} />}
+              </div>
+              <ul>
+                <li data-state="healthy">{pipelineHealthy} healthy</li>
+                <li data-state="issue">{pipelineIssues} {pipelineIssues === 1 ? 'issue' : 'issues'}</li>
+                <li data-state="unknown">{pipelineUnknown} unknown</li>
+              </ul>
+            </div>
+          )}
+          {pipelineError && <p className={styles.notice}>Pipeline status unavailable</p>}
           <div className="divide-y divide-[var(--border-subtle)]">
             {pipelineRows.slice(0, 7).map(({ pipeline, run, state }) => {
               const healthy = state === 'succeeded' || state === 'running'
@@ -226,12 +247,15 @@ export default async function AdminDashboard() {
 
 function QueueCard({ icon: Icon, label, value, detail, href, tone }: { icon: LucideIcon; label: string; value: number | null; detail: string; href: string; tone: 'warning' | 'danger' }) {
   const active = value != null && value > 0
-  const toneClass = value == null ? 'text-[var(--text-3)]' : !active ? 'text-[var(--green)]' : tone === 'danger' ? 'text-[var(--red)]' : 'text-[var(--gold)]'
   return (
-    <Link href={href} className="group flex min-h-20 items-center gap-3 border-b border-[var(--border)] px-1 py-3 transition-colors hover:bg-[var(--surface-2)]">
-      <span className={`grid size-8 shrink-0 place-items-center ${toneClass}`}><Icon size={17} aria-hidden="true" /></span>
-      <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><strong className="text-xs text-[var(--text-1)] sm:text-sm">{label}</strong><b className={`text-lg tabular-nums ${toneClass}`}>{value == null ? '?' : value.toLocaleString()}</b></span><span className="mt-1 block text-[12px] leading-4 text-[var(--text-3)]">{value == null ? 'Status unavailable' : active ? detail : label === 'Pipeline issues' ? detail : 'Queue is clear'}</span></span>
-      <ArrowRight size={14} aria-hidden="true" className="shrink-0 text-[var(--text-3)] transition group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+    <Link href={href} className={styles.queueLink} data-status={value == null ? 'unavailable' : active ? tone : 'clear'}>
+      <span className={styles.queueIcon}><Icon size={18} aria-hidden="true" /></span>
+      <span className={styles.queueDescription}>
+        <strong>{label}</strong>
+        <span>{value == null ? 'Status unavailable' : active || label === 'Pipeline issues' ? detail : 'Queue is clear'}</span>
+      </span>
+      <b>{value == null ? '?' : value.toLocaleString()}</b>
+      <ArrowRight size={15} aria-hidden="true" />
     </Link>
   )
 }

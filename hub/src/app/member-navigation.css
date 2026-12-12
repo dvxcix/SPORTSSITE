@@ -2,7 +2,8 @@
    and narrower reading pages. Desktop wrapper navigation is independent. */
 .ss-site-shell .ss-masthead {
   isolation:isolate;
-  background:linear-gradient(105deg, color-mix(in srgb,var(--accent) 5%,var(--surface)),var(--surface) 30%)!important;
+  background:color-mix(in srgb,var(--surface) 94%,transparent)!important;
+  backdrop-filter:blur(20px) saturate(1.25);
   padding-inline:clamp(14px,2vw,34px)!important;
   gap:6px!important;
   border-bottom:1px solid var(--border-2);
@@ -14,7 +15,7 @@
   display:flex; align-items:center; flex:none;
 }
 .ss-member-nav { gap:3px; margin-right:auto }
-.ss-member-leagues { gap:4px; padding-inline:12px; margin-right:10px; border-inline:1px solid var(--border-2) }
+.ss-member-leagues { gap:3px; padding:3px; margin-right:8px; border-radius:17px; background:var(--surface-2); box-shadow:inset 0 0 0 1px var(--border-2) }
 .ss-member-nav :is(a,button),.ss-member-messages {
   cursor:pointer; font:inherit; font-size:14px; letter-spacing:-.018em; font-weight:580; text-decoration:none;
   color:inherit; background:none; border:none;
@@ -51,21 +52,23 @@
   overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
   padding:10px; border:1px solid var(--border-2); border-radius:17px;
   background:var(--surface); color:var(--text-1); box-shadow:var(--shadow-overlay);
-  transform-origin:top left; animation:ss-nav-reveal .18s cubic-bezier(.15,.82,.22,1);
+  transform-origin:top left;
 }
 .ss-nav-panel[hidden] {display:none}
 .ss-nav-panel[data-menu=more] { left:auto; right:-8px; width:455px; transform-origin:top right }
-.ss-nav-panel:is([data-menu=nfl],[data-menu=nba],[data-menu=mlb]) {width:475px}
+.ss-nav-panel:is([data-menu=nfl],[data-menu=nba],[data-menu=mlb]) {width:min(496px,calc(100vw - 268px))}
 .ss-nav-league { display:flex; align-items:center; gap:9px; padding:7px 10px 12px; font-size:17px; font-weight:730; border-bottom:1px solid var(--border) }
 .ss-nav-links {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px}
 .ss-nav-links>section:only-child,.ss-nav-links>section:nth-child(odd):last-child { grid-column:1/-1 }
 .ss-nav-links>section:nth-child(odd):last-child:not(:only-child),.ss-nav-panel[data-menu=mlb] .ss-nav-links>section { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px }
 /* Keep the two board shortcuts together. Four sections follow without
    empty space beneath the shorter column on a laptop. */
-.ss-nav-panel[data-menu=nba] .ss-nav-links>section:first-child {
-  grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px;
+.ss-nav-panel :is(.ss-nav-links)>section[data-featured] {
+  grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:2px 2px 4px;
 }
 .ss-nav-panel[data-menu=nba] .ss-nav-links>section:last-child { grid-column:auto; display:block }
+.ss-nav-panel[data-menu=nfl] .ss-nav-links>section:nth-child(3){ grid-column:2; grid-row:2 / span 2 }
+.ss-nav-panel[data-menu=nfl] .ss-nav-links>section:last-child{ grid-column:1 }
 @media (max-height:760px) and (hover:hover) and (pointer:fine) {
   .ss-nav-panel[data-menu=nba] .ss-nav-links a { min-height:38px }
 }
@@ -101,12 +104,12 @@
 .ss-search-key { position:absolute; top:50%; right:10px; transform:translateY(-50%); pointer-events:none; padding:2px 5px; border-radius:5px; background:var(--surface-2); border:1px solid var(--border-2); line-height:1.3; font-weight:550; font-family:inherit; font-size:11px; color:var(--text-2) }
 .ss-site-shell .ss-masthead .ss-topbar-search[data-has-query=true] input {padding-right:44px}
 .ss-topbar-search:focus-within kbd,.ss-search-cancel {display:none}
-@keyframes ss-nav-reveal { from {opacity:0; transform:translateY(-5px) scale(.986)} to {opacity:1; transform:none} }
+@keyframes ss-nav-reveal { from {opacity:0; transform:translateY(-4px)} to {opacity:1; transform:none} }
 @media (max-width:1190px) {
   .ss-masthead-brand { margin-right:2px }
   .ss-masthead-brand [data-brand-logo=horizontal] { display:none }
   .ss-masthead-brand [data-brand-logo=symbol] {display:inline-flex}
-  .ss-member-leagues { gap:0; padding-inline:6px; margin-right:2px }
+  .ss-member-leagues { gap:0; padding-inline:3px; margin-right:2px }
   .ss-nav-group>a,.ss-nav-group>button,.ss-member-nav>a { padding-inline:8px }
   .ss-nav-group>a {padding-right:0}
   .ss-search-key {display:none}
@@ -174,4 +177,128 @@
 @media(prefers-reduced-motion:reduce) {
   .ss-nav-panel,.ss-site-shell .ss-member-drawer {animation:none}
   .ss-nav-group,.ss-nav-group>button svg,.ss-member-nav>a,.ss-member-messages,.ss-masthead :is(.ss-topbar-icon-button,.ss-account-trigger) {transition:none!important}
+}
+
+/* Board shortcuts use one layout in the desktop flyout and the touch sheet. */
+.ss-nav-group { isolation:isolate }
+.ss-nav-hover {
+  position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:11px;
+  background:var(--surface-3); box-shadow:inset 0 0 0 1px var(--border-2);
+}
+.ss-nav-group[data-open=true] { background-color:transparent!important; box-shadow:none }
+.ss-member-leagues .ss-nav-group[data-current=true]:not([data-open=true]) {
+  color:var(--text-1); background:var(--surface); box-shadow:0 2px 6px #0001,inset 0 0 0 1px var(--border-2);
+}
+.ss-member-leagues .ss-nav-group[data-current=true]::before { bottom:0; height:2px; left:23%; right:23%; border-radius:4px }
+.ss-member-leagues .ss-nav-group>a+button { min-width:30px }
+.ss-nav-panel .ss-nav-links h3 { margin:0; font-size:12px; color:var(--text-2); padding:7px 10px 4px }
+.ss-nav-panel .ss-nav-links>section:not([data-featured]) a { gap:10px; font-size:14px; letter-spacing:-.016em; font-weight:530 }
+.ss-nav-panel .ss-nav-links>section:not([data-featured]) a:not([aria-current]):not(:hover,:focus-visible) svg {color:var(--text-3)}
+.ss-nav-panel .ss-nav-links>section:not([data-featured]) a:is(:hover,:focus-visible) {
+  box-shadow:inset 0 0 0 1px var(--selected-border);
+}
+.ss-nav-panel[data-menu=community] .ss-nav-links a {min-height:50px}
+.ss-nav-panel[data-menu=community] .ss-nav-links a>svg:first-child {
+  width:30px; height:30px; padding:6px; background:var(--surface-2); border-radius:9px;
+}
+.ss-nav-panel .ss-nav-links>section[data-featured]>a,
+dialog section[data-featured] a[data-workspace] {
+  --field-a:#6c3315; --field-b:#c9662d; --field-c:#351d22;
+  display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start;
+  position:relative; isolation:isolate; overflow:hidden; min-width:0; gap:0;
+  color:#fff; font-size:15px; line-height:1.2; letter-spacing:-.025em; font-weight:680;
+  min-height:84px; padding:12px; border:0; border-radius:13px;
+  background:radial-gradient(ellipse at 86% 20%,var(--field-b),transparent 72%),
+    linear-gradient(125deg,var(--field-a),var(--field-c))!important;
+  box-shadow:inset 0 0 0 1px #ffffff24,inset 0 -12px 26px #0001;
+}
+:is(.ss-nav-panel,dialog) a[data-workspace=nfl]:has(.ss-board-art):not(:has(.ss-book-art)) {
+  --field-a:#07433e; --field-b:#0a9377; --field-c:#032627;
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]:has(.ss-book-art) {
+  --field-a:#143367; --field-b:#3968ca; --field-c:#131930;
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace] .ss-board-art {
+  position:static; flex:none; height:31px; display:flex; align-items:center;
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]>.ss-board-art~span {
+  flex:none; z-index:1; text-shadow:0 1px 5px #0004; margin-top:8px;
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]>.ss-board-art>svg {
+  position:absolute; z-index:-1; width:124px; height:122px; top:-11px; right:-12px;
+  transform:rotate(-26deg); opacity:.37; color:#fff; mask-image:linear-gradient(to left,#000,transparent 99%);
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]>.ss-board-art img {
+  object-fit:contain; height:31px; width:31px; filter:drop-shadow(0 2px 4px #0004);
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]>.ss-book-art img {
+  border-radius:50%; padding:4px; background:#fff; width:27px; height:27px; border:1px solid #fff;
+}
+:is(.ss-nav-panel,dialog) section[data-featured] .ss-book-art img+img { margin-left:-5px }
+.ss-book-art::before {
+  content:""; position:absolute; z-index:-1; inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 18px,#fff2 18px 19px),
+    repeating-linear-gradient(0deg,transparent 0 18px,#fff2 18px 19px);
+  mask-image:radial-gradient(ellipse at 100% 0%,black,transparent 81%);
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]>svg {
+  position:absolute; right:10px; top:12px; color:#fff; margin:0; opacity:1; transform:none;
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace][aria-current] {
+  box-shadow:inset 0 0 0 2px var(--accent-fill),0 0 0 1px var(--selected-border);
+}
+:is(.ss-nav-panel,dialog) section[data-featured] a[data-workspace]:is(:hover,:focus-visible,:active) {
+  color:white; filter:brightness(1.12); box-shadow:inset 0 0 0 2px #ffffff88;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ss-nav-panel>.ss-nav-links {animation:ss-nav-reveal .18s cubic-bezier(.15,.82,.22,1)}
+  [data-featured] a[data-workspace] {transition:filter .18s,box-shadow .18s}
+  [data-featured] .ss-board-art img,[data-featured] .ss-board-art>svg {transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  [data-featured] a:is(:hover,:focus-visible) .ss-board-art img {transform:translateY(-2px)}
+  [data-featured] a:is(:hover,:focus-visible) .ss-book-art img:nth-child(2) {transform:translate(3px,-2px)}
+  [data-featured] a:is(:hover,:focus-visible) .ss-book-art img:nth-child(3) {transform:translate(6px,-2px)}
+  .ss-nav-panel section[data-featured] a[data-workspace]:hover>.ss-board-art>svg {transform:rotate(-19deg) scale(1.1)}
+}
+@media(max-width:767px),(max-width:1024px) and (any-pointer:coarse) {
+  dialog section[data-featured] a[data-workspace] {font-size:14px; padding:11px; min-height:82px}
+  dialog section[data-featured] a[data-workspace]>.ss-board-art>svg {width:105px;right:-16px}
+}
+
+.ss-topbar-search[data-searching=true] .ss-search-key { display: none }
+.ss-search-launch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px;
+  gap: 5px;
+}
+.ss-search-launch > button {
+  --wash: var(--accent);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--wash) 10%, var(--surface)), var(--surface-2));
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ss-search-launch > button[data-sport=nba] { --wash: #438afa }
+.ss-search-launch > button[data-sport=nfl] { --wash: #22bf99 }
+.ss-search-launch img { object-fit: contain; flex: none }
+.ss-search-launch small { display: block; font-size: 10px; font-weight: 600; color: var(--text-2); letter-spacing: .06em }
+.ss-search-launch svg:last-child { margin-left: auto; color: var(--text-2); flex: none }
+.ss-search-launch button:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wash) 60%, var(--border)) }
+@media (prefers-reduced-motion:no-preference) {
+  .ss-search-launch svg:last-child { transition: transform 160ms ease }
+  .ss-search-launch button:is(:hover, :focus-visible) svg:last-child { transform: translateX(3px) }
+}
+@media (max-width:440px) {
+  .ss-search-launch > button { padding: 7px; gap: 6px; font-size: 12px }
+  .ss-search-launch svg:last-child { display: none }
 }

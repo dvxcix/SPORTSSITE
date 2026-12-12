@@ -32,6 +32,7 @@ type Conversation = {
 export function MessageInbox({ conversations, currentUserId, groupConversations = [] }: { conversations: Conversation[]; currentUserId: string; groupConversations?: import('@/components/chat/GroupConversationInbox').GroupPreview[] }) {
   const [query, setQuery] = useState('')
   const [section, setSection] = useState<'inbox' | 'direct' | 'groups' | 'requests'>('inbox')
+  const [unreadOnly, setUnreadOnly] = useState(false)
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => new Set())
   const [acceptedIds, setAcceptedIds] = useState<Set<string>>(() => new Set())
   const [pendingStatuses, setPendingStatuses] = useState<Record<string, 'accepted' | 'declined'>>({})
@@ -53,7 +54,13 @@ export function MessageInbox({ conversations, currentUserId, groupConversations 
     })
   }, [acceptedIds, conversations, hiddenIds, query, section])
   const requestCount = conversations.filter(conversation => conversation.isRequest && !hiddenIds.has(conversation.id) && !acceptedIds.has(conversation.id)).length
-  const visibleGroups = section === 'inbox' || section === 'groups' ? groupConversations.filter(group => !query.trim() || [group.name, group.lastMessage, ...group.members.map(member => member.displayName || member.username)].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : []
+  const visibleGroups = section === 'inbox' || section === 'groups' ? groupConversations.filter(group => !query.trim() || [group.name, group.lastMessage, ...group.members.flatMap(member => [member.displayName, member.username])].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) : []
+
+  const filterUnread = unreadOnly && section !== 'requests'
+  const threads = [
+    ...filtered.map(conversation => ({ kind: 'direct' as const, conversation, time: Date.parse(conversation.createdAt) || 0 })),
+    ...visibleGroups.map(conversation => ({ kind: 'group' as const, conversation, time: Date.parse(conversation.updatedAt) || 0 })),
+  ].filter(thread => !filterUnread || thread.conversation.unreadCount > 0).sort((a, b) => b.time - a.time)
 
   async function setRequestStatus(conversation: Conversation, status: 'accepted' | 'declined') {
     if (pendingIds.current.has(conversation.id)) return
@@ -90,31 +97,40 @@ export function MessageInbox({ conversations, currentUserId, groupConversations 
         <Pressable type="button" role="tab" id={`${tabId}-requests`} aria-controls={`${tabId}-panel`} aria-selected={section === 'requests'} tabIndex={section === 'requests' ? 0 : -1} onClick={() => setSection('requests')}><UserRoundPlus size={13} aria-hidden="true"/> Requests{requestCount > 0 && <b>{requestCount > 9 ? '9+' : requestCount}</b>}</Pressable>
       </div>
       <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${section}`}>
+      <div className="ss-inbox-tools">
       <SiteInput
         aria-label="Search conversations"
         value={query}
         onChange={event => setQuery(event.target.value)}
-        label="Search conversations"
-        placeholder="Name or message…"
+        placeholder="Search conversations"
         classNames={{ root: 'ss-message-search !w-auto !border-0 !bg-transparent !p-0 !shadow-none', field: 'h-[46px] min-h-[46px] bg-[var(--surface-2)]', input: 'min-h-11 text-[16px] sm:text-sm' }}
         leftIcon={<Search size={16} aria-hidden="true" />}
         rightIcon={query ? <Button type="button" variant="ghost" size="icon" onClick={() => setQuery('')} aria-label="Clear conversation search" className="min-h-11 min-w-11"><X size={16} aria-hidden="true" /></Button> : undefined}
       />
+      {section !== 'requests' && (
+        <Pressable type="button" className="ss-inbox-unread" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(active => !active)}>
+          {unreadOnly && <Check size={14} aria-hidden="true"/>}Unread
+        </Pressable>
+      )}
+      </div>
       {actionError && <p className="ss-message-request-error" role="alert">{actionError}</p>}
 
-      {visibleGroups.length > 0 && <GroupConversationInbox conversations={visibleGroups}/>}
-      {filtered.length === 0 && visibleGroups.length === 0 ? (
+      {threads.length === 0 ? (
         <PageState
           compact
-          title={query ? 'No matching conversations' : section === 'requests' ? 'No message requests' : section === 'groups' ? 'No group conversations yet' : 'No messages yet'}
-          message={query ? 'Try another name or message.' : section === 'requests' ? 'New conversations from people you do not follow appear here.' : 'Start a conversation with another member.'}
-          actionLabel={query ? 'Clear search' : section !== 'requests' ? 'New message' : undefined}
-          actionHref={query || section === 'requests' ? undefined : '/messages/new'}
-          onAction={query ? () => setQuery('') : undefined}
+          title={query ? 'No matching conversations' : filterUnread ? 'All caught up' : section === 'requests' ? 'No message requests' : section === 'groups' ? 'No group conversations yet' : 'No messages yet'}
+          message={query ? 'Try another name or message.' : filterUnread ? 'No unread messages here.' : section === 'requests' ? 'New conversations from people you do not follow appear here.' : 'Start a conversation with another member.'}
+          actionLabel={filterUnread ? 'Show all' : query ? 'Clear search' : section !== 'requests' ? 'New message' : undefined}
+          actionHref={filterUnread || query || section === 'requests' ? undefined : '/messages/new'}
+          onAction={query || filterUnread ? () => { setQuery(''); setUnreadOnly(false) } : undefined}
         />
       ) : (
         <div className="ss-conversation-list">
-          {filtered.map(conversation => {
+          {threads.map(thread => {
+            if (thread.kind === 'group') {
+              return <GroupConversationInbox key={'group:' + thread.conversation.id} conversations={[thread.conversation]} />
+            }
+            const conversation = thread.conversation
             const partner = conversation.partner
             return (
               <div key={conversation.id} className="ss-conversation-request-wrap" aria-busy={Boolean(pendingStatuses[conversation.id])}>

@@ -22,6 +22,7 @@ import { loadDmHistory } from '@/lib/conversationHistory'
 import { useMessageDraft } from '@/components/chat/useMessageDraft'
 import { useMessageRecovery } from '@/components/chat/useMessageRecovery'
 import { UnsentDrafts } from '@/components/chat/UnsentDrafts'
+import { messageSequence } from './messageSequence'
 import journey from '@/components/social/MemberJourney.module.css'
 import { Button } from '@/components/ui/button'
 import { Pressable } from '@/components/ui/Pressable'
@@ -310,11 +311,11 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
       {/* Messages */}
       <div ref={scrollRef} onScroll={handleScroll} className="ss-dm-messages">
         <div className="ss-dm-thread-start"><Sparkles size={13} /><span>Your conversation with @{partner.username}</span></div>
-        {messages.map(m => {
+        {messages.map((m, index) => {
           const isMe = m.sender_id === currentUserId
           const replyTarget = m.reply_to ?? messages.find(message => message.id === m.reply_to_id)
           return (
-            <div id={`message-${m.id}`} key={m.id} className={`ss-dm-message ${isMe ? 'is-mine' : ''}`}>
+            <div id={`message-${m.id}`} key={m.id} data-sequence={messageSequence(messages, index)} className={`ss-dm-message ${isMe ? 'is-mine' : ''}`}>
               {!isMe && (
                 <MemberAvatar src={partner.avatar_url} name={partner.display_name || partner.username} size={28} ringStyle={partner.avatar_ring_style} ringColor={partner.avatar_ring_color} />
               )}

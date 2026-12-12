@@ -27,8 +27,8 @@
 .playerText > [role="img"] { margin-top:7px; }
 .scroll tbody th small { display:block; margin-top:4px; color:var(--text-2); font-size:11px; line-height:1.35; }
 .scroll td { min-width:148px; background:var(--surface-2); }
-.scroll td.shortenedCell { background:var(--surface-2); }
-.scroll td.lengthenedCell { background:var(--surface-2); }
+.scroll td.shortenedCell { --move:var(--green); }
+.scroll td.lengthenedCell { --move:var(--red); }
 .scroll td.unchangedCell, .scroll td.unknown { background:var(--surface-2); }
 .quote { display:grid; justify-items:center; gap:3px; }
 .quoteMeta { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding-top:7px; margin-top:3px; border-top:1px solid var(--border-2); }

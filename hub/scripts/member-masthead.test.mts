@@ -216,6 +216,10 @@ for (const sport of ['nba', 'nfl'] as const) {
     assert.equal(shown()?.querySelectorAll('[aria-current="page"]').length, 1)
     assert.equal(shown()?.querySelector('[aria-current="page"]')?.textContent, nba ? 'Odds Board' : 'Matchup Lab')
     assert.ok(shown()?.querySelector('img')?.src.endsWith('/' + sport + '.png'))
+    const primary = shown()!.querySelectorAll('a[data-workspace="' + sport + '"]')
+    assert.equal(primary.length, 2)
+    assert.ok(primary[0].querySelector('.ss-board-art svg'))
+    assert.equal(primary[1].querySelectorAll('.ss-book-art img').length, 3)
     const other = nba ? 'nfl' : 'nba'
     await click(trigger(other))
     const otherPath = nba ? '/the-sideline' : '/the-paint'

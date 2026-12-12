@@ -86,8 +86,8 @@
 .quoteMeta { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; padding-top:7px; border-top:1px solid var(--border-2); }
 .boardMeta { margin-inline:16px; }
 .scroll td .picks { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-2); color: var(--text-1); }
-.scroll td.shortenedCell { background: var(--surface-2); }
-.scroll td.lengthenedCell { background: var(--surface-2); }
+.scroll td.shortenedCell { --move:var(--green); }
+.scroll td.lengthenedCell { --move:var(--red); }
 .scroll td.unchangedCell, .scroll td.unknown { background: var(--surface-2); }
 .shortened { color: var(--green); }
 .lengthened { color: var(--red); }

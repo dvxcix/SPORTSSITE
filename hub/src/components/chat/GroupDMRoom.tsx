@@ -1,6 +1,7 @@
 "use client";
 
 import { scrollMessagePane } from "@/lib/messageScroll";
+import { messageSequence } from './messageSequence'
 import journey from '@/components/social/MemberJourney.module.css'
 import { Button } from '@/components/ui/button'
 import { Pressable } from '@/components/ui/Pressable'
@@ -581,7 +582,7 @@ export function GroupDMRoom({
           <Users size={13} />
           <span>{conversation.name} started</span>
         </div>
-        {messages.map((message) => {
+        {messages.map((message, index) => {
           const sender = message.sender ?? memberById.get(message.sender_id);
           const name = sender?.display_name || sender?.username || "Member";
           const mine = message.sender_id === currentUserId;
@@ -592,6 +593,7 @@ export function GroupDMRoom({
             <div
               id={`message-${message.id}`}
               key={message.id}
+              data-sequence={messageSequence(messages, index)}
               className={`ss-dm-message ${mine ? "is-mine" : ""}`}
             >
               {!mine && (

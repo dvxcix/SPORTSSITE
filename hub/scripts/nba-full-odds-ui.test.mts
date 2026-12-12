@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { build } from 'esbuild'
 import { act,createElement,useState,type ComponentType } from 'react'
 import type { PaintGame,PaintMarket } from '../src/lib/nbaPaint.ts'
+import { gameEasternDate } from '../src/lib/sportsGameTime.ts'
 import { nbaPackFullBoard,nbaSelectPackedBoard } from '../src/lib/nbaFullOddsBoard.ts'
 import { NBA_ODDS_BOARD_PHASE_MAX_AGE,nbaOddsBoardPhaseSignature,type NbaOddsBoardPhaseCheck } from '../src/lib/nbaOddsBoardPhase.ts'
 import type { PublicShareSeries } from '../src/lib/publicPickShares'
@@ -21,11 +22,14 @@ const built=await build({stdin:{contents:"export {PaintFullOddsBoard} from './sr
 const fixture={exports:{} as {PaintFullOddsBoard:ComponentType<{date:string;games:PaintGame[];phaseCheck?:NbaOddsBoardPhaseCheck|null;finalOutcomes?:ReadonlyMap<string,{gameId:number;playerId:number;teamId:number;value:number}>;selectedMarket?:PaintMarket;selectedBook?:string;onMarketChange?:(market:PaintMarket)=>void;onBookChange?:(book:string)=>void}>}}
 new Function('module','exports','require',built.outputFiles[0].text)(fixture,fixture.exports,require)
 const team={id:1,abbreviation:'AAA',full_name:'Alpha',name:'Alpha'},away={id:2,abbreviation:'BBB',full_name:'Beta',name:'Beta'}
-const game:PaintGame={id:12,date:'2026-11-02',season:2026,status:'Scheduled',status_state:'scheduled',datetime:new Date(Date.now()+3600000).toISOString(),period:0,home_team:team,visitor_team:away,home_team_score:0,visitor_team_score:0}
+// Keep both this tip and its one-minute correction on a verified Eastern game date.
+const tip=new Date(Date.now()+3600000)
+tip.setUTCMinutes(30,0,0)
+const game:PaintGame={id:12,date:gameEasternDate(tip.getTime()),season:2026,status:'Scheduled',status_state:'scheduled',datetime:tip.toISOString(),period:0,home_team:team,visitor_team:away,home_team_score:0,visitor_team_score:0}
 const otherGame={...game,id:13}
 const players=[{id:1,gameId:12,first_name:'Amy',last_name:'Adams',position:'G',team,publicPicks:1000,headshot:'https://images.example/amy.png'},{id:2,gameId:12,first_name:'Bea',last_name:'Baker',position:'F',team:away,headshot:null},{id:3,gameId:13,first_name:'Cam',last_name:'Clark',position:'G',team,headshot:null}]
 const base={gameId:12,vendor:'fanduel',market:'points',opening:{odds:200,at:'2026-11-02T15:00:00Z'},previous:{odds:175,at:'2026-11-02T16:00:00Z'}}
-const data={date:'2026-11-02',games:[game,otherGame],players,failed:[],unavailable:[],complete:true,books:['fanduel'],selectedBook:'fanduel',cells:[{...base,playerId:1,line:15,current:{odds:150,at:'2026-11-02T17:00:00Z'}},{...base,playerId:1,line:20,current:{odds:220,at:'2026-11-02T17:00:00Z'}},{...base,playerId:2,line:15,current:{odds:300,at:'2026-11-02T17:00:00Z'}},{...base,gameId:13,playerId:3,line:15,current:{odds:250,at:'2026-11-02T17:00:00Z'}}]}
+const data={date:game.date,games:[game,otherGame],players,failed:[],unavailable:[],complete:true,books:['fanduel'],selectedBook:'fanduel',cells:[{...base,playerId:1,line:15,current:{odds:150,at:'2026-11-02T17:00:00Z'}},{...base,playerId:1,line:20,current:{odds:220,at:'2026-11-02T17:00:00Z'}},{...base,playerId:2,line:15,current:{odds:300,at:'2026-11-02T17:00:00Z'}},{...base,gameId:13,playerId:3,line:15,current:{odds:250,at:'2026-11-02T17:00:00Z'}}]}
 
 test('LeBron 8.4 -> 8.0 category decline appears under loss on the actual NBA board, with mix change disclosed',async()=>{
  const priorFetch=globalThis.fetch
@@ -219,9 +223,9 @@ test('phase checks preserve the grid across failed refresh and resume, but hide 
   const original=host.querySelector<HTMLElement>('[aria-label="NBA milestone odds board"]');assert.ok(original);assert.equal(calls,1)
   original.scrollLeft=117;await act(async()=>original.dispatchEvent(new dom.window.Event('scroll',{bubbles:true})))
   clock+=10;await act(async()=>render(token(games,clock)))
-  assert.equal(host.querySelector('[aria-label="NBA milestone odds board"]'),original);assert.equal(calls,1,'matching phase must not reload the grid')
+  assert.ok(host.querySelector('[aria-label="NBA milestone odds board"]')===original,'a matching phase must keep the original grid');assert.equal(calls,1,'matching phase must not reload the grid')
   clock+=10;await act(async()=>{render(token(revised,clock));await new Promise(done=>setTimeout(done,0))})
-  assert.equal(host.querySelector('[aria-label="NBA milestone odds board"]'),null);assert.equal(calls,2);assert.ok(release)
+  assert.ok(host.querySelector('[aria-label="NBA milestone odds board"]')===null,'a superseded grid must be hidden');assert.equal(calls,2);assert.ok(release)
   clock+=10;await act(async()=>{release!(result(revised,clock));await new Promise(done=>setTimeout(done,20))})
   assert.equal(host.querySelector<HTMLElement>('[aria-label="NBA milestone odds board"]')?.scrollLeft,117);assert.equal(calls,2,'correction must not cause a duplicate full fetch')
   clock+=10;await act(async()=>render({date:data.date,mode:'pregame',phase:null,receivedAt:clock}))
@@ -253,7 +257,7 @@ test('an in-flight old grid is hidden and replaced when a newer token corrects t
   clock+=10;const phaseCheck:NbaOddsBoardPhaseCheck={date:data.date,mode:'pregame',receivedAt:clock,phase:{date:data.date,checkedAt:clock,signature:nbaOddsBoardPhaseSignature(revised)!}}
   await act(async()=>render(phaseCheck))
   clock+=10;await act(async()=>{releaseFirst!(result(games,started));await new Promise(done=>setTimeout(done,20))})
-  assert.equal(host.querySelector('[aria-label="NBA milestone odds board"]'),null);assert.equal(calls,2);assert.ok(releaseSecond)
+  assert.ok(host.querySelector('[aria-label="NBA milestone odds board"]')===null,'a superseded grid must be hidden');assert.equal(calls,2);assert.ok(releaseSecond)
   clock+=10;await act(async()=>{releaseSecond!(result(revised,clock));await new Promise(done=>setTimeout(done,20))})
   assert.ok(host.querySelector('[aria-label="NBA milestone odds board"]'));assert.equal(calls,2)
  }finally{await act(async()=>root.unmount());host.remove();globalThis.fetch=originalFetch;Date.now=originalNow}

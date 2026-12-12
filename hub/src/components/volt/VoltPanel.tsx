@@ -1,18 +1,19 @@
 'use client'
 import { Pressable } from '@/components/ui/Pressable'
 import { SelectField } from '@/components/ui/SelectField'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { ArrowLeft, ArrowUp, Check, ChevronRight, Clock3, History, Plus, Search, SlidersHorizontal, Square, X } from 'lucide-react'
+import { ArrowLeft, ArrowUp, Check, ChevronRight, ChartPie, Clock3, Gauge, History, Plus, Search, SlidersHorizontal, Square, TrendingDown, TrendingUp, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 import { AgentChatInput } from '@/components/premium/agent-chat-input/agent-chat-input'
 import { SPARK_COLORS, parseVoltContext, type Spark, type VoltChat, type VoltEvent, type VoltRun } from '@/lib/volt/types'
 import type { VoltQuickAction } from '@/lib/volt/direct'
+import { SafeImage } from '@/components/ui/SafeImage'
 import { VoltCharacter } from './VoltCharacter'
 import { VoltResearchCard } from './VoltResearchCard'
 import { VoltAnswer } from './VoltAnswer'
 import { VoltUsageExperience } from './VoltUsageExperience'
-import type { VoltMemberUsage as MemberUsage, SparkMood } from '@/lib/volt/member'
+import { remainingPercent, type VoltMemberUsage as MemberUsage, type SparkMood } from '@/lib/volt/member'
 import styles from './pilot.module.css'
 
 const DEFAULT_SPARK: Spark = { id: '', name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }
@@ -26,6 +27,21 @@ async function api(url: string, body?: unknown) {
 const ConversationTurn = memo(function ConversationTurn({ run, name, onClose, onAsk, busy }: { run: VoltRun; name: string; onClose: () => void; onAsk: (prompt: string) => void; busy: boolean }) {
   return <article className={styles.turn}><div className={styles.question}>{run.prompt}</div><div className={run.answer ? styles.answer : styles.cardAnswer}>{run.answer && <><span className={styles.author}>{name}</span><div className={styles.prose}><VoltAnswer text={run.answer}/></div></>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.filter(source => source.artifact || !run.sources.some(item => item.artifact)).map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={onAsk} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>
 })
+
+function ResearchIcon({ league, kind }: { league: Spark['jersey']; kind: 'schedule' | 'loss' | 'gain' | 'share' }) {
+  return <span aria-hidden="true" className={styles.promptIcon} data-kind={kind}>
+    {kind === 'schedule' ? <SafeImage src={`https://a.espncdn.com/i/teamlogos/leagues/500/${league}.png`} alt="" width={24} height={24} fallback={<ChartPie size={18}/>} />
+      : kind === 'loss' ? <TrendingDown size={18}/> : kind === 'gain' ? <TrendingUp size={18}/> : <ChartPie size={18}/>}
+  </span>
+}
+
+function SparkBadge({ spark }: { spark?: Spark }) {
+  if (!spark) return <Clock3 size={16} aria-hidden="true"/>
+  return <span className={styles.sparkBadge} style={{ '--spark-tint': spark.color } as CSSProperties} aria-hidden="true">
+    <VoltCharacter {...spark} animated={false}/>
+  </span>
+}
+
 export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPresentationChange, startView = 'chat' }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void; onPresentationChange?: (value: {spark: Spark; mood: SparkMood; animated: boolean}) => void; startView?: 'chat' | 'spark' }) {
   const path = usePathname(), nba = path.startsWith('/the-paint') || path.startsWith('/nba')
   const query = useSearchParams(), pageScope = parseVoltContext({ sport: nba ? 'nba' : path.startsWith('/the-sideline') ? 'nfl' : '', date: query.get('date'), game: query.get('game'), market: query.get('market') })
@@ -36,6 +52,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
   const [historySearch, setHistorySearch] = useState('')
   const [sparkDraft, setSparkDraft] = useState<Spark>(DEFAULT_SPARK), [saving, setSaving] = useState(false)
   const [reaction, setReaction] = useState<SparkMood>('idle'), reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const abort = useRef<AbortController | null>(null), sending = useRef(false), list = useRef<HTMLDivElement>(null), follow = useRef(true), epoch = useRef(0), loaded = useRef(false)
   const preferencesApplied = useRef(false)
   const spark = data?.sparks.find(s => s.id === sparkId) ?? data?.sparks[0] ?? DEFAULT_SPARK
@@ -121,25 +138,39 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
     } catch (e) { setError(e instanceof Error ? e.message : 'Spark could not be saved') }
     finally { setSaving(false) }
   }
+  const usageLeft = data?.memberUsage ? remainingPercent(data.memberUsage) : null
+  const league = nba ? 'nba' : path.startsWith('/the-sideline') ? 'nfl' : spark.jersey
+  const quickPrompts = league === 'nba'
+    ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes']
+    : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']
+  const tint = { '--spark-tint': (view === 'spark' ? sparkDraft : spark).color } as CSSProperties
   const title = view === 'history' ? 'Saved chats' : view === 'spark' ? 'Your Sparks' : view === 'usage' ? 'Usage' : spark.name
   const conversationTitle = data?.chats.find(chat => chat.id === chatId)?.title || runs[0]?.prompt
   const matchingChats = data?.chats.filter(chat => `${chat.title} ${data.sparks.find(s => s.id === chat.spark_id)?.name ?? ''}`.toLowerCase().includes(historySearch.trim().toLowerCase())) ?? []
   return <ModalSurface open={open} onClose={onClose} label={title === 'VOLT' ? title : `VOLT · ${title}`} backdropClassName={styles.backdrop} panelClassName={styles.panel}>
-    <header className={styles.header}>
-      {view !== 'chat' ? <Pressable className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></Pressable> : <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={mood} /></span>}
+    <header className={styles.header} style={tint}>
+      {view !== 'chat' ? <Pressable className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></Pressable> : runs.length ? <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={mood} /></span> : null}
       <div className={styles.heading}><strong>{title}</strong>{view === 'chat' && conversationTitle && <span className={styles.conversationTitle}>{conversationTitle}</span>}</div>
       {view === 'chat' && <><Pressable className={styles.icon} disabled={busy || loading || !data} onClick={() => { setView('history'); setError('') }} aria-label="Saved chats"><History size={18}/></Pressable><Pressable className={styles.icon} disabled={busy || loading || !data} onClick={() => { setSparkDraft(spark); setView('spark'); setError('') }} aria-label="Customize Sparks"><SlidersHorizontal size={18}/></Pressable></>}
       <Pressable className={styles.icon} onClick={onClose} aria-label="Minimize VOLT"><X size={19}/></Pressable>
     </header>
     {view === 'chat' && <>
-      <div className={styles.messages} ref={list} onScroll={() => { const el = list.current; follow.current = !!el && el.scrollHeight - el.scrollTop - el.clientHeight < 90 }}>
+      <div className={styles.messages} style={tint} ref={list} onScroll={() => { const el = list.current; follow.current = !!el && el.scrollHeight - el.scrollTop - el.clientHeight < 90 }}>
         {older && <Pressable className={styles.secondary} disabled={paging || busy} onClick={() => void loadMore()}>{paging ? 'Loading…' : 'Earlier messages'}</Pressable>}
         {loading && <div className={styles.chatLoading} role="status"><VoltCharacter {...spark} animated={animated} mood="reading"/><span>Opening your conversation…</span></div>}
         {!loading && runs.length === 0 && <div className={styles.welcome}>
           <div className={styles.welcomeCharacter}><VoltCharacter {...spark} animated={animated}/></div>
           <h2>What are we researching?</h2>
-          {pageScope?.game && pageScope.date && <div className={styles.quickActions} aria-label="Current game research"><Pressable disabled={!data || busy} onClick={() => void send('Show this game’s moneyline', 'game_markets')}>Game lines<ChevronRight size={16}/></Pressable>{pageScope.market && <><Pressable disabled={!data || busy} onClick={() => void send(`Show team share losses in ${pageScope.market?.replaceAll('_', ' ')}`, 'team_loss')}>Team share losses<ChevronRight size={16}/></Pressable><Pressable disabled={!data || busy} onClick={() => void send(`Show category share gains in ${pageScope.market?.replaceAll('_', ' ')}`, 'category_gain')}>Category share gains<ChevronRight size={16}/></Pressable></>}</div>}
-          {!pageScope?.game && <div className={styles.prompts}>{(nba ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes'] : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']).map(text => <Pressable key={text} onClick={() => { setDraft(text) }} disabled={!data || !data.providerReady}><span>{text}</span><ChevronRight size={16}/></Pressable>)}</div>}
+          {pageScope?.game && pageScope.date && <div className={styles.quickActions} aria-label="Current game research"><Pressable disabled={!data || busy} onClick={() => void send('Show this game’s moneyline', 'game_markets')}><ResearchIcon league={league} kind="schedule"/><span>Game lines</span><ChevronRight size={16}/></Pressable>{pageScope.market && <><Pressable disabled={!data || busy} onClick={() => void send(`Show team share losses in ${pageScope.market?.replaceAll('_', ' ')}`, 'team_loss')}><ResearchIcon league={league} kind="loss"/><span>Team share losses</span><ChevronRight size={16}/></Pressable><Pressable disabled={!data || busy} onClick={() => void send(`Show category share gains in ${pageScope.market?.replaceAll('_', ' ')}`, 'category_gain')}><ResearchIcon league={league} kind="gain"/><span>Category share gains</span><ChevronRight size={16}/></Pressable></>}</div>}
+          {!pageScope?.game && <div className={styles.prompts}>
+            {quickPrompts.map((text, index) => <Pressable key={text} onClick={() => {
+              setDraft(text)
+              input.current?.focus()
+            }} disabled={!data || !data.providerReady}>
+              <ResearchIcon league={league} kind={index === 0 ? 'schedule' : index === 2 && league === 'nba' ? 'loss' : 'share'} />
+              <span>{text}</span><ChevronRight size={16}/>
+            </Pressable>)}
+          </div>}
         </div>}
         {!loading && runs.map(run => <ConversationTurn key={run.id} run={run} name={spark.name} onClose={onClose} onAsk={send} busy={busy}/>)}
         {busy && <div className={styles.sparkActivity} role="status" aria-label={`${spark.name} is ${mood}`}><VoltCharacter {...spark} animated={animated} mood={mood}/><span className={styles.srOnly}>{spark.name} is {mood}</span></div>}
@@ -149,16 +180,32 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
         {data && !data.providerReady && <p className={styles.error}>VOLT isn’t connected yet.</p>}
         <form className={styles.composer} onSubmit={event => { event.preventDefault(); void send(draft) }}>
           <AgentChatInput className={styles.agentComposer} value={draft} onValueChange={setDraft} status={busy ? 'streaming' : 'ready'} clearOnSubmit={false} onSubmit={payload => void send(payload.text)} models={[]} agents={[]} skills={[]} reasoningLevels={[]} speedModes={[]} allowFileUpload={false} slots={{
-            input: <><label className={styles.srOnly} htmlFor="volt-prompt">Ask your Spark</label><textarea data-ss-research-field="" id="volt-prompt" rows={2} maxLength={4000} value={draft} placeholder="Ask about a game or player…" disabled={loading || !data?.providerReady} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia('(min-width: 768px)').matches) { event.preventDefault(); void send(draft) } }}/></>,
-            toolbar: <div className={styles.composerActions}>{busy ? <Pressable key="stop" type="button" className={styles.send} aria-label="Stop research" onClick={event => { event.preventDefault(); event.stopPropagation(); abort.current?.abort() }}><Square size={15} fill="currentColor"/></Pressable> : <Pressable key="send" type="submit" className={styles.send} aria-label="Send question" disabled={!draft.trim() || loading || !data?.providerReady}><ArrowUp size={19}/></Pressable>}</div>,
+            input: <><label className={styles.srOnly} htmlFor="volt-prompt">Ask your Spark</label><textarea data-ss-research-field="" ref={input} id="volt-prompt" rows={2} maxLength={4000} value={draft} placeholder="Ask about a game or player…" disabled={loading || !data?.providerReady} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia('(min-width: 768px)').matches) { event.preventDefault(); void send(draft) } }}/></>,
+            toolbar: <div className={styles.composerActions}>
+              <div className={styles.composerMeta}>
+                <Pressable type="button" disabled={busy} onClick={newChat}><Plus size={16}/>New chat</Pressable>
+                <Pressable type="button" disabled={busy || loading || !data} onClick={() => setView('usage')}
+                  aria-label={usageLeft === null ? 'Usage' : `Usage, ${usageLeft}% remaining this month`}>
+                  {usageLeft === null ? <Gauge size={16}/> : <svg className={styles.usageDial} viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="9" pathLength={100} strokeDasharray={`${usageLeft} 100`} />
+                  </svg>}Usage
+                </Pressable>
+              </div>
+              {busy ? <Pressable key="stop" type="button" className={styles.send} aria-label="Stop research" onClick={event => { event.preventDefault(); event.stopPropagation(); abort.current?.abort() }}><Square size={15} fill="currentColor"/></Pressable> : <Pressable key="send" type="submit" className={styles.send} aria-label="Send question" disabled={!draft.trim() || loading || !data?.providerReady}><ArrowUp size={19}/></Pressable>}</div>,
           }}/>
         </form>
-        <div className={styles.composerMeta}><Pressable disabled={busy} onClick={newChat}><Plus size={12}/> New chat</Pressable><Pressable disabled={busy || loading || !data} onClick={() => setView('usage')}>Usage</Pressable></div>
       </footer>
     </>}
-    {view === 'history' && <div className={styles.body}><Pressable className={styles.primary} onClick={newChat}><Plus size={16}/> New research chat</Pressable><label className={styles.historySearch}><span>Find a conversation</span><div><Search size={16} aria-hidden="true"/><input data-ss-research-field="" type="search" value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder="Search saved chats"/></div></label>{data?.chats.length === 0 ? <p className={styles.quiet}>Your conversations will appear here after your first question.</p> : matchingChats.length === 0 && <p className={styles.quiet} role="status">No matching conversations in this list.</p>}{matchingChats.map(chat => <Pressable className={styles.chatItem} key={chat.id} aria-current={chat.id === chatId ? 'true' : undefined} onClick={() => void loadChat(chat)}><Clock3 size={16}/><span><b>{chat.title}</b><small>{new Date(chat.updated_at).toLocaleDateString()} · {data?.sparks.find(s => s.id === chat.spark_id)?.name ?? 'Spark'}</small></span><ChevronRight size={15}/></Pressable>)}{data?.nextChatsBefore && <Pressable className={styles.secondary} disabled={paging} onClick={() => void loadMore(true)}>{paging ? 'Loading…' : 'More saved chats'}</Pressable>}{error && <p className={styles.error} role="alert">{error}</p>}</div>}
-    {view === 'spark' && <div className={styles.body}>
-      <div className={styles.sparkList}>{data?.sparks.map(s => <Pressable key={s.id} aria-pressed={sparkDraft.id === s.id} onClick={() => setSparkDraft(s)}>{s.name}</Pressable>)}{(data?.sparks.length ?? 0) < 8 && <Pressable onClick={() => setSparkDraft({ ...DEFAULT_SPARK, name: 'My Spark', id: '' })}><Plus size={13}/> Add</Pressable>}</div>
+    {view === 'history' && <div className={styles.body}><Pressable className={styles.primary} onClick={newChat}><Plus size={16}/> New research chat</Pressable><label className={styles.historySearch}><span>Find a conversation</span><div><Search size={16} aria-hidden="true"/><input data-ss-research-field="" type="search" value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder="Search saved chats"/></div></label>{data?.chats.length === 0 ? <p className={styles.quiet}>Your conversations will appear here after your first question.</p> : matchingChats.length === 0 && <p className={styles.quiet} role="status">No matching conversations in this list.</p>}{matchingChats.map(chat => {
+        const owner = data?.sparks.find(s => s.id === chat.spark_id)
+        return <Pressable className={styles.chatItem} key={chat.id} aria-current={chat.id === chatId ? 'true' : undefined} onClick={() => void loadChat(chat)}>
+          <SparkBadge spark={owner} />
+          <span><b>{chat.title}</b><small>{new Date(chat.updated_at).toLocaleDateString()} · {owner?.name ?? 'Spark'}</small></span><ChevronRight size={15}/>
+        </Pressable>
+      })}{data?.nextChatsBefore && <Pressable className={styles.secondary} disabled={paging} onClick={() => void loadMore(true)}>{paging ? 'Loading…' : 'More saved chats'}</Pressable>}{error && <p className={styles.error} role="alert">{error}</p>}</div>}
+    {view === 'spark' && <div className={styles.body} style={tint}>
+      <div className={styles.sparkList}>{data?.sparks.map(s => <Pressable key={s.id} aria-pressed={sparkDraft.id === s.id} onClick={() => setSparkDraft(s)}><SparkBadge spark={s} /><span>{s.name}</span></Pressable>)}{(data?.sparks.length ?? 0) < 8 && <Pressable onClick={() => setSparkDraft({ ...DEFAULT_SPARK, name: 'My Spark', id: '' })}><Plus size={13}/> Add</Pressable>}</div>
       <form className={styles.sparkForm} onSubmit={saveSpark}>
         <div className={styles.sparkPreview}><VoltCharacter {...sparkDraft} animated={animated}/></div>
         <label>Spark name<input data-ss-research-field="" value={sparkDraft.name} maxLength={32} required onChange={e => setSparkDraft({ ...sparkDraft, name: e.target.value })}/></label>

@@ -672,11 +672,11 @@
         "referencedSources": [
           {
             "file": "src/app/spray-charts/SprayChartsExplorer.module.css",
-          "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c"
+            "sha256": "bf00c813081b0eccba7adfc58adf802fee0425002f1daf9f7cd28a3f0a5f7a5c"
           }
         ],
         "reason": "Native translated geometry must survive; motion inline scale would replace translateY(-50%). Desktop-only rail arrows have44px width/min-height override at CSS line11.",
-      "targetFollowup": "Final44px phone/coarse/any-pointer-coarse date-input override re-reviewed; translated desktop rail exception and existing handler contracts retained. Cosmetic sheen removal and bounded selection pulse do not change native purposes."
+        "targetFollowup": "Final44px phone/coarse/any-pointer-coarse date-input override re-reviewed; translated desktop rail exception and existing handler contracts retained. Cosmetic sheen removal and bounded selection pulse do not change native purposes."
       },
       "controls": [
         {
@@ -793,14 +793,14 @@
     },
     {
       "file": "src/app/the-paint/PaintFullOddsBoard.tsx",
-      "sourceSha256": "a33cc2699f75921802401c78dce6936f108f354d2482a080cdf12b770481ffb8",
+      "sourceSha256": "40c9e8135a4e31f2a43498848bb01be7908303f870bb164feb1292df9ab749d4",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 173,
+          "line": 176,
           "tag": "input",
           "type": null,
           "controlSha256": "9ee007e50530495961c355c4a3892c9b91d042213e380ea464c52f95dd0157af",
@@ -933,14 +933,14 @@
     },
     {
       "file": "src/app/the-sideline/NflOddsBoard.tsx",
-      "sourceSha256": "7b36b7a142c3d360c78adf07295b32349f302819fdd1c518dfd6055cdbae4468",
+      "sourceSha256": "0aeabda999f4cfb779a8e27009a01c96e48d3cd5c5c66b3565755e0e431a552f",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 175,
+          "line": 178,
           "tag": "input",
           "type": null,
           "controlSha256": "d832ef7e14582dd85994cda8793e811d484ebf53362577189ea6c6cea57a2f12",
@@ -980,10 +980,10 @@
         "referencedSources": [
           {
             "file": "src/app/the-sideline/sidelineBoard.module.css",
-          "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f"
+            "sha256": "2e7b3eded6554ce99562d9d0207a42c6dc4588072b8f91fd37a9be42aeb28a5f"
           }
         ],
-      "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Final tablet/coarse market-save and view/role target rules were read; they do not alter the range or checkbox contracts. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
+        "targetFollowup": "Frozen NFL Market Story native range uses the more specific page/workspace/story/type selector with44px minimum height under phone/coarse rules. Final tablet/coarse market-save and view/role target rules were read; they do not alter the range or checkbox contracts. Native range value/min/max/keyboard/change behavior unchanged; no rendered pass inferred."
       },
       "controls": [
         {
@@ -1407,7 +1407,7 @@
     },
     {
       "file": "src/components/chat/DMRoom.tsx",
-      "sourceSha256": "c0e76c9a433e09002a54e61c7f22150b5c3e60ba1f4f60db0cbc23ed6feb45c8",
+      "sourceSha256": "354fcf98a0bea54db211360a1bd25353402579dadd2c0e3d7962fd68eb1ad435",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -1415,7 +1415,7 @@
       },
       "controls": [
         {
-          "line": 343,
+          "line": 344,
           "tag": "textarea",
           "type": null,
           "controlSha256": "19fa1afd0644ce81f868bb646ff71665c62c2fb960f0a64ccc0fbd6a3bf41920",
@@ -1428,7 +1428,7 @@
     },
     {
       "file": "src/components/chat/GroupDMRoom.tsx",
-      "sourceSha256": "397a6f4338ecfa3aa3e488e9fb6e94016c5752a4b1535596a889ccfb941e2daf",
+      "sourceSha256": "47c7ddbdf04908fd69244ab05de1b5696210c988d18702d519287c0b719da0a8",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -1436,7 +1436,7 @@
       },
       "controls": [
         {
-          "line": 555,
+          "line": 556,
           "tag": "input",
           "type": null,
           "controlSha256": "41166847764cbc94f45fdfe0df53d45bf71dbc2be75fc327e2dce3a088105923",
@@ -1446,7 +1446,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 766,
+          "line": 768,
           "tag": "textarea",
           "type": null,
           "controlSha256": "b03a61efb4bdae2d6188b5c1f01ed35d3e435ba4e5d1da0a605b5f541ec3c2df",
@@ -2312,14 +2312,14 @@
     },
     {
       "file": "src/components/layout/MobileResearchPicker.tsx",
-      "sourceSha256": "a6caf67c0fd22c74cd06e3a105e9dfd078b4e120c301a0a2bc542974d946346b",
+      "sourceSha256": "c0227438ac46e7a6c35f40b68ec2078b622c027401ddbc3e3e7755287a97e924",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 38,
+          "line": 40,
           "tag": "dialog",
           "type": null,
           "controlSha256": "072c8e9ee4d612815cd2ab98f1dffc29117feb0653ff67e7d4498c6f2f02a57c",
@@ -2373,7 +2373,7 @@
     },
     {
       "file": "src/components/layout/TopBar.tsx",
-      "sourceSha256": "59960e27cf1c0b235b6aef390b3ad01ac465087587f26fc3cd997630960b91ae",
+      "sourceSha256": "43838f6b29a25ef344a8fe9aff798c1543323eb5979654553e2a21bdaad4ce0f",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",
@@ -2381,7 +2381,7 @@
       },
       "controls": [
         {
-          "line": 448,
+          "line": 449,
           "tag": "input",
           "type": null,
           "controlSha256": "1636cf160c4cd87b66aad0fd0e8518c07480c531e078105c3f2ce9cc562cb458",
@@ -3266,7 +3266,7 @@
     },
     {
       "file": "src/components/social/FeedComposer.tsx",
-      "sourceSha256": "6dde8bfe2aa81f9dc95d6a0bb60a3d42864b4feeab8eff3ea1d882333574466b",
+      "sourceSha256": "d52a452ed407af8e27a6f5d4634f9e13faaf0fbd40c2cfe70b1de7c72094a15d",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -3274,7 +3274,7 @@
       },
       "controls": [
         {
-          "line": 327,
+          "line": 345,
           "tag": "input",
           "type": "number",
           "controlSha256": "7a637fdd780b55375536ce5ff361def42122878529d695daffb4aabba384cab6",
@@ -3284,7 +3284,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 357,
+          "line": 375,
           "tag": "input",
           "type": null,
           "controlSha256": "1c7be36c1a9b6147228c2595530e0e52ada1a2b056c01b44853407f6b0054a06",
@@ -3380,7 +3380,7 @@
     },
     {
       "file": "src/components/social/PostCardClient.tsx",
-      "sourceSha256": "85b57430d802491331c0cd0b3f8acbe25338f1ada078e69fb3fc76f150b17cd6",
+      "sourceSha256": "82fa6906dfd1f371d4231773224fa05cb6d1a2738a0982951b0ea2e5e2ad5fd7",
       "owner": "member/social journey",
       "evidence": {
         "kind": "specific native source inspection plus owning-domain keep-purpose receipt",
@@ -3524,24 +3524,24 @@
     },
     {
       "file": "src/components/volt/VoltPanel.tsx",
-      "sourceSha256": "91071d49545a9266c39f5dee9180f2ee7865325fd3475ebbdd0aaba709dc89e3",
+      "sourceSha256": "b7f7dfaccf734049062c380a6f97cdd48937be479b869d64ad8be08b8226ef0a",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected"
       },
       "controls": [
         {
-          "line": 152,
+          "line": 183,
           "tag": "textarea",
           "type": null,
-          "controlSha256": "4fe6bf51f9aee32ef9fde25d65e209fb1d6c734d481f4fd900b57cde38ab51ba",
+          "controlSha256": "8cc92f26ae16abcd4090858fa94c4aee8180546369e61448060c5750f301f60a",
           "decision": "native kept: reviewed native multiline editing",
           "purpose": "Prompt/memory textareas retain IME/Enter/Shift+Enter/length and actual drafts; history query/form name/jersey number/motion checkbox preserve labels/required/numeric/checked contracts; research-field theme. Exact control: draft; native multiline editing. Bindings: {\"value\":\"draft\"}. Handler references: onChange:setDraft, onKeyDown:window.matchMedia, onKeyDown:event.preventDefault, onKeyDown:send.",
           "implementationStatus": "native purpose reviewed; rendered/keyboard/theme evidence pending",
           "requiredSourceWork": []
         },
         {
-          "line": 159,
+          "line": 200,
           "tag": "input",
           "type": "search",
           "controlSha256": "3c8372a7c5712746639d5049a2ed6c6cc38b831fd0ed8da3b45cd5c239d5e448",
@@ -3551,7 +3551,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 164,
+          "line": 211,
           "tag": "input",
           "type": null,
           "controlSha256": "53d6b3d04ad84556faa1a0ebc48ef6aaf0cb6b8f0f288522d4072458663e3693",
@@ -3561,7 +3561,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 166,
+          "line": 213,
           "tag": "input",
           "type": "number",
           "controlSha256": "20d3cf8cb1d10de9c1adff93fcfdff8f76abef399812a7e054e2ffe1f75fc1d7",
@@ -3571,7 +3571,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 167,
+          "line": 214,
           "tag": "input",
           "type": "checkbox",
           "controlSha256": "36ccf3da9d1a7e37cee071cea284494751de1eb11441604af77c333782257a43",
@@ -3581,7 +3581,7 @@
           "requiredSourceWork": []
         },
         {
-          "line": 168,
+          "line": 215,
           "tag": "textarea",
           "type": null,
           "controlSha256": "3eb1eb42db56fd1efad380a018231328bc74b27ac0a3c45f4841d024424aaaf6",

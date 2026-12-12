@@ -28,3 +28,16 @@ export function navigationMatches(query: string, access: { mlb: boolean; nfl: bo
   return navigationDestinations.filter(item => (item.sport !== 'mlb' || access.mlb) && (item.sport !== 'nfl' || access.nfl))
     .filter(item => words.every(word => `${item.label} ${item.shortLabel ?? ''} ${item.area}`.toLowerCase().includes(word))).slice(0, limit)
 }
+
+const destinationsByHref = new Map(navigationDestinations.map(item => [item.href, item]))
+
+/** Instant member shortcuts. Use the same access-aware URL builder as search matches. */
+export function navigationShortcuts(path: string, nfl: boolean, nba: boolean) {
+  const league = nfl && (researchSportForPath(path) === 'nfl' || !nba) ? '/the-sideline' : '/the-paint'
+  const other = league === '/the-paint' ? '/the-sideline' : '/the-paint'
+  const paths = [league, league + '?view=odds-board', other, other + '?view=odds-board', '/picks', '/groups']
+  return paths.flatMap(href => {
+    const item = destinationsByHref.get(href)
+    return item && (item.sport !== 'nfl' || nfl) && (item.sport !== 'nba' || nba) ? [item] : []
+  })
+}

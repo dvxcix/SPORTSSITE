@@ -87,9 +87,14 @@ test('live captured combo abbreviations resolve all five exact markets, retainin
   }},roster)
   assert.deepEqual(result.rows.map(row=>[row.market,row.picks]),[['points_assists',21],['points_rebounds',31],['points_rebounds_assists',41],['rebounds_assists',11],['steals_blocks',0]])
   assert.equal(result.unmatched,1,'mismatched abbreviation must not be guessed')
-  assert.equal(nbaPublicPaintMarket('steals_blocks'),undefined)
+  assert.equal(nbaPublicPaintMarket('steals_blocks'),'steals_blocks')
   assert.equal(nbaPublicMarket('Steals + Blocks'),'steals_blocks')
-  assert.equal(NBA_PUBLIC_MARKETS.find(row=>row.key==='steals_blocks')?.label,'Steals + Blocks')
+  assert.equal(NBA_PUBLIC_MARKETS.find(row=>row.key==='steals_blocks')?.label,'Steals + blocks')
+})
+
+test('the public market list has a single option for every market key',()=>{
+  const keys=NBA_PUBLIC_MARKETS.map(item=>item.key)
+  assert.equal(new Set(keys).size,keys.length)
 })
 
 test('First Basket identities stay distinct and bare group totals never become player counts',()=>{
