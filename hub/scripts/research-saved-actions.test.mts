@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { build } from 'esbuild'
-import { act, createElement } from 'react'
+import { act, createElement, type ComponentType, type ReactNode } from 'react'
 
 const require = createRequire(import.meta.url), { JSDOM } = require('jsdom')
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://www.slipsurge.com', pretendToBeVisual: true })
@@ -11,6 +11,7 @@ Object.assign(globalThis, { Event: dom.window.Event })
 Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, MutationObserver: dom.window.MutationObserver, getComputedStyle: dom.window.getComputedStyle.bind(dom.window), requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window), cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window), IS_REACT_ACT_ENVIRONMENT: true })
 const { createRoot } = await import('react-dom/client')
 const stubs: Record<string, string> = {
+  'next/dynamic': `import React,{lazy,Suspense} from 'react';export default loader=>{const Child=lazy(()=>loader().then(component=>({default:component})));return props=><Suspense fallback={null}><Child {...props}/></Suspense>}`,
   'next/navigation': `export const usePathname=()=>'/the-paint'`,
   'next/link': `import{createElement}from'react';export default({children,...props})=>createElement('a',props,children)`,
   '@/context/WatchlistContext': `let signedIn=true;const items=[];export const setSignedIn=value=>{signedIn=value};export const useWatchlist=()=>({signedIn,items})`,
@@ -22,8 +23,8 @@ const stubs: Record<string, string> = {
   './PostBetModal': `export const PostBetModal=()=>null`,
   './ShareWatchlistModal': `export const ShareWatchlistModal=()=>null`,
 }
-const bundle = await build({ stdin: { contents: `export{ResearchSavedActions}from'./src/components/research/ResearchSavedActions';export{UtilityDock}from'./src/components/layout/UtilityDock';export{MyPicksButton}from'./src/components/dugout/MyPicksPanel';export{WatchlistButton}from'./src/components/dugout/WatchlistPanel';export{setSignedIn}from'@/context/WatchlistContext'`, resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'research-saved.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' }, plugins: [{ name: 'saved-fixture', setup(builder) { builder.onResolve({ filter: /.*/ }, args => args.path in stubs ? { path: args.path, namespace: 'fixture' } : undefined); builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'tsx' })) } }] })
-const target = { exports: {} as any }
+const bundle = await build({ stdin: { contents: `export{ResearchSavedActions}from'./src/components/research/ResearchSavedActions';export{UtilityDock}from'./src/components/layout/UtilityDock';export{SavedResearchHosts}from'./src/components/layout/SavedResearchHosts';export{setSignedIn}from'@/context/WatchlistContext'`, resolveDir: resolve('.'), loader: 'tsx' }, bundle: true, write: false, outfile: 'research-saved.cjs', platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json', loader: { '.css': 'empty' }, plugins: [{ name: 'saved-fixture', setup(builder) { builder.onResolve({ filter: /.*/ }, args => args.path in stubs ? { path: args.path, namespace: 'fixture' } : undefined); builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'tsx' })) } }] })
+const target = { exports: {} as { ResearchSavedActions: ComponentType<{nflMatrix?:boolean}>; UtilityDock: ComponentType<{children?:ReactNode}>; SavedResearchHosts: ComponentType; setSignedIn: (value:boolean)=>void } }
 new Function('require', 'module', 'exports', bundle.outputFiles.find(file => file.path.endsWith('.cjs'))!.text)(require, target, target.exports)
 const api = target.exports
 
@@ -31,7 +32,7 @@ async function fixture({ signedIn = true, nflMatrix = false } = {}) {
   api.setSignedIn(signedIn)
   const host = document.createElement('div'); document.body.append(host)
   const root = createRoot(host)
-  await act(async () => root.render(createElement('div', {}, createElement(api.ResearchSavedActions, { nflMatrix }), createElement(api.UtilityDock, {}, createElement(api.MyPicksButton), createElement(api.WatchlistButton)))))
+  await act(async () => root.render(createElement('div', {}, createElement(api.ResearchSavedActions, { nflMatrix }), createElement(api.UtilityDock, {}, createElement(api.SavedResearchHosts)))))
   return { host, close: async () => { await act(async () => root.unmount()); host.remove() } }
 }
 
@@ -40,7 +41,7 @@ test('research headers open the existing single drawers from hidden dock hosts a
   try {
     assert.equal(h.host.querySelector('[aria-label="Open quick tools"]'), null)
     assert.equal(h.host.querySelector('.ss-utility-dock-items')?.hasAttribute('hidden'), true)
-    assert.ok(h.host.querySelector('[aria-label="VOLT — Sparks coming soon"]'))
+    assert.equal(h.host.querySelector('[aria-label="VOLT — Sparks coming soon"]'), null)
     for (const [label, title] of [['Open my picks', 'my-picks-panel-title'], ['Open watchlist', 'watchlist-panel-title']]) {
       const opener = h.host.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!
       await act(async () => { opener.focus(); opener.click() })
@@ -68,12 +69,12 @@ test('NFL Matrix remains available beside Picks and Watchlist while VOLT is the 
   } finally { window.removeEventListener('ss:open-nfl-matrices', matrix); await h.close() }
 })
 
-test('signed-out visitors see VOLT without member-only saved-research or quick-tool controls', async () => {
+test('signed-out visitors get no member saved-research hosts or retired public VOLT teaser', async () => {
   const h = await fixture({ signedIn: false, nflMatrix: true })
   try {
     assert.equal(h.host.querySelector('[aria-label="Saved research"]'), null)
     assert.equal(h.host.querySelector('.ss-utility-dock-items'), null)
     assert.equal(h.host.querySelector('[aria-label="Open quick tools"]'), null)
-    assert.ok(h.host.querySelector('[aria-label="VOLT — Sparks coming soon"]'))
+    assert.equal(h.host.querySelector('[aria-label="VOLT — Sparks coming soon"]'), null)
   } finally { await h.close() }
 })

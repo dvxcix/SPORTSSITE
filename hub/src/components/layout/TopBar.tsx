@@ -21,6 +21,10 @@ import { FloatingSurface } from '@/components/ui/FloatingSurface'
 import { EmojiText } from '@/components/social/EmojiText'
 import { hasNbaAccess } from '@/lib/nbaAccessPolicy'
 import type { NbaSearchPlayer, NbaSearchTeam } from '@/lib/nbaEntities'
+import { useNflAccess } from '@/lib/useNflAccess'
+import { navigationMatches } from './navigationSearch'
+import { researchNavigationHref } from './researchNavigation'
+import { sportLogoUrl } from '@/lib/sportLogos'
 
 
 const NOTIF_ICONS: Record<string, any> = {
@@ -137,6 +141,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   const pathname = usePathname()
   const { user, profile, loading, authUnavailable, retrySession } = useAuth()
   const nbaAccess = hasNbaAccess(profile)
+  const { allowed: nflAccess } = useNflAccess()
   const mlbAccess = !MLB_HIBERNATING || profile?.account_type === 'admin'
   const [search, setSearch] = useState('')
   const [notifOpen, setNotifOpen] = useState(false)
@@ -179,14 +184,9 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   const [quickOpen, setQuickOpen] = useState(false)
   useEffect(() => {
     const closeQuick = () => setQuickOpen(false)
-    const commandShortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') closeQuick()
-    }
     window.addEventListener('slipsurge:open-command', closeQuick)
-    window.addEventListener('keydown', commandShortcut)
     return () => {
       window.removeEventListener('slipsurge:open-command', closeQuick)
-      window.removeEventListener('keydown', commandShortcut)
     }
   }, [])
   const [quickLoading, setQuickLoading] = useState(false)
@@ -205,7 +205,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
 
   useEffect(() => {
     const query = search.trim()
-    if (query.length < 2) { setQuickResults(EMPTY_RESULTS); setQuickLoading(false); return }
+    if (pathname === '/search' || query.length < 2) { setQuickResults(EMPTY_RESULTS); setQuickLoading(false); return }
     const controller = new AbortController()
     setQuickResults(EMPTY_RESULTS)
     setQuickLoading(true)
@@ -267,13 +267,14 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
       }
     }, 250)
     return () => { controller.abort(); clearTimeout(t) }
-  }, [search, supabase, nbaAccess, mlbAccess, userId, currentBlockIds, accountGeneration])
+  }, [search, pathname, supabase, nbaAccess, mlbAccess, userId, currentBlockIds, accountGeneration])
 
   const showSocialQuick = quickResultsOwner === userId && quickResultsGeneration === accountGeneration && currentBlockIds !== null
   const activeBlocked = new Set(currentBlockIds ?? [])
   const visibleQuickUsers = showSocialQuick ? quickResults.users.filter(item => !activeBlocked.has(item.id)) : []
   const visibleQuickPosts = showSocialQuick ? quickResults.posts.filter(item => !activeBlocked.has(item.author_id) && (mlbAccess || item.sport?.toUpperCase() !== 'MLB')) : []
-  const hasQuickResults = visibleQuickUsers.length > 0 || visibleQuickPosts.length > 0 || mlbAccess && (quickResults.players.length > 0 || quickResults.teams.length > 0) || quickResults.nflPlayers.length > 0 || quickResults.nflTeams.length > 0 || nbaAccess && (quickResults.nbaPlayers.length > 0 || quickResults.nbaTeams.length > 0)
+  const quickDestinations = navigationMatches(search, { mlb: mlbAccess, nfl: nflAccess })
+  const hasQuickResults = quickDestinations.length > 0 || visibleQuickUsers.length > 0 || visibleQuickPosts.length > 0 || mlbAccess && (quickResults.players.length > 0 || quickResults.teams.length > 0) || quickResults.nflPlayers.length > 0 || quickResults.nflTeams.length > 0 || nbaAccess && (quickResults.nbaPlayers.length > 0 || quickResults.nbaTeams.length > 0)
   const visibleNotifications = useMemo(() => {
     if (notificationOwner !== userId || currentBlockIds === null) return []
     const filtered = notifications.filter(notification => !notification.actor_id || !currentBlockIds.includes(notification.actor_id))
@@ -285,6 +286,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
 
   function goTo(href: string) {
     setQuickOpen(false)
+    setSearch('')
     router.push(href)
   }
 
@@ -441,7 +443,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
 
       {!user && <div className="ss-topbar-theme"><ThemeToggle /></div>}
       {/* Search */}
-      <form ref={searchRef} onSubmit={handleSearch} className="ss-topbar-search" data-has-query={!!search}>
+      {pathname === '/search' ? <strong className="ss-topbar-page-title">Search</strong> : <form ref={searchRef} onSubmit={handleSearch} className="ss-topbar-search" data-has-query={!!search}>
         <Search size={14} style={{
           position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)',
           color: 'var(--text-3)', pointerEvents: 'none',
@@ -482,6 +484,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
               <div style={{ padding: '16px 14px', textAlign: 'center', fontSize: 12, color: 'var(--text-3)' }}>No results for "{search.trim()}"</div>
             ) : (
               <>
+                {quickDestinations.length > 0 && <section className="ss-topbar-destinations" aria-label="Pages and tools"><h3>Pages & tools</h3>{quickDestinations.map(item => <button key={item.href} type="button" onClick={() => goTo(researchNavigationHref(item.href, pathname, new URLSearchParams(window.location.search), nbaAccess))}><span className="ss-topbar-destination-icon">{item.sport && sportLogoUrl(item.sport) ? <SafeImage src={sportLogoUrl(item.sport)} alt="" width={24} height={24}/> : <item.icon size={18}/>}</span><span>{item.shortLabel ?? item.label}{item.sport && <small>{item.sport.toUpperCase()}</small>}</span><ChevronRight size={15}/></button>)}</section>}
                 {mlbAccess && quickResults.teams.map(t => (
                   <button type="button" key={`t-${t.abbr}`} onClick={() => goTo(t.gamePk ? `/sports/mlb/${t.gamePk}` : '/sports')}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
@@ -567,7 +570,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
               </>
             )}
         </FloatingSurface>
-      </form>
+      </form>}
 
       <nav className="ss-topbar-social" aria-label="Social shortcuts">
         {socialDestinations.map(({ href, label, icon: Icon }) => {

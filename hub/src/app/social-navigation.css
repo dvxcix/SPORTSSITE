@@ -4,7 +4,7 @@
 .ss-topbar-social a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 11px;border-radius:8px;color:var(--text-2);font-size:13px;font-weight:550;white-space:nowrap;transition:background-color 120ms,color 120ms}
 .ss-topbar-social a:hover,.ss-sidebar-social a:hover{background:var(--surface-2);color:var(--text-1)}
 .ss-topbar-social a[aria-current=page],.ss-sidebar-social a[aria-current=page]{background:var(--accent-dim);color:var(--accent)}
-.ss-sidebar-social{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex-shrink:0;gap:3px;padding:7px 10px 10px;border-bottom:1px solid var(--border)}
+.ss-sidebar-social{display:grid;grid-template-columns:1fr;flex-shrink:0;gap:3px;padding:7px 10px 10px;border-bottom:1px solid var(--border)}
 .ss-sidebar-social a{display:flex;align-items:center;gap:7px;min-width:0;min-height:40px;padding:8px 7px;border-radius:8px;color:var(--text-2);font-size:12px;font-weight:550}
 .ss-sidebar-social a svg{flex-shrink:0}.ss-sidebar-social[data-compact=true]{grid-template-columns:1fr;padding:5px 8px}.ss-sidebar-social[data-compact=true] a{justify-content:center}
 .ss-topbar-social a:focus-visible,.ss-sidebar-social a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -18,7 +18,13 @@
 @media(max-width:767px){.ss-new-dm-selected button{min-height:44px}}
 @media(max-width:650px){.ss-community-heading{flex-wrap:wrap;gap:10px}.ss-community-heading h1{flex-basis:100%;padding-top:0}.ss-community-heading>div{width:100%;flex-wrap:nowrap;justify-content:flex-start}.ss-community-heading>div>a:first-child{flex:1;justify-content:center}.ss-community-studio{min-width:44px;justify-content:center}}
 
-/* The labelled desktop top bar owns social destinations; keep them in the phone menu. */
-@media(min-width:1280px){.ss-sidebar-social[data-compact=false]{display:none}}
+/* Site destinations live in the sidebar; league tools live on their board. */
+@media(min-width:768px){.ss-topbar-social{display:none}.ss-sidebar-social a{min-height:44px;font-size:13px;padding-inline:12px}}
+.ss-sidebar-more{margin-top:4px;min-width:0}
+.ss-sidebar-more>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;border-radius:8px;cursor:pointer;list-style:none;color:var(--text-2);font-size:12px}
+.ss-sidebar-more>summary::-webkit-details-marker{display:none}
+.ss-sidebar-more>summary>span{flex:1}.ss-sidebar-more[open]>summary>svg:last-child{transform:rotate(90deg)}
+.ss-sidebar-more>summary:hover{background:var(--surface-2)}.ss-sidebar-more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ss-sidebar-more[data-compact=true]>summary{justify-content:center}
 
 @media(min-width:768px) and (max-width:1279px){.ss-topbar-social a{width:42px;padding:8px}.ss-topbar-social a span{display:none}}

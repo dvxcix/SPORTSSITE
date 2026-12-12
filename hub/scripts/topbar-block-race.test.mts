@@ -43,8 +43,8 @@ const client = {
 Object.assign(globalThis, { topbarBlockFixture: { ...fixture, client } })
 const globalFixture = (globalThis as unknown as { topbarBlockFixture: typeof fixture & { client: typeof client } }).topbarBlockFixture
 const stubs: Record<string, string> = {
-  'next/navigation': 'export const useRouter=()=>({push(){}})',
-  'next/link': 'import React from "react";export default ({children,...props})=>React.createElement("a",props,children)',
+  'next/navigation': 'export const usePathname=()=>"/feed";export const useRouter=()=>({push(){}})',
+  'next/link': 'import React from "react";export default ({children,prefetch,...props})=>React.createElement("a",props,children)',
   '@/context/AuthContext': 'export const useAuth=()=>globalThis.topbarBlockFixture.auth',
   '@/lib/supabase/client': 'export const createClient=()=>globalThis.topbarBlockFixture.client',
   '@/lib/blocks': 'export const getBlockedEitherWayIds=(_client,id)=>id==="a"?globalThis.topbarBlockFixture.blocksA.promise:globalThis.topbarBlockFixture.blocksB.promise',
@@ -59,14 +59,15 @@ const stubs: Record<string, string> = {
   '@/components/ui/SafeImage': 'export const SafeImage=()=>null',
   '@/components/ui/FloatingSurface': 'import React from "react";export const FloatingSurface=({open,children})=>open?React.createElement("div",null,children):null',
   '@/components/social/EmojiText': 'import React from "react";export const EmojiText=({text})=>React.createElement("span",null,text)',
-  '@/lib/nbaAccessPolicy': 'export const hasNbaAccess=()=>false',
+  '@/lib/nbaAccessPolicy': 'export {isNbaToolHref} from "./src/lib/nbaAccessPolicy";export const hasNbaAccess=()=>false',
+  '@/lib/useNflAccess': 'export const useNflAccess=()=>({allowed:true})',
 }
 const bundle = await build({
   stdin: { contents: 'export {TopBar} from "./src/components/layout/TopBar"', resolveDir: resolve('.'), loader: 'tsx' },
   bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json',
   plugins: [{ name: 'topbar-block-fixture', setup(builder) {
     builder.onResolve({ filter: /.*/ }, args => args.path in stubs ? { path: args.path, namespace: 'fixture' } : undefined)
-    builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'tsx' }))
+    builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'tsx', resolveDir: resolve('.') }))
   } }],
 })
 

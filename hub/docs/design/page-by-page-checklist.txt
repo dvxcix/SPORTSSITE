@@ -483,3 +483,79 @@ Owner-approved publication after verification: PR170 merged; runtime source ad4b
 
 2026-12-11 actual Whop sandbox receipts and billing repairs
 [Provider clock verification pending; private gates preserved] Real top-up/Plus/Pro payments, decline then3DS retry, signed duplicate delivery, canonical missed/refunded-payment recovery, cancellation, full/partial refunds and billing hold verified in an isolated ledger. Real paid base-membership fixture granted1,667 included credits once; production Ultimate eligibility remains separately guarded/tested. Fixed adaptive USD pricing, one-time memberships hiding monthly plan controls and overlapping monthly meter totals.119 focused checks, full TypeScript/scoped lint, optimized278-page private build and desktop1440x900/mobile390x844 light/dark review pass. Phone dialog366px/12px gutters/44px targets, no overflow. Whop requires tomorrow UTC for real renewal tests; Pro01:01Berlin and failed-card trial01:02Berlin onDec12, one-off follow-up01:07Berlin. Five hidden test offers closed to new purchases. Main/production unchanged; admin/MFA-only, purchases OFF, allowance flag OFF, proposed migration unapplied. See operations/volt-billing-sandbox-20261211.md. Do not call the complete provider matrix passed yet.
+2026-12-11 VOLT visual identity and shared loading
+[Live verified] Existing team primary/secondary gradients, larger real player
+headshots and team/book logos in research cards; readable dark portrait headers
+in both themes. Wider desktop conversation,44px controls, searchable saved chats,
+conversation title, preserved draft/stop behavior. Completed turns are memoized.
+Saved Picks/Watchlist code now loads on first use; closed Picks does no background
+reads or subscriptions.154 checks, optimized build/TypeScript and scoped lint pass.
+ChatGPT browser desktop1440x900, phone390x844 Light/Dark and tablet768x1024 checked.
+Actual cards, books/markets, tooltips/disclosures, Spark save/motion, private usage,
+first-click drawers/focus and player navigation exercised. No dialog/page overflow.
+See design/volt-chat-polish-20261211.md and audit016. VOLT admin/MFA-only;
+purchases off. Separate real renewal/recovery follow-up remains active for01:07
+Europe/Berlin December12. No production allowance migration or new grants.
+Runtime main25e87a9d / dpl_3Hd2DhLxvQyc1rkCT6P3AbderDVo READY; real saved
+production player cards/history/phone containment checked without new model runs.
+Anonymous VOLT/admin/checkout401; live purchases disabled. This scoped pass does
+not certify every site page or settle the overnight billing tests.
+
+2026-12-11 shared site visual follow-up
+[Verified local] NBA/NFL drawer identity now follows the approved team-gradient,
+real-portrait treatment with on-dark foregrounds in both themes. Complete tool
+pickers have actual league marks; all17 NBA/six NFL tools remain accessible.
+44px tool-picker clear target and keyboard focus return verified. Feed/profile/
+community pick cards show larger real headshots and team identity. Profiles show
+league marks and community logos. Directory/workspace covers preserve custom
+banners and use the real group logo as the static fallback atmosphere.
+Feed posts no longer wait for a staggered fade; pick builder/story viewer load
+on first use. Empty/populated story rails are compact; profile ambient motion
+is static. Four posting modes, comments, chat entry, search and disclosures kept.
+227 checks, scoped production lint, TypeScript and optimized build pass.
+ChatGPT browser desktop1440x900/phone390x844 Light/Dark renders inspected; player
+drawers/badge popover contained; menu/picker/search, story/builder opening and
+community chat/comment entry exercised. See design/site-visual-polish-20261211.md
+and audit017 for scope, evidence and known fixture-lint limits. No production DB
+mutation, source replay, new payment enablement or sports-calculation change.
+VOLT remains admin/MFA-only, purchases off; overnight renewal/recovery stays
+separate. Release verification is recorded with the GitHub main deployment.
+
+2026-12-12 Messages, settings, Creator Studio and admin
+[Live verified] Browser sidebar now leads with Feed, Communities, Messages and
+Picks, followed by league choice and a short discovery menu. NBA/NFL selection
+opens its actual board; All tools and global Search retain complete catalogs
+and access/context guards. Other destinations remain under More. Desktop topbar
+no longer repeats the same social links. Native installed app navigation stays
+separate. One searchable inbox combines group/direct previews while preserving
+Requests privacy and accept/retry. Fixed locale hydration and phone group-preview
+overflow. Direct send/reply/actions exercised; secondary actions use More.
+Settings overview is the account directory, without a duplicate rail or unrelated
+saved-research header actions. Real member identity and provider marks, self-service
+Studio entry. Creator workspace uses horizontal brand and contained real store
+cover/logo; optional editors load on demand and payment status mounts only where
+needed. Four-step store and three-step product flows reviewed without live charges.
+Admin has one tool search, collapsible categories, real league/provider marks and
+preserved MFA/access controls. Desktop1440x900, phone390x844 light/dark and tablet768
+reviewed with actual components/labelled fixtures. 248 checks, TypeScript, scoped
+lint and optimized278-route build pass. Audit018 and design/member-workspaces-
+20261212.md record scope. VOLT admin/MFA-only, purchases off; separate overnight
+Whop renewal/recovery work preserved. Runtime main1e9a3082 /
+dpl_ELWtnjtU1MGscHE4wczxoxj25GNd READY on www.slipsurge.com. Real owner inbox,
+settings/connections, Studio and admin phone/search reviewed. NBA17/NFL6 tools
+opened live; phone containment and clean final console verified. Release handoff
+records evidence and preservation of the independent Whop test services.
+
+2026-12-11 shared navigation correction
+[Verified local] Expanded desktop and phone menu use the finished horizontal
+SlipSurge logo; collapsed rail uses the symbol. Sidebar page search removed.
+Header/Ctrl+K/native fallback/full Search share a deduplicated tool catalog;
+full Search hides the duplicate header field. All17 NBA/six NFL tools preserved,
+including access checks and game/date/book/mode context. Search input/clear44px.
+Actual league marks in results, consistent existing icons, solid Follow action.
+Owner deprioritized locating the separate iOS icon set. Desktop/390px Light/Dark
+logo/search states reviewed; keyboard and blocked-user/privacy regressions kept.
+Production main d5ffaf94 / dpl_AZWnTGMhYW3ssQQSv2owRTP6FGbQ READY. Actual live
+wordmark/single search/Ctrl+K, real player drawer Light/Dark phone containment,
+Feed posts, community image loading and owner profile checked in ChatGPT browser.
+No browser errors. Full scope/evidence and remaining boundaries are in the design note.

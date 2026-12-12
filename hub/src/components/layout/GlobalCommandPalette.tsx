@@ -10,10 +10,12 @@ import { ChevronRight, LockKeyhole, Search, ShieldCheck, UserRound, X } from 'lu
 import { Modal } from '@/components/ui/Modal'
 import { SafeImage } from '@/components/ui/SafeImage'
 import type { NbaSearchPlayer, NbaSearchTeam } from '@/lib/nbaEntities'
-import { areaNavigation, productAreaMeta, type ProductArea } from './navigationConfig'
+import { productAreaMeta } from './navigationConfig'
 import { NBA_UPGRADE_HREF, researchNavigationHref, researchSportForPath } from './researchNavigation'
 import styles from './GlobalCommandPalette.module.css'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
+import { navigationDestinations } from './navigationSearch'
+import { sportLogoUrl } from '@/lib/sportLogos'
 
 type CommandItem = { id: string; label: string; detail: string; href: string; icon: typeof Search; image?: string | null; keywords?: string; locked?: boolean }
 const destinationDetails: Record<string, string> = {
@@ -29,23 +31,15 @@ const destinationDetails: Record<string, string> = {
   '/settings/connections': 'Connect or disconnect Whop, Discord, and X',
 }
 
-const destinations: CommandItem[] = (() => {
-  const seen = new Set<string>()
-  return (Object.entries(areaNavigation) as Array<[ProductArea, typeof areaNavigation[ProductArea]]>).flatMap(([area, items]) =>
-    items.flatMap(item => {
-      if ((item.ultimateOnly && !isNbaToolHref(item.href)) || seen.has(item.href)) return []
-      seen.add(item.href)
-      return [{
-        id: `${area}-${item.href}`,
-        label: item.label,
-        detail: isNbaToolHref(item.href) ? 'NBA research · Ultimate' : destinationDetails[item.href] ?? `${productAreaMeta[area].label} · ${productAreaMeta[area].eyebrow}`,
-        href: item.href,
-        icon: item.icon,
-        keywords: `${area} ${item.shortLabel ?? ''} ${productAreaMeta[area].eyebrow}`,
-      }]
-    }),
-  )
-})()
+const destinations: CommandItem[] = navigationDestinations.map(item => ({
+  id: `${item.area}-${item.href}`,
+  label: item.label,
+  detail: isNbaToolHref(item.href) ? 'NBA research · Ultimate' : destinationDetails[item.href] ?? `${productAreaMeta[item.area].label} · ${productAreaMeta[item.area].eyebrow}`,
+  href: item.href,
+  icon: item.icon,
+  image: item.sport ? sportLogoUrl(item.sport) : undefined,
+  keywords: `${item.area} ${item.shortLabel ?? ''} ${productAreaMeta[item.area].eyebrow}`,
+}))
 type SportsResults = { players?: Array<{ mlbId: number; name: string; position?: string | null; teamName?: string | null }>; teams?: Array<{ id: number; name: string; abbr: string }> }
 type NflResults = { players?: Array<{ gsis_id: string; display_name: string; position?: string | null; latest_team?: string | null }>; teams?: Array<{ team_abbr: string; team_name: string }> }
 type NbaResults = { players?: NbaSearchPlayer[]; teams?: NbaSearchTeam[] }
@@ -65,8 +59,17 @@ export function GlobalCommandPalette() {
   const resultsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const show = () => { setActive(0); setOpen(true) }
-    const keydown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setActive(0); setOpen(value => !value) } }
+    const focusPrimarySearch = () => {
+      const input = document.querySelector<HTMLInputElement>('input[aria-label="Search SlipSurge"]')
+      if (!input) return false
+      const ownsSearchFocus = document.activeElement === input || document.querySelector('[role="dialog"][aria-label="Search suggestions"]')
+      if (document.body.style.overflow === 'hidden' && !ownsSearchFocus) return false
+      input.focus(); input.select()
+      window.dispatchEvent(new CustomEvent('slipsurge:focus-search'))
+      return true
+    }
+    const show = () => { if (focusPrimarySearch()) return; setActive(0); setOpen(true) }
+    const keydown = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (focusPrimarySearch()) return; setActive(0); setOpen(value => !value) } }
     window.addEventListener('slipsurge:open-command', show); window.addEventListener('keydown', keydown)
     return () => { window.removeEventListener('slipsurge:open-command', show); window.removeEventListener('keydown', keydown) }
   }, [])

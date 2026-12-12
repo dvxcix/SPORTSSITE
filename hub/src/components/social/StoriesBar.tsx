@@ -4,11 +4,12 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { Plus, Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { StoriesViewer } from './StoriesViewer'
+import dynamic from 'next/dynamic'
 import { MemberAvatar } from './MemberAvatar'
 import { useAuth } from '@/context/AuthContext'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { groupStories } from '@/lib/storyGroups'
+const StoriesViewer = dynamic(() => import('./StoriesViewer').then(module => module.StoriesViewer), { loading: () => <span className="ss-story-opening" role="status">Opening story…</span> })
 
 export function StoriesBar() {
   const { profile } = useAuth()
@@ -61,7 +62,7 @@ export function StoriesBar() {
             <button type="button" key={s.id} onClick={() => openViewer(start)} className="ss-story-item" aria-label={`View ${s.author?.display_name || s.author?.username || 'member'}'s ${items.length > 1 ? `${items.length} stories` : 'story'}`}>
               <div className="ss-story-ring">
                 <div>
-                  <MemberAvatar src={s.author?.avatar_url} name={s.author?.display_name || s.author?.username || 'Member'} size={58} ringStyle={s.author?.avatar_ring_style} ringColor={s.author?.avatar_ring_color} />
+                  <MemberAvatar src={s.author?.avatar_url} name={s.author?.display_name || s.author?.username || 'Member'} size={50} ringStyle={s.author?.avatar_ring_style} ringColor={s.author?.avatar_ring_color} />
                 </div>
               </div>
               {items.length > 1 && <small className="ss-story-count" aria-hidden="true">{items.length}</small>}

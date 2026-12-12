@@ -19,6 +19,7 @@ import { GroupMemberOnboarding } from '@/components/groups/GroupMemberOnboarding
 import { GroupChannelWorkspace, type GroupWorkspaceChannel } from '@/components/groups/GroupChannelWorkspace'
 import { MemberAvatar } from '@/components/social/MemberAvatar'
 import { SafeImage } from '@/components/ui/SafeImage'
+import { CommunityCover } from '@/components/groups/CommunityCover'
 import { canViewMlb } from '@/lib/mlbViewerAccess'
 import styles from './GroupPage.module.css'
 import { hasCurrentCreatorAccess } from '@/lib/creatorCommerce'
@@ -158,7 +159,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
       <CommunityNav />
       <div className={styles.community}>
       <div className={styles.banner} data-has-banner={Boolean(group.banner_url)}>
-        <SafeImage src={group.banner_url} alt="" className={styles.bannerImage} />
+        <CommunityCover banner={group.banner_url} avatar={group.avatar_url} priority/>
         {group.sport && (
           <div className={styles.sportBadge}>
             {sportLogoUrl(group.sport) ? (

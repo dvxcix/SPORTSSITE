@@ -49,6 +49,8 @@
 .paletteResults small { color:var(--text-3); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
 .paletteFooter { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--border); padding:12px 20px; color:var(--text-3); font-size:11px; }
 .noResults { padding:24px 12px; color:var(--text-2); font-size:13px; }
+.mobileSearch{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 16px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-2);font:inherit;font-size:13px;cursor:pointer}
+.destinationMark{display:grid;place-items:center;flex:none;width:26px;height:28px;color:var(--text-2)}.destinationMark img{object-fit:contain;max-height:24px}
 .noResults p+p { margin-top:6px; color:var(--text-3); font-size:12px; }
 .memberFilters { display:grid; grid-template-columns:minmax(180px,1.5fr) minmax(140px,1fr) minmax(140px,1fr) auto; align-items:end; gap:12px; margin:20px 0 12px; }
 .memberFilters label { display:grid; min-width:0; gap:6px; color:var(--text-2); font-size:12px; }

@@ -1125,15 +1125,16 @@ img { max-width: 100%; }
   border: 1px solid transparent;
   border-radius: 11px;
   color: var(--accent-fg);
-  background: linear-gradient(135deg, var(--accent-fill), #4cf58e);
-  box-shadow: 0 6px 18px rgba(97,255,111,.12), inset 0 1px var(--text-3);
+  background: var(--accent-fill);
+  box-shadow: none;
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   transition: transform var(--duration-fast), filter var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast), background var(--duration-fast), box-shadow var(--duration-fast);
 }
-.ss-follow-button:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 8px 24px rgba(97,255,111,.18), inset 0 1px var(--text-3); }
+.ss-follow-button:hover { filter: brightness(.97); }
+.ss-follow-button:focus-visible { outline:2px solid var(--accent);outline-offset:3px; }
 .ss-follow-button:active { transform: translateY(0); }
 .ss-follow-button:disabled { opacity: .55; transform: none; }
 .ss-follow-button.is-compact { min-width: 76px; height: 34px; gap: 5px; padding-inline: 10px; font-size: 12px; }

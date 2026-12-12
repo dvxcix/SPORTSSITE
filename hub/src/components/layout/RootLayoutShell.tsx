@@ -21,9 +21,8 @@ import { useMobileViewport } from './useMobileViewport'
 import { useAuth } from '@/context/AuthContext'
 import { usesVisitorBrowseFrame } from '@/lib/publicBrowsePolicy'
 import { VisitorBrowseShell } from './VisitorBrowseShell'
+import { SavedResearchHosts } from './SavedResearchHosts'
 
-const WatchlistButton=dynamic(()=>import('@/components/dugout/WatchlistPanel').then(module=>module.WatchlistButton),{ssr:false})
-const MyPicksButton=dynamic(()=>import('@/components/dugout/MyPicksPanel').then(module=>module.MyPicksButton),{ssr:false})
 const MatrixButton=dynamic(()=>import('@/components/dugout/CustomMatrixPanel').then(module=>module.MatrixButton),{ssr:false})
 const NflMatrixButton=dynamic(()=>import('@/components/sideline/NflMatrixButton').then(module=>module.NflMatrixButton),{ssr:false})
 const DesktopExperience=dynamic(()=>import('@/components/desktop/DesktopExperience').then(module=>module.DesktopExperience),{ssr:false})
@@ -57,10 +56,10 @@ function RootLayoutShellContent({ children }: { children: React.ReactNode }) {
   }
 
   if (path === '/creators/studio' || path === '/creators/payouts') {
-    return <><MfaGate/><NetworkStatus/><ProductTelemetry/><CreatorWorkspaceShell>{children}</CreatorWorkspaceShell><div hidden inert><MyPicksButton/><WatchlistButton/></div></>
+    return <><MfaGate/><NetworkStatus/><ProductTelemetry/><CreatorWorkspaceShell>{children}</CreatorWorkspaceShell><SavedResearchHosts/></>
   }
   if (path === '/creators' || path.startsWith('/creators/offers/') || path.startsWith('/creators/access/') || /^\/creators\/[^/]+$/.test(path)) {
-    return <><MfaGate/><NetworkStatus/><ProductTelemetry/><CreatorMarketShell>{children}</CreatorMarketShell><div hidden inert><MyPicksButton/><WatchlistButton/></div></>
+    return <><MfaGate/><NetworkStatus/><ProductTelemetry/><CreatorMarketShell>{children}</CreatorMarketShell><SavedResearchHosts/></>
   }
 
   if (isLandingPage || isPublicPreviewPath(path)) {
@@ -126,8 +125,7 @@ function RootLayoutShellContent({ children }: { children: React.ReactNode }) {
       <UtilityDock>
         {showMatrixButton && <MatrixButton />}
         {showNflMatrixButton && <NflMatrixButton />}
-        <MyPicksButton />
-        <WatchlistButton />
+        <SavedResearchHosts />
       </UtilityDock>
       {isDesktop && <DesktopExperience />}
     </>

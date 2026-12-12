@@ -9,10 +9,10 @@ import type { Post } from '@/lib/supabase/types'
 import { useDraggableFab } from '@/lib/useDraggableFab'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 
-export function MyPicksButton() {
+export function MyPicksButton({ initialOpen = false }: { initialOpen?: boolean }) {
   const { user } = useAuth()
   const fab = useDraggableFab('mp-fab-pos')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialOpen)
   const [items, setItems] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [view, setView] = useState<'active' | 'history'>('active')
@@ -34,24 +34,25 @@ export function MyPicksButton() {
     }
   }, [user, view, limit])
 
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => { if (open) void refresh() }, [open, refresh])
   useEffect(() => {
-    const show = () => { setOpen(true); void refresh() }
+    const show = () => { setOpen(true) }
     window.addEventListener('ss:open-my-picks', show)
     return () => window.removeEventListener('ss:open-my-picks', show)
   }, [refresh])
   useEffect(() => {
+    if (!open) return
     const update = () => { void refresh() }
     window.addEventListener('ss:picks-updated', update)
     window.addEventListener('focus', update)
     return () => { window.removeEventListener('ss:picks-updated', update); window.removeEventListener('focus', update) }
-  }, [refresh])
+  }, [open, refresh])
 
   // Picks up anything posted from the watchlist (or the composer) while the
   // panel is mounted, so a just-posted parlay shows here immediately without
   // needing to close/reopen the panel to trigger a refetch.
   useEffect(() => {
-    if (!user) return
+    if (!user || !open) return
     const supabase = createClient()
     const channel = supabase
       .channel(`my-picks-${user.id}`)
@@ -63,7 +64,7 @@ export function MyPicksButton() {
       })
       .subscribe()
     return () => { supabase.removeChannel(channel) }
-  }, [user, refresh])
+  }, [user, open, refresh])
 
   if (!user) return null
 

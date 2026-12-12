@@ -3,13 +3,14 @@
 import { memberTone } from '@/lib/memberIdentity'
 
 import { useId, useMemo, useState, useRef } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { uploadMedia } from '@/lib/uploadMedia'
 import { useAuth } from '@/context/AuthContext'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 import { TrendingUp, Image as ImageIcon, X, BarChart2, Plus, Globe, Users, ChevronDown, MessageCircle, Microscope, EyeOff } from 'lucide-react'
-import { PickComposer, type ComposedPick } from './PickComposer'
+import type { ComposedPick } from './PickComposer'
 import { combineOdds, calcPayout, fmtUsd } from '@slipsurge/core/parlayCalc'
 import { Tooltip } from '@/components/ui/tooltip-card'
 import { notifyMentions } from '@/lib/mentions'
@@ -23,6 +24,7 @@ import Link from 'next/link'
 import { FloatingSurface } from '@/components/ui/FloatingSurface'
 
 const SPORTS = ['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA', 'CFB', 'CBB']
+const PickComposer = dynamic(() => import('./PickComposer').then(module => module.PickComposer), { loading: () => <div className="ss-pick-builder-loading" role="status">Opening pick builder…</div> })
 
 interface FeedComposerProps {
   initialMode?: 'take' | 'pick' | 'poll' | 'research'
@@ -241,7 +243,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
             placeholder={composerMode === 'pick' ? 'Add your read on this pick…' : composerMode === 'poll' ? 'Ask the community…' : composerMode === 'research' ? 'Share your research…' : 'What are you seeing?'}
             maxLength={charLimit}
             aria-label="Post text"
-            rows={content.length > 80 ? 3 : 2}
+            rows={content.length > 80 ? 3 : 1}
             style={{
               width: '100%', background: 'transparent',
               color: 'var(--text-1)', fontSize: 15, lineHeight: 1.55,

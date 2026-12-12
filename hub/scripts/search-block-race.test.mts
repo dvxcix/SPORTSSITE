@@ -51,14 +51,15 @@ const stubs: Record<string, string> = {
   '@/components/product/ProductPage': 'import React from "react";export const ProductHero=()=>null;export const ProductPageShell=({children})=>React.createElement("div",null,children)',
   '@/components/ui/SafeImage': 'export const SafeImage=()=>null',
   '@/components/social/LinkifiedText': 'export const LinkifiedText=()=>null',
-  '@/lib/nbaAccessPolicy': 'export const hasNbaAccess=()=>false',
+  '@/lib/nbaAccessPolicy': 'export {isNbaToolHref} from "./src/lib/nbaAccessPolicy";export const hasNbaAccess=()=>false',
+  '@/lib/useNflAccess': 'export const useNflAccess=()=>({allowed:true})',
 }
 const bundle = await build({
   stdin: { contents: 'export {SearchClient} from "./src/components/search/SearchClient"', resolveDir: resolve('.'), loader: 'tsx' },
   bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], tsconfig: 'tsconfig.json',
   plugins: [{ name: 'search-block-fixture', setup(builder) {
     builder.onResolve({ filter: /.*/ }, args => args.path in stubs ? { path: args.path, namespace: 'fixture' } : undefined)
-    builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'tsx' }))
+    builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: stubs[args.path], loader: 'tsx', resolveDir: resolve('.') }))
   } }],
 })
 const compiled = { exports: {} as { SearchClient: ComponentType } }

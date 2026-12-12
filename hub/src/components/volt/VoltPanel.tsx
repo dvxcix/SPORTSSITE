@@ -1,7 +1,7 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { ArrowLeft, ArrowUp, Check, ChevronRight, Clock3, History, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
+import { ArrowLeft, ArrowUp, Check, ChevronRight, Clock3, History, Plus, Search, SlidersHorizontal, Square, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 import { SPARK_COLORS, parseVoltContext, type Spark, type VoltChat, type VoltEvent, type VoltRun } from '@/lib/volt/types'
 import type { VoltQuickAction } from '@/lib/volt/direct'
@@ -20,6 +20,9 @@ async function api(url: string, body?: unknown) {
   if (!response.ok) throw new Error(data.error ?? 'VOLT is unavailable. Try again shortly.')
   return data
 }
+const ConversationTurn = memo(function ConversationTurn({ run, name, onClose, onAsk, busy }: { run: VoltRun; name: string; onClose: () => void; onAsk: (prompt: string) => void; busy: boolean }) {
+  return <article className={styles.turn}><div className={styles.question}>{run.prompt}</div><div className={run.answer ? styles.answer : styles.cardAnswer}>{run.answer && <><span className={styles.author}>{name}</span><div className={styles.prose}><VoltAnswer text={run.answer}/></div></>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.filter(source => source.artifact || !run.sources.some(item => item.artifact)).map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={onAsk} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>
+})
 export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPresentationChange, startView = 'chat' }: { open: boolean; onClose: () => void; animated?: boolean; onMotionChange?: (value: boolean) => void; onPresentationChange?: (value: {spark: Spark; mood: SparkMood; animated: boolean}) => void; startView?: 'chat' | 'spark' }) {
   const path = usePathname(), nba = path.startsWith('/the-paint') || path.startsWith('/nba')
   const query = useSearchParams(), pageScope = parseVoltContext({ sport: nba ? 'nba' : path.startsWith('/the-sideline') ? 'nfl' : '', date: query.get('date'), game: query.get('game'), market: query.get('market') })
@@ -27,6 +30,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
   const [chatId, setChatId] = useState<string | null>(null), [sparkId, setSparkId] = useState(''), [runs, setRuns] = useState<VoltRun[]>([])
   const [draft, setDraft] = useState(''), [error, setError] = useState(''), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [activity, setActivity] = useState('')
   const [older, setOlder] = useState<string | null>(null), [paging, setPaging] = useState(false)
+  const [historySearch, setHistorySearch] = useState('')
   const [sparkDraft, setSparkDraft] = useState<Spark>(DEFAULT_SPARK), [saving, setSaving] = useState(false)
   const [reaction, setReaction] = useState<SparkMood>('idle'), reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const abort = useRef<AbortController | null>(null), sending = useRef(false), list = useRef<HTMLDivElement>(null), follow = useRef(true), epoch = useRef(0), loaded = useRef(false)
@@ -44,7 +48,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
     return () => { active = false }
   }, [open, refresh])
   useEffect(() => () => { abort.current?.abort(); if (reactionTimer.current) clearTimeout(reactionTimer.current) }, [])
-  function react(next: SparkMood) { if (reactionTimer.current) clearTimeout(reactionTimer.current); setReaction(next); reactionTimer.current = setTimeout(() => setReaction('idle'), 2400) }
+  const react = useCallback((next: SparkMood) => { if (reactionTimer.current) clearTimeout(reactionTimer.current); setReaction(next); reactionTimer.current = setTimeout(() => setReaction('idle'), 2400) }, [])
   async function activateSpark(next: Spark) { await api('/api/volt/preferences', { sparkId: next.id, animated }); newChat(); setSparkId(next.id); setView('chat') }
   useEffect(() => { if (open && follow.current && list.current) list.current.scrollTop = list.current.scrollHeight }, [runs, activity, open])
   const newChat = () => { if (busy) return; epoch.current++; setChatId(null); setRuns([]); setOlder(null); setLoading(false); setError(''); setView('chat'); follow.current = true }
@@ -52,7 +56,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
     if (busy) return
     const revision = ++epoch.current
     setLoading(true); setError(''); setView('chat')
-    try { const result = await api(`/api/volt?chat=${chat.id}`); if (revision !== epoch.current) return; setChatId(chat.id); setSparkId(chat.spark_id); setRuns(result.runs); setOlder(result.before ?? null); follow.current = true; await api('/api/volt/preferences', { sparkId: chat.spark_id, animated }) }
+    try { const result = await api(`/api/volt?chat=${chat.id}`); if (revision !== epoch.current) return; setChatId(chat.id); setSparkId(chat.spark_id); setRuns(result.runs); setOlder(result.before ?? null); follow.current = true; void api('/api/volt/preferences', { sparkId: chat.spark_id, animated }).catch(() => {}) }
     catch (e) { if (revision === epoch.current) setError(e instanceof Error ? e.message : 'Chat unavailable') }
     finally { if (revision === epoch.current) setLoading(false) }
   }
@@ -65,7 +69,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
     } catch (e) { setError(e instanceof Error ? e.message : 'History unavailable') }
     finally { setPaging(false) }
   }
-  async function send(question = draft, action?: VoltQuickAction) {
+  const send = useCallback(async (question: string, action?: VoltQuickAction) => {
     if (sending.current || busy || loading || !data || !question.trim()) return
     sending.current = true
     const prompt = question.trim(); setError(''); setBusy(true); setActivity('Opening research'); setDraft(''); follow.current = true
@@ -104,7 +108,7 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
       setError(message); setRuns(rows => rows.map(r => r.id === runId ? { ...r, status: controller.signal.aborted ? 'interrupted' : 'failed', error_message: message } : r)); setDraft(current => current || prompt)
       react(controller.signal.aborted ? 'idle' : 'concerned')
     } finally { sending.current = false; setBusy(false); setActivity(''); abort.current = null; void refresh().catch(() => {}) }
-  }
+  }, [busy, loading, data, chatId, spark.id, nba, path, refresh, react])
   async function saveSpark(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setError('')
     try {
@@ -115,37 +119,39 @@ export function VoltPanel({ open, onClose, animated = true, onMotionChange, onPr
     finally { setSaving(false) }
   }
   const title = view === 'history' ? 'Saved chats' : view === 'spark' ? 'Your Sparks' : view === 'usage' ? 'Usage' : spark.name
-  return <ModalSurface open={open} onClose={onClose} label={`VOLT · ${title}`} backdropClassName={styles.backdrop} panelClassName={styles.panel}>
+  const conversationTitle = data?.chats.find(chat => chat.id === chatId)?.title || runs[0]?.prompt
+  const matchingChats = data?.chats.filter(chat => `${chat.title} ${data.sparks.find(s => s.id === chat.spark_id)?.name ?? ''}`.toLowerCase().includes(historySearch.trim().toLowerCase())) ?? []
+  return <ModalSurface open={open} onClose={onClose} label={title === 'VOLT' ? title : `VOLT · ${title}`} backdropClassName={styles.backdrop} panelClassName={styles.panel}>
     <header className={styles.header}>
       {view !== 'chat' ? <button className={styles.icon} onClick={() => { setView('chat'); setError('') }} aria-label="Back to conversation"><ArrowLeft size={18}/></button> : <span className={styles.headerCharacter}><VoltCharacter {...spark} animated={animated} mood={mood} /></span>}
-      <div className={styles.heading}><strong>{title}</strong></div>
+      <div className={styles.heading}><strong>{title}</strong>{view === 'chat' && conversationTitle && <span className={styles.conversationTitle}>{conversationTitle}</span>}</div>
       {view === 'chat' && <><button className={styles.icon} disabled={busy || loading || !data} onClick={() => { setView('history'); setError('') }} aria-label="Saved chats"><History size={18}/></button><button className={styles.icon} disabled={busy || loading || !data} onClick={() => { setSparkDraft(spark); setView('spark'); setError('') }} aria-label="Customize Sparks"><SlidersHorizontal size={18}/></button></>}
       <button className={styles.icon} onClick={onClose} aria-label="Minimize VOLT"><X size={19}/></button>
     </header>
     {view === 'chat' && <>
       <div className={styles.messages} ref={list} onScroll={() => { const el = list.current; follow.current = !!el && el.scrollHeight - el.scrollTop - el.clientHeight < 90 }}>
         {older && <button className={styles.secondary} disabled={paging || busy} onClick={() => void loadMore()}>{paging ? 'Loading…' : 'Earlier messages'}</button>}
-        {loading && <p className={styles.quiet} role="status">Loading your workspace…</p>}
+        {loading && <div className={styles.chatLoading} role="status"><VoltCharacter {...spark} animated={animated} mood="reading"/><span>Opening your conversation…</span></div>}
         {!loading && runs.length === 0 && <div className={styles.welcome}>
           <div className={styles.welcomeCharacter}><VoltCharacter {...spark} animated={animated}/></div>
           <h2>What are we researching?</h2>
           {pageScope?.game && pageScope.date && <div className={styles.quickActions} aria-label="Current game research"><button disabled={!data || busy} onClick={() => void send('Show this game’s moneyline', 'game_markets')}>Game lines<ChevronRight size={16}/></button>{pageScope.market && <><button disabled={!data || busy} onClick={() => void send(`Show team share losses in ${pageScope.market?.replaceAll('_', ' ')}`, 'team_loss')}>Team share losses<ChevronRight size={16}/></button><button disabled={!data || busy} onClick={() => void send(`Show category share gains in ${pageScope.market?.replaceAll('_', ' ')}`, 'category_gain')}>Category share gains<ChevronRight size={16}/></button></>}</div>}
           {!pageScope?.game && <div className={styles.prompts}>{(nba ? ['Show me today’s NBA slate', 'Explain team share vs category share', 'Find players losing team share in threes'] : ['Show me the next NFL slate', 'Explain team share vs category share', 'Compare receiving yards and receptions']).map(text => <button key={text} onClick={() => { setDraft(text) }} disabled={!data || !data.providerReady}><span>{text}</span><ChevronRight size={16}/></button>)}</div>}
         </div>}
-        {runs.map(run => <article className={styles.turn} key={run.id}><div className={styles.question}>{run.prompt}</div><div className={run.answer ? styles.answer : styles.cardAnswer}>{run.answer && <><span className={styles.author}>{spark.name}</span><div className={styles.prose}><VoltAnswer text={run.answer}/></div></>}{run.sources.length > 0 && <div className={styles.sources}>{run.sources.filter(source => source.artifact || !run.sources.some(item => item.artifact)).map(source => <VoltResearchCard key={source.id} source={source} onClose={onClose} onAsk={prompt => void send(prompt)} busy={busy}/>)}</div>}{run.error_message && <small className={styles.interrupted}>{run.error_message}</small>}</div></article>)}
+        {!loading && runs.map(run => <ConversationTurn key={run.id} run={run} name={spark.name} onClose={onClose} onAsk={send} busy={busy}/>)}
         {busy && <div className={styles.sparkActivity} role="status" aria-label={`${spark.name} is ${mood}`}><VoltCharacter {...spark} animated={animated} mood={mood}/><span className={styles.srOnly}>{spark.name} is {mood}</span></div>}
       </div>
       <footer className={styles.composerArea}>
         {error && runs.at(-1)?.error_message !== error && <div className={styles.error} role="alert">{error}{!data && <button onClick={() => { setLoading(true); refresh().then(() => { loaded.current = true; setError('') }).catch(e => setError(e.message)).finally(() => setLoading(false)) }}>Retry</button>}</div>}
         {data && !data.providerReady && <p className={styles.error}>VOLT isn’t connected yet.</p>}
-        <form className={styles.composer} onSubmit={event => { event.preventDefault(); void send() }}>
-          <label className={styles.srOnly} htmlFor="volt-prompt">Ask your Spark</label><textarea id="volt-prompt" rows={2} maxLength={4000} value={draft} placeholder="What are you looking into?" disabled={loading || !data?.providerReady} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia('(min-width: 768px)').matches) { event.preventDefault(); void send() } }}/>
+        <form className={styles.composer} onSubmit={event => { event.preventDefault(); void send(draft) }}>
+          <label className={styles.srOnly} htmlFor="volt-prompt">Ask your Spark</label><textarea id="volt-prompt" rows={2} maxLength={4000} value={draft} placeholder="Ask about a game or player…" disabled={loading || !data?.providerReady} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia('(min-width: 768px)').matches) { event.preventDefault(); void send(draft) } }}/>
           {busy ? <button key="stop" type="button" className={styles.send} aria-label="Stop research" onClick={event => { event.preventDefault(); event.stopPropagation(); abort.current?.abort() }}><Square size={15} fill="currentColor"/></button> : <button key="send" type="submit" className={styles.send} aria-label="Send question" disabled={!draft.trim() || loading || !data?.providerReady}><ArrowUp size={19}/></button>}
         </form>
         <div className={styles.composerMeta}><button disabled={busy} onClick={newChat}><Plus size={12}/> New chat</button><button disabled={busy || loading || !data} onClick={() => setView('usage')}>Usage</button></div>
       </footer>
     </>}
-    {view === 'history' && <div className={styles.body}><button className={styles.primary} onClick={newChat}><Plus size={16}/> New research chat</button>{data?.chats.length === 0 && <p className={styles.quiet}>Your conversations will appear here after your first question.</p>}{data?.chats.map(chat => <button className={styles.chatItem} key={chat.id} onClick={() => void loadChat(chat)}><Clock3 size={16}/><span><b>{chat.title}</b><small>{new Date(chat.updated_at).toLocaleDateString()} · {data.sparks.find(s => s.id === chat.spark_id)?.name ?? 'Spark'}</small></span><ChevronRight size={15}/></button>)}{data?.nextChatsBefore && <button className={styles.secondary} disabled={paging} onClick={() => void loadMore(true)}>{paging ? 'Loading…' : 'More saved chats'}</button>}{error && <p className={styles.error} role="alert">{error}</p>}</div>}
+    {view === 'history' && <div className={styles.body}><button className={styles.primary} onClick={newChat}><Plus size={16}/> New research chat</button><label className={styles.historySearch}><span>Find a conversation</span><div><Search size={16} aria-hidden="true"/><input type="search" value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder="Search saved chats"/></div></label>{data?.chats.length === 0 ? <p className={styles.quiet}>Your conversations will appear here after your first question.</p> : matchingChats.length === 0 && <p className={styles.quiet} role="status">No matching conversations in this list.</p>}{matchingChats.map(chat => <button className={styles.chatItem} key={chat.id} aria-current={chat.id === chatId ? 'true' : undefined} onClick={() => void loadChat(chat)}><Clock3 size={16}/><span><b>{chat.title}</b><small>{new Date(chat.updated_at).toLocaleDateString()} · {data?.sparks.find(s => s.id === chat.spark_id)?.name ?? 'Spark'}</small></span><ChevronRight size={15}/></button>)}{data?.nextChatsBefore && <button className={styles.secondary} disabled={paging} onClick={() => void loadMore(true)}>{paging ? 'Loading…' : 'More saved chats'}</button>}{error && <p className={styles.error} role="alert">{error}</p>}</div>}
     {view === 'spark' && <div className={styles.body}>
       <div className={styles.sparkList}>{data?.sparks.map(s => <button key={s.id} aria-pressed={sparkDraft.id === s.id} onClick={() => setSparkDraft(s)}>{s.name}</button>)}{(data?.sparks.length ?? 0) < 8 && <button onClick={() => setSparkDraft({ ...DEFAULT_SPARK, name: 'My Spark', id: '' })}><Plus size={13}/> Add</button>}</div>
       <form className={styles.sparkForm} onSubmit={saveSpark}>

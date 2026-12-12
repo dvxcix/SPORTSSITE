@@ -10,6 +10,7 @@ import {readNbaPublicControls,saveNbaPublicControl} from '@/lib/nbaPublicCapture
 import {createAdminClient} from '@/lib/supabase/admin'
 import {acquirePikkitBrowserLease} from '@/lib/pikkitBrowserLease'
 import {openPikkitSession} from '@/lib/browserbase'
+import {openNbaPikkitStartup,NbaPikkitStartupError} from '@/lib/nbaPikkitStartup'
 import {NbaBrowserBudgetError} from '@/lib/nbaBrowserBudget'
 import {findAndClickPikkitGame} from '@/lib/scrapers/gameMatch'
 import {observePikkitLeagueDates} from '@/lib/scrapers/pikkitLeagueDate'
@@ -150,11 +151,18 @@ async function run(request:Request){
   const overviewWrites:Promise<void>[]=[]
   let timedOut=false,browserOpened=false,browserReleased=false,authenticationRequired=false,progressFailed=false,runError:string|null=null
   let budgetDenied:NbaBrowserBudgetError|null=null
+  let startupRecovery:{phase:string;kind:string;retried:boolean}|null=null
+  let startupClosedSessions=0
   const cleanupIssues:string[]=[],remaining=()=>250000-(Date.now()-started)
   try{
     // Persist even a terminated startup, so the next instance cannot hot-loop.
     await saveNbaPublicControl(contextKey,nbaNextPublicControl(contextPrior,'running',Date.now()))
-    const opening=openPikkitSession(context,{sport:'nba',mode:'daily-public',gameCount:due.length,gameIds:due.map(game=>game.id)},{requestTimeoutMs:15000})
+    const opening=openNbaPikkitStartup({
+      open:()=>openPikkitSession(context,{sport:'nba',mode:'daily-public',gameCount:due.length,gameIds:due.map(game=>game.id)},{requestTimeoutMs:15000}),
+      pause:()=>new Promise(resolve=>setTimeout(resolve,8000)),
+      canRetry:()=>!timedOut&&remaining()>75000&&due.some(game=>nbaPregameOpen(game,Date.now())),
+      onRetry:error=>{startupClosedSessions++;startupRecovery={phase:error.phase,kind:error.kind,retried:true}},
+    })
     void opening.then(browser=>{if(timedOut)void bounded(browser.close(),15000,'Late browser release deadline').catch(()=>undefined)}).catch(()=>undefined)
     const browser=await bounded(opening,Math.min(75000,remaining()),'Pikkit browser startup deadline')
     browserOpened=true
@@ -333,6 +341,10 @@ async function run(request:Request){
       }
     }finally{await bounded(browser.close(),15000,'NBA browser close deadline').then(()=>{browserReleased=true}).catch(()=>cleanupIssues.push('Browser release could not be confirmed; automatic 300-second browser expiry remains enabled'))}
   }catch(error){
+    if(error instanceof NbaPikkitStartupError){
+      if(error.confirmedClosed)startupClosedSessions++
+      startupRecovery={phase:error.phase,kind:error.kind,retried:startupRecovery!==null}
+    }
     // This typed admission error is thrown before session creation. Only that
     // verified no-browser path may release the lease without remote teardown.
     if(!browserOpened&&error instanceof NbaBrowserBudgetError)budgetDenied=error
@@ -343,10 +355,10 @@ async function run(request:Request){
     else await bounded(lease.release(),10000,'NBA browser lease release deadline').then(released=>{if(released===false)cleanupIssues.push('Shared browser lease release could not be confirmed; automatic lease expiry remains enabled')}).catch(()=>cleanupIssues.push('Shared browser lease release could not be confirmed'))
   }
   await Promise.all(overviewWrites)
-  if(budgetDenied&&!cleanupIssues.length)return NextResponse.json({stage:'deferred',reason:budgetDenied.message,budgetCode:budgetDenied.code,games:upcoming.length,due:due.length+deferredForCap,browserSessions:0,attempted:0,failed:0,deferred:due.length+deferredForCap,results:[]},{status:425})
+  if(budgetDenied&&!cleanupIssues.length)return NextResponse.json({stage:'deferred',reason:budgetDenied.message,budgetCode:budgetDenied.code,games:upcoming.length,due:due.length+deferredForCap,browserSessions:startupClosedSessions,...(startupRecovery?{startupRecovery,startupClosedSessions}:{}),attempted:0,failed:0,deferred:due.length+deferredForCap,results:[]},{status:425})
   const unavailableReasons=new Set(['NBA event is not listed','NBA public markets are not available yet'])
   const unavailable=results.filter(result=>!result.ok&&unavailableReasons.has(result.reason??'')).length
   const failed=results.filter(result=>!result.ok&&!unavailableReasons.has(result.reason??'')).length,deferred=due.length-results.length+unavailable+deferredForCap
-  return captureResponse({games:upcoming.length,due:due.length+deferredForCap,browserSessions:browserOpened?1:0,attempted:results.length,failed,unavailable,deferred,results,reason:runError??(deferred?'NBA public coverage is incomplete; deferred to the next run':clockIssues.length?'NBA public capture has unverified game clocks':null),cleanupIssues},{status:runError||cleanupIssues.length?503:failed?502:deferred?425:200})
+  return captureResponse({games:upcoming.length,due:due.length+deferredForCap,browserSessions:(browserOpened?1:0)+startupClosedSessions,attempted:results.length,failed,unavailable,deferred,results,...(startupRecovery?{startupRecovery,startupClosedSessions}:{}),reason:runError??(deferred?'NBA public coverage is incomplete; deferred to the next run':clockIssues.length?'NBA public capture has unverified game clocks':null),cleanupIssues},{status:runError||cleanupIssues.length?503:failed?502:deferred?425:200})
 }
 export const GET=withPipelineHealth('poll-pikkit-nba-picks',run,{allowSecondarySecret:true})

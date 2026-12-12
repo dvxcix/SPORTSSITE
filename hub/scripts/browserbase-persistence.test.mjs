@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import * as startup from '../src/lib/nbaPikkitStartup.ts'
 import { createRequire } from 'node:module'
 const require = createRequire(new URL('../package.json', import.meta.url))
 const ts = require('typescript')
@@ -41,6 +42,7 @@ async function fixture(options, work) {
     },
   }
   const mocks = {
+    './nbaPikkitStartup': startup,
     '@browserbasehq/sdk': { default: class { constructor(options) { calls.sdkOptions.push(options); return cloud } } },
     'playwright-core': { chromium: { connectOverCDP: async () => { if (options.connectWait) await options.connectWait; if (options.connectFails) throw Error('CDP failed'); return browser } } },
     '@/lib/pikkitBrowserLease': { acquirePikkitBrowserLease: async () => { calls.leaseAcquire++; return options.leaseBusy ? null : { release: async () => { calls.leaseRelease++; return true } } } },
@@ -395,6 +397,24 @@ test('CDP and page-setup failures release the created cloud session', async () =
     await fixture(options, async (api, calls) => {
       await assert.rejects(api.openPikkitSession('production-context'))
       assert.equal(calls.release.length, 1)
+    })
+  }
+})
+
+test('NBA Pikkit startup receipts prove both provider and reservation closure without revealing provider errors',async()=>{
+  for(const [options,phase] of [[{connectFails:true},'connection'],[{noDefault:true},'context'],[{noPage:true,newPageFails:true},'page']]){
+    await fixture(options,async(api,calls)=>{
+      await assert.rejects(api.openPikkitSession('production-context',{sport:'nba',gameIds:[123]}),error=>error instanceof startup.NbaPikkitStartupError&&error.confirmedClosed&&error.phase===phase)
+      assert.deepEqual(calls.lifecycle.slice(-2),['closing','resolved'])
+      assert.equal(calls.newContext,0);assert.equal(calls.create.length,1)
+      assert.equal(calls.create[0].browserSettings.context.id,'production-context')
+      assert.equal(calls.create[0].region,'us-east-1')
+    })
+  }
+  for(const options of [{connectFails:true,releaseFails:true,retrieveFails:true},{connectFails:true,resolveFails:true}]){
+    await fixture(options,async(api,calls)=>{
+      await assert.rejects(api.openPikkitSession('production-context',{sport:'nba',gameIds:[123]}),error=>error instanceof startup.NbaPikkitStartupError&&!error.confirmedClosed)
+      assert.equal(calls.create.length,1);assert.equal(calls.newContext,0)
     })
   }
 })

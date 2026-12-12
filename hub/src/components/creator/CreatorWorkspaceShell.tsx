@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight, BarChart3, MessageSquareText, Megaphone, ChevronRight, LayoutDashboard, Menu, Package, Settings2, Store, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -37,7 +37,7 @@ function Workspace({ children }: { children: React.ReactNode }) {
   const section = path === '/creators/payouts' ? 'payouts' : params.get('section') || 'overview'
   const title = sections.find(item => item.id === section)?.label || 'Overview'
   const navigation = (mobile = false) => <>
-    <Link href="/creators/studio" className={styles.brand} onClick={() => setOpen(false)}><Image src="/icon-192.png" alt="SlipSurge" width={30} height={30}/><strong>SlipSurge<span>Creator Studio</span></strong></Link>
+    <Link href="/creators/studio" className={styles.brand} aria-label="SlipSurge Creator Studio" onClick={() => setOpen(false)}><SlipSurgeLogo variant="horizontal" width={136} decorative/><small>Creator Studio</small></Link>
     <div className={styles.workspaceIdentity}><MemberAvatar src={profile?.avatar_url} name={profile?.display_name || profile?.username || 'Creator'} size={36} ringStyle={profile?.avatar_ring_style} ringColor={profile?.avatar_ring_color}/><span><strong>{profile?.display_name || profile?.username || 'Your storefront'}</strong><small>Creator workspace</small></span></div>
     <nav aria-label="Creator workspace">{sections.map(item => <Link key={item.id} aria-current={section === item.id ? 'page' : undefined} href={item.id === 'payouts' ? '/creators/payouts' : '/creators/studio?section=' + item.id} onClick={() => setOpen(false)}><item.icon size={18}/><span>{item.label}</span></Link>)}</nav>
     <div className={styles.sidebarBottom}><Link href="/launch"><ArrowLeft size={16}/>Back to SlipSurge</Link>{!mobile && <AccountMenu placement="sidebar"/>}</div>
@@ -57,5 +57,5 @@ export function CreatorMarketShell({ children }: { children: React.ReactNode }) 
   const { user, loading } = useAuth()
   const pathname = usePathname()
   if (!user && !loading) return <VisitorBrowseShell pathname={pathname}>{children}</VisitorBrowseShell>
-  return <div className={styles.marketShell}><a className="ss-skip-link" href="#main-content">Skip to content</a><header className={styles.marketHeader}><Link href="/creators" className={styles.marketBrand}><Image src="/icon-192.png" width={29} height={29} alt="SlipSurge"/><strong>SlipSurge</strong></Link><nav aria-label="Creator marketplace"><Link href="/creators">Discover</Link><Link href="/groups">My communities</Link></nav><div className={styles.topbarActions}><ThemeToggle/>{user ? <><Link className={styles.studioLink} href="/creators/studio">Creator Studio <ArrowUpRight size={14}/></Link><AccountMenu compact/></> : !loading ? <Link href="/auth/login?next=%2Fcreators">Sign in</Link> : null}</div></header><main id="main-content" tabIndex={-1}>{children}</main></div>
+  return <div className={styles.marketShell}><a className="ss-skip-link" href="#main-content">Skip to content</a><header className={styles.marketHeader}><Link href="/creators" className={styles.marketBrand} aria-label="SlipSurge creators"><SlipSurgeLogo variant="horizontal" width={136} decorative/></Link><nav aria-label="Creator marketplace"><Link href="/creators">Discover</Link><Link href="/groups">My communities</Link></nav><div className={styles.topbarActions}><ThemeToggle/>{user ? <><Link className={styles.studioLink} href="/creators/studio">Creator Studio <ArrowUpRight size={14}/></Link><AccountMenu compact/></> : !loading ? <Link href="/auth/login?next=%2Fcreators">Sign in</Link> : null}</div></header><main id="main-content" tabIndex={-1}>{children}</main></div>
 }

@@ -5,41 +5,34 @@ import Link from 'next/link'
 import { AccountMenu } from '@/components/layout/AccountMenu'
 import { usePathname } from 'next/navigation'
 import { ChevronDown, Search, X } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
-import { ADMIN_NAV_GROUPS, adminLinksForQuery, adminRouteForPath } from '@/components/admin/adminNavigation'
+import { useId, useState } from 'react'
+import { ADMIN_NAV_GROUPS, adminRouteForPath } from '@/components/admin/adminNavigation'
+import { SafeImage } from '@/components/ui/SafeImage'
+import { sportLogoUrl } from '@/lib/sportLogos'
+import { DiscordLogo } from '@/components/brand/DiscordLogo'
 import { cn } from '@/lib/utils'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 import styles from './adminWorkspace.module.css'
 
-export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AdminSidebar({ open, onClose, onSearch }: { open: boolean; onClose: () => void; onSearch?: () => void }) {
   return <>
     <aside aria-label="Admin workspace navigation" className={`ss-admin-sidebar ${styles.sidebar}`}><AdminNavigationBody onClose={onClose} /></aside>
-    <ModalSurface open={open} onClose={onClose} label="Admin navigation" backdropClassName={styles.mobileBackdrop} panelClassName={styles.mobileSidebar}><AdminNavigationBody onClose={onClose} /></ModalSurface>
+    <ModalSurface open={open} onClose={onClose} label="Admin navigation" backdropClassName={styles.mobileBackdrop} panelClassName={styles.mobileSidebar}><AdminNavigationBody onClose={onClose} onSearch={onSearch} /></ModalSurface>
   </>
 }
 
-function AdminNavigationBody({ onClose }: { onClose: () => void }) {
+function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSearch?: () => void }) {
   const path = usePathname()
   const id = useId()
-  const [query, setQuery] = useState('')
   const activeRoute = adminRouteForPath(path)
   const activeGroup = activeRoute?.group
   const [expanded, setExpanded] = useState<string[]>(() => activeGroup ? [activeGroup] : ['Overview'])
-  const normalizedQuery = query.trim().toLowerCase()
-
-  const visibleGroups = useMemo(() => {
-    if (!normalizedQuery) return ADMIN_NAV_GROUPS
-    const matching = new Set(adminLinksForQuery(query).map(link => link.href))
-    return ADMIN_NAV_GROUPS.flatMap(group => {
-      const links = group.links.filter(link => matching.has(link.href))
-      return links.length ? [{ ...group, links }] : []
-    })
-  }, [normalizedQuery, query])
+  const visibleGroups = ADMIN_NAV_GROUPS
 
   function toggle(label: string) {
     setExpanded(current => current.includes(label)
-      ? current.filter(value => value !== label)
-      : [...current, label])
+      ? []
+      : [label])
   }
 
   return (
@@ -51,27 +44,13 @@ function AdminNavigationBody({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="border-b border-[var(--border)] px-3 py-3">
-          <label className="relative block">
-            <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-3)]" />
-            <span className="sr-only">Filter admin tools</span>
-            <input
-              data-modal-autofocus
-              type="search"
-              autoComplete="off"
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder="Find an admin tool"
-              className="ss-input h-10 rounded-xl pl-9 pr-3 text-xs"
-            />
-          </label>
-        </div>
+        {onSearch && <button type="button" className={styles.mobileSearch} onClick={() => { onClose(); onSearch() }}><Search size={17}/>Search admin tools</button>}
 
         <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Admin tools">
           <div className="space-y-2.5">
             {visibleGroups.map(group => {
               const hasActiveLink = group.label === activeGroup
-              const isOpen = normalizedQuery.length > 0 || expanded.includes(group.label) || hasActiveLink
+              const isOpen = expanded.includes(group.label)
               return (
                 <section key={group.label} aria-labelledby={`${id}-${group.label.replaceAll(' ', '-').toLowerCase()}`}>
                   <button
@@ -109,8 +88,8 @@ function AdminNavigationBody({ onClose }: { onClose: () => void }) {
                                 : 'border border-transparent text-[var(--text-2)] hover:border-[var(--border)] hover:bg-[var(--surface-2)] hover:text-[var(--text-1)]',
                             )}
                           >
-                            <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg', active ? 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]' : 'bg-[var(--surface-3)] text-[var(--text-3)] group-hover/link:text-[var(--accent)]')}>
-                              <Icon size={15} aria-hidden="true" />
+                            <span className={styles.destinationMark}>
+                              {/\bNBA\b/.test(link.label) ? <SafeImage src={sportLogoUrl('NBA')} alt="" width={22} height={22}/> : /\bNFL\b/.test(link.label) ? <SafeImage src={sportLogoUrl('NFL')} alt="" width={22} height={22}/> : /Discord/.test(link.label) ? <DiscordLogo size={20}/> : <Icon size={17} aria-hidden="true" />}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-xs font-semibold">{link.label}</span>

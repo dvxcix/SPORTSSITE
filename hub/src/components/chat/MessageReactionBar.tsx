@@ -5,14 +5,16 @@ import { EmojiPicker } from '@/components/social/EmojiPicker'
 export function MessageReactionBar({
   reactions,
   disabled,
+  showPicker = true,
   onToggle,
 }: {
   reactions?: Record<string, { count: number; selected: boolean }>
   disabled?: boolean
+  showPicker?: boolean
   onToggle: (emoji: string) => void
 }) {
   const entries = Object.entries(reactions ?? {}).filter(([, value]) => value.count > 0)
-  if (disabled && entries.length === 0) return null
+  if ((disabled || !showPicker) && entries.length === 0) return null
   return <div className="ss-message-reactions" aria-label="Message reactions">
     {entries.map(([emoji, value]) => <button
       key={emoji}
@@ -22,6 +24,6 @@ export function MessageReactionBar({
       disabled={disabled}
       aria-label={`${emoji} reaction, ${value.count}`}
     ><span>{emoji}</span><b>{value.count}</b></button>)}
-    {!disabled ? <EmojiPicker onSelect={onToggle}/> : null}
+    {!disabled && showPicker ? <EmojiPicker onSelect={onToggle}/> : null}
   </div>
 }

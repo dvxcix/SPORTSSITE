@@ -12,6 +12,10 @@
 .copy strong{display:block;color:var(--text-1);font-size:13px;font-weight:600}
 .copy small{display:block;overflow:hidden;margin-top:3px;color:var(--text-2);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .arrow{color:var(--text-3);transition:color var(--duration-fast)}
+.sectionHead span{display:none}
+.icon{border:0;background:transparent;border-radius:0;color:var(--text-2);overflow:hidden}
+.icon :global(strong){display:none}
+.icon :global([class*=whop]){width:36px;gap:0;overflow:hidden}
 .item:hover .arrow{color:var(--text-1)}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 @media(max-width:520px){.grid{gap:10px}.section{border-radius:17px}.item{min-height:62px}.copy small{white-space:normal;line-height:1.35}}

@@ -26,6 +26,7 @@ import { visibleFavorites } from '@/lib/visibleFavorites'
 import { profileMetadata } from '@/lib/profileMetadata'
 import type { CSSProperties } from 'react'
 import { sportTeamColors } from '@/lib/sportTeamArtwork'
+import { sportLogoUrl } from '@/lib/sportLogos'
 import { memberTone } from '@/lib/memberIdentity'
 import { ResearchSavedActions } from '@/components/research/ResearchSavedActions'
 import { getFavoriteCatalog } from '@/lib/favoriteCatalog'
@@ -97,7 +98,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       .eq('user_id', profile.id),
     supabase.from('social_platforms').select('*'),
     supabase.from('creator_applications').select('id').eq('user_id', profile.id).eq('status', 'approved').maybeSingle(),
-    supabase.from('groups').select('id,name,slug,emoji,member_count,access_type').eq('owner_id', profile.id).eq('is_public', true).order('created_at', { ascending: false }).limit(6),
+    supabase.from('groups').select('id,name,slug,emoji,avatar_url,member_count,access_type').eq('owner_id', profile.id).eq('is_public', true).order('created_at', { ascending: false }).limit(6),
     supabase.from('creator_products').select('id,title,description,price,product_type,status').eq('creator_id', profile.id).eq('status', 'active').order('created_at', { ascending: false }).limit(6),
     supabase.from('comments').select('id,content,created_at,post_id,parent_id,post:posts(id,content,author:users!posts_author_id_fkey(username,display_name,avatar_url))').eq('author_id', profile.id).order('created_at', { ascending: false }).limit(20),
     supabase.from('group_members').select('role,joined_at,group:groups(id,name,slug,description,avatar_url,emoji,member_count,is_public)').eq('user_id', profile.id).order('joined_at', { ascending: false }).limit(24),
@@ -298,7 +299,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           {/* Sport badges */}
           {((profile.favorite_sports?.length ?? 0) > 0 || profile.sport_preferences?.length > 0) && (
             <div className="flex gap-1.5 pt-1 flex-wrap">
-              {(profile.favorite_sports?.length ? profile.favorite_sports : profile.sport_preferences).filter((s: string) => !MLB_HIBERNATING || viewer?.account_type === 'admin' || s.toUpperCase() !== 'MLB').map((s: string) => <Badge key={s}>{s}</Badge>)}
+              {(profile.favorite_sports?.length ? profile.favorite_sports : profile.sport_preferences).filter((s: string) => !MLB_HIBERNATING || viewer?.account_type === 'admin' || s.toUpperCase() !== 'MLB').map((s: string) => <Badge key={s} className="ss-profile-sport">{sportLogoUrl(s)&&<SafeImage src={sportLogoUrl(s)} alt="" width={18} height={18}/>}<span>{s}</span></Badge>)}
             </div>
           )}
         </div>
@@ -312,7 +313,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           </div>
           <div className="grid gap-3 p-4 sm:grid-cols-2">
             {(creatorProducts ?? []).map(product => <Link href={`/creators/offers/${product.id}`} key={product.id} className="rounded-xl border border-[rgba(var(--line-rgb),0.08)] bg-[var(--surface)] p-3 hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_4%,transparent)]"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-[var(--text-1)]">{product.title}</p><p className="mt-1 line-clamp-2 text-xs leading-5 text-[var(--text-2)]">{product.description || 'Premium creator access on SlipSurge.'}</p></div><strong className="whitespace-nowrap text-sm text-[var(--accent)]">${Number(product.price).toFixed(2)}</strong></div></Link>)}
-            {(creatorGroups ?? []).map(group => <Link href={`/groups/${group.slug}`} key={group.id} className="flex items-center gap-3 rounded-xl border border-[rgba(var(--line-rgb),0.08)] bg-[var(--surface)] p-3 transition hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_4%,transparent)]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-lg">{group.emoji || <Users size={16} />}</span><div className="min-w-0"><p className="truncate text-sm font-semibold text-[var(--text-1)]">{group.name}</p><p className="text-xs text-[var(--text-3)]">{group.member_count ?? 0} members · {group.access_type === 'paid' ? 'Member access' : 'Open community'}</p></div></Link>)}
+            {(creatorGroups ?? []).map(group => <Link href={`/groups/${group.slug}`} key={group.id} className="flex min-h-16 items-center gap-3 rounded-xl border border-[rgba(var(--line-rgb),0.08)] bg-[var(--surface)] p-3 hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_4%,transparent)]"><span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-[var(--surface-2)] text-lg"><SafeImage src={group.avatar_url} alt="" width={40} height={40} className="h-full w-full object-cover" fallback={group.emoji || <Users size={16} />}/></span><div className="min-w-0"><p className="truncate text-sm font-semibold text-[var(--text-1)]">{group.name}</p><p className="text-xs text-[var(--text-3)]">{group.member_count ?? 0} members · {group.access_type === 'paid' ? 'Member access' : 'Open community'}</p></div></Link>)}
             {(creatorProducts?.length ?? 0) === 0 && (creatorGroups?.length ?? 0) === 0 && <div className="sm:col-span-2 rounded-xl border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--text-3)]">This creator is setting up their first community and membership.</div>}
           </div>
         </section>

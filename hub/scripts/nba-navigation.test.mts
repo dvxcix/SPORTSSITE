@@ -7,12 +7,12 @@ import { act, createElement, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 const require = createRequire(import.meta.url)
-const state = { role: 'user', tier: 'free', granted: null as string | null, beta: false, path: '/the-paint', nfl: true, view: 'public', mode: '', collapsed: false }
+const state = { role: 'user', tier: 'free', granted: null as string | null, beta: false, path: '/the-paint', nfl: true, view: 'public', mode: '', collapsed: false, pushes: [] as string[] }
 ;(globalThis as typeof globalThis & { nbaNavFixture: typeof state }).nbaNavFixture = state
 const stubs: Record<string,string> = {
-  'next/navigation': `export const usePathname=()=>globalThis.nbaNavFixture.path;export const useSearchParams=()=>new URLSearchParams('view='+globalThis.nbaNavFixture.view+'&game=123&mode='+globalThis.nbaNavFixture.mode);export const useRouter=()=>({push(){},back(){}});`,
+  'next/navigation': `export const usePathname=()=>globalThis.nbaNavFixture.path;export const useSearchParams=()=>new URLSearchParams('view='+globalThis.nbaNavFixture.view+'&game=123&mode='+globalThis.nbaNavFixture.mode);export const useRouter=()=>({push(value){globalThis.nbaNavFixture.pushes.push(value)},back(){}});`,
   'next/link': `import React from 'react';export default function Link({prefetch,children,...props}){return <a {...props}>{children}</a>}`,
-  'next/image': `import React from 'react';export default function Image({priority,...props}){return <img {...props}/>}`,
+  'next/image': `import React from 'react';export default function Image({priority,preload,unoptimized,...props}){return <img {...props}/>}`,
   '@/components/ui/SafeImage': `import React from 'react';export function SafeImage({fallback,...props}){return <img {...props}/>}`,
   '@/components/social/MemberAvatar': `import React from 'react';export const MemberAvatar=()=> <span>Avatar</span>`,
   '@/components/layout/AccountMenu': `export const AccountMenu=()=>null`,
@@ -26,7 +26,17 @@ const compiled = {exports: {} as Record<string, React.ComponentType<Record<strin
 new Function('require','module','exports',bundled.outputFiles.find(file=>file.path.endsWith('.cjs'))!.text)(require,compiled,compiled.exports)
 const noop = () => {}
 const render = (name: string, props: Record<string,unknown> = {}) => renderToStaticMarkup(createElement(compiled.exports[name],props))
-async function renderClient(name: string, props: Record<string,unknown> = {}) {
+test('expanded and phone menus use the horizontal brand; only the collapsed rail uses the symbol, with no second search field', () => {
+  try {
+    for (const collapsed of [false, true]) for (const open of [false, true]) {
+      state.collapsed = collapsed
+      const html = render('Sidebar', { open, onClose: noop })
+      assert.match(html, new RegExp(`data-brand-logo="${collapsed && !open ? 'symbol' : 'horizontal'}"`))
+      assert.doesNotMatch(html, /Find a page|Clear menu search|<input/)
+    }
+  } finally { state.collapsed = false }
+})
+async function renderClient(name: string, props: Record<string,unknown> = {}, inspect?: (host: HTMLElement) => Promise<void>) {
   const {JSDOM}=require('jsdom')
   const dom=new JSDOM('<!doctype html><html><body><div id="fixture"></div></body></html>',{url:'https://www.slipsurge.com'+state.path})
   Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,Event:dom.window.Event,localStorage:dom.window.localStorage,IS_REACT_ACT_ENVIRONMENT:true})
@@ -35,6 +45,7 @@ async function renderClient(name: string, props: Record<string,unknown> = {}) {
   const host=document.getElementById('fixture')!,root=createRoot(host)
   try {
     await act(async()=>root.render(createElement(compiled.exports[name],{open:false,onClose:noop,onMenuClick:noop,...props})))
+    await inspect?.(host)
     return host.innerHTML
   } finally {await act(async()=>root.unmount());dom.window.close()}
 }
@@ -52,7 +63,7 @@ test('all navigation shells expose NBA while lower-tier tools link to Ultimate u
     for (const name of ['Sidebar','DesktopNavigation','DesktopCommandBar']) {
       const html=render(name,{open:true,onClose:noop,onMenuClick:noop})
       assert.doesNotMatch(html,/href="\/the-paint/,name+' '+tier)
-      assert.match(html,/href="\/pricing#plan-ultimate"/,name+' '+tier)
+      if (name !== 'Sidebar') assert.match(html,/href="\/pricing#plan-ultimate"/,name+' '+tier)
       assert.match(html,/Ultimate required/,name+' '+tier)
       assert.equal((html.match(/aria-current="page"/g)??[]).length,0,name)
     }
@@ -63,7 +74,7 @@ test('all navigation shells expose NBA while lower-tier tools link to Ultimate u
 test('Ultimate, granted Ultimate and admin shells expose each NBA tool once and mark the exact current tool', async () => {
   for (const access of [{role:'admin',tier:'free',granted:null},{role:'user',tier:'ultimate',granted:null},{role:'user',tier:'free',granted:'ultimate'}]) {
     Object.assign(state,access,{beta:false})
-    for (const name of ['Sidebar','DesktopNavigation']) {
+    for (const name of ['DesktopNavigation']) {
       const html=await renderClient(name,{open:true,onClose:noop})
       assert.match(html,/href="\/the-paint/,name)
       assert.match(html,/leagues\/500\/nba\.png/,name)
@@ -108,7 +119,7 @@ test('NBA navigation keeps accessible labels without native or branded guide too
         const dom=new JSDOM(render(name,{open:true,onClose:noop,onMenuClick:noop}))
         try{
           const links=[...dom.window.document.querySelectorAll('a[href^="/the-paint"],a[aria-label$="· Ultimate required"]')] as Element[]
-          assert.ok(links.length>0,name+' '+tier)
+          assert.ok(links.length>0 || name === 'Sidebar' && dom.window.document.querySelector('button[aria-label^="NBA research"]'),name+' '+tier)
           for(const link of links){
             assert.equal(link.hasAttribute('title'),false,name+' '+link.textContent)
             assert.equal(link.hasAttribute('data-ss-native-tooltip'),false)
@@ -156,17 +167,17 @@ test('mobile NBA tab changes the actual tool menu and dismissing restores focus 
 
  test('first-basket navigation marks its own destination active',async()=>{
   state.view='first-basket';state.tier='ultimate';state.role='user';state.granted=null
-  try {assert.match(await renderClient('Sidebar'),/href="\/the-paint\?view=first-basket[^"]*"[^>]*aria-current="page"/)}finally{state.view='public'}
+  try {assert.match(await renderClient('DesktopNavigation'),/href="\/the-paint\?view=first-basket[^"]*"[^>]*aria-current="page"/)}finally{state.view='public'}
  })
 
 
-test('desktop, sidebar and mobile NBA tool links preserve Live across Court and entity pages', async () => {
+test('native desktop and mobile NBA tool links preserve Live across Court and entity pages', async () => {
   Object.assign(state,{role:'user',tier:'ultimate',granted:null,beta:false,mode:'live'})
   try {
     for (const path of ['/the-paint','/nba/players/434']) {
       state.path=path
-      for(const name of ['Sidebar','DesktopNavigation','DesktopCommandBar','MobileResearchPicker']) {
-        const html=name==='Sidebar'?await renderClient(name):render(name,{path,sport:'nba',nflAccess:true,nbaAccess:true,hasUltimate:true,onSport:noop,onClose:noop})
+      for(const name of ['DesktopNavigation','DesktopCommandBar','MobileResearchPicker']) {
+        const html=render(name,{path,sport:'nba',nflAccess:true,nbaAccess:true,hasUltimate:true,onSport:noop,onClose:noop})
         const links=[...html.matchAll(/href="(\/the-paint[^"]*)"/g)].map(match=>match[1].replaceAll('&amp;','&'))
         assert.ok(links.length>0,name+' '+path)
         assert.ok(links.every(href=>new URL(href,'https://www.slipsurge.com').searchParams.get('mode')==='live'),name+' '+JSON.stringify(links))
@@ -174,13 +185,13 @@ test('desktop, sidebar and mobile NBA tool links preserve Live across Court and 
     }
   } finally { state.path='/the-paint';state.mode='' }
 })
-test('both Odds Boards stay visible outside collapsed groups and mark their exact destination', async () => {
+test('native desktop Odds Boards stay visible outside collapsed groups and mark their exact destination', async () => {
   const {JSDOM}=require('jsdom')
   Object.assign(state,{role:'user',tier:'ultimate',granted:null,beta:false,collapsed:false,mode:'',view:'odds-board'})
   try {
     for(const path of ['/the-paint','/the-sideline']) {
       state.path=path
-      for(const name of ['Sidebar','DesktopNavigation']) {
+      for(const name of ['DesktopNavigation']) {
         const dom=new JSDOM(await renderClient(name))
         try {
           const link=dom.window.document.querySelector(`a[href^="${path}?view=odds-board"]`)!
@@ -192,4 +203,20 @@ test('both Odds Boards stay visible outside collapsed groups and mark their exac
       }
     }
   } finally {Object.assign(state,{path:'/the-paint',view:'public'})}
+})
+
+test('web menu uses league selection without repeated research tools, preserves Live and enforces Ultimate', async()=>{
+  try {
+    for (const tier of ['free','ultimate']) {
+      Object.assign(state,{tier,role:'user',granted:null,beta:false,path:'/the-paint',mode:'live',pushes:[]})
+      await renderClient('Sidebar',{},async host=>{
+        assert.equal(host.querySelectorAll('a[href^="/the-paint"]').length,0)
+        assert.ok(host.querySelector('details a[href="/workspace"]'))
+        assert.ok(host.querySelector('nav[aria-label="Social navigation"] a[href="/messages"]'))
+        await act(async()=>host.querySelector('button[aria-label^="NBA research"]')!.dispatchEvent(new window.MouseEvent('click',{bubbles:true})))
+        if(tier==='free') assert.equal(state.pushes.at(-1),'/pricing#plan-ultimate')
+        else {const url=new URL(state.pushes.at(-1)!,'https://www.slipsurge.com');assert.equal(url.pathname,'/the-paint');assert.equal(url.searchParams.get('mode'),'live');assert.equal(url.searchParams.get('game'),'123')}
+      })
+    }
+  } finally {Object.assign(state,{mode:'',view:'public',path:'/the-paint',pushes:[]})}
 })

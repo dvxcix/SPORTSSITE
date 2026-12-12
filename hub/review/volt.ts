@@ -3,13 +3,20 @@ import { NextRequest, NextResponse } from 'next/server'
 import { REVIEW_USER_ID, type ReviewRole } from './database'
 import { parseSpark, type Spark, type VoltChat, type VoltRun, type VoltSource } from '../src/lib/volt/types'
 import { VOLT_OFFERS } from '../src/lib/volt/member'
+import { makeBoard, observedAt } from './nba'
+import { reviewPickTotals, reviewPublicShares } from './public-shares'
 const sparks: Spark[] = [{ id: REVIEW_USER_ID, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }]
 let preferences={activeSparkId:REVIEW_USER_ID,animated:true}
 const memberUsage={status:'active',available:4650,extra:1000,included:{total:1667,remaining:1400,endsAt:'2030-12-20T00:00:00Z',renews:true,retailCents:1000},monthly:{total:2500,remaining:2250,endsAt:'2030-12-20T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:VOLT_OFFERS}
 const chatId = '00000000-0000-4000-8000-000000000701'
-const source: VoltSource = { id: 'review-source', title: 'NYK at BOS · Rebounds', sport: 'nba', href: '/the-paint?date=2030-11-20&game=900001', observedAt: '2030-11-20T16:00:00Z', note: 'Local illustrative data · pregame research', rows: [{ name: 'Jayson Tatum', detail: 'BOS · 148 recorded picks · 12 captured prices', image: '/review-assets/tatum.png' }, { name: 'Jalen Brunson', detail: 'NYK · 64 recorded picks · 9 captured prices', image: '/review-assets/brunson.png' }] }
+const board = makeBoard(), gameId = String(board.game.id)
+const identities = board.players.map(player => ({ key: String(player.id), team: String(player.team.id) }))
+const shares = reviewPublicShares(gameId, identities, ['rebounds'], observedAt).rebounds
+const totals = reviewPickTotals(gameId, identities, ['rebounds'], observedAt, true)
+const source: VoltSource = { id: 'review-source', title: 'NYK at BOS · Rebounds', sport: 'nba', href: '/the-paint?date=2030-11-20&game=900001', observedAt, note: 'Local illustrative data', artifact: { kind: 'players', market: 'rebounds', players: board.players.filter(player => ['Jayson', 'Jalen'].includes(player.first_name)).map(player => ({ id: String(player.id), name: `${player.first_name} ${player.last_name}`, team: player.team.abbreviation, image: player.headshot, teamLogo: `/review-assets/team-${player.team.abbreviation}.png`, shares: shares[String(player.id)] ?? null, picks: totals[String(player.id)]?.find(row => row.market === 'rebounds') ?? null, otherMarkets: totals[String(player.id)]?.filter(row => row.market !== 'rebounds') ?? [], quotes: player.props.filter(prop => prop.prop_type === 'rebounds' && prop.vendor === 'fanduel').slice(1, 2).map(prop => ({ book: prop.vendor, line: prop.line_value, type: prop.market.type, current: prop.market, opening: prop.opening, at: prop.updated_at })) })) } }
+const gameSource: VoltSource = { id: 'review-game', title: 'NYK at BOS', sport: 'nba', href: source.href, observedAt, note: 'Local illustrative data', artifact: { kind: 'nba-game', game: board.game, market: 'moneyline', quotes: board.gameOdds ?? [], overview: { gameId: board.game.id, observedAt, totalBets: 18782, totalHandleDollars: 75_400, splits: [{ market: 'moneyline', side: 'away', betShare: .72, moneyShare: .81 }, { market: 'moneyline', side: 'home', betShare: .28, moneyShare: .19 }] } } }
 const chats: VoltChat[] = [{ id: chatId, title: 'Where did the rebound interest move?', spark_id: REVIEW_USER_ID, updated_at: '2030-11-20T16:00:00Z' }]
-const runs: VoltRun[] = [{ id: '00000000-0000-4000-8000-000000000702', chat_id: chatId, prompt: 'Where did the rebound interest move?', answer: 'Tatum’s recorded rebound picks rose from 84 to 148. His share of Boston’s rebound picks fell, while rebounds became a larger part of his own market mix.\n\nThose are two different stories: more picks for him, but faster growth among his teammates. Open the source below to inspect the full board.\n\nThis is an illustrative local review response, not a live Claude analysis.', sources: [source], status: 'complete', error_message: null, created_at: '2030-11-20T16:00:00Z', input_tokens: 1420, output_tokens: 230, cost_usd: .00514, tool_calls: 2 }]
+const runs: VoltRun[] = [{ id: '00000000-0000-4000-8000-000000000702', chat_id: chatId, prompt: 'Where did the rebound interest move?', answer: 'Compare the rebound picks and share changes below. Team share tracks interest against teammates; category share tracks this market against the player’s other markets.', sources: [source], status: 'complete', error_message: null, created_at: '2030-11-20T16:00:00Z', input_tokens: 1420, output_tokens: 230, cost_usd: .00514, tool_calls: 2 }]
 export async function voltReview(request: NextRequest, role: ReviewRole) {
   if (!request.nextUrl.pathname.startsWith('/api/volt') && request.nextUrl.pathname!=='/api/admin/volt') return null
   const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-SlipSurge-Review': 'local-fixtures-only' } })
@@ -40,8 +47,9 @@ export async function voltReview(request: NextRequest, role: ReviewRole) {
       emit({ type: 'run', id: run.id }); emit({ type: 'activity', label: 'Checking SlipSurge research · local fixture' })
       timer = setTimeout(async () => {
         if (canceled) return
-        run.sources = [{ ...source, id: crypto.randomUUID() }]; emit({ type: 'source', source: run.sources[0] })
-        const answer = 'This private preview uses local illustrative data. The live pilot reads the same guarded NBA/NFL sources as your boards, with recorded picks, separate team and category shares, actual supported prices and source timestamps.\n\nYour question and this conversation are saved. Paid credits are off.'
+        const gameQuestion = /money|lines|spread|total/i.test(body.prompt)
+        run.sources = [{ ...(gameQuestion ? gameSource : source), id: crypto.randomUUID() }]; emit({ type: 'source', source: run.sources[0] })
+        const answer = gameQuestion ? 'New York leads both bets and money on the moneyline.' : 'Compare the rebound picks and share changes below. Team share tracks interest against teammates; category share tracks this market against the player’s other markets.'
         for (const word of answer.match(/[\s\S]{1,24}/g) ?? []) { if (canceled) break; run.answer += word; emit({ type: 'text', text: word }); await new Promise(resolve => setTimeout(resolve, 40)) }
         if (!canceled) { run.status = 'complete'; emit({ type: 'done' }); controller.close() }
       }, 700)

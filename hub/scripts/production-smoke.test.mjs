@@ -1002,7 +1002,7 @@ test('settings hub exposes every account workflow with an accessible shared shel
   const page = await read('src/app/settings/page.tsx')
   const shell = await read('src/components/settings/SettingsShell.tsx')
   const audit = await read('src/lib/productExperienceAudit.ts')
-  for (const href of ['/settings/profile', '/settings/interests', '/settings/connections', '/settings/account', '/settings/security', '/settings/notifications', '/settings/privacy', '/settings/blocked', '/settings/membership', '/creators/apply', '/faq', '/support']) {
+  for (const href of ['/settings/profile', '/settings/interests', '/settings/connections', '/settings/account', '/settings/security', '/settings/notifications', '/settings/privacy', '/settings/blocked', '/settings/membership', '/creators/studio', '/faq', '/support']) {
     assert.ok(page.includes(`href: '${href}'`), `settings hub omits ${href}`)
   }
   assert.ok(shell.includes('aria-label="Settings sections"'))
@@ -1131,6 +1131,7 @@ test('private research workspaces compose watchlists, matrices, comparisons, and
   const library = await read('src/lib/researchWorkspaceServer.ts')
   const workspace = await read('src/components/research/ResearchWorkspaceClient.tsx')
   const command = await read('src/components/layout/GlobalCommandPalette.tsx')
+  const commandDestinations = await read('src/components/layout/navigationSearch.ts')
   const desktop = await read('src/components/desktop/DesktopNavigation.tsx')
   const navigation = await read('src/components/layout/navigationConfig.ts')
   const sidebar = await read('src/components/layout/Sidebar.tsx')
@@ -1144,7 +1145,8 @@ test('private research workspaces compose watchlists, matrices, comparisons, and
   assert.ok(workspace.includes(".from('research_workspaces').insert"))
   assert.ok(workspace.includes(".from('research_notes').insert"))
   assert.ok(workspace.includes('aria-pressed={selected}'))
-  assert.ok(command.includes('Object.entries(areaNavigation)'))
+  assert.ok(command.includes('navigationDestinations.map'))
+  assert.ok(commandDestinations.includes('Object.entries(areaNavigation)'))
   assert.ok(desktop.includes('getContextNavigation(pathname)'))
   assert.ok(navigation.includes("href: '/workspace'"))
   assert.ok(sidebar.includes("href: '/workspace'"))
@@ -1180,7 +1182,8 @@ test('group conversations are private, bounded, realtime, and integrated with th
   assert.match(room, /uploadMedia\(file, ["']messages["']\)/)
   assert.ok(inbox.includes('loadMessageInbox(supabase, user.id)'))
   assert.ok(inboxLoader.includes(".from('group_conversation_members')"))
-  assert.ok(inbox.includes('<GroupConversationInbox'))
+  assert.ok(inbox.includes('groupConversations={groupConversations}'))
+  assert.ok((await read('src/components/social/MessageInbox.tsx')).includes('<GroupConversationInbox'))
 })
 
 test('creator drafts and scheduled posts publish through a bounded observable job', async () => {
@@ -1827,6 +1830,7 @@ test('Activity Replay is private, durable, bounded, and universally reachable', 
   const navigation = await read('src/components/layout/navigationConfig.ts')
   const mobile = await read('src/components/layout/Sidebar.tsx')
   const commands = await read('src/components/layout/GlobalCommandPalette.tsx')
+  const commandDestinations = await read('src/components/layout/navigationSearch.ts')
   assert.match(migration, /alter table public\.member_activity_events enable row level security/)
   assert.match(migration, /revoke all on table public\.member_activity_events from public, anon, authenticated/)
   assert.match(migration, /create trigger capture_post_member_activity/)
@@ -1839,8 +1843,9 @@ test('Activity Replay is private, durable, bounded, and universally reachable', 
   assert.match(desktop, /getContextNavigation\(pathname\)/)
   assert.match(navigation, /href: '\/activity'/)
   assert.match(mobile, /href: '\/activity'/)
-  assert.match(commands, /Object\.entries\(areaNavigation\)/)
-  assert.match(commands, /seen\.has\(item\.href\)/)
+  assert.match(commands, /navigationDestinations\.map/)
+  assert.match(commandDestinations, /Object\.entries\(areaNavigation\)/)
+  assert.match(commandDestinations, /seen\.has\(item\.href\)/)
 })
 
 test('Dugout Market Story restores an exact validated capture', async () => {

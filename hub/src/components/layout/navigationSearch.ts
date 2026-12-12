@@ -1,0 +1,28 @@
+import { Store, LifeBuoy } from 'lucide-react'
+import { isNbaToolHref } from '@/lib/nbaAccessPolicy'
+import { researchSportForPath } from './researchNavigation'
+import { areaNavigation, type ProductArea, type ProductNavItem } from './navigationConfig'
+
+export type NavigationDestination = ProductNavItem & { area: ProductArea; sport: 'nba' | 'nfl' | 'mlb' | null }
+
+/** One destination catalog for the header and keyboard search. No gated data is read. */
+export const navigationDestinations: NavigationDestination[] = (() => {
+  const seen = new Set<string>()
+  const extras: Array<ProductNavItem & { area: ProductArea }> = [
+    { href: '/creators', label: 'Creators', icon: Store, area: 'commerce' },
+    { href: '/creators/studio', label: 'Creator Studio', icon: Store, area: 'commerce' },
+    { href: '/support', label: 'Help & support', icon: LifeBuoy, area: 'account' },
+  ]
+  return [...Object.entries(areaNavigation).flatMap(([area, items]) => items.map(item => ({ ...item, area: area as ProductArea }))), ...extras].flatMap(item => {
+    if ((item.ultimateOnly && !isNbaToolHref(item.href)) || seen.has(item.href)) return []
+    seen.add(item.href)
+    return [{ ...item, sport: researchSportForPath(item.href.split('?')[0]) }]
+  })
+})()
+
+export function navigationMatches(query: string, access: { mlb: boolean; nfl: boolean }, limit = 8) {
+  const words = query.trim().toLowerCase().split(/\s+/)
+  if (query.trim().length < 2) return []
+  return navigationDestinations.filter(item => (item.sport !== 'mlb' || access.mlb) && (item.sport !== 'nfl' || access.nfl))
+    .filter(item => words.every(word => `${item.label} ${item.shortLabel ?? ''} ${item.area}`.toLowerCase().includes(word))).slice(0, limit)
+}
