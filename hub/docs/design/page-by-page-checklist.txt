@@ -643,3 +643,9 @@ Member navigation walkthrough on 02e33a30
 [x] Removed duplicate NFL week and sample arrows discovered on the live
     site. Give saved actions, tabs and selectors separate space on mobile.
     Checks passed 348/348 and mobile 48/48, scoped lint and TypeScript.
+[x] Confirmed on production that NFL Week and Stat sample each render one
+    chevron at 390 and desktop width. Measured separate rows at 320 and 390.
+[x] Used Explore to open a live NBA game page and tested all five tabs.
+    Adjust phone sizing to fit Picks and avoid splitting Cheatsheets mid-word.
+[ ] Keep measuring cold NFL loads. The same routes varied across releases.
+    Route visits in the in-app browser are samples, not field percentiles.

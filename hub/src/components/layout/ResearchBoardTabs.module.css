@@ -257,7 +257,7 @@
 @media (max-width:900px) {
   .tabs { width:100% }
   .tabs button { flex:1 1 0; padding:6px; gap:5px; font-size:12px }
-  .tabs .more { flex-grow:1.1 }
+  .tabs .more { flex-grow:1.25; gap:4px }
   .tabs button>svg:first-of-type { display:none }
   .search input { font-size:16px }
 }
@@ -276,7 +276,8 @@
 }
 
 @media (max-width:359px) {
-  .tabs button { padding:4px; font-size:12px; overflow-wrap:anywhere }
+  .tabs button { padding:4px 2px; font-size:12px; text-wrap:balance }
+  .tabs .more { flex-grow:1.35; gap:3px }
   .toolGroups section>div { grid-template-columns:1fr }
 }
 
