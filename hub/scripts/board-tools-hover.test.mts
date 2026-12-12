@@ -122,6 +122,7 @@ test('hover selection routes exactly once and keyboard search can launch its sol
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, 'dvp')
       input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     })
+    assert.equal(dialog()!.querySelector('[role=status]')?.textContent, '1 matching tool')
     await key(input, 'Enter')
     assert.deepEqual(chosen, ['first-basket', 'dvp'])
     assert.equal(dialog(), null)

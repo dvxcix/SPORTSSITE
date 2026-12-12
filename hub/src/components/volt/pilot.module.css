@@ -1,5 +1,7 @@
 .launcher{position:fixed;right:24px;bottom:24px;z-index:85;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--text-1);cursor:pointer;padding:0;isolation:isolate}
-.launcher[hidden]{display:none}
+.launcher[hidden],
+:global(body.ss-modal-open) .launcher,
+:global(body:has(.ss-member-drawer, .ss-topbar-profile-menu, .ss-topbar-search-results, .ss-topbar-notifications, dialog[open])) .launcher{display:none}
 .launcherCharacter{display:block;width:60px;height:66px}
 .launcherLabel{font-size:13px;font-weight:650;text-align:right;padding:8px 12px;border:1px solid var(--border-2);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-overlay)}
 .launcherLabel small{display:block;font-size:10px;color:var(--text-2);font-weight:450;margin-top:3px}

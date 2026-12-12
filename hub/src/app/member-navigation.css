@@ -140,8 +140,9 @@
   .ss-site-shell .ss-masthead .ss-topbar-search[data-searching=true] { flex:1; display:flex; align-items:center; gap:4px }
   .ss-site-shell .ss-masthead .ss-topbar-search[data-searching=true] { max-width:none!important }
   .ss-topbar-search[data-searching=true] input {min-width:0;font-size:16px!important}
-  .ss-topbar-search[data-searching=true] .ss-topbar-search-clear {right:48px}
-  .ss-search-cancel {display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:12px; color:var(--text-2); cursor:pointer}
+  .ss-topbar-search[data-searching=true] .ss-topbar-search-clear {right:64px}
+  .ss-search-cancel {display:grid; place-items:center; width:60px; height:44px; font-size:14px; font-weight:600; flex:none; border-radius:12px; color:var(--accent); cursor:pointer}
+  body:has(.ss-member-drawer,.ss-topbar-search[data-searching=true]) .ss-context-handoff { visibility:hidden }
   .ss-site-shell .ss-member-drawer {
     display:flex; flex-direction:column; position:fixed; inset:0 auto 0 0; width:min(390px,94vw); max-width:none;
     border-radius:0 22px 22px 0; overflow:hidden; background:var(--surface)!important;

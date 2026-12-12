@@ -36,6 +36,7 @@ export function ResearchBoardTabs({ sport, value, onSelect, disabled = false }: 
   const visible = [...groups].map(([label, items]) => ({
     label, items: items.filter(item => researchToolMatches(item, query, label)),
   })).filter(group => group.items.length)
+  const matchCount = visible.reduce((sum, group) => sum + group.items.length, 0)
   const flyout = mode === 'preview' || mode === 'pinned'
   const label = sport + ' research tools'
 
@@ -125,7 +126,7 @@ export function ResearchBoardTabs({ sport, value, onSelect, disabled = false }: 
         {query && <Pressable type="button" aria-label="Clear tool search" onClick={() => { setQuery(''); searchInput.current?.focus() }}><X size={16}/></Pressable>}
       </div>
     </header>
-    <span className="sr-only" role="status">{visible.reduce((sum, group) => sum + group.items.length, 0)} matching tools</span>
+    <span className="sr-only" role="status">{matchCount} matching {matchCount === 1 ? 'tool' : 'tools'}</span>
     <div className={styles.toolGroups}>{visible.map(group =>
       <section key={group.label} aria-label={group.label}>
         <h3>{group.label}</h3>

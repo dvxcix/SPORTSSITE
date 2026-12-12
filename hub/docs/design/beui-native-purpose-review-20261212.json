@@ -2332,15 +2332,15 @@
     },
     {
       "file": "src/components/layout/ResearchBoardTabs.tsx",
-      "sourceSha256": "025f7416a4c677e275fc798f7b5f47b6d0163dec49a0338abcc3d5fcbf55b585",
+      "sourceSha256": "8466eab55b25ba176285ead6c624e1448151728c111935266bb4560765fbc59e",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",
-        "reviewedAt": "2026-12-12T12:27:24.597Z"
+        "reviewedAt": "2026-12-12T12:37:48.053Z"
       },
       "controls": [
         {
-          "line": 123,
+          "line": 124,
           "tag": "input",
           "type": "search",
           "controlSha256": "003e5d5854b16b4116d15f3bb14f7d29396ab03056537b5de44d38f1a51985bd",
@@ -2373,11 +2373,11 @@
     },
     {
       "file": "src/components/layout/TopBar.tsx",
-      "sourceSha256": "b96e715bca85656f362e2117e1c43d2af4d9b7186e95aa4282385e00b75e9642",
+      "sourceSha256": "59960e27cf1c0b235b6aef390b3ad01ac465087587f26fc3cd997630960b91ae",
       "owner": "root/shared/research or nonvisual support",
       "evidence": {
         "kind": "individual source node, enclosing layout and native-control contract inspected",
-        "reviewedAt": "2026-12-12T12:27:24.652Z"
+        "reviewedAt": "2026-12-12T12:37:48.110Z"
       },
       "controls": [
         {

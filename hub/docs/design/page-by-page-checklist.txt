@@ -617,3 +617,9 @@ updated live-verification JSON. Final source/native hash integrity has0 gaps.
 [x] Recheck the two changed native search fields against the BEUI inventory.
 Release checks cover 299 targeted and smoke tests plus 48 mobile checks.
 These counts do not certify every account, device or private transaction.
+Live walkthrough of 637ef7b8 confirmed desktop hover highlights, the 17 NBA
+and six NFL links, all four share sort options, mobile league selection and
+the update dialog. Follow-up separates Cancel from Clear in phone search
+and hides the admin Spark while the drawer covers the page.
+Follow-up checks passed 302/302 and mobile 48/48. Four-frame local audits
+timed out on some NBA panels. No blanket device or transaction certification.

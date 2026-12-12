@@ -461,7 +461,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
         />
 
         {!search && <kbd className="ss-search-key" aria-hidden="true">Ctrl K</kbd>}
-        {quickOpen && <Pressable type="button" className="ss-search-cancel" aria-label="Close search" onClick={()=>{setQuickOpen(false);setSearch('')}}><X size={18}/></Pressable>}
+        {quickOpen && <Pressable type="button" className="ss-search-cancel" aria-label="Close search" onClick={()=>{setQuickOpen(false);setSearch('')}}>Cancel</Pressable>}
         {search && (
           <Pressable type="button" className="ss-topbar-search-clear" aria-label="Clear search"
             onClick={() => { setSearch(''); setQuickResults(EMPTY_RESULTS); searchInputRef.current?.focus() }}>
