@@ -11,11 +11,12 @@ export async function voltWhop(path:string,body?:unknown,idempotencyKey?:string,
  if(!response.ok)throw new Error(response.status===401||response.status===403?'Whop billing credentials need the required product permissions.':'Whop could not confirm this operation. Retry the same request.')
  return response.json()
 }
-export async function verifyVoltOffer(offer:(typeof VOLT_OFFERS)[number],accountId:string,productId:string,variantId:string){
+export async function verifyVoltOffer(offer:(typeof VOLT_OFFERS)[number],accountId:string,productId:string,variantId:string,requireFixedCurrency=true){
  const verified=await voltWhop('/variants/'+variantId)
  if(verified.id!==variantId||voltWhopIdentity(verified,'account')!==accountId||voltWhopIdentity(verified,'product')!==productId||verified.billing_type!==(offer.kind==='monthly'?'renewal':'one_time')||verified.currency!=='usd')throw new Error('Whop offer scope verification failed.')
  const amount=(value:unknown)=>{if(typeof value==='object'&&value){const money=value as {amount?:unknown;currency?:unknown};if(money.currency!=='usd')throw new Error('Whop offer currency verification failed.');return Number(money.amount)}return Number(value)}
  if(Math.round(amount(offer.kind==='monthly'?verified.renewal_price:verified.initial_price)*100)!==offer.priceCents||offer.kind==='monthly'&&amount(verified.initial_price)!==0)throw new Error('Whop offer price verification failed.')
+ if(requireFixedCurrency&&verified.adaptive_pricing_enabled!==false)throw new Error('Whop usage offers must use their configured USD price.')
  return verified
 }
 export async function prepareVoltBilling(){
@@ -42,10 +43,14 @@ export async function prepareVoltBilling(){
   const row=catalog.data.find(o=>o.offer_key===offer.key)
   if(!row||row.credits!==offer.credits||row.price_cents!==offer.priceCents)throw new Error('Usage catalog version mismatch.')
   let variantId=row.whop_variant_id
-  if(!variantId){const variant=await voltWhop('/variants',{account_id:accountId,product_id:productId,title:offer.name,billing_type:offer.kind==='monthly'?'renewal':'one_time',initial_price:offer.kind==='monthly'?0:offer.priceCents/100,...(offer.kind==='monthly'?{billing_period:30,renewal_price:offer.priceCents/100}:{}),currency:'usd',visibility:'hidden',release_method:'buy_now',allow_multiple_quantity:false,unlimited_stock:false,stock:0,metadata:{slipsurge_volt_offer_key:offer.key}},`volt:${setup.provisioning_id}:${offer.key}`);variantId=variant.id}
+  if(!variantId){const variant=await voltWhop('/variants',{account_id:accountId,product_id:productId,title:offer.name,billing_type:offer.kind==='monthly'?'renewal':'one_time',initial_price:offer.kind==='monthly'?0:offer.priceCents/100,...(offer.kind==='monthly'?{billing_period:30,renewal_price:offer.priceCents/100}:{}),currency:'usd',adaptive_pricing_enabled:false,visibility:'hidden',release_method:'buy_now',allow_multiple_quantity:false,unlimited_stock:false,stock:0,metadata:{slipsurge_volt_offer_key:offer.key}},`volt:${setup.provisioning_id}:${offer.key}`);variantId=variant.id}
   if(!/^plan_[A-Za-z0-9]+$/.test(variantId))throw new Error('Whop variant verification failed.')
-  const verified=await verifyVoltOffer(offer,accountId,productId,variantId)
+  const verified=await verifyVoltOffer(offer,accountId,productId,variantId,false)
   if(verified.unlimited_stock!==false||verified.stock==null||Number(verified.stock)!==0)throw new Error('Draft usage offers must remain closed for purchase.')
+  if(verified.adaptive_pricing_enabled!==false){
+   await voltWhop('/variants/'+variantId,{adaptive_pricing_enabled:false},`volt:${setup.provisioning_id}:${offer.key}:currency`,'PATCH')
+   await verifyVoltOffer(offer,accountId,productId,variantId)
+  }
   const saved=await db.from('volt_credit_catalog').update({whop_variant_id:variantId,whop_product_id:productId,whop_account_id:accountId,...(offer.key!=='plus-v1'?{provisioning_state:'ready'}:{})}).eq('offer_key',offer.key)
   if(saved.error)throw new Error('Whop offer storage needs review.')
  }

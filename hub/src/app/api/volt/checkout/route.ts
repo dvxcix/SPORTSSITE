@@ -15,9 +15,12 @@ export async function GET(request:Request){
  const id=new URL(request.url).searchParams.get('id');if(!validId(id))return json({error:'Invalid checkout'},400)
  const db=createAdminClient(),session=await db.from('volt_checkout_sessions').select('id').eq('id',id).eq('user_id',gate.userId!).maybeSingle()
  if(session.error||!session.data)return json({error:'Checkout unavailable'},404)
- const paid=await db.from('volt_purchases').select('payment_id').eq('checkout_id',id).eq('user_id',gate.userId!).limit(1)
+ const paid=await db.from('volt_purchases').select('payment_id,grant_id').eq('checkout_id',id).eq('user_id',gate.userId!).order('created_at',{ascending:false}).limit(1)
  if(paid.error)return json({error:'Payment verification unavailable'},503)
- return json({status:paid.data.length?'fulfilled':'awaiting'})
+ if(!paid.data.length)return json({status:'awaiting'})
+ const grant=await db.from('volt_credit_buckets').select('revoked').eq('id',paid.data[0].grant_id).eq('user_id',gate.userId!).single()
+ if(grant.error)return json({error:'Payment verification unavailable'},503)
+ return json({status:grant.data.revoked?'refunded':'fulfilled'})
 }
 export async function POST(request:Request){
  const gate=await requireVoltAdmin(request);if(gate.error)return gate.error
@@ -42,7 +45,7 @@ export async function POST(request:Request){
   const existing=await db.from('volt_checkout_sessions').select('*').eq('id',body.id).maybeSingle()
   if(existing.error)return json({error:'Checkout unavailable'},503)
   if(existing.data&&(existing.data.user_id!==gate.userId!||existing.data.offer_key!==offer.key))return json({error:'Checkout unavailable'},404)
-  if(existing.data&&(existing.data.state==='review'||Date.now()-Date.parse(existing.data.created_at)>23*3600000))return json({error:'This checkout needs review. Open a new one.'},409)
+  if(existing.data&&(existing.data.state==='review'||Date.now()-Date.parse(existing.data.created_at)>23*3600000))return json({error:'This checkout needs review. Please contact SlipSurge support.'},409)
   if(!existing.data)throw new Error('Checkout session unavailable')
   let configurationId=existing.data?.whop_configuration_id
   if(!configurationId){
@@ -53,7 +56,7 @@ export async function POST(request:Request){
    if(saved.error)throw new Error('Checkout storage needs review.')
   }
   const configuration=await voltWhop('/checkout_configurations/'+configurationId)
-  if(configuration.variant_id!==catalog.data.whop_variant_id||voltWhopIdentity(configuration,'account')!==catalog.data.whop_account_id||configuration.metadata?.internal_user_id!==gate.userId!||configuration.metadata?.slipsurge_volt_checkout!==body.id||!isTrustedWhopUrl(configuration.purchase_url))throw new Error('Checkout ownership could not be verified.')
+  if(voltWhopIdentity(configuration,'variant')!==catalog.data.whop_variant_id||voltWhopIdentity(configuration,'account')!==catalog.data.whop_account_id||configuration.metadata?.internal_user_id!==gate.userId!||configuration.metadata?.slipsurge_volt_checkout!==body.id||configuration.metadata?.slipsurge_volt_offer_key!==offer.key||!isTrustedWhopUrl(configuration.purchase_url))throw new Error('Checkout ownership could not be verified.')
   return json({checkoutId:body.id,configurationId,purchaseUrl:configuration.purchase_url})
  }catch{return json({error:'Checkout is temporarily unavailable. Please try again.'},503)}
 }

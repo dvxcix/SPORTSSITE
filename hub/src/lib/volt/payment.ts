@@ -17,7 +17,8 @@ export function verifiedVoltPayment(payment:Record<string,unknown>,offer:VoltPay
  const total=moneyCents(payment.total)
  if(payment.status!=='paid'||payment.substatus!=='succeeded'||total==null||total<=0)throw new Error('VOLT payment is not fully paid')
  const lines=Array.isArray(payment.line_items)?payment.line_items.filter(l=>l&&typeof l==='object'&&l.variant_id===offer.whop_variant_id):[]
- if(lines.length!==1||lines[0].quantity!==1)throw new Error('VOLT payment quantity mismatch')
+ if(lines.length!==1||(payment.line_items as unknown[]).length!==1||lines[0].quantity!==1)throw new Error('VOLT payment quantity mismatch')
+ if(payment.billing_reason&&!(offer.kind==='monthly'?['subscription_create','subscription_cycle','subscription']:['one_time']).includes(String(payment.billing_reason)))throw new Error('Unsupported VOLT billing reason')
  const paid=typeof payment.paid_at==='string'?Date.parse(payment.paid_at):NaN
  if(!Number.isFinite(paid)||paid>Date.now()+60000)throw new Error('VOLT payment time unavailable')
  let start=new Date(paid).toISOString(),end:string|null=null

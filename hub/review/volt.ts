@@ -7,7 +7,7 @@ import { makeBoard, observedAt } from './nba'
 import { reviewPickTotals, reviewPublicShares } from './public-shares'
 const sparks: Spark[] = [{ id: REVIEW_USER_ID, name: 'VOLT', color: '#b4f64a', jersey: 'nba', number: 7 }]
 let preferences={activeSparkId:REVIEW_USER_ID,animated:true}
-const memberUsage={status:'active',available:3250,extra:1000,monthly:{total:2500,remaining:2250,endsAt:'2030-12-20T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:VOLT_OFFERS}
+const memberUsage={status:'active',available:4650,extra:1000,included:{total:1667,remaining:1400,endsAt:'2030-12-20T00:00:00Z',renews:true,retailCents:1000},monthly:{total:2500,remaining:2250,endsAt:'2030-12-20T00:00:00Z',renews:true,name:'VOLT Plus'},checkoutEnabled:false,offers:VOLT_OFFERS}
 const chatId = '00000000-0000-4000-8000-000000000701'
 const board = makeBoard(), gameId = String(board.game.id)
 const identities = board.players.map(player => ({ key: String(player.id), team: String(player.team.id) }))
@@ -22,8 +22,10 @@ export async function voltReview(request: NextRequest, role: ReviewRole) {
   const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-SlipSurge-Review': 'local-fixtures-only' } })
   if (role !== 'admin') return json({ error: 'Private pilot' }, role === 'guest' ? 401 : 403)
   if(request.nextUrl.pathname==='/api/admin/volt')return request.method==='GET'?json({members:[{user_id:REVIEW_USER_ID,requests:34,cost:.42,input:92000,output:8100,uncertain:0,remaining:3250,purchased:3500,today_requests:12,today_spend:.12,billing_hold:false,provider_status:'ready',provider_profile_id:'uprof_illustrative',topup_credits:1000,topup_purchases:1,user:{username:'review-member',display_name:'Your account',avatar_url:'/review-assets/tatum.png'}}],totals:{members:1,requests:34,cost:.42,uncertain:0},catalog:VOLT_OFFERS.map(o=>({offer_key:o.key,title:o.name,kind:o.kind,credits:o.credits,price_cents:o.priceCents,whop_variant_id:null,enabled:false})),paidCredits:false}):json({error:'External billing is disabled in this local review.'},403)
+  if(request.nextUrl.pathname==='/api/volt/reconcile')return json({checked:true,complete:true,matched:true})
+  if(request.nextUrl.pathname==='/api/volt/checkout')return request.method==='GET'?json({status:'fulfilled'}):json({error:'External billing is disabled in this local review.'},403)
   if(request.nextUrl.pathname==='/api/volt/plan'){
-    if(request.method==='GET')return json({renews:memberUsage.monthly.renews,endsAt:memberUsage.monthly.endsAt})
+    if(request.method==='GET')return json({status:'active',renews:memberUsage.monthly.renews,endsAt:memberUsage.monthly.endsAt,manageUrl:null})
     const body=await request.json();if(body.action!=='stop_renewal')return json({error:'Invalid action'},400);memberUsage.monthly.renews=false;return json({saved:true})
   }
   if (request.method === 'GET') {

@@ -11,6 +11,7 @@ import { whopMembershipPeriodEnd } from '@/lib/whopMembershipAccess'
 import { resolveRepricedUltimatePlan } from '@/lib/whopRepricedUltimate'
 import { verifyConcurrentUpgrade } from '@/lib/whopConcurrentUpgrade'
 import { handleVoltWebhook } from '@/lib/volt/webhook'
+import { VOLT_MEMBERSHIP_ALLOWANCE_ENABLED, handleVoltMembershipRefund, syncVoltMembershipAllowance } from '@/lib/volt/membershipBilling'
 
 // Shared by both /api/webhooks/whop (the main tier-payments Whop business,
 // WHOP_WEBHOOK_KEY) and /api/webhooks/whop-addon (the entirely separate
@@ -28,10 +29,12 @@ import { handleVoltWebhook } from '@/lib/volt/webhook'
 // specifically), base64-encoded result, compared against the "v1,<sig>"
 // value(s) in the signature header (space-separated if there are multiple).
 function verifyWhopSignature(rawBody: string, id: string, timestamp: string, signatureHeader: string, secret: string): boolean {
+  if (!/^\d+$/.test(timestamp) || !Number.isSafeInteger(Number(timestamp)) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false
   const secretBytes = Buffer.from(secret.startsWith('whsec_') ? secret.slice('whsec_'.length) : secret, 'utf8')
   const expected = createHmac('sha256', secretBytes).update(`${id}.${timestamp}.${rawBody}`).digest('base64')
   const expectedBuf = Buffer.from(expected)
   return signatureHeader.split(' ').some(part => {
+    if (!part.startsWith('v1,')) return false
     const sig = part.split(',')[1]
     if (!sig) return false
     const sigBuf = Buffer.from(sig)
@@ -166,6 +169,10 @@ export async function handleWhopWebhookRequest(
     // e.g. "membership.activated") were never confirmed against a real
     // payload either. One line, no payload contents, removed once confirmed.
     if (source === 'main' && await handleVoltWebhook(supabase, id, type, data)) {
+      await finalizeReceipt('succeeded')
+      return NextResponse.json({ received: true })
+    }
+    if (VOLT_MEMBERSHIP_ALLOWANCE_ENABLED && await handleVoltMembershipRefund(supabase, id, type, data, source)) {
       await finalizeReceipt('succeeded')
       return NextResponse.json({ received: true })
     }
@@ -450,6 +457,10 @@ export async function handleWhopWebhookRequest(
       }
       default:
         break
+    }
+    if (VOLT_MEMBERSHIP_ALLOWANCE_ENABLED && resolvedInternalUserId
+      && (type === 'payment.succeeded' || type?.startsWith('membership.'))) {
+      await syncVoltMembershipAllowance(supabase, resolvedInternalUserId)
     }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Webhook processing failed'
