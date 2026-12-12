@@ -49,7 +49,7 @@ function PregameResearchNotice({ lens }: { lens: { status: string; headline: str
 
 async function OddsBoardGameSummary({ game, preferences }: { game: SidelineGame; preferences: ResearchPreferences }) {
   const bundle = await getSidelineOddsBundle(game).catch(() => null)
-  return bundle ? <NflGameSummary game={game} board={bundle.odds} preferredBooks={preferences.books} />
+  return bundle ? <NflGameSummary game={game} board={{ gameLines: bundle.odds.gameLines }} preferredBooks={preferences.books} />
     : <p role="status">Game markets are temporarily unavailable.</p>
 }
 
@@ -106,24 +106,28 @@ export default async function SidelinePage({ searchParams }: {
     // Only the board needs Market Story. Its lightweight timestamp index is
     // fetched by the client after the useful first screen has rendered. The
     // Public, Sportsbooks and Matchup Lab tabs should never wait on an archive.
-    const [initialMarket, touchdownFeed, initialWeather, finalResults] = await Promise.all([
-      getSidelineOddsBundle(selected),
+    const marketPromise = getSidelineOddsBundle(selected)
+    const shared = Promise.all([
+      marketPromise,
       mode === '' || mode === 'cheatsheets' ? getNflTouchdownFeed(date).then(rows => scope ? rows.filter(row => row.gameId === scope.game) : rows).catch(() => {
         console.error('[the-sideline] initial touchdown feed unavailable')
         return null
       }) : Promise.resolve(null),
-      mode === '' ? getSidelinePregameWeather(selected) : Promise.resolve(undefined),
-      mode === '' ? readNflVerifiedPlayerResults(selected).catch(() => null) : Promise.resolve(null),
+      preferencesPromise,
     ])
-    const { preferences } = await preferencesPromise
-    let market = initialMarket
-    let weatherSummary = initialWeather
     if (mode === 'cheatsheets') {
-      let lens = await getCachedSidelineCheatsheetLens(selected, sample)
+      const [[initialMarket, touchdownFeed], initialLens] = await Promise.all([
+        shared,
+        getCachedSidelineCheatsheetLens(selected, sample),
+      ])
+      let market = initialMarket
+      let lens = initialLens
       if (beganOpen && !nflPregameOpen(selected)) [market, lens] = await Promise.all([getSidelineOddsBundle(selected), getCachedSidelineCheatsheetLens(selected, sample)])
       return <><NflLastSeen board={market.odds} /><PregameResearchNotice lens={lens} /><LiveNflScorerProvider key={selected.id + sample} gameId={selected.id} events={touchdownFeed?.filter(event => event.gameId === selected.id) ?? null}><SidelineCheatsheets gameId={selected.id} lens={lens} board={market.odds} sampleLabel={nflSampleReference(selected.season, sample).label} isAdmin={gate.isAdmin} /></LiveNflScorerProvider></>
     }
     if (mode === 'public' || mode === 'markets') {
+      const [initialMarket, , { preferences }] = await shared
+      let market = initialMarket
       const results = mode === 'public' ? await getNflPublicResults(selected, market.odds.bdlGameId).catch(() => null) : null
       if (beganOpen && !nflPregameOpen(selected)) market = await getSidelineOddsBundle(selected)
       return <><SidelineResearchClient
@@ -132,15 +136,27 @@ export default async function SidelinePage({ searchParams }: {
         title={`${selected.away.abbr} @ ${selected.home.abbr} · ${date}`}
         boardHref={`/the-sideline?date=${date}&game=${encodeURIComponent(selected.id)}&sample=${sample}`} /></>
     }
-    const roster = [...market.odds.players, ...(market.odds.availabilityPlayers ?? [])].map(player => ({
-      id: player.gsisId ?? `bdl-${player.id}`,
-      bdlId: player.id,
-      teamId: player.teamId ?? null,
-      team: player.team,
-      name: player.name,
-      position: player.position,
-    }))
-    let lens = await getCachedSidelineBoardLens(selected, roster, sample)
+    // Start the board analysis as soon as the roster arrives, even if the
+    // weather or touchdown feed is still loading.
+    const [[initialMarket, touchdownFeed, { preferences }], { roster, initialLens }, initialWeather, finalResults] = await Promise.all([
+      shared,
+      marketPromise.then(async ({ odds }) => {
+        const roster = [...odds.players, ...(odds.availabilityPlayers ?? [])].map(player => ({
+          id: player.gsisId ?? `bdl-${player.id}`,
+          bdlId: player.id,
+          teamId: player.teamId ?? null,
+          team: player.team,
+          name: player.name,
+          position: player.position,
+        }))
+        return { roster, initialLens: await getCachedSidelineBoardLens(selected, roster, sample) }
+      }),
+      mode === '' ? getSidelinePregameWeather(selected) : undefined,
+      mode === '' ? readNflVerifiedPlayerResults(selected).catch(() => null) : null,
+    ])
+    let market = initialMarket
+    let lens = initialLens
+    let weatherSummary = initialWeather
     if (beganOpen && !nflPregameOpen(selected)) [market, lens, weatherSummary] = await Promise.all([
       getSidelineOddsBundle(selected), getCachedSidelineBoardLens(selected, roster, sample), mode === '' ? getSidelinePregameWeather(selected) : Promise.resolve(undefined),
     ])

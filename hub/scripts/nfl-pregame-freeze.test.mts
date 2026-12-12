@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { setImmediate as nextTurn } from 'node:timers/promises'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 import { nflKickoffAt } from '../src/app/the-sideline/kickoff.ts'
 import * as samples from '../src/lib/nflSample.ts'
 import * as markets from '../src/lib/nflSlateEdge.ts'
-import { EMPTY_SIDELINE_ODDS } from '../src/lib/nflOddsTypes.ts'
+import { EMPTY_SIDELINE_ODDS, type NflGameLineBook } from '../src/lib/nflOddsTypes.ts'
 import * as unavailable from '../src/lib/nflResearchUnavailable.ts'
 import * as pausedProjection from '../src/lib/nflPausedProjection.ts'
 import * as spendingPause from '../src/lib/browserbaseSpendingPause.ts'
@@ -373,7 +374,7 @@ test('kickoff refresh covers late hydration without refreshing already-frozen pa
   timer=null;module.exports.NflPregameBoundary({game:game(),wasOpen:false});effect();assert.equal(timer,null)
 })
 
-test('historical unavailable research is visible on board, matchup and cheatsheet pages while prices remain intact', async () => {
+async function pageHarness() {
   let lens:any = unavailable.unavailableNflBoardLens(game(),'regular')
   const board = {...EMPTY_SIDELINE_ODDS,status:'ready',players:[{id:1,name:'Original player',team:'A',position:'WR',markets:[{market:'receiving_yards',offers:[{current:{odds:350}}]}]}]}
   const jsx=(type:any,props:any)=>({type,props})
@@ -403,6 +404,12 @@ test('historical unavailable research is visible on board, matchup and cheatshee
     if(typeof node.type==='function')return rendered(node.type(node.props))
     return [node,...await rendered(node.props?.children)]
   }
+  const render = (params: Record<string,string>) => rendered(page.default({searchParams:Promise.resolve(params)}))
+  return { page, rendered, render, imports, board, lens, setLens: (value:any) => { lens=value } }
+}
+
+test('historical unavailable research is visible on board, matchup and cheatsheet pages while prices remain intact', async () => {
+  const { page, rendered, board, lens, setLens } = await pageHarness()
   for(const mode of ['', 'research', 'cheatsheets']) {
     const shell=await page.default({searchParams:Promise.resolve({date:'2026-10-25',mode})})
     const [navigation,workspace]=shell.props.children
@@ -417,8 +424,77 @@ test('historical unavailable research is visible on board, matchup and cheatshee
     assert.equal(content.props.odds??content.props.board,board,'notice must not replace or alter original prices')
   }
   for(const healthy of [{...lens,status:'calculated'}, {...lens,headline:'Waiting for season sample'}]) {
-    lens=healthy
+    setLens(healthy)
     const nodes=await rendered(await page.default({searchParams:Promise.resolve({})}))
     assert.equal(nodes.some(node=>node.props?.role==='status'),false,'specific archive notice must not label transient awaiting states')
   }
+})
+
+function pendingRead() {
+  let release!: () => void
+  const wait = new Promise<void>(resolve => { release = resolve })
+  return { wait, release }
+}
+
+test('the board starts roster research before weather resolves and refreshes the snapshot across kickoff', async () => {
+  const { render, imports, board } = await pageHarness()
+  const data = imports['./data'], weather = pendingRead()
+  const finalBoard = { ...board, capturedAt: new Date(start - 1).toISOString() }
+  const finalLens = { status: 'calculated', version: 'frozen' }
+  const lensRosters: number[][] = []
+  let open = true, weatherReads = 0, bundleReads = 0
+  imports['@/lib/nflPregameResearchData'].nflPregameOpen = () => open
+  data.getSidelinePregameWeather = async () => { weatherReads++; await weather.wait; return 'Clear' }
+  data.getSidelineOddsBundle = async () => { bundleReads++; return { odds: open ? board : finalBoard, gameState: null } }
+  data.getCachedSidelineBoardLens = async (_game: SidelineGame, roster: { bdlId: number }[]) => {
+    lensRosters.push(roster.map(player => player.bdlId))
+    return open ? { status: 'calculated', version: 'before' } : finalLens
+  }
+
+  const pending = render({})
+  await nextTurn()
+  const beforeKickoff = [bundleReads, lensRosters.length, weatherReads]
+  open = false
+  weather.release()
+  const content = (await pending).find(node => node.type === 'Board')
+  assert.deepEqual(beforeKickoff, [1, 1, 1], 'weather must not block roster research')
+  assert.deepEqual([bundleReads, weatherReads], [2, 2])
+  assert.deepEqual(lensRosters, [[1], [1]])
+  assert.equal(content.props.odds, finalBoard)
+  assert.equal(content.props.lens, finalLens)
+})
+
+test('cheatsheets start sample research while prices and touchdowns are still pending', async () => {
+  const { render, imports, board } = await pageHarness()
+  const data = imports['./data'], delayed = pendingRead()
+  let oddsReads = 0, feedReads = 0, lensReads = 0
+  const lens = { status: 'calculated' }
+  data.getSidelineOddsBundle = async () => { oddsReads++; await delayed.wait; return { odds: board, gameState: null } }
+  imports['@/lib/nflTouchdownFeed'].getNflTouchdownFeed = async () => { feedReads++; await delayed.wait; return [] }
+  data.getCachedSidelineCheatsheetLens = async () => { lensReads++; return lens }
+
+  const pending = render({ mode: 'cheatsheets' })
+  await nextTurn()
+  const started = [oddsReads, feedReads, lensReads]
+  delayed.release()
+  const content = (await pending).find(node => node.type === 'Cheatsheets')
+  assert.deepEqual(started, [1, 1, 1], 'each independent read should already have started')
+  assert.deepEqual([oddsReads, feedReads, lensReads], [1, 1, 1], 'there are no duplicate reads without a kickoff')
+  assert.equal(content.props.lens, lens)
+  assert.equal(content.props.board, board)
+})
+
+test('the Odds Board sends only game lines to the summary and skips matchup research', async () => {
+  const { render, imports, board } = await pageHarness()
+  const gameLines: NflGameLineBook[] = [{
+    vendor: 'fanduel', moneylineAway: -110, moneylineHome: 105,
+    spreadHome: null, spreadHomeOdds: null, spreadAway: null, spreadAwayOdds: null,
+    total: null, totalOverOdds: null, totalUnderOdds: null, opening: null, updatedAt: board.capturedAt,
+  }]
+  const data = imports['./data']
+  data.getSidelineOddsBundle = async () => ({ odds: { ...board, gameLines }, gameState: null })
+  data.getCachedSidelineBoardLens = data.getCachedSidelineCheatsheetLens = () => assert.fail('unexpected matchup research')
+  const nodes = await render({ view: 'odds-board' })
+  assert.ok(nodes.some(node => node.type === 'OddsWorkspace'))
+  assert.deepEqual(nodes.find(node => node.type === 'GameSummary').props.board, { gameLines })
 })

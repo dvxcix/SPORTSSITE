@@ -23,7 +23,7 @@ const markets = ['moneyline', 'spread', 'total'] as const
 const marketName = { moneyline: 'Moneyline', spread: 'Spread', total: 'Total' }
 
 
-export function NflGameSummary({ game, board, preferredBooks = [], at = null, loadingPrices = false }: { game: SidelineGame; board: SidelineOddsBoard; preferredBooks?: string[]; at?: string | null; loadingPrices?: boolean }) {
+export function NflGameSummary({ game, board, preferredBooks = [], at = null, loadingPrices = false }: { game: SidelineGame; board: Pick<SidelineOddsBoard, 'gameLines'>; preferredBooks?: string[]; at?: string | null; loadingPrices?: boolean }) {
   const id = useId(), rail = useRef<HTMLDivElement>(null)
   const [book, setBook] = useState(preferredBooks[0] ?? 'fanduel'), [compare, setCompare] = useState(false)
   const [edges, setEdges] = useState({ start: true, end: true }), [retry, setRetry] = useState(0)
