@@ -316,3 +316,9 @@ to{opacity:1;transform:none}
   .composerMeta button {font-size:12px;gap:4px;padding-inline:5px}
   .prompts button,.quickActions button {font-size:13px}
 }
+
+/* On research tables keep the floating Spark, with its name on interaction. */
+:global(body:has([data-court-workspace],[data-nfl-workspace])) .launcher { min-width:44px; min-height:44px; justify-content:center }
+:global(body:has([data-court-workspace],[data-nfl-workspace])) .launcher:not(:hover,:focus-visible) .launcherLabel { display:none }
+:global(body:has([data-court-workspace],[data-nfl-workspace])) .launcherCharacter { width:43px; height:47px }
+:global(body:has(.ss-select[aria-expanded=true],[data-paint-entity-select][aria-expanded=true])) .launcher { visibility:hidden }

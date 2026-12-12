@@ -5,6 +5,8 @@
 [x] Verified registered sportsbook artwork, paired teams, hidden native form events and aliases. 679 regression checks, 48 mobile checks, TypeScript, lint and private optimized build passed. Full device/role coverage remains open.
 [x] Signed-in live check on ba35d946. Odds Board first player row measured from the top of the document, default filters. NBA desktop 953 → 538 px and phone 1120 → 602 px. NFL desktop 795 → 425 px and phone 1036 → 555 px. Desktop 1280 × 720, phone viewport 390 × 844.
 [x] Checked both themes. All 29 book images loaded in both player menus, all eight offerings in the selected NFL game-lines menu, all 16 NBA and 26 NFL team marks and 8 NBA and 13 NFL matchup pairs. Exercised game and team filtering, book menus and mobile disclosures.
+[x] Live on 43d76878. The Court rechecked at 820, 1024 and 1280 widths. Without a stale-price alert the first NBA Odds Board player appeared at 512 / 576 px (1280 / 390 wide). The Sideline main board showed a first row at 673 px on phone, from 866 px. Checked the nine menu choices, TDs → Receivers, book comparison and Market Story slider. All 27 NFL game book marks loaded when the full set was shown.
+[x] Moved optional board resume into a 44px page strip to clear the player table. The measurements above exclude a resume offer. The strip scrolls away. Added restore and dismiss tests and kept the smaller floating VOLT.
 [x] Follow-up for main research views. Bound Court sort width, placed research controls beside game lines and condensed the Sideline mobile timeline, roles and highlights. Show missing public share status once on the sticky player header.
 
 12 December 2026 · Production browser observations on 02c27d65

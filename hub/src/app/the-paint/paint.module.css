@@ -813,3 +813,7 @@
 @container player-controls (min-width:710px) {
   .playerToolbar .extraFilters { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+@container player-controls (max-width:420px) {
+  .playerToolbar .filters .search > svg { display:none; }
+  .playerToolbar .filters .search { padding-inline:6px; }
+}

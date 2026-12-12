@@ -3,6 +3,7 @@
 import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { createPortal } from 'react-dom'
 import { ArrowRight, History, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { createClient } from '@/lib/supabase/client'
@@ -228,11 +229,13 @@ function ContextHandoffContent() {
   // A phone gets a resume offer on arrival or returning to the app, not after every in-app link.
   if (offerPath !== currentPath && typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches) return null
 
-  return (
-    <aside className="ss-context-handoff" data-research={pathname==='/the-paint'||pathname==='/the-sideline'} aria-label="Continue your last session">
+  // The offer is only available after the remote client read. Leave ordinary routes in the global overlay layer.
+  const boardSlot = typeof document === 'undefined' ? null : document.getElementById('ss-board-resume')
+  const offer = (
+    <aside className="ss-context-handoff" data-research={!!boardSlot} aria-label="Continue your last session">
       <span className="ss-context-handoff-icon"><History size={16} aria-hidden="true" /></span>
       <Pressable type="button" className="ss-context-handoff-main" onClick={resume}>
-        <small>Continue where you left off</small>
+        <small>{boardSlot ? 'Resume' : 'Continue where you left off'}</small>
         <strong>{/^\/the-paint(?:[/?#]|$)/.test(remoteContext.path) ? 'The Court • SlipSurge' : remoteContext.page_title || 'Your last view'}</strong>
       </Pressable>
       <Pressable type="button" className="ss-context-handoff-go" onClick={resume} aria-label="Continue your last session">
@@ -243,6 +246,7 @@ function ContextHandoffContent() {
       </Pressable>
     </aside>
   )
+  return boardSlot ? createPortal(offer, boardSlot) : offer
 }
 
 /** The isolated multi-viewport inspection must not restore another fixture page. */

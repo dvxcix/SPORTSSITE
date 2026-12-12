@@ -123,6 +123,7 @@ function RootLayoutShellContent({ children }: { children: React.ReactNode }) {
             </Link>
             <Suspense fallback={null}><MemberNavigation /></Suspense>
           </TopBar>}
+          {(path === '/the-paint' || path === '/the-sideline') && <div id="ss-board-resume" />}
           <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 ss-site-main">
             {children}
           </main>

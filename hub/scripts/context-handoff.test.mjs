@@ -84,6 +84,7 @@ async function mount(path = '/search', userId = 'member-a') {
   globalThis.requestAnimationFrame = fn => schedule(fn, 16)
   globalThis.cancelAnimationFrame = id => timers.delete(id)
   window.scrollTo = ({ top }) => { window.scrollY = Math.min(top, maxScroll) }
+  if (['/the-paint','/the-sideline'].includes(state.path)) document.body.insertAdjacentHTML('beforeend', '<div id="ss-board-resume"></div>')
   root = createRoot(window.document.getElementById('app'))
   await render()
 }
@@ -350,4 +351,20 @@ test('mobile navigation does not keep resurfacing resume offers, but returning t
   await act(async () => document.dispatchEvent(new window.Event('visibilitychange')))
   assert.ok(document.querySelector('aside'))
   await unmount()
+})
+
+test('board resume is in the page flow with working dismiss and restore actions', async () => {
+  for (const path of ['/the-paint','/the-sideline']) {
+    cloud.set('member-a', { path: '/feed', page_title: 'Feed', scroll_y: 1200 })
+    await mount(path)
+    try {
+      const slot = document.getElementById('ss-board-resume')
+      assert.ok(slot.querySelector('aside[data-research=true]'))
+      assert.equal(document.querySelector('#app aside'), null)
+      const button = path === '/the-paint' ? '.ss-context-handoff-close' : '.ss-context-handoff-main'
+      await act(async () => slot.querySelector(button).click())
+      assert.equal(pushed, path === '/the-paint' ? null : '/feed')
+      assert.equal(slot.querySelector('aside'), null)
+    } finally { await unmount() }
+  }
 })
