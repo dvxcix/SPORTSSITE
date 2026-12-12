@@ -1,4 +1,6 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
@@ -125,12 +127,12 @@ function ResearchView({ board: initialBoard, boardHref, title, mode, teams, game
     </header>
     {mode === 'markets' ? <NflLastSeen board={board} /> : null}
     <section className={styles.controls} aria-label="Research filters">
-      <label>Search<input value={search} placeholder="Player, team or market" onChange={event => { setSearch(event.target.value); setPage(0) }} /></label>
-      <label>Team<select value={teamFilter} onChange={event => { setTeamFilter(event.target.value); setPage(0) }}><option value="all">Both teams</option>{teams.map(team => <option key={team.abbr} value={team.abbr}>{team.name}</option>)}</select></label>
+      <label>Search<input data-ss-research-field="" value={search} placeholder="Player, team or market" onChange={event => { setSearch(event.target.value); setPage(0) }} /></label>
+      <label>Team<SelectField value={teamFilter} onChange={event => { setTeamFilter(event.target.value); setPage(0) }}><option value="all">Both teams</option>{teams.map(team => <option key={team.abbr} value={team.abbr}>{team.name}</option>)}</SelectField></label>
       {mode==='markets' && <ResearchBookFilter available={availableBooks} selected={bookFilter.books} onChange={books=>{bookFilter.setBooks(books);setPage(0)}}/>}
       <span>{count} rows{mode === 'public' ? <PickCount value={totalPicks} observed/> : null}</span>
     </section>
-    <div className={controls.scrollRail} aria-label="Choose a market">{['all', ...options].map(option => <button type="button" key={option} aria-pressed={category === option} className={`${controls.pill} ${category === option ? controls.pillActive : ''}`} onClick={() => { setCategory(option); setPage(0) }}>{option === 'all' ? 'All markets' : marketLabel(option)}</button>)}</div>
+    <div className={controls.scrollRail} aria-label="Choose a market">{['all', ...options].map(option => <Pressable type="button" key={option} aria-pressed={category === option} className={`${controls.pill} ${category === option ? controls.pillActive : ''}`} onClick={() => { setCategory(option); setPage(0) }}>{option === 'all' ? 'All markets' : marketLabel(option)}</Pressable>)}</div>
     {count === 0 ? <p className={styles.empty}>No captured data matches this view.</p> : <div className={styles.cards}>
       {mode === 'public' ? filteredPicks.slice(page * pageSize, (page + 1) * pageSize).map((row, index) => {
         const player = playersById.get(row.playerId)!
@@ -158,6 +160,6 @@ function ResearchView({ board: initialBoard, boardHref, title, mode, teams, game
         <div className={styles.bookGrid}>{row.offers.map((offer, index) => {const best=comparison&&offer.odds===row.offers[0]?.odds;return <div className={styles.bookOffer} data-best={best} key={`${offer.vendor}:${index}`}><span><BookLogo vendor={offer.vendor} size={24} /><span className="sr-only">{bookName(offer.vendor)}</span>{best&&<Check size={14} role="img" aria-label="Best payout"/>}</span><b>{price(offer.odds)}</b><time dateTime={offer.time??undefined} title={offer.time??undefined}>{stamp(offer.time)}</time></div>})}</div>
       </article>})}
     </div>}
-    <footer className={styles.controls}><button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page + 1} of {Math.max(1, Math.ceil(count / pageSize))}</span><button disabled={(page + 1) * pageSize >= count} onClick={() => setPage(page + 1)}>Next</button></footer>
+    <footer className={styles.controls}><Pressable disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Pressable><span>Page {page + 1} of {Math.max(1, Math.ceil(count / pageSize))}</span><Pressable disabled={(page + 1) * pageSize >= count} onClick={() => setPage(page + 1)}>Next</Pressable></footer>
   </div>
 }

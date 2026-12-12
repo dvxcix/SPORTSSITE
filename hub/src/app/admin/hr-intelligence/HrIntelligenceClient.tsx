@@ -1,5 +1,9 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import { Activity, AlertTriangle, BarChart3, ChevronDown, Crosshair, EyeOff, RefreshCw, Sparkles, Target, Users } from 'lucide-react'
@@ -61,7 +65,7 @@ function PlayerDetail({ player }: { player: HrIntelPlayerResult }) {
 
 function PlayerBoardRow({ player, expanded, onToggle }: { player: HrIntelPlayerResult; expanded: boolean; onToggle: () => void }) {
   return <div className={styles.playerRowWrap}>
-    <button type="button" className={styles.playerRow} onClick={onToggle} aria-expanded={expanded}>
+    <WorkspaceButton variant="plain" type="button" className={styles.playerRow} onClick={onToggle} aria-expanded={expanded}>
       <span className={styles.order}>{player.battingOrder}</span>
       <PlayerIdentity player={player} />
       <span><small>FHR</small><strong>{odds(player.fhr.current)}</strong><i>{player.fhrTieSize > 1 ? `${player.fhrTieSize}-way tie` : signed(player.fhrBaselineDeltaPct, '%')}</i></span>
@@ -70,7 +74,7 @@ function PlayerBoardRow({ player, expanded, onToggle }: { player: HrIntelPlayerR
       <span><small>Contact</small><strong>{signed(player.contactAcceleration, '%')}</strong><i>MM {player.mm?.l10 ?? 'N/A'}</i></span>
       <span><small>Board read</small><strong>{player.diagnosticFhrScore.toFixed(1)} / {player.diagnosticAnytimeScore.toFixed(1)}</strong><i>{player.diagnosticArchetype.replaceAll('-', ' ')}</i></span>
       <ChevronDown size={16} className={expanded ? styles.rotated : ''} />
-    </button>
+    </WorkspaceButton>
     {expanded ? <PlayerDetail player={player} /> : null}
   </div>
 }
@@ -199,8 +203,8 @@ export function HrIntelligenceClient() {
     </section>
 
     <section className={styles.controls}>
-      <label><span>Slate date</span><input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
-      <button type="button" onClick={analyze} disabled={loading || !date}>{loading ? <RefreshCw size={17} className={styles.spin} /> : <BarChart3 size={17} />}{loading ? 'Reconstructing board...' : 'Analyze full slate'}</button>
+      <label><span>Slate date</span><input className={workspaceFields.nativeField + " ss-native-field"} type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
+      <WorkspaceButton variant="plain" type="button" onClick={analyze} disabled={loading || !date}>{loading ? <RefreshCw size={17} className={styles.spin} /> : <BarChart3 size={17} />}{loading ? 'Reconstructing board...' : 'Analyze full slate'}</WorkspaceButton>
       {result ? <div><strong>{result.diagnostics.gamesAnalyzed}</strong><span>games analyzed</span></div> : null}
     </section>
 
@@ -214,11 +218,11 @@ export function HrIntelligenceClient() {
 
     {!loading && result?.games.length ? <>
       <nav className={styles.gameTabs} aria-label="Select game">
-        {result.games.map(game => <button type="button" key={game.gamePk} data-active={selectedGame?.gamePk === game.gamePk} data-status={game.recommendation.status} onClick={() => setSelectedGamePk(game.gamePk)}>
+        {result.games.map(game => <WorkspaceButton variant="plain" type="button" key={game.gamePk} data-active={selectedGame?.gamePk === game.gamePk} data-status={game.recommendation.status} onClick={() => setSelectedGamePk(game.gamePk)}>
           <span><TeamLogo team={game.awayTeam} /><i>at</i><TeamLogo team={game.homeTeam} /></span>
           <strong>{game.awayTeam} @ {game.homeTeam}</strong>
           <small>{game.recommendation.mode.replaceAll('-', ' ')}</small>
-        </button>)}
+        </WorkspaceButton>)}
       </nav>
       {slateScore.gradedGames ? <section className={styles.slateScoreboard}>
         <div><span>SLATE SCORECARD</span><strong>{slateScore.gamesWithHit}/{slateScore.gradedGames}</strong><small>games with at least one selected HR</small></div>

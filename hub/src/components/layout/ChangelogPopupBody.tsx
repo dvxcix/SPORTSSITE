@@ -1,5 +1,7 @@
 'use client'
 import { ChangelogMedia } from './ChangelogMedia'
+import { Button } from '@/components/ui/button'
+import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 
 // The actual visual content of the "what's new" popup — pulled out into its
 // own component so the admin manager's preview renders this EXACT markup,
@@ -21,6 +23,7 @@ export function ChangelogPopupBody({ title, description, how_to_use, screenshot_
   return (
     <>
       <div style={{ position: 'sticky', top: 0, padding: '14px 16px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+        <div style={{marginBottom:14}}><SlipSurgeLogo variant="horizontal" width={132}/></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 2 }}>
           <span style={{ fontSize: 12, fontWeight: 550, letterSpacing: 0, color: 'var(--accent)', textTransform: 'none' }}>{'What’s New'}</span>
           {audienceLabel && <span style={{ fontSize: 11, fontWeight: 550, letterSpacing: 0, color: 'var(--accent)', textTransform: 'none', border: '1px solid color-mix(in srgb, var(--accent) 42%, transparent)', borderRadius: 999, padding: '2px 6px', background: 'var(--accent-dim)' }}>{audienceLabel}</span>}
@@ -50,12 +53,12 @@ export function ChangelogPopupBody({ title, description, how_to_use, screenshot_
 
       <div style={{ position: 'sticky', bottom: 0, padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border)', background: 'var(--surface)' }}>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{queuePosition ?? ''}</span>
-        <button
+        <Button type="button"
           onClick={onDismiss}
           style={{ minHeight: 44, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: '1px solid var(--accent-fill)', borderRadius: 9, padding: '10px 16px', background: 'var(--accent-fill)', color: 'var(--accent-fg)' }}
         >
           {dismissLabel}
-        </button>
+        </Button>
       </div>
     </>
   )

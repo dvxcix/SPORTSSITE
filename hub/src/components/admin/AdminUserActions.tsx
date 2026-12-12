@@ -1,8 +1,12 @@
 'use client'
 
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
+import { AdminActionMenu } from './AdminActionMenu'
+import { MorphicTooltip } from '@/components/premium/morphic-tooltip'
 
 export function AdminUserActions({ userId, currentType, isVerified, bannedUntil, adminGrantedTier }: {
   userId: string; currentType: string; isVerified: boolean; bannedUntil?: string | null
@@ -62,49 +66,16 @@ export function AdminUserActions({ userId, currentType, isVerified, bannedUntil,
   }
 
   return (
-    <div className="flex items-center gap-1 flex-wrap">
-      <select
-        value={adminGrantedTier ?? ''}
-        onChange={e => setGrantedTier(e.target.value)}
-        disabled={loading}
-        title="Manually grant a tier — separate from a real Whop purchase, never overwritten by one"
-        className="text-[12px] font-bold px-1.5 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-2)] border border-[var(--border-2)] outline-none"
-      >
-        <option value="">No grant</option>
-        <option value="basic">Grant Basic</option>
-        <option value="advanced">Grant Advanced</option>
-        <option value="ultimate">Grant Ultimate</option>
-      </select>
-      <button onClick={toggleVerify} disabled={loading}
-        className={`text-[12px] font-bold px-2 py-1 rounded-lg transition-colors ${isVerified ? 'bg-[color-mix(in_srgb,var(--green)_10%,transparent)] text-[var(--green)] hover:bg-[color-mix(in_srgb,var(--green)_20%,transparent)]' : 'bg-[var(--surface-2)] text-[var(--text-3)] hover:text-[var(--text-1)]'}`}>
-        {isVerified ? '✓ Verified' : 'Verify'}
-      </button>
-      {currentType !== 'admin' && (
-        <button onClick={() => setType('admin')} disabled={loading}
-          className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors">
-          Make Admin
-        </button>
-      )}
-      {currentType !== 'creator' && (
-        <button onClick={() => setType('creator')} disabled={loading}
-          className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-3)] hover:text-yellow-400 transition-colors">
-          Make Creator
-        </button>
-      )}
-      {currentType !== 'user' && (
-        <button onClick={() => setType('user')} disabled={loading}
-          className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors">
-          Reset
-        </button>
-      )}
-      <button onClick={toggleBan} disabled={loading}
-        className={`text-[12px] font-bold px-2 py-1 rounded-lg transition-colors ${isBanned ? 'bg-[color-mix(in_srgb,var(--red)_10%,transparent)] text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_20%,transparent)]' : 'bg-[var(--surface-2)] text-[var(--text-3)] hover:text-[var(--red)]'}`}>
-        {isBanned ? 'Unban' : 'Ban'}
-      </button>
-      <button onClick={deleteUser} disabled={loading}
-        className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[color-mix(in_srgb,var(--red)_10%,transparent)] text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_20%,transparent)] transition-colors">
-        Delete
-      </button>
+    <div className="flex items-center gap-2 flex-wrap">
+      <MorphicTooltip content="Manually grant a tier — separate from a real Whop purchase, never overwritten by one"><div><SiteSelect value={String(adminGrantedTier ?? '')} onValueChange={nextValue => setGrantedTier(nextValue)} disabled={loading} aria-label="Manual tier grant" className="text-[12px] font-medium px-3 py-2 rounded-lg bg-[var(--surface-2)] text-[var(--text-2)] border border-[var(--border-2)] outline-none" options={[{ value: String(""), label: ("No grant").trim() }, { value: String("basic"), label: ("Grant Basic").trim() }, { value: String("advanced"), label: ("Grant Advanced").trim() }, { value: String("ultimate"), label: ("Grant Ultimate").trim() }]}/></div></MorphicTooltip>
+      <AdminActionMenu label="Member actions" disabled={loading} actions={[
+        { label: isVerified ? 'Remove verification' : 'Verify member', onSelect: toggleVerify },
+        ...(currentType !== 'admin' ? [{ label: 'Make Admin', onSelect: () => setType('admin') }] : []),
+        ...(currentType !== 'creator' ? [{ label: 'Make Creator', onSelect: () => setType('creator') }] : []),
+        ...(currentType !== 'user' ? [{ label: 'Reset to member', onSelect: () => setType('user') }] : []),
+        { label: isBanned ? 'Unban member' : 'Ban member', onSelect: toggleBan, destructive: !isBanned },
+        { label: 'Delete user', onSelect: deleteUser, destructive: true },
+      ]}/>
     </div>
   )
 }

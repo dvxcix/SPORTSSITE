@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { SiteInput } from '@/components/ui/SiteInput'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
+import { AuthSubmit } from '@/components/auth/AuthExperience'
 
 // Supabase error labels for expired/already-used recovery links aren't
 // exactly the friendliest wording to show verbatim — map the ones that
@@ -120,19 +122,18 @@ export default function ResetPasswordPage() {
           <form className="ss-auth-card" onSubmit={reset}>
             {error && <div role="alert" className="ss-auth-alert">{error}</div>}
             <div>
-              <label>New password</label>
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 8 characters"
+              <label htmlFor="recovery-password">New password</label>
+              <SiteInput id="recovery-password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 8 characters"
                 autoComplete="new-password" maxLength={128} className="ss-input" />
             </div>
             <div>
-              <label>Confirm password</label>
-              <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Repeat password"
+              <label htmlFor="recovery-confirm">Confirm password</label>
+              <SiteInput id="recovery-confirm" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Repeat password"
                 autoComplete="new-password" maxLength={128} className="ss-input" />
             </div>
-            <button type="submit" disabled={loading || !password || !confirm}
-              className="ss-auth-submit">
+            <AuthSubmit disabled={loading || !password || !confirm} loading={loading}>
               {loading ? 'Updating…' : 'Set new password'}
-            </button>
+            </AuthSubmit>
           </form>
         )}
     </AuthShell>

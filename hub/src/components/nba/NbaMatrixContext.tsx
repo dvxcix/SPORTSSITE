@@ -1,4 +1,6 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { publicWorkspaceFetch as fetch, currentPublicWorkspace } from '@/lib/publicWorkspaceClient'
 import { nbaModeHref } from '@/lib/nbaModeHref'
 import { useNbaOddsMode } from '@/components/nba/NbaOddsModeContext'
@@ -75,8 +77,8 @@ export function NbaMatrixResults({ board, open }: { board: PaintBoard; open: (pl
   const players = pool.filter(player => active.some(m => m.playerIds.includes(player.id)))
   if (!matches.length && !error) return null
   return <section className={styles.results} aria-label="NBA Matrix results" aria-busy={loading}>
-    <div className={styles.resultsHead}><b>Matrices</b><select aria-label="NBA Matrix results" value={selected} onChange={e => setSelected(e.target.value)}><option value="all">All enabled matrices</option>{matches.map(m => <option key={m.id} value={m.id}>{m.name} · {m.playerIds.length}</option>)}</select><span>{loading ? 'Refreshing…' : `${players.length} matches`}</span><button type="button" onClick={() => window.dispatchEvent(new Event('ss:open-nba-matrices'))}>Manage</button></div>
-    <div className={styles.matches}>{players.map(player => <button type="button" key={`${player.gameId}:${player.id}`} onClick={() => player.gameId === board.game.id ? open(player.id) : router.push(nbaModeHref(`/the-paint?game=${player.gameId}&date=${board.game.date}&player=${player.id}`, oddsMode))} style={{ borderColor: active.find(m => m.playerIds.includes(player.id))?.color }}>{player.name} · {player.team}{active.filter(m => m.playerIds.includes(player.id)).map(m => <small key={m.id} style={{ color: m.color }}>{m.name}</small>)}</button>)}</div>
-    {error && <div role="status">{error}<button type="button" onClick={refresh}>Retry</button></div>}
+    <div className={styles.resultsHead}><b>Matrices</b><SelectField aria-label="NBA Matrix results" value={selected} onChange={e => setSelected(e.target.value)}><option value="all">All enabled matrices</option>{matches.map(m => <option key={m.id} value={m.id}>{m.name} · {m.playerIds.length}</option>)}</SelectField><span>{loading ? 'Refreshing…' : `${players.length} matches`}</span><Pressable type="button" onClick={() => window.dispatchEvent(new Event('ss:open-nba-matrices'))}>Manage</Pressable></div>
+    <div className={styles.matches}>{players.map(player => <Pressable type="button" key={`${player.gameId}:${player.id}`} onClick={() => player.gameId === board.game.id ? open(player.id) : router.push(nbaModeHref(`/the-paint?game=${player.gameId}&date=${board.game.date}&player=${player.id}`, oddsMode))} style={{ borderColor: active.find(m => m.playerIds.includes(player.id))?.color }}>{player.name} · {player.team}{active.filter(m => m.playerIds.includes(player.id)).map(m => <small key={m.id} style={{ color: m.color }}>{m.name}</small>)}</Pressable>)}</div>
+    {error && <div role="status">{error}<Pressable type="button" onClick={refresh}>Retry</Pressable></div>}
   </section>
 }

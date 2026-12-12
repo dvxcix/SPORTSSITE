@@ -1,5 +1,11 @@
 'use client'
 
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SelectField } from '@/components/ui/SelectField'
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Spotlight } from '@/components/ui/spotlight'
@@ -272,12 +278,12 @@ function LiveCashedFeed({
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         <span style={{ background: 'var(--accent-fill)', color: 'var(--accent-fg)', fontSize: 12, fontWeight: 700, borderRadius: 6, padding: '2px 8px', letterSpacing: '0.03em' }}>✅ CASHED LIVE</span>
         <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{feed.length} prop{feed.length !== 1 ? 's' : ''} hit so far</h2>
-        <button
+        <Pressable
           onClick={() => setSortMode(m => (m === 'recent' ? 'highest' : m === 'highest' ? 'lowest' : 'recent'))}
           style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700, color: 'var(--text-3)', padding: 0 }}
         >
           Sort: {CASH_SORT_LABEL[sortMode]}
-        </button>
+        </Pressable>
       </div>
       <div style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
         {sorted.map(f => {
@@ -454,7 +460,7 @@ function LeagueBatterTable({
           color: league === 'AL' ? '#f87171' : '#60a5fa',
         }}>{league === 'AL' ? 'AMERICAN LEAGUE' : 'NATIONAL LEAGUE'}</span>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{rows.length} batters</span>
-        <select
+        <SelectField
           value={manualPitcherId}
           onChange={e => setManualPitcherId(e.target.value ? Number(e.target.value) : '')}
           className="ss-input"
@@ -462,7 +468,7 @@ function LeagueBatterTable({
         >
           <option value="">{livePitcher ? `🔴 Live: ${livePitcher.name}` : `vs ${hand === 'R' ? 'RHP' : 'LHP'} (season avg)…`}</option>
           {opposingPitchers.map(p => <option key={p.mlb_id} value={p.mlb_id}>{p.name} ({p.throws}HP){live?.currentPitcherId === p.mlb_id ? ' 🔴 LIVE' : ''}</option>)}
-        </select>
+        </SelectField>
         {selectedPitcher && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <PlayerAvatar headshot={mlbHeadshot(selectedPitcher.mlb_id)} teamLogo={pLogo} teamAbbr={pAbbr} name={selectedPitcher.name} size={22} />
@@ -500,13 +506,13 @@ function LeagueBatterTable({
                 <>
                   <tr key={r.mlb_id} style={{ borderBottom: '1px solid var(--border)' }}>
                     <td style={{ padding: '6px 8px', position: 'sticky', left: 0, background: 'var(--surface)' }}>
-                      <button onClick={() => onToggleExpand(r.mlb_id)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+                      <Pressable onClick={() => onToggleExpand(r.mlb_id)} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
                         <PlayerAvatar headshot={mlbHeadshot(r.mlb_id)} teamLogo={logo} teamAbbr={abbr} name={r.name} size={28} />
                         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-1)', whiteSpace: 'nowrap' }}>{r.name}</span>
                         <span style={{ fontSize: 11, fontWeight: 700, color: handColor, border: `1px solid ${handColor}`, borderRadius: 4, padding: '1px 4px' }}>{r.bats}</span>
                         <span style={{ fontSize: 11, color: 'var(--text-3)' }}>{r.position}</span>
                         {playerMarkets.length > 0 && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)' }}>{playerMarkets.length} mkts {isOpen ? '▲' : '▼'}</span>}
-                      </button>
+                      </Pressable>
                     </td>
                     <td style={{ padding: '6px 8px', textAlign: 'right' }}>
                       <StatusBadge status={r.status} isCurrent={r.isCurrentBatter} isOnDeck={r.isOnDeck} currentLabel="AT BAT" />
@@ -638,12 +644,12 @@ function MarketOptionsList({
   return (
     <div style={{ padding: '0 16px 12px' }}>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
-        <button
+        <Pressable
           onClick={() => setDir(d => (d === 'desc' ? 'asc' : 'desc'))}
           style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700, color: 'var(--text-3)', padding: 0 }}
         >
           Sort: {dir === 'desc' ? 'Favorite first ▼' : 'Longshot first ▲'}
-        </button>
+        </Pressable>
       </div>
       {rows.map((o, i) => {
         const player = o.mlbId != null ? rosterById.get(o.mlbId) : undefined
@@ -696,7 +702,7 @@ function BookMarketsPanel({
         <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{BOOK_LABEL[book]}</h3>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{markets.length} market{markets.length !== 1 ? 's' : ''}</span>
       </div>
-      <input
+      <SiteInput aria-label={`Search ${BOOK_LABEL[book]} markets, players, props…`}
         value={query}
         onChange={e => setQuery(e.target.value)}
         placeholder={`Search ${BOOK_LABEL[book]} markets, players, props…`}
@@ -709,18 +715,18 @@ function BookMarketsPanel({
         </div>
       ) : sectionNames.map(section => (
         <div key={section} style={{ marginBottom: 10, border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
-          <button
+          <Pressable
             onClick={() => setOpenSections(s => { const n = new Set(s); if (n.has(section)) n.delete(section); else n.add(section); return n })}
             style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'var(--surface)', border: 'none', cursor: 'pointer' }}
           >
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>{section}</span>
             <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{grouped[section].length} · {openSections.has(section) ? '▲' : '▼'}</span>
-          </button>
+          </Pressable>
           {openSections.has(section) && (
             <div style={{ borderTop: '1px solid var(--border)' }}>
               {grouped[section].map(m => (
                 <div key={m.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <button
+                  <Pressable
                     onClick={() => setOpenMarkets(s => { const n = new Set(s); if (n.has(m.id)) n.delete(m.id); else n.add(m.id); return n })}
                     style={{ width: '100%', display: 'flex', justifyContent: 'space-between', padding: '10px 16px', background: 'transparent', border: 'none', cursor: 'pointer' }}
                   >
@@ -743,7 +749,7 @@ function BookMarketsPanel({
                       })()}
                     </span>
                     <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{m.options.length} · {openMarkets.has(m.id) ? '▲' : '▼'}</span>
-                  </button>
+                  </Pressable>
                   {openMarkets.has(m.id) && <MarketOptionsList options={m.options} title={m.title} marketId={m.id} rosterById={rosterById} flags={flags} dataFlags={dataFlags} containmentFlags={containmentFlags} settlement={settlement} />}
                 </div>
               ))}
@@ -924,14 +930,14 @@ export function AllStarClient() {
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Splits vs</span>
         <div style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 2 }}>
           {(['R', 'L'] as const).map(h => (
-            <button
+            <Pressable
               key={h}
               onClick={() => setHand(h)}
               style={{
                 padding: '6px 16px', borderRadius: 8, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer',
                 background: hand === h ? 'var(--accent-fill)' : 'transparent', color: hand === h ? 'var(--accent-fg)' : 'var(--text-3)',
               }}
-            >{h === 'R' ? 'RHP / RHB' : 'LHP / LHB'}</button>
+            >{h === 'R' ? 'RHP / RHB' : 'LHP / LHB'}</Pressable>
           ))}
         </div>
       </div>

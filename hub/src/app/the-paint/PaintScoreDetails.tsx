@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
@@ -39,9 +40,9 @@ export function PaintScoreWorkloadCell({ score, details, value, gap, playerName,
   const absences = [...new Map(workload?.components.flatMap(row => row.absent).map(row => [row.playerId, row]) ?? []).values()]
   const at = details?.observedAt && Number.isFinite(Date.parse(details.observedAt)) ? details.observedAt : null
   return <>
-    <button type="button" className={css.trigger} aria-label={`View SlipSurge Score details for ${playerName}`} aria-haspopup="dialog" aria-expanded={expanded} onClick={() => setExpanded(true)}><PaintScoreCell score={score}/></button>
+    <Pressable type="button" className={css.trigger} aria-label={`View SlipSurge Score details for ${playerName}`} aria-haspopup="dialog" aria-expanded={expanded} onClick={() => setExpanded(true)}><PaintScoreCell score={score}/></Pressable>
     <ModalSurface open={expanded} onClose={() => setExpanded(false)} label={`SlipSurge Score details for ${playerName}`} backdropClassName={styles.modalBackdrop} panelClassName={css.panel}>
-      <header><div><h3>SlipSurge Score</h3><p>{playerName}</p></div><button type="button" className={styles.iconButton} aria-label="Close score details" onClick={() => setExpanded(false)}><X size={20}/></button></header>
+      <header><div><h3>SlipSurge Score</h3><p>{playerName}</p></div><Pressable type="button" className={styles.iconButton} aria-label="Close score details" onClick={() => setExpanded(false)}><X size={20}/></Pressable></header>
       <div className={css.score}><MechanicsScoreRing score={score ?? NaN}/><div><h4>{selectedMarket ? marketName(selectedMarket) : 'Selected market'}</h4>{contract && <p>{contract}</p>}<small>{details?.frozen ? 'Saved pregame inputs' : 'Observed research inputs'}{at && <> · <time dateTime={at}>{new Date(at).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })} ET</time></>}</small></div></div>
       {details ? <>
         {details.unavailableReason && <p className={css.note} role="status">{details.unavailableReason}</p>}

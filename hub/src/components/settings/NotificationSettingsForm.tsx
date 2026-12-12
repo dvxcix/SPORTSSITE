@@ -1,5 +1,11 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Switch } from '@/components/ui/Switch'
@@ -83,25 +89,25 @@ export function NotificationSettingsForm({ settings, deliverySettings }: { setti
       <section className="ss-notification-delivery" aria-labelledby="delivery-timing-heading">
         <header><div><h2 id="delivery-timing-heading">Delivery timing</h2><p>Pause non-game push and email alerts on your schedule.</p></div><Switch checked={delivery.quiet_hours_enabled ?? false} onChange={checked => setDelivery(current => ({ ...current, quiet_hours_enabled: checked }))} ariaLabel="Quiet hours"/></header>
         <div className="ss-notification-time-grid">
-          <label><span>Start</span><input type="time" value={delivery.quiet_start} onChange={event => setDelivery(current => ({ ...current, quiet_start: event.target.value }))}/></label>
-          <label><span>End</span><input type="time" value={delivery.quiet_end} onChange={event => setDelivery(current => ({ ...current, quiet_end: event.target.value }))}/></label>
-          <label><span>Time zone</span><select value={delivery.timezone} onChange={event => setDelivery(current => ({ ...current, timezone: event.target.value }))}>{TIMEZONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label><span>Start</span><input className={workspaceFields.nativeField + " ss-native-field"} type="time" value={delivery.quiet_start} onChange={event => setDelivery(current => ({ ...current, quiet_start: event.target.value }))}/></label>
+          <label><span>End</span><input className={workspaceFields.nativeField + " ss-native-field"} type="time" value={delivery.quiet_end} onChange={event => setDelivery(current => ({ ...current, quiet_end: event.target.value }))}/></label>
+          <label><span>Time zone</span><SiteSelect value={String(delivery.timezone)} onValueChange={nextValue => setDelivery(current => ({ ...current, timezone: nextValue }))} options={[...(TIMEZONES.map(([value, label]) => ({ value: String(value), label: (String(label)).trim() })))]}/></label>
         </div>
         <div className="ss-notification-priority"><div><strong>Keep game alerts live</strong><small>Game-linked alerts can still arrive during quiet hours.</small></div><Switch checked={delivery.live_game_priority ?? true} onChange={checked => setDelivery(current => ({ ...current, live_game_priority: checked }))} ariaLabel="Keep game alerts live"/></div>
       </section>
       <div className="ss-settings-actions">
-        <button type="button" onClick={() => setAll('', true)} className="ss-settings-secondary">
+        <WorkspaceButton variant="plain" type="button" onClick={() => setAll('', true)} className="ss-settings-secondary">
           Enable all push
-        </button>
-        <button type="button" onClick={() => setAll('', false)} className="ss-settings-secondary">
+        </WorkspaceButton>
+        <WorkspaceButton variant="plain" type="button" onClick={() => setAll('', false)} className="ss-settings-secondary">
           Disable all push
-        </button>
-        <button type="button" onClick={() => setAll('_email', true)} className="ss-settings-secondary">
+        </WorkspaceButton>
+        <WorkspaceButton variant="plain" type="button" onClick={() => setAll('_email', true)} className="ss-settings-secondary">
           Enable all email
-        </button>
-        <button type="button" onClick={() => setAll('_email', false)} className="ss-settings-secondary">
+        </WorkspaceButton>
+        <WorkspaceButton variant="plain" type="button" onClick={() => setAll('_email', false)} className="ss-settings-secondary">
           Disable all email
-        </button>
+        </WorkspaceButton>
       </div>
 
       <div className="ss-settings-list">
@@ -122,9 +128,9 @@ export function NotificationSettingsForm({ settings, deliverySettings }: { setti
       </div>
       </fieldset>
       {error && <p role="alert" className="ss-settings-feedback">{error}</p>}
-      <button type="button" onClick={save} disabled={saving} className="ss-settings-primary">
+      <WorkspaceButton variant="plain" type="button" onClick={save} disabled={saving} className="ss-settings-primary">
         {saving ? 'Saving…' : saved ? <><Check size={13} /> Saved</> : 'Save preferences'}
-      </button>
+      </WorkspaceButton>
     </div>
   )
 }

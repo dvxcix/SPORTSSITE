@@ -1,4 +1,6 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { QuoteObserved } from '@/components/research/QuoteObserved'
 import { LiveOdds } from '@/components/research/LiveOdds'
 import { useMemo, useState } from 'react'
@@ -91,9 +93,9 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
   const changeSort = (key: LadderSortKey) => setSort({ key, direction: activeSort.key === key ? activeSort.direction === 'asc' ? 'desc' : 'asc' : key === 'player' ? 'asc' : 'desc' })
   const sortHeader = (key: LadderSortKey, label: string) => (
     <th key={key} scope="col" aria-sort={activeSort.key === key ? activeSort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}>
-      <button type="button" aria-label={label} className={styles.sortButton} onClick={() => changeSort(key)}>
+      <Pressable type="button" aria-label={label} className={styles.sortButton} onClick={() => changeSort(key)}>
         {key==='picks'?<PicksMark/>:label}<span aria-hidden="true">{activeSort.key === key ? activeSort.direction === 'asc' ? '↑' : '↓' : '↕'}</span>
-      </button>
+      </Pressable>
     </th>
   )
   return (
@@ -117,7 +119,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
       <div className={styles.controls}>
         <label>
           Market
-          <select
+          <SelectField
             aria-label="Market"
             value={prop}
             onChange={e => {
@@ -130,13 +132,13 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
               const markets = props.filter(p => marketGroup(p) === group)
               return markets.length ? <optgroup key={group} label={group}>{markets.map(p => <option key={p} value={p}>{marketLabel(p)}</option>)}</optgroup> : null
             })}
-          </select>
+          </SelectField>
         </label>
         <label>
           Sportsbook
           <span className={styles.bookSelect}>
           <BookLogo key={vendor} vendor={vendor} size={22} />
-          <select
+          <SelectField
             aria-label="Sportsbook"
             value={vendor}
             onChange={e => {
@@ -148,7 +150,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
             {books.map(b => (
               <option key={b} value={b}>{bookLabel(b)}</option>
             ))}
-          </select>
+          </SelectField>
           </span>
         </label>
       </div>
@@ -157,7 +159,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
       <div className={styles.controls}>
         <label>
           Starting Line
-          <select aria-label="Starting Line" value={visible[0] ?? ''} onChange={e => setOffset(Math.floor(thresholds.indexOf(Number(e.target.value)) / 6) * 6)}>
+          <SelectField aria-label="Starting Line" value={visible[0] ?? ''} onChange={e => setOffset(Math.floor(thresholds.indexOf(Number(e.target.value)) / 6) * 6)}>
             {thresholds
               .filter((_, i) => i % 6 === 0)
               .map(line => (
@@ -166,11 +168,11 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
                   {kind === 'milestone' ? '+' : ''}
                 </option>
               ))}
-          </select>
+          </SelectField>
         </label>
         <label>
           Line Type
-          <select
+          <SelectField
             aria-label="Line Type"
             value={kind}
             onChange={e => {
@@ -182,23 +184,23 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
           >
             <option value="milestone">Milestones (+)</option>
             <option value="over_under">Over / Under</option>
-          </select>
+          </SelectField>
         </label>
         {kind === 'over_under' && <label>
           Side
-          <select aria-label="Side" value={side} onChange={e => setSide(e.target.value as LadderSide)}>
+          <SelectField aria-label="Side" value={side} onChange={e => setSide(e.target.value as LadderSide)}>
             <option value="over">Over</option>
             {kind === 'over_under' ? <option value="under">Under</option> : null}
-          </select>
+          </SelectField>
         </label>}
         <label>
           Compare
-          <select aria-label="Compare" value={mode} onChange={e => setMode(e.target.value as typeof mode)}>
+          <SelectField aria-label="Compare" value={mode} onChange={e => setMode(e.target.value as typeof mode)}>
             <option value="odds">Odds</option>
             <option value="move">Probability Change (pp)</option>
             <option value="ratio">Anytime TD / Prop Ratio</option>
             <option value="picks">Picks (Includes Estimates)</option>
-          </select>
+          </SelectField>
         </label>
       </div>
       </details>
@@ -217,7 +219,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
             {ordered.map(row => (
               <tr key={row.player.id} data-preview-player={row.player.id === initialPreview?.player ? 'true' : undefined} className={!statusFor(row.player).eligible ? styles.unavailableRow : undefined}>
                 <td>
-                  <button className={styles.player} onClick={() => onPlayer(row.player.id)}>
+                  <Pressable className={styles.player} onClick={() => onPlayer(row.player.id)}>
                     <SidelinePlayerAvatar player={row.player} rookie={game?.season!=null&&row.player.rookieSeason===game.season} team={teams?.find(team=>team.abbr===row.player.team)??{abbr:row.player.team,name:row.player.team,color:'var(--surface-3)',color2:'var(--surface-2)',logo:''}}/>
                     <span>
                       <b>{row.player.name}<NflScorerBadges player={row.player} /></b>
@@ -227,7 +229,7 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
                       </small>
                       <SidelineFinalLine player={row.player} result={finalResults} finished={finished} market={prop}/>
                     </span>
-                  </button>
+                  </Pressable>
                   {matrixMatches?.get(row.player.id)?.map(matrix => <small key={matrix.id} style={{ color: matrix.color, borderLeft: `3px solid ${matrix.color}`, paddingLeft: 6 }}>{matrix.name}</small>)}
                 </td>
                 <td style={ladderHeatBackground(metricHeat.get(`${row.player.id}:score`))}>
@@ -272,13 +274,13 @@ export function LadderBoard({ board, onPlayer, prop, onProp, vendor, onVendor, s
       </div>
       {!rows.length ? <p role="status">No {marketLabel(prop).toLowerCase()} lines available for {bookLabel(vendor)} with these filters. Try another sportsbook or change the Line Type in Display Options.</p> : null}
       <footer>
-        <button disabled={start === 0} onClick={() => setOffset(Math.max(0, start - 6))}>
+        <Pressable disabled={start === 0} onClick={() => setOffset(Math.max(0, start - 6))}>
           ← Lower
-        </button>
+        </Pressable>
         <span>{thresholds.length ? start + 1 + '–' + Math.min(start + 6, thresholds.length) + ' of ' + thresholds.length : '0 thresholds'}</span>
-        <button disabled={start + 6 >= thresholds.length} onClick={() => setOffset(start + 6)}>
+        <Pressable disabled={start + 6 >= thresholds.length} onClick={() => setOffset(start + 6)}>
           Higher →
-        </button>
+        </Pressable>
       </footer>
     </section>
   )

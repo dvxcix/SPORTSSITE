@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState, useCallback } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, MapPin, TrendingUp, Tv } from 'lucide-react'
@@ -430,7 +432,7 @@ function PlayRow({ play, teamMap, athleteMap, reactions, isLoggedIn, onReact, sp
         </div>
 
         {/* React button */}
-        <button
+        <Pressable
           onClick={() => setShowEmojis(s => !s)}
           style={{
             flexShrink: 0, alignSelf: 'flex-start',
@@ -442,14 +444,14 @@ function PlayRow({ play, teamMap, athleteMap, reactions, isLoggedIn, onReact, sp
           }}
         >
           😄 {totalReactions > 0 ? totalReactions : '+'}
-        </button>
+        </Pressable>
       </div>
 
       {/* Existing reaction counts */}
       {Object.keys(reactions).length > 0 && (
         <div style={{ display: 'flex', gap: 5, marginTop: 8, marginLeft: 64, flexWrap: 'wrap' }}>
           {Object.entries(reactions).map(([emoji, data]) => (
-            <button
+            <Pressable
               key={emoji}
               onClick={() => isLoggedIn && onReact(play.id, emoji)}
               style={{
@@ -461,7 +463,7 @@ function PlayRow({ play, teamMap, athleteMap, reactions, isLoggedIn, onReact, sp
               }}
             >
               {emoji} <span style={{ fontSize: 12, fontWeight: 700 }}>{data.count}</span>
-            </button>
+            </Pressable>
           ))}
         </div>
       )}
@@ -470,13 +472,13 @@ function PlayRow({ play, teamMap, athleteMap, reactions, isLoggedIn, onReact, sp
       {showEmojis && (
         <div style={{ display: 'flex', gap: 5, marginTop: 8, marginLeft: 64, flexWrap: 'wrap', alignItems: 'center' }}>
           {EMOJIS.map(e => (
-            <button key={e} onClick={() => { if (!isLoggedIn) return; onReact(play.id, e); setShowEmojis(false) }}
+            <Pressable key={e} onClick={() => { if (!isLoggedIn) return; onReact(play.id, e); setShowEmojis(false) }}
               style={{
                 fontSize: 20, background: 'var(--surface-2)', border: '1px solid var(--border)',
                 borderRadius: 10, padding: '5px 9px', cursor: isLoggedIn ? 'pointer' : 'not-allowed',
                 opacity: isLoggedIn ? 1 : 0.4,
               }}
-            >{e}</button>
+            >{e}</Pressable>
           ))}
           {!isLoggedIn && (
             <Link href="/auth/login" style={{ fontSize: 12, color: 'var(--accent)', textDecoration: 'none', fontWeight: 700 }}>Sign in →</Link>
@@ -514,14 +516,14 @@ function PlayByPlay({ plays, teamMap, athleteMap, reactions, isLoggedIn, onReact
     <div>
       <div style={{ display: 'flex', gap: 8, padding: '12px 16px', borderBottom: '1px solid var(--border)', alignItems: 'center' }}>
         {(['all', 'scoring'] as const).map(f => (
-          <button key={f} onClick={() => setFilter(f)} style={{
+          <Pressable key={f} onClick={() => setFilter(f)} style={{
             padding: '4px 12px', borderRadius: 99, fontSize: 12, fontWeight: 700,
             background: filter === f ? 'var(--accent-fill)' : 'var(--surface-2)',
             color: filter === f ? 'var(--accent-fg)' : 'var(--text-2)',
             border: `1px solid ${filter === f ? 'var(--accent)' : 'var(--border)'}`, cursor: 'pointer',
           }}>
             {f === 'all' ? 'All Plays' : '🎯 Scoring Only'}
-          </button>
+          </Pressable>
         ))}
         <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-3)' }}>{displayed.length} plays</span>
       </div>
@@ -597,7 +599,7 @@ function BoxScore({ summary, sport }: { summary: ESPNSummary | null; sport: Spor
               {players.map((p, i) => {
                 const teamLogoUrl = teams?.[i]?.team?.logo
                 return (
-                  <button key={i} aria-label={p.team.abbreviation} aria-pressed={teamIdx === i} onClick={() => setTeamIdx(i)} style={{
+                  <Pressable key={i} aria-label={p.team.abbreviation} aria-pressed={teamIdx === i} onClick={() => setTeamIdx(i)} style={{
                     display: 'flex', alignItems: 'center', gap: 8,
                     padding: '6px 14px', borderRadius: 99, fontSize: 12, fontWeight: 700,
                     background: teamIdx === i ? 'var(--surface-2)' : 'transparent',
@@ -607,7 +609,7 @@ function BoxScore({ summary, sport }: { summary: ESPNSummary | null; sport: Spor
                   }}>
                     <TeamLogo logo={teamLogoUrl} name={p.team.abbreviation} size={22} />
                     {p.team.abbreviation}
-                  </button>
+                  </Pressable>
                 )
               })}
             </div>
@@ -873,7 +875,7 @@ export function GameDetailClient({
         {TABS.map(t => {
           const active = tab === t.id
           return (
-            <button
+            <Pressable
               key={t.id}
               onClick={() => setTab(t.id)}
               className={`${styles.tab} ${active ? styles.tabActive : ''}`}
@@ -881,7 +883,7 @@ export function GameDetailClient({
               aria-selected={active}
             >
               {t.label}
-            </button>
+            </Pressable>
           )
         })}
       </div>

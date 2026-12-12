@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
@@ -26,9 +27,9 @@ function VoltWorkspace({ userId }: { userId: string }) {
   }, [userId])
   useEffect(()=>{const show=()=>{setStartView('spark');setLoaded(true);setOpen(true)};window.addEventListener('ss-volt-settings',show);return()=>window.removeEventListener('ss-volt-settings',show)},[])
   return <div>
-    <button ref={launcher} className={styles.launcher} onClick={() => { setLoaded(true); setOpen(true) }} aria-label="Open VOLT private pilot" aria-haspopup="dialog" aria-expanded={open} hidden={open}>
+    <Pressable ref={launcher} className={styles.launcher} onClick={() => { setLoaded(true); setOpen(true) }} aria-label="Open VOLT private pilot" aria-haspopup="dialog" aria-expanded={open} hidden={open}>
       <span className={styles.launcherLabel}>{presentation.spark?.name ?? 'VOLT'}</span><span className={styles.launcherCharacter}><VoltCharacter {...presentation.spark} animated={presentation.animated} mood={presentation.mood}/></span>
-    </button>
+    </Pressable>
     {loaded && <Panel open={open} startView={startView} animated={presentation.animated} onMotionChange={value => setPresentation(p => ({ ...p, animated: value }))} onPresentationChange={setPresentation} onClose={() => { setOpen(false); requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true })) }} />}
   </div>
 }

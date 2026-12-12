@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { SafeImage } from '@/components/ui/SafeImage'
@@ -22,6 +23,6 @@ export function ChangelogMedia({src,alt='',className,style}:{src:string;alt?:str
  }
  return <figure className={[styles.frame,className].filter(Boolean).join(' ')} style={style}>
   {reduce||failed||!isChangelogVideo(src)?<SafeImage src={reduce||failed||paused?poster:src} alt={alt} width={1040} height={440} onFailure={failed?undefined:()=>setFailed(true)}/>:<video ref={video} src={src} poster={poster} width={1040} height={440} autoPlay={!paused} muted loop playsInline preload="metadata" aria-label={alt||'Sportsbook update animation'} onError={()=>setFailed(true)} onPlay={()=>setPaused(false)} onPause={()=>setPaused(true)}/>}
-  {!reduce&&!failed&&<button type="button" className={styles.toggle} aria-label={paused?'Play update animation':'Pause update animation'} onClick={()=>void toggle()}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>}
+  {!reduce&&!failed&&<Pressable type="button" className={styles.toggle} aria-label={paused?'Play update animation':'Pause update animation'} onClick={()=>void toggle()}>{paused?<Play size={15}/>:<Pause size={15}/>}</Pressable>}
  </figure>
 }

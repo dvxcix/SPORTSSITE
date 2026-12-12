@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useState } from 'react'
 import { useWatchlist } from '@/context/WatchlistContext'
 import { PROP_META } from '@/lib/watchlist'
@@ -69,7 +70,7 @@ export function WatchlistStarButton({
   }
 
   return (
-    <button
+    <Pressable
       onClick={handleClick}
       disabled={busy}
       className={className}
@@ -84,6 +85,6 @@ export function WatchlistStarButton({
     >
       <span aria-hidden="true">{saved ? '★' : '☆'}</span>
       {showLabel && <span>{saved ? 'Saved' : 'Save'}</span>}
-    </button>
+    </Pressable>
   )
 }

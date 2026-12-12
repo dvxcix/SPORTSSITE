@@ -1,7 +1,7 @@
 .setupButton,
 .preferencesButton {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -167,7 +167,7 @@
 .backButton,
 .nextButton {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;

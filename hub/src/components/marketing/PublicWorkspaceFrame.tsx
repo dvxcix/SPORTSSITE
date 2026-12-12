@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
@@ -29,7 +30,7 @@ export function PublicWorkspaceFrame({ sport, game, date, children }: { sport: P
     <div className={styles.notice}><span><strong>One game unlocked</strong><span>Use the actual {sport === 'nba' ? 'Court' : 'Sideline'} boards and player research.</span></span><Link href={pricing}>Unlock the full slate</Link></div>
     <main id="main-content" className={styles.workspace}>{children}</main>
     <ModalSurface open={access} onClose={() => setAccess(false)} labelledBy="preview-access-title" backdropClassName={styles.backdrop}>
-      <section className={styles.dialog}><header><h2 id="preview-access-title">Take your research further</h2><button type="button" aria-label="Close membership details" onClick={() => setAccess(false)}><X size={20}/></button></header><p>This matchup is open to explore. Membership unlocks the full slate and your saved tools.</p><Link href={pricing}>See membership options</Link><button type="button" onClick={() => setAccess(false)}>Keep researching this game</button></section>
+      <section className={styles.dialog}><header><h2 id="preview-access-title">Take your research further</h2><Pressable type="button" aria-label="Close membership details" onClick={() => setAccess(false)}><X size={20}/></Pressable></header><p>This matchup is open to explore. Membership unlocks the full slate and your saved tools.</p><Link href={pricing}>See membership options</Link><Pressable type="button" onClick={() => setAccess(false)}>Keep researching this game</Pressable></section>
     </ModalSurface>
   </div>
 }

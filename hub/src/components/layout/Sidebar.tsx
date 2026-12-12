@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -325,8 +326,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       >
       <div className="ss-sidebar-brand" data-collapsed={isCollapsed}>
         <Link href="/launch" prefetch={false} onClick={onClose} aria-label="SlipSurge home"><SlipSurgeLogo variant={isCollapsed ? 'symbol' : 'horizontal'} width={isCollapsed ? 32 : 136} decorative priority /></Link>
-        <button type="button" onClick={toggleCollapsed} className="ss-sidebar-collapse hidden md:flex" aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</button>
-        <button type="button" onClick={onClose} className="ss-sidebar-close md:hidden" aria-label="Close menu"><X size={18}/></button>
+        <Pressable type="button" onClick={toggleCollapsed} className="ss-sidebar-collapse hidden md:flex" aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</Pressable>
+        <Pressable type="button" onClick={onClose} className="ss-sidebar-close md:hidden" aria-label="Close menu"><X size={18}/></Pressable>
       </div>
 
       <nav className="ss-sidebar-social" data-compact={isCollapsed} aria-label="Social navigation">

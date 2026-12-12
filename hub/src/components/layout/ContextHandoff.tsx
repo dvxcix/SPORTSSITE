@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ArrowRight, History, X } from 'lucide-react'
@@ -230,16 +231,16 @@ function ContextHandoffContent() {
   return (
     <aside className="ss-context-handoff" aria-label="Continue your last session">
       <span className="ss-context-handoff-icon"><History size={16} aria-hidden="true" /></span>
-      <button type="button" className="ss-context-handoff-main" onClick={resume}>
+      <Pressable type="button" className="ss-context-handoff-main" onClick={resume}>
         <small>Continue where you left off</small>
         <strong>{/^\/the-paint(?:[/?#]|$)/.test(remoteContext.path) ? 'The Court • SlipSurge' : remoteContext.page_title || 'Your last view'}</strong>
-      </button>
-      <button type="button" className="ss-context-handoff-go" onClick={resume} aria-label="Continue your last session">
+      </Pressable>
+      <Pressable type="button" className="ss-context-handoff-go" onClick={resume} aria-label="Continue your last session">
         <ArrowRight size={16} />
-      </button>
-      <button type="button" className="ss-context-handoff-close" onClick={() => setDismissedPath(remoteContext.path)} aria-label="Dismiss">
+      </Pressable>
+      <Pressable type="button" className="ss-context-handoff-close" onClick={() => setDismissedPath(remoteContext.path)} aria-label="Dismiss">
         <X size={14} />
-      </button>
+      </Pressable>
     </aside>
   )
 }

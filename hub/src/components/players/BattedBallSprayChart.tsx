@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import Image from 'next/image'
 import { Crosshair, Flame, Layers3, Play, RotateCcw, SlidersHorizontal } from 'lucide-react'
@@ -211,39 +213,39 @@ export function BattedBallSprayChart({ rows, playerName, projection, compact = f
       <div className={styles.toolbar}>
         {!projection && <label className={styles.selectWrap}>
           <span>Ballpark</span>
-          <select value={currentPark.key} onChange={event => setParkKey(event.target.value)}>
+          <SelectField value={currentPark.key} onChange={event => setParkKey(event.target.value)}>
             {parks.map(park => <option key={park.key} value={park.key}>{park.name} · {park.count}</option>)}
-          </select>
+          </SelectField>
         </label>}
         {!projection && <div className={styles.segment} aria-label="Game window">
           {(['season', '10', '5', '3', '1'] as WindowKey[]).map(value => (
-            <button key={value} type="button" className={windowKey === value ? styles.active : ''} onClick={() => setWindowKey(value)}>
+            <Pressable key={value} type="button" className={windowKey === value ? styles.active : ''} onClick={() => setWindowKey(value)}>
               {value === 'season' ? 'Season' : `L${value}`}
-            </button>
+            </Pressable>
           ))}
         </div>}
         <div className={styles.segment} aria-label="Chart style">
-          <button type="button" className={view === 'points' ? styles.active : ''} onClick={() => setView('points')}><Crosshair size={14} /> Points</button>
-          <button type="button" className={view === 'heat' ? styles.active : ''} onClick={() => setView('heat')}><Flame size={14} /> Heat</button>
+          <Pressable type="button" className={view === 'points' ? styles.active : ''} onClick={() => setView('points')}><Crosshair size={14} /> Points</Pressable>
+          <Pressable type="button" className={view === 'heat' ? styles.active : ''} onClick={() => setView('heat')}><Flame size={14} /> Heat</Pressable>
         </div>
       </div>
 
       <div className={styles.filters}>
         <span className={styles.filterLabel}><SlidersHorizontal size={14} /> Result</span>
         {(['all', 'home_run', 'near_hr', 'hits', 'outs'] as ResultKey[]).map(value => (
-          <button key={value} type="button" className={resultKey === value ? styles.filterActive : ''} onClick={() => setResultKey(value)}>
+          <Pressable key={value} type="button" className={resultKey === value ? styles.filterActive : ''} onClick={() => setResultKey(value)}>
             {{ all: 'All', home_run: 'HR', near_hr: 'Near HR', hits: 'Hits', outs: 'Outs' }[value]}
-          </button>
+          </Pressable>
         ))}
         {!projection && <>
-          <select aria-label="Pitcher hand" value={throwHand} onChange={event => setThrowHand(event.target.value)}>
+          <SelectField aria-label="Pitcher hand" value={throwHand} onChange={event => setThrowHand(event.target.value)}>
             <option value="all">Any pitcher hand</option><option value="R">vs RHP</option><option value="L">vs LHP</option>
-          </select>
-          <select aria-label="Pitch type" value={pitchType} onChange={event => setPitchType(event.target.value)}>
+          </SelectField>
+          <SelectField aria-label="Pitch type" value={pitchType} onChange={event => setPitchType(event.target.value)}>
             <option value="all">Any pitch</option>
             {pitchTypes.map(value => <option key={value} value={value}>{pitchLabel(value)}</option>)}
-          </select>
-          <button type="button" className={styles.reset} onClick={() => { setWindowKey('season'); setResultKey('all'); setThrowHand('all'); setPitchType('all') }}><RotateCcw size={13} /> Reset</button>
+          </SelectField>
+          <Pressable type="button" className={styles.reset} onClick={() => { setWindowKey('season'); setResultKey('all'); setThrowHand('all'); setPitchType('all') }}><RotateCcw size={13} /> Reset</Pressable>
         </>}
       </div>
 
@@ -326,7 +328,7 @@ export function BattedBallSprayChart({ rows, playerName, projection, compact = f
                   <span className={styles.parkCount}><Layers3 size={14} /> Would leave {selected.parks_hr_count} of 30 MLB parks</span>
                 )}
               </div>
-              <button type="button" className={styles.replay} onClick={() => setReplay(value => value + 1)}><Play size={14} /> Replay contact</button>
+              <Pressable type="button" className={styles.replay} onClick={() => setReplay(value => value + 1)}><Play size={14} /> Replay contact</Pressable>
             </>
           ) : <p className={styles.emptyInspector}>Select a marker to inspect the contact.</p>}
         </aside>

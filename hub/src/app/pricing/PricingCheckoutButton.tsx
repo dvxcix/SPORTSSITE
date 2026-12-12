@@ -10,11 +10,13 @@ import { Button } from '@/components/ui/button'
 import { trackProductEvent } from '@/lib/productAnalytics'
 import { previewPricingPath, type PreviewContext } from '@/lib/publicResearchPreview'
 import { isTrustedWhopUrl } from '@/lib/whopUrl'
+import { useTheme } from '@/components/theme/ThemeProvider'
 
 // The server authors account-linking metadata in a checkout configuration.
 // Elements creates its own session; fulfillment stays in the signed webhooks.
 export function PricingCheckoutButton({ planId, label, loggedIn, highlight, preview }: { planId: string; label: string; loggedIn: boolean; highlight?: boolean; preview?: PreviewContext | null }) {
   const router = useRouter()
+  const { theme } = useTheme()
   const returnPath = previewPricingPath(preview ?? null)
   const [checkoutConfigurationId, setCheckoutConfigurationId] = useState<string | null>(null)
   const [purchaseUrl, setPurchaseUrl] = useState<string | null>(null)
@@ -81,8 +83,8 @@ export function PricingCheckoutButton({ planId, label, loggedIn, highlight, prev
         onClick={startCheckout}
         disabled={loading}
         size="lg"
-        className="w-full bg-[#B4FF4D] text-[var(--accent-fg)] hover:bg-[#A3EE3C]"
-        style={highlight ? { boxShadow: '0 0 0 3px rgba(180,255,77,0.15)' } : undefined}
+        className="w-full"
+        style={highlight ? { borderColor: 'var(--accent)' } : undefined}
       >
         {loading ? 'Loading…' : label}
       </Button>
@@ -154,17 +156,17 @@ export function PricingCheckoutButton({ planId, label, loggedIn, highlight, prev
               paddingTop: isMobile ? 'max(24px, env(safe-area-inset-top))' : 24,
               border: '1px solid var(--border)',
             }}>
-              <button
+              <Button variant="ghost" size="icon"
                 type="button"
                 onClick={() => setCheckoutConfigurationId(null)}
                 aria-label="Close checkout"
-                style={{ position: 'absolute', top: 12, right: 12, background: 'none', border: 'none', cursor: 'pointer', padding: 4, zIndex: 1 }}
+                style={{ position: 'absolute', top: 8, right: 8, minWidth:44, minHeight:44, background: 'none', border: 'none', cursor: 'pointer', padding: 8, zIndex: 1 }}
               >
                 <X size={20} color="var(--text-3)" />
-              </button>
+              </Button>
               <WhopElements
                 elements={loadWhop()}
-                appearance={{ theme: { appearance: 'dark', accentColor: 'lime' } }}
+                appearance={{ theme: { appearance: theme, accentColor: 'lime' } }}
                 onLoadError={() => setError('Secure checkout could not load. Close it and try again.')}
               >
                 <Checkout
@@ -184,7 +186,7 @@ export function PricingCheckoutButton({ planId, label, loggedIn, highlight, prev
                 </Checkout>
               </WhopElements>
               {error && <p role="alert" style={{ color: 'var(--red)', marginTop: 12 }}>{error}</p>}
-              {purchaseUrl && <a href={purchaseUrl} style={{ display: 'block', marginTop: 16, color: 'var(--text-3)', fontSize: 13 }}>Continue securely on Whop</a>}
+              {purchaseUrl && <a href={purchaseUrl} style={{ display: 'inline-flex', minHeight:44, alignItems:'center', marginTop: 16, color: 'var(--text-2)', fontSize: 13 }}>Continue securely on Whop</a>}
             </div>
           </div>
         </div>,

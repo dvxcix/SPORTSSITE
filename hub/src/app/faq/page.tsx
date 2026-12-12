@@ -1,4 +1,5 @@
-import { InfoPageShell, Section } from '@/components/marketing/InfoPageShell'
+import { InfoPageShell } from '@/components/marketing/InfoPageShell'
+import { NumberedFaq } from '@/components/marketing/NumberedFaq'
 import Link from 'next/link'
 
 export const dynamic = 'force-static'
@@ -17,9 +18,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
 export default function FaqPage() {
   return (
     <InfoPageShell title="FAQ">
-      {FAQS.map(f => (
-        <Section key={f.q} title={f.q}>{f.a}</Section>
-      ))}
+      <NumberedFaq items={FAQS} />
     </InfoPageShell>
   )
 }

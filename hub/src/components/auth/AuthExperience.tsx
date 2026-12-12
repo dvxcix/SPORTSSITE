@@ -3,6 +3,10 @@
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { LoaderCircle } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { AuthPlayerArtwork } from './AuthPlayerArtwork'
 import styles from './AuthExperience.module.css'
 
 export function AuthExperience({
@@ -14,15 +18,16 @@ export function AuthExperience({
   children: ReactNode
   panelWidth?: 'wide' | 'compact'
 }) {
+  const reduce = useReducedMotion()
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-beui-block="auth-split">
       <aside className={styles.aside}>
-        <div className={styles.asideContent}>{aside}</div>
+        <div className={styles.asideContent}>{aside}<AuthPlayerArtwork /></div>
       </aside>
-      <section className={`${styles.panel} ${panelWidth === 'compact' ? styles.panelCompact : ''}`}>
+      <motion.section initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : { duration: .4, ease: [.22, 1, .36, 1] }} className={`${styles.panel} ${panelWidth === 'compact' ? styles.panelCompact : ''}`}>
         <AuthBrand mobile />
         {children}
-      </section>
+      </motion.section>
     </div>
   )
 }
@@ -44,7 +49,7 @@ export function ProviderButton({ provider, onClick, children }: {
   onClick: () => void
   children: ReactNode
 }) {
-  return <button type="button" onClick={onClick} className={`${styles.provider} ${styles[`provider_${provider}`]}`}>{children}</button>
+  return <Button variant="outline" type="button" onClick={onClick} className={`${styles.provider} ${provider === 'x' ? styles.provider_x : ''}`}>{children}</Button>
 }
 
 export function AuthDivider() {
@@ -59,8 +64,8 @@ export function AuthAlert({ children }: { children: ReactNode }) {
   return <div className={styles.alert} role="alert">{children}</div>
 }
 
-export function AuthSubmit({ disabled, children }: { disabled?: boolean; children: ReactNode }) {
-  return <button type="submit" disabled={disabled} className={styles.submit}>{children}</button>
+export function AuthSubmit({ disabled, loading = false, children }: { disabled?: boolean; loading?: boolean; children: ReactNode }) {
+  return <Button type="submit" disabled={disabled} aria-busy={loading || undefined} className={styles.submit}>{loading && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}{children}</Button>
 }
 
 export { styles as authExperienceStyles }

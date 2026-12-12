@@ -1,5 +1,13 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -92,14 +100,14 @@ export function SiteBannerManager({ initialBanner }: { initialBanner: SiteBanner
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Message</label>
-          <textarea
+          <textarea aria-label="Message"
             ref={textareaRef}
             value={message}
             onChange={e => setMessage(e.target.value)}
             placeholder="🚧 We're doing scheduled maintenance — some features may be unavailable."
             rows={2}
             maxLength={280}
-            className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] resize-none"
+            className={workspaceFields.textarea + " ss-textarea " + ("w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] resize-none")}
           />
           <div className="flex items-center justify-between mt-1.5">
             <EmojiPicker onSelect={insertAtCursor} />
@@ -110,12 +118,12 @@ export function SiteBannerManager({ initialBanner }: { initialBanner: SiteBanner
         <div className="flex gap-3 flex-wrap">
           <div className="flex-1 min-w-[160px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Link URL (optional)</label>
-            <input value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://…"
+            <SiteInput value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://…"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Link label</label>
-            <input value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder="Learn more"
+            <SiteInput value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder="Learn more"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
         </div>
@@ -125,17 +133,17 @@ export function SiteBannerManager({ initialBanner }: { initialBanner: SiteBanner
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)}
-                className="w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer" />
+                className={workspaceFields.nativeChoice + " ss-native-choice " + ("w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer")} />
               <span className="text-xs text-[var(--text-3)]">Background</span>
             </div>
             <div className="flex items-center gap-2">
               <input type="color" value={textColor} onChange={e => setTextColor(e.target.value)}
-                className="w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer" />
+                className={workspaceFields.nativeChoice + " ss-native-choice " + ("w-9 h-9 rounded-lg border border-[var(--border-2)] bg-[var(--surface-2)] cursor-pointer")} />
               <span className="text-xs text-[var(--text-3)]">Text</span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {BANNER_PRESETS.map(p => (
-                <button
+                <WorkspaceButton variant="plain"
                   key={p.label}
                   type="button"
                   onClick={() => { setBgColor(p.bg); setTextColor(p.text) }}
@@ -153,10 +161,10 @@ export function SiteBannerManager({ initialBanner }: { initialBanner: SiteBanner
           <Toggle checked={dismissible} onChange={setDismissible} label="Dismissible" />
         </div>
 
-        <button onClick={save} disabled={saving}
+        <Pressable onClick={save} disabled={saving}
           className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
           {saving ? 'Saving…' : saved ? 'Saved ✓' : 'Save Banner'}
-        </button>
+        </Pressable>
       </div>
     </div>
   )

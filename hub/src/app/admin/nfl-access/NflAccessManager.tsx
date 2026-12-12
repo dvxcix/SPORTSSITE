@@ -1,5 +1,11 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useEffect, useState } from 'react'
 import useSWR from 'swr'
 import { Check, LoaderCircle, Search, ShieldCheck, UserPlus, X } from 'lucide-react'
@@ -64,7 +70,7 @@ export function NflAccessManager() {
       <label htmlFor="nfl-member-search" className="mb-3 block text-sm font-bold">Add a tester</label>
       <div className="relative">
         <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-[var(--text-3)]" />
-        <input id="nfl-member-search" type="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)}
+        <SiteInput id="nfl-member-search" type="search" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)}
           placeholder="Search @username or name" aria-describedby="nfl-search-hint"
           className="ss-input min-h-11 w-full rounded-xl pl-10 pr-3 text-sm" />
       </div>
@@ -75,12 +81,12 @@ export function NflAccessManager() {
           : !matches?.users.length ? <p className="p-4 text-sm text-[var(--text-2)]">No matching members.</p>
           : matches.users.map(member => <div key={member.id} className="flex items-center justify-between gap-3 border-b border-[var(--border)] p-3 last:border-0">
             <MemberIdentity member={member} />
-            <button type="button" disabled={pending !== null || member.granted} onClick={() => change(member, true)}
+            <WorkspaceButton variant="plain" type="button" disabled={pending !== null || member.granted} onClick={() => change(member, true)}
               className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[var(--accent-fill)] px-3 text-xs font-bold text-[var(--accent-fg)] disabled:opacity-50"
               aria-label={member.granted ? `@${member.username} already has access` : `Grant NFL access to @${member.username}`}>
               {pending === member.id ? <LoaderCircle size={15} className="animate-spin" /> : member.granted ? <Check size={15} /> : <UserPlus size={15} />}
               {member.granted ? 'Added' : 'Grant access'}
-            </button>
+            </WorkspaceButton>
           </div>)}
       </div>}
     </section>
@@ -92,20 +98,20 @@ export function NflAccessManager() {
         <span className="rounded-full bg-[var(--accent-dim)] px-3 py-1 text-xs text-[var(--accent)]">{data?.count ?? '—'}</span>
       </header>
       {isLoading ? <p role="status" className="p-5 text-sm">Loading testers…</p>
-        : error ? <div role="alert" className="p-5"><p className="text-sm text-[var(--red)]">{error.message}</p><button className="mt-2 min-h-11 text-sm underline" onClick={() => mutate()}>Retry</button></div>
+        : error ? <div role="alert" className="p-5"><p className="text-sm text-[var(--red)]">{error.message}</p><Pressable className="mt-2 min-h-11 text-sm underline" onClick={() => mutate()}>Retry</Pressable></div>
         : !data?.grants.length ? <div className="space-y-2 p-8 text-center text-[var(--text-2)]"><ShieldCheck size={26} className="mx-auto" /><p className="text-sm font-semibold">No testers added yet</p><p className="text-xs">Search for a member above to grant NFL-only access.</p></div>
         : <ul>{data.grants.map(grant => <li key={grant.user_id} className="flex items-center justify-between gap-3 border-b border-[var(--border)] p-4 last:border-0">
           <div className="min-w-0"><MemberIdentity member={grant.member} /><p className="mt-2 pl-[52px] text-xs text-[var(--text-3)]">Added {new Date(grant.granted_at).toLocaleDateString('en-US', {timeZone:'UTC'})}</p></div>
-          <button type="button" disabled={pending !== null} onClick={() => change(grant.member, false)}
+          <WorkspaceButton variant="plain" type="button" disabled={pending !== null} onClick={() => change(grant.member, false)}
             aria-label={`Revoke NFL access for @${grant.member.username}`}
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-xs font-bold text-[var(--text-2)] hover:border-[var(--red)] hover:text-[var(--red)] disabled:opacity-50">
             {pending === grant.user_id ? <LoaderCircle size={15} className="animate-spin" /> : <X size={15} />}Revoke
-          </button>
+          </WorkspaceButton>
         </li>)}</ul>}
       {(data?.count ?? 0) > 50 && <div className="flex items-center justify-between p-4 text-sm">
-        <button className="min-h-11 disabled:opacity-40" disabled={page === 0 || pending !== null} onClick={() => setPage(page - 1)}>Previous</button>
+        <Pressable className="min-h-11 disabled:opacity-40" disabled={page === 0 || pending !== null} onClick={() => setPage(page - 1)}>Previous</Pressable>
         <span>Page {page + 1} of {Math.ceil((data?.count ?? 0) / 50)}</span>
-        <button className="min-h-11 disabled:opacity-40" disabled={(page + 1) * 50 >= (data?.count ?? 0) || pending !== null} onClick={() => setPage(page + 1)}>Next</button>
+        <Pressable className="min-h-11 disabled:opacity-40" disabled={(page + 1) * 50 >= (data?.count ?? 0) || pending !== null} onClick={() => setPage(page + 1)}>Next</Pressable>
       </div>}
     </section>
     <p className="text-xs leading-relaxed text-[var(--text-3)]">Revoking blocks new NFL requests immediately. Open NFL pages and navigation recheck within 30 seconds while active. Previously downloaded information cannot be recalled. All changes are recorded in the admin audit log.</p>

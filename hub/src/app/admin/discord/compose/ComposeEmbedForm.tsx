@@ -1,5 +1,15 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useEffect, useRef, useState } from 'react'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
 import { SafeImage } from '@/components/ui/SafeImage'
@@ -43,16 +53,16 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
     <div>
       <label className={labelClass}>{label}</label>
       <div className="flex items-center gap-2">
-        <input value={value} onChange={e => onChange(e.target.value)} placeholder="Image URL" className={inputClass} />
-        <button
+        <SiteInput value={value} onChange={e => onChange(e.target.value)} placeholder="Image URL" className={inputClass} />
+        <WorkspaceButton variant="plain"
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
           className="shrink-0 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] disabled:opacity-40 text-[var(--text-1)] text-xs font-bold px-3 py-2 rounded-lg border border-[var(--border-2)]"
         >
           {uploading ? '…' : 'Upload'}
-        </button>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
+        </WorkspaceButton>
+        <input ref={fileRef} type="file" accept="image/*" className={workspaceFields.file + " ss-native-file " + ("hidden")} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
       </div>
     </div>
   )
@@ -117,14 +127,11 @@ export function ComposeEmbedForm() {
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 space-y-4">
           <div>
             <label className={labelClass}>Channel</label>
-            <select value={channelId} onChange={e => setChannelId(e.target.value)} className={inputClass}>
-              {channels.length === 0 && <option value="">No channels found — check bot is in a server</option>}
-              {channels.map(c => <option key={c.id} value={c.id}>#{c.name}</option>)}
-            </select>
+            <SiteSelect value={String(channelId)} onValueChange={nextValue => setChannelId(nextValue)} className={inputClass} options={[...(channels.length === 0 ? [({ value: String(""), label: ("No channels found — check bot is in a server").trim() })] : []), ...(channels.map(c => ({ value: String(c.id), label: ("#" + String(c.name)).trim() })))]}/>
           </div>
           <div>
             <label className={labelClass}>Message (shown above the embed, optional)</label>
-            <textarea value={content} onChange={e => setContent(e.target.value)} rows={2} className={inputClass} />
+            <textarea aria-label="Message (shown above the embed, optional)" value={content} onChange={e => setContent(e.target.value)} rows={2} className={workspaceFields.textarea + " ss-textarea " + (inputClass)} />
           </div>
         </div>
 
@@ -133,45 +140,45 @@ export function ComposeEmbedForm() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>Header / author name</label>
-              <input value={authorName} onChange={e => setAuthorName(e.target.value)} className={inputClass} />
+              <SiteInput value={authorName} onChange={e => setAuthorName(e.target.value)} className={inputClass} />
             </div>
             <div>
               <label className={labelClass}>Accent color</label>
-              <input type="color" value={color} onChange={e => setColor(e.target.value)} className="h-[38px] w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg cursor-pointer" />
+              <input type="color" value={color} onChange={e => setColor(e.target.value)} className={workspaceFields.nativeChoice + " ss-native-choice " + ("h-[38px] w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg cursor-pointer")} />
             </div>
           </div>
           <ImageField label="Header icon" value={authorIconUrl} onChange={setAuthorIconUrl} />
           <div>
             <label className={labelClass}>Title</label>
-            <input value={title} onChange={e => setTitle(e.target.value)} maxLength={256} className={inputClass} />
+            <SiteInput value={title} onChange={e => setTitle(e.target.value)} maxLength={256} className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>Title link (optional)</label>
-            <input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://slipsurge.com/..." className={inputClass} />
+            <SiteInput value={url} onChange={e => setUrl(e.target.value)} placeholder="https://slipsurge.com/..." className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>Bio / info body</label>
-            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={5} maxLength={4096} className={inputClass} />
+            <textarea aria-label="Bio / info body" value={description} onChange={e => setDescription(e.target.value)} rows={5} maxLength={4096} className={workspaceFields.textarea + " ss-textarea " + (inputClass)} />
           </div>
           <ImageField label="Thumbnail (small, top-right)" value={thumbnailUrl} onChange={setThumbnailUrl} />
           <ImageField label="Banner image (large)" value={imageUrl} onChange={setImageUrl} />
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>Footer text</label>
-              <input value={footerText} onChange={e => setFooterText(e.target.value)} maxLength={2048} className={inputClass} />
+              <SiteInput value={footerText} onChange={e => setFooterText(e.target.value)} maxLength={2048} className={inputClass} />
             </div>
             <ImageField label="Footer icon" value={footerIconUrl} onChange={setFooterIconUrl} />
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button
+          <Pressable
             onClick={send}
             disabled={sending || !channelId}
             className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors"
           >
             {sending ? 'Posting…' : 'Post to Discord'}
-          </button>
+          </Pressable>
           {result && <span className={`text-xs ${result.startsWith('Error') ? 'text-[var(--red)]' : 'text-[var(--text-2)]'}`}>{result}</span>}
         </div>
       </div>

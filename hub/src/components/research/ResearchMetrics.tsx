@@ -2,6 +2,7 @@
 
 import { ChartNoAxesCombined, Info, Minus, TrendingDown, TrendingUp } from 'lucide-react'
 import styles from './ResearchMetrics.module.css'
+import { DigitSwap } from '@/components/motion/digit-swap'
 
 /** Original SlipSurge crowd mark. Uses theme ink; animation never changes a value. */
 export function PicksMark({ className = '' }: { className?: string }) {
@@ -26,7 +27,7 @@ export function MarketMovement({ value, precision = 1, metric = 'odds' }: { valu
   const label = value == null ? `${metric==='share'?'Public share':'Market'} movement unavailable: no comparable observation` : metric==='share'?`${value>0?'Gained':value<0?'Lost':'Unchanged'} public share: ${display} percentage points`:`${direction[0].toUpperCase()+direction.slice(1)}: ${display} probability points`
   const Icon = value == null ? ChartNoAxesCombined : value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus
   return <span className={styles.movement} data-direction={direction} role="img" aria-label={label} title={label}>
-    <Icon size={14} aria-hidden="true"/><span aria-hidden="true">{display}{value != null && <small> pp</small>}</span>
+    <Icon size={14} aria-hidden="true"/><span aria-hidden="true"><DigitSwap value={display} direction={value != null && value < 0 ? 'down' : 'up'}/>{value != null && <small> pp</small>}</span>
   </span>
 }
 

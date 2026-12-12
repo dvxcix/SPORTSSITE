@@ -1,4 +1,7 @@
 'use client'
+
+import journey from '@/components/social/MemberJourney.module.css'
+import { Pressable } from '@/components/ui/Pressable'
 import React, { useState, useEffect, useCallback } from 'react'
 import { ClipboardList, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -74,7 +77,7 @@ export function MyPicksButton({ initialOpen = false }: { initialOpen?: boolean }
         .mp-fab { position: fixed; right: 20px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 50; }
         @media (max-width: 767px), (max-width: 1024px) and (any-pointer: coarse) { .mp-fab { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); } }
       `}</style>
-      <button
+      <Pressable
         ref={fab.ref}
         className="mp-fab"
         title="Drag to move"
@@ -97,14 +100,14 @@ export function MyPicksButton({ initialOpen = false }: { initialOpen?: boolean }
             background: 'var(--accent-dim)', color: 'var(--accent)', borderRadius: 999, padding: '1px 7px', fontSize: 12,
           }}>{items.length}</span>
         )}
-      </button>
+      </Pressable>
 
       <ModalSurface
         open={open}
         onClose={() => setOpen(false)}
         labelledBy="my-picks-panel-title"
         backdropStyle={{ position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 'var(--layer-modal)', display: 'flex', justifyContent: 'flex-end', backdropFilter: 'blur(6px)' }}
-        panelClassName="ss-saved-research-drawer"
+        panelClassName={`ss-saved-research-drawer ${journey.saved}`}
         panelStyle={{
           width: 'min(420px, 100vw)', height: '100%', background: 'var(--bg)',
           borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column',
@@ -117,25 +120,25 @@ export function MyPicksButton({ initialOpen = false }: { initialOpen?: boolean }
                 <ClipboardList size={16} /> My Picks
               </h2>
               <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{items.length} {view === 'active' ? 'active' : 'total'}</span>
-              <button type="button" data-modal-autofocus aria-label="Close my picks" onClick={() => setOpen(false)} style={{ marginLeft: 'auto', minWidth: 44, minHeight: 44, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: 18, cursor: 'pointer' }}><X size={20} aria-hidden="true"/></button>
+              <Pressable type="button" data-modal-autofocus aria-label="Close my picks" onClick={() => setOpen(false)} style={{ marginLeft: 'auto', minWidth: 44, minHeight: 44, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: 18, cursor: 'pointer' }}><X size={20} aria-hidden="true"/></Pressable>
             </div>
             <nav className="ss-saved-research-tabs" aria-label="Pick status" style={{ display: 'flex', gap: 12, padding: 12 }}>
-              {(['active', 'history'] as const).map(tab => <button key={tab} type="button" aria-pressed={view === tab} onClick={() => { setView(tab); setLimit(50) }} style={{ minHeight: 44, padding: '8px 18px', color: view === tab ? 'var(--accent)' : 'var(--text-2)' }}>{tab === 'active' ? 'Active' : 'All'}</button>)}
+              {(['active', 'history'] as const).map(tab => <Pressable key={tab} type="button" aria-pressed={view === tab} onClick={() => { setView(tab); setLimit(50) }} style={{ minHeight: 44, padding: '8px 18px', color: view === tab ? 'var(--accent)' : 'var(--text-2)' }}>{tab === 'active' ? 'Active' : 'All'}</Pressable>)}
             </nav>
             <div style={{ flex: 1, overflowY: 'auto' }}>
-              {error && <div role="alert" style={{ padding: 16 }}>{error} <button type="button" onClick={() => void refresh()}>Retry</button></div>}
+              {error && <div role="alert" style={{ padding: 16 }}>{error} <Pressable type="button" onClick={() => void refresh()}>Retry</Pressable></div>}
               {loading ? (
                 <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-3)', fontSize: 12 }}>Loading…</div>
               ) : items.length === 0 ? (
                 <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-3)', fontSize: 12 }}>
-                  {view === 'active' ? 'No active picks yet.' : 'No picks yet.'}<br /><button type="button" className="ss-saved-empty-action" onClick={() => { setOpen(false); window.dispatchEvent(new Event('ss:open-watchlist')) }}>Open Watchlist</button>
+                  {view === 'active' ? 'No active picks yet.' : 'No picks yet.'}<br /><Pressable type="button" className="ss-saved-empty-action" onClick={() => { setOpen(false); window.dispatchEvent(new Event('ss:open-watchlist')) }}>Open Watchlist</Pressable>
                 </div>
               ) : (
                 <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {items.map((p, i) => (
                     <PostCardClient key={p.id} post={p as any} index={i} />
                   ))}
-                  {items.length >= limit && <button type="button" onClick={() => setLimit(value => value + 50)}>Load More</button>}
+                  {items.length >= limit && <Pressable type="button" onClick={() => setLimit(value => value + 50)}>Load More</Pressable>}
                 </div>
               )}
             </div>

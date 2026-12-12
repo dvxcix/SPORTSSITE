@@ -1,4 +1,8 @@
+
+
 ﻿'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 
 import { useState } from 'react'
 import Link from 'next/link'
@@ -268,7 +272,7 @@ export function LeaderboardClient({ users, allSports }: { users: UserRow[]; allS
       {/* Tabs */}
       <div className={styles.tabs} role="tablist" aria-label="Leaderboard period and sport">
         {tabs.map(t => (
-          <button
+          <Pressable
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`${styles.tab} ${tab === t.id ? styles.tabActive : ''}`}
@@ -276,7 +280,7 @@ export function LeaderboardClient({ users, allSports }: { users: UserRow[]; allS
             aria-selected={tab === t.id}
           >
             {t.label}
-          </button>
+          </Pressable>
         ))}
       </div>
 

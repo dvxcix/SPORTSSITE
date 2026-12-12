@@ -1,3 +1,7 @@
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { createClient } from '@/lib/supabase/server'
 import { AdminReportActions } from '@/components/admin/AdminReportActions'
 import { Flag, Search } from 'lucide-react'
@@ -113,14 +117,14 @@ export default async function AdminReportsPage({
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">Reporter</label>
           <Search size={14} className="absolute left-3 top-1/2 mt-1 -translate-y-1/2 text-[var(--text-3)]" />
-          <input name="q" defaultValue={q} placeholder="Search by reporter…"
+          <SiteInput name="q" defaultValue={q} placeholder="Search by reporter…"
             className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         {status && <input type="hidden" name="status" value={status} />}
         {target_type && <input type="hidden" name="target_type" value={target_type} />}
-        <button type="submit" className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-sm font-bold px-4 py-2 rounded-xl transition-colors">
+        <WorkspaceButton variant="plain" type="submit" className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-sm font-bold px-4 py-2 rounded-xl transition-colors">
           Apply
-        </button>
+        </WorkspaceButton>
         {(q || status || target_type) && (
           <Link href="/admin/reports" className="text-xs font-bold text-[var(--text-3)] hover:text-[var(--text-1)] px-2 py-2">Clear</Link>
         )}

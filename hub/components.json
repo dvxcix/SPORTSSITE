@@ -19,6 +19,13 @@
   },
   "iconLibrary": "lucide",
   "registries": {
+    "@beui": "https://beui.dev/r/{name}.json",
+    "@beui-pro": {
+      "url": "https://pro.beui.dev/r/{name}.json",
+      "headers": {
+        "Authorization": "Bearer ${BEUI_PRO_TOKEN}"
+      }
+    },
     "@aceternity": {
       "url": "https://ui.aceternity.com/registry/{name}.json",
       "headers": {

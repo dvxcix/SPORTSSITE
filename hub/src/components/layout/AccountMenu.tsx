@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -78,7 +79,7 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
 
   if (!user || !hydrated) return null
   return (<div className={`ss-account-control ${placement === 'sidebar' ? 'is-sidebar' : 'is-topbar'}`} data-compact={compact}>
-              <button ref={menuTriggerRef} type="button" onClick={() => { setMenuOpen(v => !v) }} className="ss-topbar-profile-trigger ss-account-trigger" aria-label="Open account menu" aria-haspopup="menu" aria-controls={menuId} aria-expanded={menuOpen} style={{
+              <Pressable ref={menuTriggerRef} type="button" onClick={() => { setMenuOpen(v => !v) }} className="ss-topbar-profile-trigger ss-account-trigger" aria-label="Open account menu" aria-haspopup="menu" aria-controls={menuId} aria-expanded={menuOpen} style={{
                 display: 'flex', alignItems: 'center', gap: 8,
                 padding: '5px 8px 5px 5px', borderRadius: 8,
                 background: 'transparent', border: '1px solid var(--border)',
@@ -87,7 +88,7 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
                 <MemberAvatar className="ss-topbar-profile-avatar" src={profile?.avatar_url} name={accountName} size={26} tone={avatarTone} ringStyle={profile?.avatar_ring_style} ringColor={profile?.avatar_ring_color} />
                 {!compact && <span className="ss-topbar-profile-copy"><strong>{accountName}</strong></span>}
                 {!compact && <ChevronDown size={14} className="ss-account-chevron" aria-hidden="true" />}
-              </button>
+              </Pressable>
 
               <FloatingSurface
                 open={menuOpen}
@@ -113,9 +114,9 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
                   <Link role="menuitem" href={profileHref} className="ss-dropdown-item" onClick={navigate}>
                     <User size={15} /><span>Profile</span><ChevronRight size={13} />
                   </Link>
-                  <button type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-my-picks')}><ClipboardList size={15} /><span>My picks</span><ChevronRight size={13} /></button>
-                  <button type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-watchlist')}><Star size={15} /><span>Watchlist</span><ChevronRight size={13} /></button>
-                  {(path === '/dugout' || path === '/daily-recap') && <button type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-mlb-matrices')}><Grid3X3 size={15} /><span>MLB matrices</span><ChevronRight size={13} /></button>}
+                  <Pressable type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-my-picks')}><ClipboardList size={15} /><span>My picks</span><ChevronRight size={13} /></Pressable>
+                  <Pressable type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-watchlist')}><Star size={15} /><span>Watchlist</span><ChevronRight size={13} /></Pressable>
+                  {(path === '/dugout' || path === '/daily-recap') && <Pressable type="button" role="menuitem" className="ss-dropdown-item" onClick={() => openSaved('ss:open-mlb-matrices')}><Grid3X3 size={15} /><span>MLB matrices</span><ChevronRight size={13} /></Pressable>}
                   <Link role="menuitem" href="/bookmarks" className="ss-dropdown-item" onClick={navigate}>
                     <Bookmark size={15} /><span>Bookmarks</span><ChevronRight size={13} />
                   </Link>
@@ -149,9 +150,9 @@ export function AccountMenu({ placement = 'topbar', compact = false, onNavigate 
                   </Link>
                   <div className="ss-account-appearance"><ThemeToggle full menu /></div>
                   <div className="ss-topbar-menu-separator" />
-                  <button type="button" role="menuitem" className="ss-dropdown-item danger" onClick={signOut}>
+                  <Pressable type="button" role="menuitem" className="ss-dropdown-item danger" onClick={signOut}>
                     <LogOut size={15} /><span>Sign out</span>
-                  </button>
+                  </Pressable>
                   {signOutError && <p role="status">{signOutError}</p>}
                 </div>
               </FloatingSurface>

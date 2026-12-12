@@ -1,5 +1,13 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -42,40 +50,35 @@ export function CreateListingForm({ userId }: { userId: string }) {
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 space-y-4">
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Title *</label>
-          <input aria-label="Listing title" value={form.title} maxLength={120} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="What are you selling?" className={inputClass} />
+          <SiteInput aria-label="Listing title" value={form.title} maxLength={120} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="What are you selling?" className={inputClass} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Description</label>
-          <textarea aria-label="Listing description" value={form.description} maxLength={2000} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={4} placeholder="Details about your listing…" className={inputClass + ' resize-none'} />
+          <textarea aria-label="Listing description" value={form.description} maxLength={2000} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={4} placeholder="Details about your listing…" className={workspaceFields.textarea + " ss-textarea " + (inputClass + ' resize-none')} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Price (USD) *</label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-2)] font-bold">$</span>
-            <input type="number" aria-label="Listing price in US dollars" step="0.01" min="0" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="0.00"
+            <SiteInput type="number" aria-label="Listing price in US dollars" step="0.01" min="0" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="0.00"
               className={inputClass + ' pl-8'} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Category</label>
-            <select aria-label="Listing category" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className={inputClass}>
-              <option value="">Select…</option>
-              {CATS.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <SiteSelect aria-label="Listing category" value={String(form.category)} onValueChange={nextValue => setForm(f => ({ ...f, category: nextValue }))} className={inputClass} options={[{ value: String(""), label: ("Select…").trim() }, ...(CATS.map(c => ({ value: String(c), label: (String(c)).trim() })))]}/>
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Condition</label>
-            <select aria-label="Listing condition" value={form.condition} onChange={e => setForm(f => ({ ...f, condition: e.target.value }))} className={inputClass}>
-              {CONDS.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <SiteSelect aria-label="Listing condition" value={String(form.condition)} onValueChange={nextValue => setForm(f => ({ ...f, condition: nextValue }))} className={inputClass} options={[...(CONDS.map(c => ({ value: String(c), label: (String(c)).trim() })))]}/>
           </div>
         </div>
       </div>
-      <button type="submit" disabled={submitting || !form.title.trim() || !form.price}
+      <WorkspaceButton variant="plain" type="submit" disabled={submitting || !form.title.trim() || !form.price}
         className="w-full bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold py-3 rounded-xl transition-colors">
         {submitting ? 'Listing…' : 'Post Listing'}
-      </button>
+      </WorkspaceButton>
     </form>
   )
 }

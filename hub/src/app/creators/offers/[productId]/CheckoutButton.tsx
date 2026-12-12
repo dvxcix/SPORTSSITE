@@ -1,4 +1,6 @@
 'use client'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
@@ -35,5 +37,5 @@ export function CheckoutButton({ productId, creatorId, productTitle, label = 'Jo
     } catch (cause) { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Checkout could not be opened. Please try again.') }
     finally { if (request.current === controller) { request.current = null; setLoading(false) } }
   }
-  return <><button className={styles.trigger} type="button" onClick={()=>void start()} disabled={loading} aria-busy={loading}>{label}<ArrowRight size={16}/></button>{open&&<CreatorDialog title={productTitle || 'Join membership'} description="Secure checkout with Whop. Your membership will be linked to this SlipSurge account." onClose={close} narrow>{loading?<div role="status" className={styles.loading}><Loader2 size={20} className="animate-spin"/>Preparing your checkout…</div>:checkout?<CreatorCheckoutEmbed configurationId={checkout.id} productId={productId} purchaseUrl={checkout.url}/>:<><p role="alert" className={styles.error}>{error}</p><button type="button" className={styles.retry} onClick={()=>void start()}>Try again</button></>}<p className={styles.secure}><ShieldCheck size={14}/>Payments handled securely by Whop</p></CreatorDialog>}</>
+  return <><WorkspaceButton variant="plain" className={styles.trigger} type="button" onClick={()=>void start()} disabled={loading} aria-busy={loading}>{label}<ArrowRight size={16}/></WorkspaceButton>{open&&<CreatorDialog title={productTitle || 'Join membership'} description="Secure checkout with Whop. Your membership will be linked to this SlipSurge account." onClose={close} narrow>{loading?<div role="status" className={styles.loading}><Loader2 size={20} className="animate-spin"/>Preparing your checkout…</div>:checkout?<CreatorCheckoutEmbed configurationId={checkout.id} productId={productId} purchaseUrl={checkout.url}/>:<><p role="alert" className={styles.error}>{error}</p><WorkspaceButton variant="plain" type="button" className={styles.retry} onClick={()=>void start()}>Try again</WorkspaceButton></>}<p className={styles.secure}><ShieldCheck size={14}/>Payments handled securely by Whop</p></CreatorDialog>}</>
 }

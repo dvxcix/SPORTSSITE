@@ -1,4 +1,12 @@
 'use client'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SelectField } from '@/components/ui/SelectField'
 import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Reorder, useDragControls, type DragControls } from 'motion/react'
@@ -181,22 +189,22 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
           {KIND_LABEL[step.kind].toUpperCase()}
         </span>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{KIND_DESC[step.kind]}</span>
-        <button type="button" onClick={onRemove} aria-label={`Remove ${KIND_LABEL[step.kind]} step ${index + 1}`} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 2 }}>
+        <Pressable type="button" onClick={onRemove} aria-label={`Remove ${KIND_LABEL[step.kind]} step ${index + 1}`} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 2 }}>
           <X size={14} />
-        </button>
+        </Pressable>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', paddingLeft: 22 }}>
-        <select
+        <SelectField
           aria-label="Pipeline category"
           className="ss-input" value={step.category}
           onChange={e => changeCategory(e.target.value as MatrixFactor['category'])}
           style={{ fontSize: 12, padding: '5px 6px', width: 110 }}
         >
           {ALL_CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-        </select>
+        </SelectField>
 
-        <select
+        <SelectField
           aria-label="Pipeline field"
           className="ss-input" value={step.field_key}
           onChange={e => {
@@ -220,7 +228,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
           style={{ fontSize: 12, padding: '5px 6px', minWidth: 150, flex: '1 1 150px' }}
         >
           {fields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
-        </select>
+        </SelectField>
 
         {step.field_key === 'mm_move' && (
           <MmMoveWindowPicker
@@ -230,7 +238,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
         )}
 
         {step.kind === 'filter' && (isBoolean ? (
-          <select
+          <SelectField
             aria-label="Boolean condition value"
             className="ss-input" value={step.value === 0 ? '0' : '1'}
             onChange={e => onChange({ ...step, operator: 'eq', value: Number(e.target.value) })}
@@ -238,7 +246,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
           >
             <option value="1">Yes</option>
             <option value="0">No</option>
-          </select>
+          </SelectField>
         ) : isRatioMovement ? (
           <RatioMovementFields
             operator={step.operator} value={step.value}
@@ -246,7 +254,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
           />
         ) : (
           <>
-            <select
+            <SelectField
               aria-label="Pipeline operator"
               className="ss-input" value={step.operator ?? 'gte'}
               onChange={e => {
@@ -299,7 +307,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
                   <option value="zero">Is zero (0)</option>
                 </>
               )}
-            </select>
+            </SelectField>
             {step.operator === 'mm_trend' && (
               <MmTrendFields
                 baseWindow={step.mm_base_window} compareWindows={step.mm_compare_windows}
@@ -309,7 +317,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
               />
             )}
             {!hidesValue && (
-              <input
+              <SiteInput
                 aria-label="Pipeline condition value"
                 className="ss-input" type="number" placeholder={isBooksField ? 'books missing' : 'value'}
                 value={step.value ?? ''}
@@ -321,7 +329,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
         ))}
 
         {needsRecency && (
-          <select
+          <SelectField
             aria-label="Pipeline stat window"
             className="ss-input" value={step.recency ?? 'season'}
             onChange={e => {
@@ -349,7 +357,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
             {recencyOptionsFor(step.category, step.field_key).map(r => (
               <option key={r} value={r}>{recencyLabel(step.category, r)}</option>
             ))}
-          </select>
+          </SelectField>
         )}
 
         {singleBookField && (
@@ -357,7 +365,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
             {singleBookField.map(b => {
               const on = (step.book ?? 'fanduel') === b.key
               return (
-                <button
+                <Pressable
                   type="button"
                   aria-label={`Use ${b.label} sportsbook`}
                   aria-pressed={on}
@@ -370,14 +378,14 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
                   }}
                 >
                   <BookLogo vendor={b.key} size={14} />
-                </button>
+                </Pressable>
               )
             })}
           </div>
         )}
 
         {step.kind === 'rank' && (
-          <select
+          <SelectField
             aria-label="Pipeline rank direction"
             className="ss-input" value={step.direction ?? 'highest'}
             onChange={e => onChange({ ...step, direction: e.target.value as 'highest' | 'lowest' | 'closest_zero' | 'farthest_zero' })}
@@ -387,7 +395,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
             <option value="lowest">Lowest</option>
             <option value="closest_zero">Closest to 0</option>
             <option value="farthest_zero">Farthest from 0</option>
-          </select>
+          </SelectField>
         )}
 
         {step.kind === 'rank' && step.direction === 'closest_zero' && (
@@ -395,7 +403,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
             title="Off (default): a literal 0 never wins — right for a field like DIV where 0 usually means no line/no data. On: 0 competes and can win — right for a field like MM where 0 is a real 'no movement' reading."
             style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--text-3)', whiteSpace: 'nowrap', cursor: 'pointer' }}
           >
-            <input
+            <input className={workspaceFields.nativeChoice + " ss-native-choice"}
               type="checkbox" checked={step.zero_eligible === true}
               onChange={e => onChange({ ...step, zero_eligible: e.target.checked })}
             />
@@ -404,7 +412,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
         )}
 
         {step.kind === 'group' && (
-          <select
+          <SelectField
             aria-label="Tied group direction"
             className="ss-input" value={step.direction ?? 'all'}
             onChange={e => onChange({ ...step, direction: e.target.value === 'all' ? null : e.target.value as 'highest' | 'lowest' })}
@@ -414,11 +422,11 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
             <option value="all">Keep every tied group</option>
             <option value="highest">Keep the highest-tied group</option>
             <option value="lowest">Keep the lowest-tied group</option>
-          </select>
+          </SelectField>
         )}
 
         {step.kind === 'rank' && (
-          <input
+          <SiteInput
             aria-label="Pipeline rank tolerance"
             type="number" min={0} step={0.01} className="ss-input"
             placeholder="± tolerance"
@@ -437,7 +445,7 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
             const selected = step.books?.length ? step.books : ['fanduel']
             const on = selected.includes(b.key)
             return (
-              <button
+              <Pressable
                 type="button"
                 aria-label={`${on ? 'Remove' : 'Add'} ${b.label} sportsbook`}
                 aria-pressed={on}
@@ -454,10 +462,10 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
                 }}
               >
                 <BookLogo vendor={b.key} size={14} />
-              </button>
+              </Pressable>
             )
           })}
-          <select
+          <SelectField
             aria-label="Sportsbook match requirement"
             className="ss-input" value={step.books_min_count == null ? 'all' : 'atLeast'}
             onChange={e => onChange({ ...step, books_min_count: e.target.value === 'atLeast' ? (step.books?.length ?? 1) : null })}
@@ -465,9 +473,9 @@ function PipelineStepCard({ step, index, hasAnchor, dragControls, onChange, onRe
           >
             <option value="all">True for every book picked</option>
             <option value="atLeast">True for at least N picked</option>
-          </select>
+          </SelectField>
           {step.books_min_count != null && (
-            <input
+            <SiteInput
               aria-label="Minimum matching sportsbooks"
               className="ss-input" type="number" min={1} max={(step.books?.length ?? 1) || 1}
               value={step.books_min_count}
@@ -517,14 +525,14 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
           UNLESS
         </span>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{KIND_DESC.unless}</span>
-        <button type="button" onClick={onRemove} aria-label={`Remove unless step ${index + 1}`} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 2 }}>
+        <Pressable type="button" onClick={onRemove} aria-label={`Remove unless step ${index + 1}`} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 2 }}>
           <X size={14} />
-        </button>
+        </Pressable>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingLeft: 22 }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em' }}>SEARCH FOR THE EXCEPTION ON</span>
-        <select
+        <SelectField
           aria-label="Exception search scope"
           className="ss-input" value={step.condition_scope ?? 'team'}
           onChange={e => onChange({ ...step, condition_scope: e.target.value as 'team' | 'game' })}
@@ -532,9 +540,9 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
         >
           <option value="team">Same team</option>
           <option value="game">Either team</option>
-        </select>
+        </SelectField>
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em', marginLeft: 8 }}>WHEN FOUND</span>
-        <select
+        <SelectField
           aria-label="Exception result behavior"
           className="ss-input" value={step.unless_mode ?? 'replace'}
           onChange={e => onChange({ ...step, unless_mode: e.target.value as MatrixPipelineStep['unless_mode'] })}
@@ -544,11 +552,11 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
           <option value="replace">Replace with the exception</option>
           <option value="add">Add the exception too</option>
           <option value="suppress">Suppress — highlight nobody</option>
-        </select>
+        </SelectField>
       </div>
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 22, fontSize: 12, color: 'var(--text-3)', cursor: 'pointer', userSelect: 'none' }}>
-        <input
+        <input className={workspaceFields.nativeChoice + " ss-native-choice"}
           type="checkbox" checked={step.uses_anchor === true}
           onChange={e => onChange({ ...step, uses_anchor: e.target.checked })}
           style={{ margin: 0 }}
@@ -559,15 +567,15 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
       {step.uses_anchor === true && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', paddingLeft: 22 }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em' }}>TIED VALUE FROM</span>
-          <select
+          <SelectField
             aria-label="Exception anchor category"
             className="ss-input" value={step.category}
             onChange={e => changeCategory(e.target.value as MatrixFactor['category'])}
             style={{ fontSize: 12, padding: '5px 6px', width: 110 }}
           >
             {ALL_CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-          </select>
-          <select
+          </SelectField>
+          <SelectField
             aria-label="Exception anchor field"
             className="ss-input" value={step.field_key}
             onChange={e => {
@@ -580,7 +588,7 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
             style={{ fontSize: 12, padding: '5px 6px', minWidth: 150, flex: '1 1 150px' }}
           >
             {fields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
-          </select>
+          </SelectField>
           {step.field_key === 'mm_move' && (
             <MmMoveWindowPicker
               baseWindow={step.mm_base_window} compareWindows={step.mm_compare_windows}
@@ -588,7 +596,7 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
             />
           )}
           {needsRecency && (
-            <select
+            <SelectField
               aria-label="Exception anchor stat window"
               className="ss-input" value={step.recency ?? 'season'}
               onChange={e => onChange({ ...step, recency: e.target.value as MatrixFactor['recency'] })}
@@ -598,14 +606,14 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
               {recencyOptionsFor(step.category, step.field_key).map(r => (
                 <option key={r} value={r}>{recencyLabel(step.category, r)}</option>
               ))}
-            </select>
+            </SelectField>
           )}
           {singleBookField && (
             <div style={{ display: 'flex', gap: 3 }}>
               {singleBookField.map(b => {
                 const on = (step.book ?? 'fanduel') === b.key
                 return (
-                  <button
+                  <Pressable
                     type="button"
                     aria-label={`Use ${b.label} sportsbook for exception anchor`}
                     aria-pressed={on}
@@ -618,7 +626,7 @@ function UnlessStepCard({ step, index, dragControls, onChange, onRemove }: {
                     }}
                   >
                     <BookLogo vendor={b.key} size={14} />
-                  </button>
+                  </Pressable>
                 )
               })}
             </div>
@@ -704,7 +712,7 @@ function AddStepMenu({ onAdd, disabled, allowUnless }: { onAdd: (kind: MatrixPip
 
   return (
     <div style={{ position: 'relative' }}>
-      <button
+      <Pressable
         type="button"
         aria-expanded={open}
         aria-haspopup="menu"
@@ -718,7 +726,7 @@ function AddStepMenu({ onAdd, disabled, allowUnless }: { onAdd: (kind: MatrixPip
         }}
       >
         <Plus size={12} /> Add step
-      </button>
+      </Pressable>
       {mounted && open && !disabled && menuPos && createPortal(
         <>
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 9998 }} />
@@ -728,7 +736,7 @@ function AddStepMenu({ onAdd, disabled, allowUnless }: { onAdd: (kind: MatrixPip
             boxShadow: '0 8px 24px rgba(0,0,0,0.4)', overflow: 'hidden',
           }}>
             {kinds.map(kind => (
-              <button
+              <Pressable
                 type="button"
                 key={kind}
                 onClick={() => { onAdd(kind); setOpen(false) }}
@@ -741,7 +749,7 @@ function AddStepMenu({ onAdd, disabled, allowUnless }: { onAdd: (kind: MatrixPip
               >
                 <span style={{ fontSize: 12, fontWeight: 700, color: KIND_COLOR[kind] }}>{KIND_LABEL[kind]}</span>
                 <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{KIND_DESC[kind]}</span>
-              </button>
+              </Pressable>
             ))}
           </div>
         </>,
@@ -815,7 +823,7 @@ function StepListItem({ step, index, hasAnchor, showJoin, onChange, onRemove }: 
             {(['and', 'or'] as const).map(mode => {
               const active = (step.join_mode ?? 'and') === mode
               return (
-                <button
+                <Pressable
                   key={mode}
                   type="button"
                   aria-pressed={active}
@@ -832,7 +840,7 @@ function StepListItem({ step, index, hasAnchor, showJoin, onChange, onRemove }: 
                   }}
                 >
                   {mode.toUpperCase()}
-                </button>
+                </Pressable>
               )
             })}
           </div>

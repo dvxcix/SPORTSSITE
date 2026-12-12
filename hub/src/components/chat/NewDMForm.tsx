@@ -6,6 +6,10 @@ import Link from 'next/link'
 import { MemberAvatar } from '@/components/social/MemberAvatar'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import journey from '@/components/social/MemberJourney.module.css'
+import { Button } from '@/components/ui/button'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Pressable } from '@/components/ui/Pressable'
 
 interface User { id: string; username: string; display_name?: string; avatar_url?: string; avatar_ring_style?: import('@/lib/avatarStyles').MemberRingStyle; avatar_ring_color?: string; is_verified?: boolean }
 
@@ -79,23 +83,21 @@ export function NewDMForm({ users, forwardMessageId }: { users: User[]; forwardM
   )
 
   return (
-    <div className="ss-new-dm-form">
+    <div className={`ss-new-dm-form ${journey.newConversation}`}>
       <Link href="/messages" className="ss-new-dm-back"><ArrowLeft size={14} /> Inbox</Link>
-      {!forwardMessageId && <div className="ss-new-dm-mode" role="tablist" aria-label="Conversation type"><button type="button" role="tab" aria-selected={mode === 'direct'} onClick={() => setMode('direct')}>Direct</button><button type="button" role="tab" aria-selected={mode === 'group'} onClick={() => setMode('group')}><Users size={13}/>Group</button></div>}
-      {mode === 'group' && <><div className="ss-new-dm-group-name"><input value={groupName} onChange={event => setGroupName(event.target.value)} maxLength={64} placeholder="Group name" aria-label="Group conversation name"/><span>{selectedIds.length}/19 selected</span></div><div className="ss-new-dm-selected">{selectedIds.map(id => <button key={id} type="button" onClick={() => setSelectedIds(current => current.filter(value => value !== id))} aria-label={`Remove ${selectedUsers[id]?.display_name || selectedUsers[id]?.username || 'member'}`}>{selectedUsers[id]?.display_name || selectedUsers[id]?.username}<X size={12}/></button>)}</div></>}
-      <div className="ss-new-dm-search">
-        <Search size={15} />
-        <input autoFocus value={q} maxLength={64} onChange={e => changeSearch(e.target.value)}
-          aria-label="Search members"
-          placeholder="Search all members…"
-          className="ss-new-dm-input" />
-        {q && <button type="button" onClick={() => changeSearch('')} aria-label="Clear member search"><X size={13} /></button>}
-      </div>
+      {!forwardMessageId && <div className="ss-new-dm-mode" role="tablist" aria-label="Conversation type"><Pressable type="button" role="tab" aria-selected={mode === 'direct'} onClick={() => setMode('direct')}>Direct</Pressable><Pressable type="button" role="tab" aria-selected={mode === 'group'} onClick={() => setMode('group')}><Users size={13}/>Group</Pressable></div>}
+      {mode === 'group' && <><div className="ss-new-dm-group-name"><input value={groupName} onChange={event => setGroupName(event.target.value)} maxLength={64} placeholder="Group name" aria-label="Group conversation name"/><span>{selectedIds.length}/19 selected</span></div><div className="ss-new-dm-selected">{selectedIds.map(id => <Pressable key={id} type="button" onClick={() => setSelectedIds(current => current.filter(value => value !== id))} aria-label={`Remove ${selectedUsers[id]?.display_name || selectedUsers[id]?.username || 'member'}`}>{selectedUsers[id]?.display_name || selectedUsers[id]?.username}<X size={12}/></Pressable>)}</div></>}
+      <SiteInput autoFocus value={q} maxLength={64} onChange={event => changeSearch(event.target.value)}
+        aria-label="Search members" label="Find a member" placeholder="Display name or username…"
+        classNames={{ root: 'ss-new-dm-search !border-0 !bg-transparent !p-0 !shadow-none', field: 'min-h-11 bg-[var(--surface-2)]', input: 'text-[16px] sm:text-sm' }}
+        leftIcon={<Search size={16} aria-hidden="true" />}
+        rightIcon={q ? <Button type="button" variant="ghost" size="icon" onClick={() => changeSearch('')} aria-label="Clear member search" className="min-h-11 min-w-11"><X size={16} aria-hidden="true" /></Button> : undefined}
+      />
 
       <div className="ss-new-dm-results">
-        {searching ? <p role="status" className="ss-recipient-status"><Loader2 size={16} className="animate-spin"/> Searching members…</p> : searchError ? <p role="alert" className="ss-recipient-status">{searchError}<button type="button" onClick={() => { setSearching(true); setSearchError(''); setSearchRetry(current => current + 1) }}>Retry</button></p> : filtered.map(u => (
-          <button key={u.id} type="button" onClick={() => void choose(u)} disabled={sendingTo !== null || creatingGroup}
-            className={`ss-new-dm-person text-left ${selectedIds.includes(u.id) ? 'is-selected' : ''}`} aria-pressed={mode === 'group' ? selectedIds.includes(u.id) : undefined}>
+        {searching ? <p role="status" className="ss-recipient-status"><Loader2 size={16} className="animate-spin"/> Searching members…</p> : searchError ? <p role="alert" className="ss-recipient-status">{searchError}<Pressable type="button" onClick={() => { setSearching(true); setSearchError(''); setSearchRetry(current => current + 1) }}>Retry</Pressable></p> : filtered.map(u => (
+          <Button key={u.id} type="button" variant="ghost" onClick={() => void choose(u)} disabled={sendingTo !== null || creatingGroup}
+            className={`ss-new-dm-person flex h-auto w-full justify-start text-left ${selectedIds.includes(u.id) ? 'is-selected' : ''}`} aria-pressed={mode === 'group' ? selectedIds.includes(u.id) : undefined}>
             <MemberAvatar src={u.avatar_url} name={u.display_name || u.username} size={40} ringStyle={u.avatar_ring_style} ringColor={u.avatar_ring_color} />
             <div className="ss-new-dm-person-copy">
               <div className="flex items-center gap-1.5">
@@ -105,14 +107,14 @@ export function NewDMForm({ users, forwardMessageId }: { users: User[]; forwardM
               <p className="text-xs text-[var(--text-3)]">@{u.username}</p>
             </div>
             {mode === 'group' ? <span className="ss-new-dm-check">{selectedIds.includes(u.id) ? <Check size={14}/> : null}</span> : <ArrowUpRight size={15} />}
-          </button>
+          </Button>
         ))}
         {!searching && !searchError && q && filtered.length === 0 && (
           <p className="text-center text-[var(--text-3)] text-sm py-8" role="status">{q.trim().length < 2 ? 'Type 2 characters to search all members.' : `No members found for “${q}”`}</p>
         )}
         {!q && filtered.length === 0 && <p className="ss-recipient-status" role="status">Search a username to start a conversation.</p>}
       </div>
-      {mode === 'group' && <div className="ss-new-dm-group-action"><button type="button" onClick={() => void createGroup()} disabled={!groupName.trim() || selectedIds.length < 2 || creatingGroup}>{creatingGroup ? <Loader2 className="animate-spin" size={15}/> : <Users size={15}/>}Create group</button></div>}
+      {mode === 'group' && <div className="ss-new-dm-group-action"><Button type="button" onClick={() => void createGroup()} disabled={!groupName.trim() || selectedIds.length < 2 || creatingGroup}>{creatingGroup ? <Loader2 className="animate-spin" size={15}/> : <Users size={15}/>}Create group</Button></div>}
       {error ? <p role="alert" className="px-4 pb-4 text-xs text-[var(--red)]">{error}</p> : null}
     </div>
   )

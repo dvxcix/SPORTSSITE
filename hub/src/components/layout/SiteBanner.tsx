@@ -95,7 +95,7 @@ export function SiteBanner() {
           aria-label="Dismiss banner"
           style={{
             position: 'absolute', right: 2, top: '50%', transform: 'translateY(-50%)',
-            width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            width: 44, height: 44, minWidth:44, minHeight:44, display: 'flex', alignItems: 'center', justifyContent: 'center',
             border: 'none', background: 'transparent', color: 'inherit', opacity: 0.65,
             cursor: 'pointer', borderRadius: 6,
           }}

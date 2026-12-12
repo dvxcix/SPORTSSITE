@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
@@ -539,7 +541,7 @@ function PlayRow({
           const r = reactions?.[emoji]
           const active = r?.mine ?? false
           return (
-            <button key={emoji} onClick={() => isLoggedIn && onReact(playId, emoji)} style={{
+            <Pressable key={emoji} onClick={() => isLoggedIn && onReact(playId, emoji)} style={{
               display: 'flex', alignItems: 'center', gap: 4,
               padding: '3px 8px', borderRadius: 99, fontSize: 12,
               background: active ? 'rgba(180,255,77,0.12)' : 'var(--surface)',
@@ -550,7 +552,7 @@ function PlayRow({
             }}>
               <span>{emoji}</span>
               {(r?.count ?? 0) > 0 && <span style={{ fontSize: 12, fontWeight: 700 }}>{r!.count}</span>}
-            </button>
+            </Pressable>
           )
         })}
       </div>
@@ -651,7 +653,7 @@ function PlayByPlay({
     <div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {(['all', 'scoring'] as const).map(f => (
-          <button key={f} onClick={() => setFilter(f)} style={{
+          <Pressable key={f} onClick={() => setFilter(f)} style={{
             padding: '5px 14px', borderRadius: 99, fontSize: 12, fontWeight: 700,
             background: filter === f ? 'var(--accent-fill)' : 'var(--surface)',
             color: filter === f ? 'var(--accent-fg)' : 'var(--text-3)',
@@ -659,7 +661,7 @@ function PlayByPlay({
             cursor: 'pointer',
           }}>
             {f === 'all' ? 'All Plays' : 'Scoring Only'}
-          </button>
+          </Pressable>
         ))}
       </div>
       {plays.length === 0 ? (
@@ -708,7 +710,7 @@ function BoxScore({ feed }: { feed: MLBGameFeed }) {
           const teamId = s === 'away' ? awayId : homeId
           const abbr = s === 'away' ? awayAbbr : homeAbbr
           return (
-            <button key={s} onClick={() => setSide(s)} style={{
+            <Pressable key={s} onClick={() => setSide(s)} style={{
               display: 'flex', alignItems: 'center', gap: 8,
               padding: '6px 14px', borderRadius: 99, fontSize: 12, fontWeight: 700,
               background: side === s ? 'var(--accent-fill)' : 'var(--surface)',
@@ -718,7 +720,7 @@ function BoxScore({ feed }: { feed: MLBGameFeed }) {
             }}>
               <TeamLogo id={teamId} name={abbr} size={18} />
               {abbr}
-            </button>
+            </Pressable>
           )
         })}
       </div>
@@ -962,9 +964,9 @@ export function MLBGameClient({ gamePk, feed: initialFeed, communityPicks, initi
       {/* Tabs */}
       <div className={styles.tabs} role="tablist" aria-label="Game details">
         {TABS.map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`${styles.tab} ${tab === t ? styles.tabActive : ''}`} role="tab" aria-selected={tab === t}>
+          <Pressable key={t} onClick={() => setTab(t)} className={`${styles.tab} ${tab === t ? styles.tabActive : ''}`} role="tab" aria-selected={tab === t}>
             {t}{t === 'Picks' && communityPicks.length > 0 ? ` (${communityPicks.length})` : t === 'Game Room' && roomMessages.length > 0 ? ` (${roomMessages.length})` : ''}
-          </button>
+          </Pressable>
         ))}
       </div>
 
@@ -1030,9 +1032,9 @@ export function MLBGameClient({ gamePk, feed: initialFeed, communityPicks, initi
           )}
 
           <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--text-3)', fontSize: 13 }}>
-            <button onClick={() => setTab('Play-by-Play')} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 20px', color: 'var(--text-2)', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
+            <Pressable onClick={() => setTab('Play-by-Play')} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 20px', color: 'var(--text-2)', fontWeight: 700, cursor: 'pointer', fontSize: 13 }}>
               View Full Play-by-Play →
-            </button>
+            </Pressable>
           </div>
         </div>
       )}

@@ -1,5 +1,9 @@
 'use client'
 
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useState } from 'react'
 import { Check, LoaderCircle, RotateCcw } from 'lucide-react'
 
@@ -39,13 +43,13 @@ function NflGameRefresh({ jobName }: { jobName: string }) {
   return <div className="flex flex-col gap-1">
     <label className="text-[12px] text-[var(--text-2)]">
       NFL game ID
-      <input value={gameId} onChange={event => setGameId(event.target.value)} disabled={running}
+      <SiteInput value={gameId} onChange={event => setGameId(event.target.value)} disabled={running}
         className="mt-1 w-full rounded-lg border border-[rgba(var(--line-rgb),0.1)] bg-transparent px-2 py-1.5 text-xs text-[var(--text-1)]"/>
     </label>
-    <button type="button" onClick={() => void refresh()} disabled={running || !gameId.trim()}
+    <WorkspaceButton variant="plain" type="button" onClick={() => void refresh()} disabled={running || !gameId.trim()}
       className="rounded-lg border border-[rgba(var(--line-rgb),0.1)] px-2 py-1.5 text-[12px] font-semibold text-[var(--text-2)] hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:text-[var(--accent)] disabled:opacity-50">
       {running ? 'Refreshing picks…' : 'Refresh one NFL game'}
-    </button>
+    </WorkspaceButton>
     {message && <p role="status" className="text-[12px] text-[var(--text-2)]">{message}</p>}
   </div>
 }
@@ -69,9 +73,9 @@ function PipelineAction({ jobName, action, label }: { jobName: string; action: '
     } catch { setState('error') }
   }
   return <div>
-    <button type="button" onClick={() => void retry()} disabled={state === 'loading' || state === 'queued'} className={`inline-flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[12px] font-semibold transition ${state === 'error' ? 'border-[color-mix(in_srgb,var(--red)_25%,transparent)] text-[var(--red)]' : 'border-[rgba(var(--line-rgb),0.1)] text-[var(--text-2)] hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:text-[var(--accent)]'}`}>
+    <WorkspaceButton variant="plain" type="button" onClick={() => void retry()} disabled={state === 'loading' || state === 'queued'} className={`inline-flex items-center justify-center gap-1 rounded-lg border px-2 py-1.5 text-[12px] font-semibold transition ${state === 'error' ? 'border-[color-mix(in_srgb,var(--red)_25%,transparent)] text-[var(--red)]' : 'border-[rgba(var(--line-rgb),0.1)] text-[var(--text-2)] hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:text-[var(--accent)]'}`}>
       {state === 'loading' ? <LoaderCircle size={12} className="animate-spin"/> : state === 'queued' ? <Check size={12}/> : <RotateCcw size={12}/>} {state === 'queued' ? 'Queued' : state === 'error' ? 'Retry failed' : label}
-    </button>
+    </WorkspaceButton>
     {result && <p role="status" className="mt-1 text-[12px] text-[var(--text-2)]">{result}</p>}
   </div>
 }

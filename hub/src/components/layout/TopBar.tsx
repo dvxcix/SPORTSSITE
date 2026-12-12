@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { AccountMenu } from './AccountMenu'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { useState, useRef, useEffect, useMemo } from 'react'
@@ -128,11 +129,11 @@ function TopbarNotificationEntry({
           {content}
         </Link>
       ) : (
-        <button type="button" className="ss-topbar-notification-link" onClick={() => onOpen(items)}>{content}</button>
+        <Pressable type="button" className="ss-topbar-notification-link" onClick={() => onOpen(items)}>{content}</Pressable>
       )}
-      <button type="button" className="ss-topbar-notification-dismiss" onClick={() => onDelete(items.map(item => item.id))} aria-label="Dismiss notification">
+      <Pressable type="button" className="ss-topbar-notification-dismiss" onClick={() => onDelete(items.map(item => item.id))} aria-label="Dismiss notification">
         <X size={13} />
-      </button>
+      </Pressable>
     </div>
   )
 }
@@ -431,14 +432,14 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
           regardless of specificity), so the button would never actually
           hide on desktop. */}
       {onMenuClick && (
-        <button type="button" onClick={onMenuClick} className="flex md:hidden items-center justify-center" style={{
+        <Pressable type="button" onClick={onMenuClick} className="flex md:hidden items-center justify-center" style={{
           width: 44, height: 44, borderRadius: 11, flexShrink: 0,
           background: 'transparent', border: '1px solid var(--border)',
           color: 'var(--text-2)', cursor: 'pointer',
         }}
         aria-label="Open menu">
           <Menu size={16} />
-        </button>
+        </Pressable>
       )}
 
       {!user && <div className="ss-topbar-theme"><ThemeToggle /></div>}
@@ -448,7 +449,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
           position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)',
           color: 'var(--text-3)', pointerEvents: 'none',
         }} />
-        <input
+        <input data-ss-research-field=""
           ref={searchInputRef}
           value={search}
           maxLength={64}
@@ -460,10 +461,10 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
         />
 
         {search && (
-          <button type="button" className="ss-topbar-search-clear" aria-label="Clear search"
+          <Pressable type="button" className="ss-topbar-search-clear" aria-label="Clear search"
             onClick={() => { setSearch(''); setQuickResults(EMPTY_RESULTS); searchInputRef.current?.focus() }}>
             <X size={12} />
-          </button>
+          </Pressable>
         )}
 
         <FloatingSurface
@@ -484,18 +485,18 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
               <div style={{ padding: '16px 14px', textAlign: 'center', fontSize: 12, color: 'var(--text-3)' }}>No results for "{search.trim()}"</div>
             ) : (
               <>
-                {quickDestinations.length > 0 && <section className="ss-topbar-destinations" aria-label="Pages and tools"><h3>Pages & tools</h3>{quickDestinations.map(item => <button key={item.href} type="button" onClick={() => goTo(researchNavigationHref(item.href, pathname, new URLSearchParams(window.location.search), nbaAccess))}><span className="ss-topbar-destination-icon">{item.sport && sportLogoUrl(item.sport) ? <SafeImage src={sportLogoUrl(item.sport)} alt="" width={24} height={24}/> : <item.icon size={18}/>}</span><span>{item.shortLabel ?? item.label}{item.sport && <small>{item.sport.toUpperCase()}</small>}</span><ChevronRight size={15}/></button>)}</section>}
+                {quickDestinations.length > 0 && <section className="ss-topbar-destinations" aria-label="Pages and tools"><h3>Pages & tools</h3>{quickDestinations.map(item => <Pressable key={item.href} type="button" onClick={() => goTo(researchNavigationHref(item.href, pathname, new URLSearchParams(window.location.search), nbaAccess))}><span className="ss-topbar-destination-icon">{item.sport && sportLogoUrl(item.sport) ? <SafeImage src={sportLogoUrl(item.sport)} alt="" width={24} height={24}/> : <item.icon size={18}/>}</span><span>{item.shortLabel ?? item.label}{item.sport && <small>{item.sport.toUpperCase()}</small>}</span><ChevronRight size={15}/></Pressable>)}</section>}
                 {mlbAccess && quickResults.teams.map(t => (
-                  <button type="button" key={`t-${t.abbr}`} onClick={() => goTo(t.gamePk ? `/sports/mlb/${t.gamePk}` : '/sports')}
+                  <Pressable type="button" key={`t-${t.abbr}`} onClick={() => goTo(t.gamePk ? `/sports/mlb/${t.gamePk}` : '/sports')}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
                     className="notif-dropdown-item">
                     <TeamLogo logo={mlbTeamLogo(t.id)} name={t.abbr} size={26} />
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-1)' }}>{t.name}</span>
                     {t.gamePk && <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, color: 'var(--red)' }}>LIVE</span>}
-                  </button>
+                  </Pressable>
                 ))}
                 {mlbAccess && quickResults.players.map(p => (
-                  <button type="button" key={`p-${p.mlbId}`} onClick={() => goTo(`/players/${p.mlbId}`)}
+                  <Pressable type="button" key={`p-${p.mlbId}`} onClick={() => goTo(`/players/${p.mlbId}`)}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
                     className="notif-dropdown-item">
                     <PlayerAvatar headshot={mlbHeadshot(p.mlbId)} teamLogo={p.teamId ? mlbTeamLogo(p.teamId) : null} name={p.name} size={26} />
@@ -503,19 +504,19 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
                       <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{[p.position, p.teamName].filter(Boolean).join(' · ')}</div>
                     </div>
-                  </button>
+                  </Pressable>
                 ))}
                 {quickResults.nflTeams.map(t => (
-                  <button type="button" key={`nt-${t.team_abbr}`} onClick={() => goTo(`/nfl/teams/${t.team_abbr}`)}
+                  <Pressable type="button" key={`nt-${t.team_abbr}`} onClick={() => goTo(`/nfl/teams/${t.team_abbr}`)}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
                     className="notif-dropdown-item">
                     <SafeImage src={t.team_logo_espn} alt={t.team_abbr} style={{ width: 26, height: 26, objectFit: 'contain', flexShrink: 0 }} fallback={<div style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--surface-3)', flexShrink: 0 }} />} />
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-1)' }}>{t.team_name}</span>
                     <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, color: 'var(--text-3)' }}>NFL</span>
-                  </button>
+                  </Pressable>
                 ))}
                 {quickResults.nflPlayers.map(p => (
-                  <button type="button" key={`np-${p.gsis_id}`} onClick={() => goTo(`/nfl/players/${p.gsis_id}`)}
+                  <Pressable type="button" key={`np-${p.gsis_id}`} onClick={() => goTo(`/nfl/players/${p.gsis_id}`)}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
                     className="notif-dropdown-item">
                     <SafeImage src={p.headshot} alt="" style={{ width: 26, height: 26, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} fallback={<div style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--surface-3)', flexShrink: 0 }} />} />
@@ -527,46 +528,46 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
                         {p.latest_team && <NflTeamLogo abbr={p.latest_team} logoUrl={p.team_logo_espn} size={12} />}
                       </div>
                     </div>
-                  </button>
+                  </Pressable>
                 ))}
                 {nbaAccess && quickResults.nbaTeams.map(team => (
-                  <button type="button" key={`nba-team-${team.id}`} onClick={() => goTo(`/nba/teams/${team.id}`)}
+                  <Pressable type="button" key={`nba-team-${team.id}`} onClick={() => goTo(`/nba/teams/${team.id}`)}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44, padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }} className="notif-dropdown-item">
                     <TeamLogo logo={team.logo} name={team.name} size={28}/>
                     <span style={{ minWidth: 0, flex: 1, fontSize: 12.5, fontWeight: 700, color: 'var(--text-1)' }}>{team.name}</span>
                     <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)' }}>NBA</span>
-                  </button>
+                  </Pressable>
                 ))}
                 {nbaAccess && quickResults.nbaPlayers.map(player => (
-                  <button type="button" key={`nba-player-${player.id}`} onClick={() => goTo(`/nba/players/${player.id}`)}
+                  <Pressable type="button" key={`nba-player-${player.id}`} onClick={() => goTo(`/nba/players/${player.id}`)}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 48, padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }} className="notif-dropdown-item">
                     <PlayerAvatar playerId={player.id} sport="nba" teamAbbr={player.teamAbbr} headshot={player.headshot} teamLogo={player.teamLogo} name={player.name} size={30}/>
                     <span style={{ minWidth: 0, flex: 1 }}><span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{player.name}</span><span style={{ fontSize: 12, color: 'var(--text-3)' }}>{[player.position, player.teamName].filter(Boolean).join(' · ')}</span></span>
-                  </button>
+                  </Pressable>
                 ))}
                 {visibleQuickUsers.map(u => (
-                  <button type="button" key={`u-${u.id}`} onClick={() => goTo(`/profile/${u.username}`)}
+                  <Pressable type="button" key={`u-${u.id}`} onClick={() => goTo(`/profile/${u.username}`)}
                     style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
                     className="notif-dropdown-item">
                     <MemberAvatar src={u.avatar_url} ringStyle={u.avatar_ring_style} ringColor={u.avatar_ring_color} name={u.display_name || u.username} size={26} />
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-1)' }}>{u.display_name || u.username}</span>
                     <span style={{ fontSize: 12, color: 'var(--text-3)' }}>@{u.username}</span>
-                  </button>
+                  </Pressable>
                 ))}
                 {visibleQuickPosts.map(p => (
-                  <button type="button" key={`post-${p.id}`} onClick={() => goTo(`/posts/${p.id}`)}
+                  <Pressable type="button" key={`post-${p.id}`} onClick={() => goTo(`/posts/${p.id}`)}
                     style={{ display: 'flex', flexDirection: 'column', gap: 1, width: '100%', padding: '8px 14px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}
                     className="notif-dropdown-item">
                     <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)' }}>@{p.author?.username}</span>
                     <span style={{ fontSize: 12, color: 'var(--text-2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><EmojiText text={p.content || ''} /></span>
-                  </button>
+                  </Pressable>
                 ))}
-                <button type="button" onClick={() => goTo(`/search?q=${encodeURIComponent(search.trim())}`)} style={{
+                <Pressable type="button" onClick={() => goTo(`/search?q=${encodeURIComponent(search.trim())}`)} style={{
                   display: 'block', width: '100%', textAlign: 'center', padding: '10px', fontSize: 12, fontWeight: 700,
                   color: 'var(--accent)', background: 'transparent', border: 'none', borderTop: '1px solid var(--border)', cursor: 'pointer',
                 }}>
                   See all results for "{search.trim()}"
-                </button>
+                </Pressable>
               </>
             )}
         </FloatingSurface>
@@ -585,7 +586,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
           <>
             {/* Notifications */}
             <div className="ss-topbar-control-wrap">
-              <button ref={notifTriggerRef} type="button" onClick={openNotifications} className="ss-topbar-icon-button" aria-label="Notifications" aria-haspopup="dialog" aria-controls="topbar-notification-center" aria-expanded={notifOpen} style={{
+              <Pressable ref={notifTriggerRef} type="button" onClick={openNotifications} className="ss-topbar-icon-button" aria-label="Notifications" aria-haspopup="dialog" aria-controls="topbar-notification-center" aria-expanded={notifOpen} style={{
                 position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
                 width: 36, height: 36, borderRadius: 8,
                 background: 'transparent', border: '1px solid var(--border)',
@@ -603,7 +604,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
                     {visibleUnread > 9 ? '9+' : visibleUnread}
                   </span>
                 )}
-              </button>
+              </Pressable>
 
               <FloatingSurface
                 open={notifOpen}
@@ -623,21 +624,21 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
                       <span><strong>Activity</strong><small>{visibleUnread ? `${visibleUnread} unread` : 'All caught up'}</small></span>
                     </div>
                     <div className="ss-topbar-heading-actions">
-                      <button type="button" onClick={markAllNotificationsRead} disabled={!visibleUnread} aria-label="Mark all notifications as read" title="Mark all read"><CheckCheck size={15} /></button>
+                      <Pressable type="button" onClick={markAllNotificationsRead} disabled={!visibleUnread} aria-label="Mark all notifications as read" title="Mark all read"><CheckCheck size={15} /></Pressable>
                       <Link href="/settings/notifications" onClick={() => setNotifOpen(false)} aria-label="Notification settings" title="Notification settings"><Settings size={15} /></Link>
-                      <button type="button" className="ss-topbar-mobile-close" onClick={() => setNotifOpen(false)} aria-label="Close notifications"><X size={16} /></button>
+                      <Pressable type="button" className="ss-topbar-mobile-close" onClick={() => setNotifOpen(false)} aria-label="Close notifications"><X size={16} /></Pressable>
                     </div>
                   </div>
                   <div className="ss-topbar-notification-tabs" role="tablist" aria-label="Filter notifications">
                     {(['all', 'unread', 'mentions'] as NotificationFilter[]).map(filter => (
-                      <button type="button" role="tab" aria-selected={notifFilter === filter} data-active={notifFilter === filter ? 'true' : 'false'} key={filter} onClick={() => setNotifFilter(filter)}>
+                      <Pressable type="button" role="tab" aria-selected={notifFilter === filter} data-active={notifFilter === filter ? 'true' : 'false'} key={filter} onClick={() => setNotifFilter(filter)}>
                         {filter === 'all' ? 'All' : filter === 'unread' ? 'Unread' : 'Mentions'}
                         {filter === 'unread' && visibleUnread ? <span>{visibleUnread > 99 ? '99+' : visibleUnread}</span> : null}
-                      </button>
+                      </Pressable>
                     ))}
                   </div>
                   <div className="ss-topbar-notification-feed">
-                    {notifError ? <button type="button" className="ss-topbar-notification-error" onClick={openNotifications}>{notifError} Try again</button> : null}
+                    {notifError ? <Pressable type="button" className="ss-topbar-notification-error" onClick={openNotifications}>{notifError} Try again</Pressable> : null}
                     {notifLoading ? (
                       <div className="ss-topbar-notification-loading" aria-label="Loading notifications">
                         {[0, 1, 2].map(item => <span key={item}><i /><b /><b /></span>)}
@@ -672,7 +673,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
         ) : loading || authUnavailable ? (
           <div role="status" className="ss-topbar-guest-actions" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-2)' }}>
             <span>{loading ? 'Checking account…' : 'Account connection unavailable'}</span>
-            {!loading && <button type="button" onClick={() => void retrySession()} style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text-1)' }}>Retry</button>}
+            {!loading && <Pressable type="button" onClick={() => void retrySession()} style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid var(--border)', color: 'var(--text-1)' }}>Retry</Pressable>}
           </div>
         ) : (
           <div className="ss-topbar-guest-actions" style={{ display: 'flex', gap: 8 }}>

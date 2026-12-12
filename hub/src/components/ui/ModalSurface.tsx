@@ -85,14 +85,14 @@ export function ModalSurface({
 
   return createPortal(
     <div
-      className={backdropClassName}
+      className={['ss-modal-viewport', backdropClassName].filter(Boolean).join(' ')}
       style={{ position: 'fixed', inset: 0, display: 'flex', ...backdropStyle }}
       data-modal-viewport
       onMouseDown={event => { if (event.target === event.currentTarget) closeRef.current() }}
     >
       <div
         ref={panelRef}
-        className={panelClassName}
+        className={['ss-modal-panel', panelClassName].filter(Boolean).join(' ')}
         style={{ outline: 'none', ...panelStyle }}
         role="dialog"
         aria-modal="true"

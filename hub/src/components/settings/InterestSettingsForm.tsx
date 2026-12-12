@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useRef, useState } from 'react'
 import { FavoritePicker } from '@/components/profile/FavoritePicker'
 import { normalizeFavoritePlayers, type FavoritePlayer } from '@/lib/sportFavorites'
@@ -85,12 +87,12 @@ export function InterestSettingsForm({ favoriteSports, favoriteTeams, favoritePl
     </PreferenceSection>
 
     <PreferenceSection title="Discovery" description="Control what leads when your home feed has room to explore.">
-      <div className="ss-interest-modes">{MODES.map(([value, label, copy]) => <button key={value} type="button" aria-pressed={discoveryMode === value} className={discoveryMode === value ? 'is-selected' : ''} onClick={() => setDiscoveryMode(value)}><span>{discoveryMode === value && <Check size={14}/>}</span><strong>{label}</strong><small>{copy}</small></button>)}</div>
+      <div className="ss-interest-modes">{MODES.map(([value, label, copy]) => <WorkspaceButton variant="plain" key={value} type="button" aria-pressed={discoveryMode === value} className={discoveryMode === value ? 'is-selected' : ''} onClick={() => setDiscoveryMode(value)}><span>{discoveryMode === value && <Check size={14}/>}</span><strong>{label}</strong><small>{copy}</small></WorkspaceButton>)}</div>
     </PreferenceSection>
     </fieldset>
 
     {error && <p role="alert" className="ss-settings-feedback">{error}</p>}
-    <button type="button" className="ss-settings-primary" disabled={saving} onClick={save}>{saving ? <><Loader2 size={14} className="animate-spin"/> Saving…</> : saved ? <><Check size={14}/> Saved</> : 'Save interests'}</button>
+    <WorkspaceButton variant="plain" type="button" className="ss-settings-primary" disabled={saving} onClick={save}>{saving ? <><Loader2 size={14} className="animate-spin"/> Saving…</> : saved ? <><Check size={14}/> Saved</> : 'Save interests'}</WorkspaceButton>
   </div>
 }
 
@@ -101,5 +103,5 @@ function PreferenceSection({ title, description, children }: { title: string; de
 function ChoiceGrid({ children }: { children: React.ReactNode }) { return <div className="ss-interest-grid">{children}</div> }
 
 function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" aria-pressed={selected} className={selected ? 'is-selected' : ''} onClick={onClick}>{selected && <Check size={12}/>} {children}</button>
+  return <WorkspaceButton variant="plain" type="button" aria-pressed={selected} className={selected ? 'is-selected' : ''} onClick={onClick}>{selected && <Check size={12}/>} {children}</WorkspaceButton>
 }

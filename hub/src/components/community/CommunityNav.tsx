@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { ArrowLeft, Bell, Bookmark, Home, MessageCircle, MessagesSquare, MoreHorizontal, Users } from 'lucide-react'
 import { FloatingSurface } from '@/components/ui/FloatingSurface'
 import styles from './CommunityNav.module.css'
+import { Pressable } from '@/components/ui/Pressable'
 
 const destinations = [
   { href: '/feed', label: 'Feed', icon: Home },
@@ -21,7 +22,7 @@ const secondary = [
 export function CommunityMore() {
   const [open, setOpen] = useState(false), anchor = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
-  return <><button ref={anchor} type="button" className={styles.more} aria-label="More community options" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}><MoreHorizontal size={18} aria-hidden="true" /><span>More</span></button><FloatingSurface open={open} anchorRef={anchor} onClose={() => setOpen(false)} width={264} align="end" ariaLabel="More community options"><nav className={styles.menu} aria-label="More community options">{secondary.map(({ href, label, icon: Icon }) => <Link href={href} key={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined} onClick={() => setOpen(false)}><Icon size={16} aria-hidden="true" />{label}</Link>)}</nav></FloatingSurface></>
+  return <><Pressable ref={anchor} type="button" className={styles.more} aria-label="More community options" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}><MoreHorizontal size={18} aria-hidden="true" /><span>More</span></Pressable><FloatingSurface open={open} anchorRef={anchor} onClose={() => setOpen(false)} width={264} align="end" ariaLabel="More community options"><nav className={styles.menu} aria-label="More community options">{secondary.map(({ href, label, icon: Icon }) => <Link href={href} key={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined} onClick={() => setOpen(false)}><Icon size={16} aria-hidden="true" />{label}</Link>)}</nav></FloatingSurface></>
 }
 /** The main shell owns primary navigation; nested pages only need their return path. */
 export function CommunityNav() {

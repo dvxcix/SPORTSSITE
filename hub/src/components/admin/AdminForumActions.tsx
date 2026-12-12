@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Pin, Lock, Trash2 } from 'lucide-react'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
+import { AdminActionMenu } from './AdminActionMenu'
 
 export function AdminForumActions({ threadId, isPinned, isLocked }: {
   threadId: string; isPinned: boolean; isLocked: boolean
@@ -31,20 +32,9 @@ export function AdminForumActions({ threadId, isPinned, isLocked }: {
     router.refresh()
   }
 
-  return (
-    <div className="flex gap-1 shrink-0">
-      <button type="button" onClick={() => act({ is_pinned: !isPinned })} disabled={loading} aria-label={isPinned ? 'Unpin thread' : 'Pin thread'} aria-pressed={isPinned}
-        className={`p-1.5 rounded-lg transition-colors ${isPinned ? 'text-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)]' : 'text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)]'}`}>
-        <Pin size={13} />
-      </button>
-      <button type="button" onClick={() => act({ is_locked: !isLocked })} disabled={loading} aria-label={isLocked ? 'Unlock thread' : 'Lock thread'} aria-pressed={isLocked}
-        className={`p-1.5 rounded-lg transition-colors ${isLocked ? 'text-yellow-400 bg-yellow-400/10' : 'text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--surface-2)]'}`}>
-        <Lock size={13} />
-      </button>
-      <button type="button" onClick={del} disabled={loading} aria-label="Delete thread"
-        className="p-1.5 text-[var(--text-3)] hover:text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)] rounded-lg transition-colors">
-        <Trash2 size={13} />
-      </button>
-    </div>
-  )
+  return <AdminActionMenu label="Thread actions" disabled={loading} actions={[
+    { label: isPinned ? 'Unpin thread' : 'Pin thread', icon: <Pin size={15} aria-hidden="true"/>, onSelect: () => act({ is_pinned: !isPinned }) },
+    { label: isLocked ? 'Unlock thread' : 'Lock thread', icon: <Lock size={15} aria-hidden="true"/>, onSelect: () => act({ is_locked: !isLocked }) },
+    { label: 'Delete thread', icon: <Trash2 size={15} aria-hidden="true"/>, onSelect: del, destructive: true },
+  ]}/>
 }

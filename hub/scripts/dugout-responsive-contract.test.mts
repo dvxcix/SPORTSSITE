@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { createRequire } from 'node:module'
+import ts from 'typescript'
 import { applyDugoutViewPreset, buildDugoutMarketTimeline } from '../src/lib/dugoutPresentation.ts'
 import { computeDugoutMomentum, seriesTrend, type DugoutMomentumInputRow, type DugoutMomentumWindow } from '../src/lib/dugoutMomentum.ts'
 import { isHistoricalDugoutDate } from '../src/lib/dugoutBoardDate.ts'
@@ -16,10 +18,29 @@ const watchlistSource = readFileSync(new URL('../src/components/dugout/Watchlist
 const picksSource = readFileSync(new URL('../src/components/dugout/MyPicksPanel.tsx', import.meta.url), 'utf8')
 const matrixSource = readFileSync(new URL('../src/components/dugout/CustomMatrixPanel.tsx', import.meta.url), 'utf8')
 const utilityDockSource = readFileSync(new URL('../src/components/layout/UtilityDock.tsx', import.meta.url), 'utf8')
+const accountMenuSource = readFileSync(new URL('../src/components/layout/AccountMenu.tsx', import.meta.url), 'utf8')
+const mobileDockSource = readFileSync(new URL('../src/components/layout/MobileDock.tsx', import.meta.url), 'utf8')
 const globalStyles = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8')
 const statcastPrecomputeSource = readFileSync(new URL('../src/lib/dugoutStatcastPrecompute.ts', import.meta.url), 'utf8')
 const matchupEdgePrecomputeSource = readFileSync(new URL('../src/lib/dugoutMatchupEdgePrecompute.ts', import.meta.url), 'utf8')
 const mechanicsCacheSource = readFileSync(new URL('../src/lib/hrMechanicsCache.ts', import.meta.url), 'utf8')
+
+
+function matchingNodes<T extends ts.Node>(node: ts.Node, predicate: (node: ts.Node) => node is T): T[] {
+  const matches: T[] = []
+  function visit(child: ts.Node) {
+    if (predicate(child)) matches.push(child)
+    ts.forEachChild(child, visit)
+  }
+  visit(node)
+  return matches
+}
+
+const dugoutAst = ts.createSourceFile('DugoutClient.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+function jsxValue(node: ts.JsxOpeningLikeElement, name: string) {
+  const attribute = node.attributes.properties.find((item): item is ts.JsxAttribute => ts.isJsxAttribute(item) && item.name.getText() === name)
+  return attribute?.initializer?.getText()
+}
 
 test('Dugout workspace fluidly fills ultrawide displays', () => {
   const pageRule = pageStyles.match(/\.page\{([^}]*)\}/)?.[1] ?? ''
@@ -190,7 +211,7 @@ test('The Dugout implements all 14 responsive product requirements', () => {
     ['2 temporary presets and group navigation', ["['signal', 'market', 'power', 'props', 'all', 'custom']", 'dugout-group-nav', "['core', 'CORE'", "['pitch-fit', 'PITCH FIT'"]],
     ['3 market-cell grammar and book states', ['dg-market-cell', 'data-book-state', 'data-market-move', 'dg-market-open', "bookSpread <= 0.015 ? 'agreement'", "bookSpread >= 0.04 ? 'disagreement'"]],
     ['4 responsive player inspector', ['aria-label="Player inspector sections"', "['matchup', 'contact', 'park']", "'Park Projection'", 'onPrevious', 'onNext']],
-    ['5 player identity and quick scores', ['size={34}', 'dg-player-name', 'dg-player-signal-row', '<small>MKT</small>', '<small>CON</small>', '<small>FIT</small>']],
+    ['5 compact player identity and role', ['size={34}', 'dg-player-name', 'playerRowStyles.copy', 'row.position', "row.bats === 'S' ? 'SHB'"]],
     ['6 readable density and mobile targets', ['dg-player-name{font-size:13px', 'font-variant-numeric:tabular-nums', 'min-height:44px', 'density-comfortable']],
     ['7 concise glossary', ['Open glossary', 'Board glossary', 'Quick definitions only', "['SLIPSURGE SCORE', 'The selected window’s SlipSurge batter score.']"]],
     ['8 game intelligence strip', ['dugout-intelligence-strip', 'GameWeatherSummary', 'HR + TEAM WIN', 'BOOK DISAGREEMENT · ANYTIME HR', 'dugout-book-logos', 'NO HOME RUN', 'YOUR SAVED READS']],
@@ -204,6 +225,20 @@ test('The Dugout implements all 14 responsive product requirements', () => {
 
   for (const [requirement, markers] of requirements) {
     for (const marker of markers) assert.ok(source.includes(marker), `${requirement}: missing ${marker}`)
+  }
+})
+
+
+test('compact player identity keeps the real avatar, name, position, handedness and matchup flags', () => {
+  const avatars = matchingNodes(dugoutAst, (node): node is ts.JsxSelfClosingElement => ts.isJsxSelfClosingElement(node) && node.tagName.getText() === 'PlayerAvatar')
+  assert.ok(avatars.some(node => jsxValue(node, 'mlbId') === '{row.mlb_id}' && jsxValue(node, 'name') === '{row.name}' && jsxValue(node, 'size') === '{34}' && jsxValue(node, 'teamAbbr') === '{row.team}'))
+  const elements = matchingNodes(dugoutAst, ts.isJsxElement)
+  assert.ok(elements.some(node => jsxValue(node.openingElement, 'className')?.includes('dg-player-name') && node.children.some(child => ts.isJsxExpression(child) && child.expression?.getText() === 'row.name')))
+  const details = elements.find(node => node.openingElement.tagName.getText() === 'div' && jsxValue(node.openingElement, 'style')?.includes("flexWrap: 'wrap'") && node.children.some(child => ts.isJsxElement(child) && child.children.some(value => ts.isJsxExpression(value) && value.expression?.getText() === 'row.position')))
+  assert.ok(details, 'position and handedness must share a wrapping detail row')
+  assert.ok(matchingNodes(details, ts.isJsxExpression).some(node => node.expression?.getText() === "row.bats === 'S' ? 'SHB' : `${row.bats}HB`"))
+  for (const [condition, description] of [['hasLiveMatchup', 'Strong recent pitch-matchup edge.'], ['row.is_money_sa_rbi', 'HR/RBI market value flag.']]) {
+    assert.ok(matchingNodes(details, ts.isBinaryExpression).some(node => node.left.getText() === condition && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken && node.right.getText().includes(description)), description)
   }
 })
 
@@ -275,7 +310,29 @@ test('touch foldables retain the complete mobile Dugout and shell behavior when 
   const foldQuery = '(max-width:1024px) and (any-pointer:coarse)'
   assert.ok(source.includes(`@media(max-width:640px),${foldQuery}`))
   assert.ok(parkSource.includes(`@media(max-width:640px),${foldQuery}`))
-  assert.ok(utilityDockSource.includes('(max-width: 1024px) and (any-pointer: coarse)'))
+  // Saved tools moved into the account menu; the hidden panel host must never overlay navigation.
+  const require = createRequire(import.meta.url)
+  let signedIn = false
+  const exported: Record<string, (props: { children?: unknown }) => { props: Record<string, unknown> } | null> = {}
+  const compiled = ts.transpileModule(utilityDockSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
+  new Function('require', 'exports', compiled)((specifier: string) => {
+    if (specifier === '@/context/WatchlistContext') return { useWatchlist: () => ({ signedIn }) }
+    if (specifier === 'react/jsx-runtime') return require(specifier)
+    throw new Error('Unexpected UtilityDock import: ' + specifier)
+  }, exported)
+  assert.equal(exported.UtilityDock({ children: 'saved panel' }), null)
+  signedIn = true
+  const host = exported.UtilityDock({ children: 'saved panel' })
+  assert.equal(host?.props.className, 'ss-utility-dock-items')
+  assert.equal(host?.props.hidden, true)
+  assert.equal(host?.props.inert, true)
+  assert.equal(host?.props['aria-hidden'], 'true')
+  assert.equal(host?.props.children, 'saved panel')
+  for (const event of ['ss:open-my-picks', 'ss:open-watchlist', 'ss:open-mlb-matrices']) {
+    assert.ok(accountMenuSource.includes("onClick={() => openSaved('" + event + "')}"), 'saved tool must remain available: ' + event)
+  }
+  assert.match(mobileDockSource, /<nav[^>]*className="ss-mobile-dock md:hidden"[^>]*aria-label="Primary navigation"/)
+  assert.match(mobileDockSource, /aria-label="Open all navigation"/)
   assert.ok(globalStyles.includes('@media (max-width: 1024px) and (any-pointer: coarse)'))
   assert.ok(globalStyles.includes('.ss-mobile-dock.md\\:hidden'))
   assert.ok(globalStyles.includes('.ss-site-sidebar.-translate-x-full'))
@@ -372,7 +429,11 @@ test('every secondary Dugout overlay follows the same accessible modal contract'
   assert.ok(modalSurfaceSource.includes("event.key !== 'Escape'"))
   assert.ok(modalSurfaceSource.includes("event.key !== 'Tab'"))
   assert.ok(modalSurfaceSource.includes("'[data-modal-autofocus]'"))
-  assert.ok(modalSurfaceSource.includes('activeElement?.focus'))
+  const modalAst = ts.createSourceFile('ModalSurface.tsx', modalSurfaceSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const restorationGuard = matchingNodes(modalAst, ts.isIfStatement).find(node => node.expression.getText() === 'wasTop && activeElement?.isConnected')
+  assert.ok(restorationGuard, 'only the top modal may restore a connected opener')
+  const calls = matchingNodes(restorationGuard.thenStatement, ts.isCallExpression)
+  assert.ok(calls.some(node => node.expression.getText() === 'activeElement.focus' && node.arguments.length === 1 && ts.isObjectLiteralExpression(node.arguments[0]) && node.arguments[0].properties.some(property => ts.isPropertyAssignment(property) && property.name.getText() === 'preventScroll' && property.initializer.kind === ts.SyntaxKind.TrueKeyword)), 'restoring the opener must preserve page scroll')
   assert.ok(modalSurfaceSource.includes("position: 'fixed', inset: 0, display: 'flex'"))
   assert.ok(modalSurfaceSource.includes("style={{ outline: 'none', ...panelStyle }}"))
   assert.ok(watchlistSource.includes('<ModalSurface'))

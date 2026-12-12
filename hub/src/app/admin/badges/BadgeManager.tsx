@@ -1,5 +1,13 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -138,24 +146,24 @@ export function BadgeManager({ userId, initialBadges, initialAssignments }: {
         <div className="flex gap-3 flex-wrap">
           <div className="flex-1 min-w-[160px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Name</label>
-            <input value={name} onChange={e => setName(e.target.value)} placeholder="Beta Tester"
+            <SiteInput value={name} onChange={e => setName(e.target.value)} placeholder="Beta Tester"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[220px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Description (shown on hover)</label>
-            <input value={description} onChange={e => setDescription(e.target.value)} placeholder="One of our first 120 beta testers"
+            <SiteInput value={description} onChange={e => setDescription(e.target.value)} placeholder="One of our first 120 beta testers"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Icon</label>
             <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
-              className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+              className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
           </div>
         </div>
-        <button onClick={createBadge} disabled={uploading || !name.trim() || !description.trim() || !file}
+        <Pressable onClick={createBadge} disabled={uploading || !name.trim() || !description.trim() || !file}
           className="flex items-center gap-1.5 bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
           <Plus size={14} /> {uploading ? 'Creating…' : 'Create Badge'}
-        </button>
+        </Pressable>
       </div>
 
       {/* List */}
@@ -179,17 +187,17 @@ export function BadgeManager({ userId, initialBadges, initialAssignments }: {
                     <p className="text-xs text-[var(--text-3)] truncate">{b.description}</p>
                   </div>
                   <span className="text-xs text-[var(--text-3)] shrink-0">{members.length} member{members.length === 1 ? '' : 's'}</span>
-                  <button type="button" onClick={() => { setEditing(isEditing ? null : b.id); setExpanded(null) }}
+                  <WorkspaceButton variant="plain" type="button" onClick={() => { setEditing(isEditing ? null : b.id); setExpanded(null) }}
                     className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shrink-0">
                     <Pencil size={12} /> Edit
-                  </button>
-                  <button type="button" onClick={() => { setExpanded(isOpen ? null : b.id); setEditing(null) }} aria-expanded={isOpen}
+                  </WorkspaceButton>
+                  <WorkspaceButton variant="plain" type="button" onClick={() => { setExpanded(isOpen ? null : b.id); setEditing(null) }} aria-expanded={isOpen}
                     className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shrink-0">
                     {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />} Members
-                  </button>
-                  <button type="button" onClick={() => deleteBadge(b.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label={`Delete ${b.name} badge`}>
+                  </WorkspaceButton>
+                  <WorkspaceButton variant="plain" type="button" onClick={() => deleteBadge(b.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label={`Delete ${b.name} badge`}>
                     <Trash2 size={15} />
-                  </button>
+                  </WorkspaceButton>
                 </div>
                 {isEditing && <BadgeEditPanel badge={b} onSave={patch => updateBadge(b.id, patch).then(ok => { if (ok) setEditing(null) })} onCancel={() => setEditing(null)} />}
                 {isOpen && <BadgeMembersPanel badge={b} members={members} onAward={award} onRevoke={revoke} onAwardAll={awardAll} />}
@@ -236,24 +244,24 @@ function BadgeEditPanel({ badge, onSave, onCancel }: {
       <div className="flex gap-3 flex-wrap">
         <div className="flex-1 min-w-[160px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Name</label>
-          <input value={name} onChange={e => setName(e.target.value)}
+          <SiteInput value={name} onChange={e => setName(e.target.value)}
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div className="flex-1 min-w-[220px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Description (shown on hover)</label>
-          <input value={description} onChange={e => setDescription(e.target.value)}
+          <SiteInput value={description} onChange={e => setDescription(e.target.value)}
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Icon (leave blank to keep current)</label>
           <input type="file" accept="image/*" onChange={e => setIconFile(e.target.files?.[0] ?? null)}
-            className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+            className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
         </div>
       </div>
 
       <div className="bg-[var(--bg)] border border-[var(--border)] rounded-lg p-3 space-y-2">
         <label className="flex items-center gap-2 text-sm font-bold text-[var(--text-1)] cursor-pointer">
-          <input type="checkbox" checked={hasCard} onChange={e => setHasCard(e.target.checked)} className="accent-green-500" />
+          <input type="checkbox" checked={hasCard} onChange={e => setHasCard(e.target.checked)} className={workspaceFields.nativeChoice + " ss-native-choice " + ("accent-green-500")} />
           <Sparkles size={13} className="text-[var(--green)]" />
           Also show as a card in profile Achievements
         </label>
@@ -265,20 +273,20 @@ function BadgeEditPanel({ badge, onSave, onCancel }: {
                 {badge.card_image_url ? 'Replace card image' : 'Upload card image'}
               </label>
               <input type="file" accept="image/*" onChange={e => setCardFile(e.target.files?.[0] ?? null)}
-                className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+                className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
             </div>
           </div>
         )}
       </div>
 
       <div className="flex gap-2">
-        <button onClick={save} disabled={saving || !name.trim() || !description.trim() || (hasCard && !badge.card_image_url && !cardFile)}
+        <Pressable onClick={save} disabled={saving || !name.trim() || !description.trim() || (hasCard && !badge.card_image_url && !cardFile)}
           className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
           {saving ? 'Saving…' : 'Save Changes'}
-        </button>
-        <button onClick={onCancel} className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-4 py-2 rounded-xl transition-colors">
+        </Pressable>
+        <Pressable onClick={onCancel} className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-4 py-2 rounded-xl transition-colors">
           Cancel
-        </button>
+        </Pressable>
       </div>
     </div>
   )
@@ -313,18 +321,18 @@ function BadgeMembersPanel({ badge, members, onAward, onRevoke, onAwardAll }: {
 
   return (
     <div className="border-t border-[var(--border)] p-3 space-y-3">
-      <button onClick={() => onAwardAll(badge.id)}
+      <Pressable onClick={() => onAwardAll(badge.id)}
         className="w-full flex items-center justify-center gap-1.5 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-xs font-bold px-3 py-2 rounded-lg transition-colors">
         <Users size={13} /> Award to All Members
-      </button>
+      </Pressable>
       <div className="flex gap-2">
-        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && search(q)}
+        <SiteInput value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && search(q)}
           placeholder="Search to narrow the list…"
           className="flex-1 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
-        <button onClick={() => search(q)} disabled={searching}
+        <Pressable onClick={() => search(q)} disabled={searching}
           className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-xs font-bold px-3 rounded-lg transition-colors disabled:opacity-40">
           Search
-        </button>
+        </Pressable>
       </div>
       {searching && results.length === 0 && <p className="text-xs text-[var(--text-3)] text-center py-2">Loading members…</p>}
       {results.length > 0 && (
@@ -335,10 +343,10 @@ function BadgeMembersPanel({ badge, members, onAward, onRevoke, onAwardAll }: {
                 {u.avatar_url ? <SafeImage src={u.avatar_url} alt="" className="w-full h-full object-cover" /> : (u.display_name || u.username)[0].toUpperCase()}
               </div>
               <span className="text-sm text-[var(--text-1)] flex-1 truncate">{u.display_name || u.username} <span className="text-[var(--text-3)]">@{u.username}</span></span>
-              <button onClick={() => onAward(badge.id, u)} disabled={memberIds.has(u.id)}
+              <Pressable onClick={() => onAward(badge.id, u)} disabled={memberIds.has(u.id)}
                 className="flex items-center gap-1 text-xs font-bold bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:bg-[var(--surface-3)] disabled:text-[var(--accent-fg)] text-[var(--accent-fg)] px-2.5 py-1 rounded-lg transition-colors shrink-0">
                 <UserPlus size={11} /> {memberIds.has(u.id) ? 'Has it' : 'Award'}
-              </button>
+              </Pressable>
             </div>
           ))}
         </div>
@@ -356,9 +364,9 @@ function BadgeMembersPanel({ badge, members, onAward, onRevoke, onAwardAll }: {
                   {m.user.avatar_url ? <SafeImage src={m.user.avatar_url} alt="" className="w-full h-full object-cover" /> : (m.user.display_name || m.user.username)[0].toUpperCase()}
                 </div>
                 <span className="text-xs text-[var(--text-2)] flex-1 truncate">@{m.user.username}</span>
-                <button type="button" onClick={() => onRevoke(badge.id, m.user!.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label={`Revoke ${badge.name} from ${m.user!.display_name || m.user!.username}`}>
+                <WorkspaceButton variant="plain" type="button" onClick={() => onRevoke(badge.id, m.user!.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label={`Revoke ${badge.name} from ${m.user!.display_name || m.user!.username}`}>
                   <X size={13} />
-                </button>
+                </WorkspaceButton>
               </div>
             ))}
           </div>

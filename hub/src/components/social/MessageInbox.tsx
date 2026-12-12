@@ -8,6 +8,9 @@ import { MemberAvatar } from '@/components/social/MemberAvatar'
 import { EmojiText } from '@/components/social/EmojiText'
 import { createClient } from '@/lib/supabase/client'
 import { GroupConversationInbox } from '@/components/chat/GroupConversationInbox'
+import { Button } from '@/components/ui/button'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Pressable } from '@/components/ui/Pressable'
 
 type Conversation = {
   id: string
@@ -81,23 +84,22 @@ export function MessageInbox({ conversations, currentUserId, groupConversations 
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
         event.preventDefault(); buttons[next].focus(); buttons[next].click()
       }}>
-        <button type="button" role="tab" id={`${tabId}-inbox`} aria-controls={`${tabId}-panel`} aria-selected={section === 'inbox'} tabIndex={section === 'inbox' ? 0 : -1} onClick={() => setSection('inbox')}><MessageCircle size={13} aria-hidden="true"/> Inbox</button>
-        <button type="button" role="tab" id={`${tabId}-direct`} aria-controls={`${tabId}-panel`} aria-selected={section === 'direct'} tabIndex={section === 'direct' ? 0 : -1} onClick={() => setSection('direct')}>Direct</button>
-        <button type="button" role="tab" id={`${tabId}-groups`} aria-controls={`${tabId}-panel`} aria-selected={section === 'groups'} tabIndex={section === 'groups' ? 0 : -1} onClick={() => setSection('groups')}>Groups</button>
-        <button type="button" role="tab" id={`${tabId}-requests`} aria-controls={`${tabId}-panel`} aria-selected={section === 'requests'} tabIndex={section === 'requests' ? 0 : -1} onClick={() => setSection('requests')}><UserRoundPlus size={13} aria-hidden="true"/> Requests{requestCount > 0 && <b>{requestCount > 9 ? '9+' : requestCount}</b>}</button>
+        <Pressable type="button" role="tab" id={`${tabId}-inbox`} aria-controls={`${tabId}-panel`} aria-selected={section === 'inbox'} tabIndex={section === 'inbox' ? 0 : -1} onClick={() => setSection('inbox')}><MessageCircle size={13} aria-hidden="true"/> Inbox</Pressable>
+        <Pressable type="button" role="tab" id={`${tabId}-direct`} aria-controls={`${tabId}-panel`} aria-selected={section === 'direct'} tabIndex={section === 'direct' ? 0 : -1} onClick={() => setSection('direct')}>Direct</Pressable>
+        <Pressable type="button" role="tab" id={`${tabId}-groups`} aria-controls={`${tabId}-panel`} aria-selected={section === 'groups'} tabIndex={section === 'groups' ? 0 : -1} onClick={() => setSection('groups')}>Groups</Pressable>
+        <Pressable type="button" role="tab" id={`${tabId}-requests`} aria-controls={`${tabId}-panel`} aria-selected={section === 'requests'} tabIndex={section === 'requests' ? 0 : -1} onClick={() => setSection('requests')}><UserRoundPlus size={13} aria-hidden="true"/> Requests{requestCount > 0 && <b>{requestCount > 9 ? '9+' : requestCount}</b>}</Pressable>
       </div>
       <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${section}`}>
-      <label className="ss-message-search">
-        <span className="sr-only">Search conversations</span>
-        <Search size={15} aria-hidden="true" />
-        <input
-          value={query}
-          onChange={event => setQuery(event.target.value)}
-          placeholder="Search conversations…"
-          className="ss-message-search-input"
-        />
-        {query && <button type="button" onClick={() => setQuery('')} aria-label="Clear conversation search"><X size={12} /></button>}
-      </label>
+      <SiteInput
+        aria-label="Search conversations"
+        value={query}
+        onChange={event => setQuery(event.target.value)}
+        label="Search conversations"
+        placeholder="Name or message…"
+        classNames={{ root: 'ss-message-search !w-auto !border-0 !bg-transparent !p-0 !shadow-none', field: 'min-h-11 bg-[var(--surface-2)]', input: 'text-[16px] sm:text-sm' }}
+        leftIcon={<Search size={16} aria-hidden="true" />}
+        rightIcon={query ? <Button type="button" variant="ghost" size="icon" onClick={() => setQuery('')} aria-label="Clear conversation search" className="min-h-11 min-w-11"><X size={16} aria-hidden="true" /></Button> : undefined}
+      />
       {actionError && <p className="ss-message-request-error" role="alert">{actionError}</p>}
 
       {visibleGroups.length > 0 && <GroupConversationInbox conversations={visibleGroups}/>}
@@ -130,7 +132,7 @@ export function MessageInbox({ conversations, currentUserId, groupConversations 
                   <ArrowUpRight size={14} />
                 </div>
               </Link>
-              {section === 'requests' && <div className="ss-message-request-actions"><button type="button" disabled={Boolean(pendingStatuses[conversation.id])} onClick={() => void setRequestStatus(conversation, 'accepted')}><Check size={13} aria-hidden="true"/> {pendingStatuses[conversation.id] === 'accepted' ? 'Accepting…' : 'Accept'}</button><button type="button" disabled={Boolean(pendingStatuses[conversation.id])} onClick={() => void setRequestStatus(conversation, 'declined')}><X size={13} aria-hidden="true"/> {pendingStatuses[conversation.id] === 'declined' ? 'Declining…' : 'Decline'}</button></div>}
+              {section === 'requests' && <div className="ss-message-request-actions"><Button type="button" disabled={Boolean(pendingStatuses[conversation.id])} onClick={() => void setRequestStatus(conversation, 'accepted')}><Check size={14} aria-hidden="true"/> {pendingStatuses[conversation.id] === 'accepted' ? 'Accepting…' : 'Accept'}</Button><Button type="button" variant="outline" disabled={Boolean(pendingStatuses[conversation.id])} onClick={() => void setRequestStatus(conversation, 'declined')}><X size={14} aria-hidden="true"/> {pendingStatuses[conversation.id] === 'declined' ? 'Declining…' : 'Decline'}</Button></div>}
               </div>
             )
           })}

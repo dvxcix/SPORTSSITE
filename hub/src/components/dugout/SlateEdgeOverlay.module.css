@@ -9,7 +9,7 @@
 
 .panel {
   --se-muted: var(--text-2);
-  --se-subtle: #7f8b9e;
+  --se-subtle: var(--text-3);
   width: min(1880px, calc(100vw - 20px));
   height: min(1040px, calc(100dvh - 20px));
   overflow: hidden;

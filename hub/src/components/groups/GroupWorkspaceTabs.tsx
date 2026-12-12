@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useId, useRef, useTransition, type ReactNode } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { MessagesSquare, Rows3, TrendingUp } from 'lucide-react'
@@ -41,7 +43,7 @@ export function GroupWorkspaceTabs({ posts, chat, postCount, initialTab = 'posts
         const target=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length
         event.preventDefault();buttons[target].focus();buttons[target].click()
       }}>
-        <button
+        <Pressable
           type="button"
           role="tab"
           aria-selected={active === 'posts'}
@@ -50,10 +52,10 @@ export function GroupWorkspaceTabs({ posts, chat, postCount, initialTab = 'posts
           onClick={() => select('posts')}
         >
           <Rows3 size={15} /> Posts {active==='posts'&&postCount>0&&<span aria-label={`${postCount} loaded posts`}>{postCount}</span>}
-        </button>
-        <button type="button" role="tab" id={`${id}-picks`} aria-controls={`${id}-feed`} aria-selected={active==='picks'} tabIndex={active==='picks'?0:-1} className={active==='picks'?'is-active':''} onClick={()=>select('picks')}><TrendingUp size={15}/> Picks</button>
+        </Pressable>
+        <Pressable type="button" role="tab" id={`${id}-picks`} aria-controls={`${id}-feed`} aria-selected={active==='picks'} tabIndex={active==='picks'?0:-1} className={active==='picks'?'is-active':''} onClick={()=>select('picks')}><TrendingUp size={15}/> Picks</Pressable>
         {chat && (
-          <button
+          <Pressable
             type="button"
             role="tab"
             aria-selected={active === 'chat'}
@@ -62,7 +64,7 @@ export function GroupWorkspaceTabs({ posts, chat, postCount, initialTab = 'posts
             onClick={() => select('chat')}
           >
             <MessagesSquare size={15} /> Live chat
-          </button>
+          </Pressable>
         )}
       </div>
       <div role="tabpanel" id={`${id}-feed`} aria-labelledby={`${id}-${active==='picks'?'picks':'posts'}`} aria-busy={pending} className="ss-group-panel" hidden={active === 'chat'}>{posts}</div>

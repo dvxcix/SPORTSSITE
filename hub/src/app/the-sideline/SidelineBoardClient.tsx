@@ -1,4 +1,6 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { LiveOdds } from '@/components/research/LiveOdds'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import { SPORTSBOOKS } from '@/lib/sportsbooks'
@@ -567,7 +569,7 @@ function MarketCell({ player, marketKey, vendor, saved, onToggleSaved }: { playe
         {moved !== 0 ? <em className={moved < 0 ? styles.moveUp : styles.moveDown}>{moved < 0 ? <ChevronDown size={9} /> : <ChevronUp size={9} />}</em> : null}
       </b>
       <small>{opening != null ? `OPEN ${oddsLabel(opening)}` : 'OPEN -'}</small>
-      <button
+      <Pressable
         type="button"
         className={saved ? styles.marketSaved : styles.marketSave}
         aria-pressed={saved}
@@ -578,7 +580,7 @@ function MarketCell({ player, marketKey, vendor, saved, onToggleSaved }: { playe
         }}
       >
         <Star size={14} fill={saved ? 'currentColor' : 'none'} />
-      </button>
+      </Pressable>
     </span>
   )
 }
@@ -1029,7 +1031,7 @@ function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedC
     const quoteLine = offer?.offer.line != null && !['anytime_td','first_td','anytime_td_1h'].includes(item.contextProp ?? 'anytime_td') ? offer.offer.type === 'milestone' ? `${offer.offer.line}+` : `Over ${offer.offer.line}` : ''
     const quoteLabel = offer ? `${bookName(offer.offer.vendor)} ${quoteLine} ${oddsLabel(offer.odds)}` : 'Price unavailable'
     return (
-      <button type="button" className={styles.signalCard} data-signal={kind} onClick={() => onSelectPlayer(item)} aria-label={`${label}: ${item.name}, ${contextLabel}, ${kind === 'score' ? `score ${item.index} out of 100` : `MM ${item.mm! > 0 ? '+' : ''}${item.mm}`}, ${quoteLabel}. Open player breakdown`}>
+      <Pressable type="button" className={styles.signalCard} data-signal={kind} onClick={() => onSelectPlayer(item)} aria-label={`${label}: ${item.name}, ${contextLabel}, ${kind === 'score' ? `score ${item.index} out of 100` : `MM ${item.mm! > 0 ? '+' : ''}${item.mm}`}, ${quoteLabel}. Open player breakdown`}>
         <span className={styles.signalHeading}><small>{label}</small><ArrowUpRight size={14} aria-hidden="true" /></span>
         <span className={styles.signalPlayer}><PlayerAvatar player={item} team={team} /><span><strong>{item.name}</strong><small>{item.position}{item.jersey != null ? ` · #${item.jersey}` : ''}</small></span></span>
         <span className={styles.signalContext}>{contextLabel}</span>
@@ -1037,7 +1039,7 @@ function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedC
           <b>{kind === 'score' ? <>{item.index}<small>/100</small></> : <>MM {item.mm! > 0 ? '+' : ''}{item.mm}</>}</b>
           {offer ? <span className={styles.signalQuote}><BookLogo vendor={offer.offer.vendor} size={17} /><span>{quoteLine && <small>{quoteLine} </small>}<strong><LiveOdds value={offer.odds} identity={[item.id,offer.offer.vendor,item.contextProp].join(':')}/></strong></span></span> : <small>Price unavailable</small>}
         </span>
-      </button>
+      </Pressable>
     )
   }
   return (
@@ -1051,9 +1053,9 @@ function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedC
       }
     >
       <div className={styles.teamIdentity}>
-        <button type="button" className={`${styles.collapseTeam} ${collapsed ? styles.teamCollapsed : ''}`} onClick={onToggle} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${team.name}`}>
+        <Pressable type="button" className={`${styles.collapseTeam} ${collapsed ? styles.teamCollapsed : ''}`} onClick={onToggle} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${team.name}`}>
           <ChevronDown size={16} />
-        </button>
+        </Pressable>
         <TeamLogo team={team} size={34} />
         <div>
           <strong>{team.name}</strong>
@@ -1067,9 +1069,9 @@ function TeamSummary({ team, opponent, rows, board, selectedWindow, side, savedC
           <small>WINDOW</small>
           <span>
             {WINDOW_OPTIONS.map(option => (
-              <button type="button" key={option.id} aria-pressed={selectedWindow===option.id} className={selectedWindow === option.id ? styles.teamWindowActive : ''} onClick={() => onSelectWindow(option.id)}>
+              <Pressable type="button" key={option.id} aria-pressed={selectedWindow===option.id} className={selectedWindow === option.id ? styles.teamWindowActive : ''} onClick={() => onSelectWindow(option.id)}>
                 {option.label.replace('Last ', 'L')}
-              </button>
+              </Pressable>
             ))}
           </span>
         </div>
@@ -1136,25 +1138,25 @@ function PlayerModal({ player, players, team, lens, board, game, initialWindow, 
           </ResearchPlayerIdentity>
           <div className={styles.modalHeaderActions}>
             <span className={styles.modalTeam}><TeamLogo team={team} size={22}/><span>{team.name}</span></span>
-            <button type="button" disabled={!previousPlayer} onClick={() => previousPlayer && onSelect(previousPlayer)} aria-label="Previous player">
+            <Pressable type="button" disabled={!previousPlayer} onClick={() => previousPlayer && onSelect(previousPlayer)} aria-label="Previous player">
               <ChevronLeft size={18} />
-            </button>
-            <button type="button" disabled={!nextPlayer} onClick={() => nextPlayer && onSelect(nextPlayer)} aria-label="Next player">
+            </Pressable>
+            <Pressable type="button" disabled={!nextPlayer} onClick={() => nextPlayer && onSelect(nextPlayer)} aria-label="Next player">
               <ChevronRight size={18} />
-            </button>
+            </Pressable>
             {!player.id.startsWith('bdl-')&&<Link prefetch={false} href={`/nfl/players/${encodeURIComponent(player.id)}`} aria-label={`Open ${player.name} full profile`}><MoveUp size={17}/></Link>}
-            <button type="button" onClick={onClose} aria-label="Close player details">
+            <Pressable type="button" onClick={onClose} aria-label="Close player details">
               <X size={19} />
-            </button>
+            </Pressable>
           </div>
         </header>
         <ResearchSectionNav presentation="rail" label="NFL player section" value={tab} onChange={changeSection} items={[{value:'matchup',label:'Matchup',icon:<Crosshair/>},{value:'tracking',label:'NFL Tracking',icon:<Activity/>},{value:'markets',label:'Sportsbooks',icon:<BookOpen/>}]}/>
         <div className={styles.modalBody} ref={bodyRef}>
           {tab !== 'markets' && <div className={styles.modalWindows}>
             {WINDOW_OPTIONS.map(option => (
-              <button type="button" key={option.id} aria-pressed={detailWindow===option.id} className={detailWindow === option.id ? styles.modalWindowActive : ''} onClick={() => setDetailWindow(option.id)}>
+              <Pressable type="button" key={option.id} aria-pressed={detailWindow===option.id} className={detailWindow === option.id ? styles.modalWindowActive : ''} onClick={() => setDetailWindow(option.id)}>
                 {option.label}
-              </button>
+              </Pressable>
             ))}
           </div>}
           {tab === 'matchup' ? (
@@ -1211,38 +1213,38 @@ function ColumnManager({ columns, visibleIds, order, onVisible, onMove, onReset,
             <h2>Customize columns</h2>
             <p>Choose and arrange the statistics on your board.</p>
           </div>
-          <button type="button" onClick={onClose}>
+          <Pressable type="button" onClick={onClose}>
             <X size={19} /> Close
-          </button>
+          </Pressable>
         </header>
         <div className={styles.columnList}>
           {ordered.map((column, index) => (
             <article key={column.id}>
               <label>
-                <input type="checkbox" checked={visibleIds.has(column.id)} disabled={column.id === 'player'} onChange={() => onVisible(column.id)} />
+                <input data-ss-research-field="" type="checkbox" checked={visibleIds.has(column.id)} disabled={column.id === 'player'} onChange={() => onVisible(column.id)} />
                 <span>
                   <b>{column.label}</b>
                   <small>{column.title}</small>
                 </span>
               </label>
               <div>
-                <button type="button" disabled={index === 0} onClick={() => onMove(column.id, -1)} aria-label={`Move ${column.label} left`}>
+                <Pressable type="button" disabled={index === 0} onClick={() => onMove(column.id, -1)} aria-label={`Move ${column.label} left`}>
                   <MoveUp size={15} />
-                </button>
-                <button type="button" disabled={index === ordered.length - 1} onClick={() => onMove(column.id, 1)} aria-label={`Move ${column.label} right`}>
+                </Pressable>
+                <Pressable type="button" disabled={index === ordered.length - 1} onClick={() => onMove(column.id, 1)} aria-label={`Move ${column.label} right`}>
                   <MoveDown size={15} />
-                </button>
+                </Pressable>
               </div>
             </article>
           ))}
         </div>
         <footer>
-          <button type="button" onClick={onReset}>
+          <Pressable type="button" onClick={onReset}>
             <RotateCcw size={15} /> Reset NFL layout
-          </button>
-          <button type="button" className={styles.primaryButton} onClick={onClose}>
+          </Pressable>
+          <Pressable type="button" className={styles.primaryButton} onClick={onClose}>
             Done
-          </button>
+          </Pressable>
         </footer>
     </ModalSurface>
   )
@@ -1274,12 +1276,12 @@ function ComparisonPanel({ players, teams, window, board, gameSeason, finalResul
           <h2 id="sideline-comparison-title">Player comparison</h2>
           <small>{players.length} of 4 players</small>
         </div>
-        <button type="button" onClick={onClear}>Clear</button>
+        <Pressable type="button" onClick={onClear}>Clear</Pressable>
       </header>
       <div className={styles.compareControls}>
         <ResearchSectionNav label="Comparison section" value={tab} onChange={changeSection} items={[{value:'matchup',label:'Matchup'},{value:'tracking',label:'NFL Tracking'},{value:'markets',label:'Sportsbooks'}]}/>
-        {tab==='markets'&&<button type="button" className={styles.compareAllLines} aria-pressed={allLines} onClick={()=>{setAllLines(value=>!value);resetScroll()}}>All lines</button>}
-        {tab==='markets'?<label>Market<select aria-label="Comparison market" value={selectedMarket} onChange={event=>{setMarket(event.target.value);resetScroll()}} disabled={!marketOptions.length}>{marketOptions.length?marketOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>):<option value="">No markets</option>}</select></label>:<label>Sample<select aria-label="Comparison sample" value={window} onChange={event=>onWindow(event.target.value as SidelineWindow)}>{WINDOW_OPTIONS.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>}
+        {tab==='markets'&&<Pressable type="button" className={styles.compareAllLines} aria-pressed={allLines} onClick={()=>{setAllLines(value=>!value);resetScroll()}}>All lines</Pressable>}
+        {tab==='markets'?<label>Market<SelectField aria-label="Comparison market" value={selectedMarket} onChange={event=>{setMarket(event.target.value);resetScroll()}} disabled={!marketOptions.length}>{marketOptions.length?marketOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>):<option value="">No markets</option>}</SelectField></label>:<label>Sample<SelectField aria-label="Comparison sample" value={window} onChange={event=>onWindow(event.target.value as SidelineWindow)}>{WINDOW_OPTIONS.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</SelectField></label>}
       </div>
       <div ref={scroller} className={styles.compareScroller} role="region" aria-label="Player comparison table" tabIndex={0}>
         <table className={styles.compareTable} style={{'--compare-players':players.length} as CSSProperties}>
@@ -1289,8 +1291,8 @@ function ComparisonPanel({ players, teams, window, board, gameSeason, finalResul
             const team=teams.find(item=>normalizedTeam(item.abbr)===normalizedTeam(player.team))??teams[0]
             return <th scope="col" key={player.id}>
               <div className={styles.compareIdentity}>
-                <div><PlayerAvatar player={player} team={team} rookie={player.rookieSeason===gameSeason}/><button type="button" onClick={()=>onRemove(player.id)} aria-label={`Remove ${player.name} from comparison`}><X size={16}/></button></div>
-                <button className={styles.compareName} type="button" onClick={()=>onOpen(player)} aria-label={`Open ${player.name} details from comparison`}>{player.name}</button>
+                <div><PlayerAvatar player={player} team={team} rookie={player.rookieSeason===gameSeason}/><Pressable type="button" onClick={()=>onRemove(player.id)} aria-label={`Remove ${player.name} from comparison`}><X size={16}/></Pressable></div>
+                <Pressable className={styles.compareName} type="button" onClick={()=>onOpen(player)} aria-label={`Open ${player.name} details from comparison`}>{player.name}</Pressable>
                 <small>{player.team} · {player.position} <SidelineDesignation label={player.statusLabel??null} injury={player.market?.availability?.injury}/></small>
                 <SidelineFinalLine player={player} result={finalResults} finished={finished}/>
               </div>
@@ -1793,7 +1795,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
   const periodScores = periodScoreCopy(marketStory.gameState)
   return (
     <NflScorerProvider gameId={selectedId} events={marketStory.touchdowns}><div className={`${styles.page} ${view === 'core' ? styles.compactBoard : ''}`} data-nfl-workspace={view}>{view!=='odds-board'&&<h1 className="sr-only">The Sideline · NFL research</h1>}
-      {view!=='odds-board' && board.availabilityStale ? <p role="status">Checking current player availability. Rankings and prices are paused until the report is verified. <button type="button" onClick={marketStory.retry}>Retry</button></p> : null}
+      {view!=='odds-board' && board.availabilityStale ? <p role="status">Checking current player availability. Rankings and prices are paused until the report is verified. <Pressable type="button" onClick={marketStory.retry}>Retry</Pressable></p> : null}
       <section className={styles.controlBar}>
         <div className={styles.matchupMini}>
           <TeamLogo team={selected.away} size={28} />
@@ -1804,20 +1806,20 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
         </div>
         <div className={styles.windowTabs}>
           {WINDOW_OPTIONS.map(option => (
-            <button key={option.id} type="button" aria-pressed={windowId===option.id} className={windowId === option.id ? styles.activeControl : ''} onClick={() => setWindowId(option.id)}>
+            <Pressable key={option.id} type="button" aria-pressed={windowId===option.id} className={windowId === option.id ? styles.activeControl : ''} onClick={() => setWindowId(option.id)}>
               {option.label}
-            </button>
+            </Pressable>
           ))}
         </div>
-        <button type="button" onClick={() => setColumnsOpen(true)}>
+        <Pressable type="button" onClick={() => setColumnsOpen(true)}>
           <Columns3 size={15} /> Columns
-        </button>
-        <button type="button" className={toolsOpen ? styles.activeControl : ''} onClick={() => setToolsOpen(value => !value)}>
+        </Pressable>
+        <Pressable type="button" className={toolsOpen ? styles.activeControl : ''} onClick={() => setToolsOpen(value => !value)}>
           <Sparkles size={15} /> Tools
-        </button>
-        <button type="button" className={styles.slateEdgeButton} onClick={() => setSlateEdgeOpen(true)}>
+        </Pressable>
+        <Pressable type="button" className={styles.slateEdgeButton} onClick={() => setSlateEdgeOpen(true)}>
           <Crosshair size={15} /> Slate Edge
-        </button>
+        </Pressable>
         <NflTouchdownTracker
           events={marketStory.touchdowns}
           onJumpToGame={(gameId) => router.push(publicWorkspaceHref(`/the-sideline?date=${selected.gameday}&game=${encodeURIComponent(gameId)}`))}
@@ -1826,9 +1828,9 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
       {view !== 'odds-board' && <NflLastSeen board={board} />}
       {saveMessage ? <p role="status">{saveMessage}</p> : null}
       {matrices.some(matrix => matrix.enabled) ? <div className={styles.matrixLegend} aria-label="Active matrix matches">
-        {matrices.filter(matrix => matrix.enabled).map(matrix => <button key={matrix.id} type="button" style={{ borderColor: matrix.color }} onClick={() => window.dispatchEvent(new Event('ss:open-nfl-matrices'))}>
+        {matrices.filter(matrix => matrix.enabled).map(matrix => <Pressable key={matrix.id} type="button" style={{ borderColor: matrix.color }} onClick={() => window.dispatchEvent(new Event('ss:open-nfl-matrices'))}>
           <i style={{ background: matrix.color }} />{matrix.name} · {[...matrixMatches.values()].filter(matches => matches.some(match => match.id === matrix.id)).length} matches
-        </button>)}
+        </Pressable>)}
       </div> : null}
 
       <NflGameSummary key={selected.id} game={selected} board={board} preferredBooks={initialPreferences.books} at={marketStory.selectedCapture} loadingPrices={marketStory.loading}/>
@@ -1854,12 +1856,12 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
           {marketStory.error ? (
             <span role="alert">
               {marketStory.error}{' '}
-              <button type="button" onClick={marketStory.retry}>
+              <Pressable type="button" onClick={marketStory.retry}>
                 Retry
-              </button>
+              </Pressable>
             </span>
           ) : null}
-          <input aria-label="Market Story capture" type="range" min={0} max={Math.max(0, history.length - 1)} value={frameIndex} disabled={history.length < 2} onChange={event => setFrameIndex(Number(event.target.value))} />
+          <input data-ss-research-field="" aria-label="Market Story capture" type="range" min={0} max={Math.max(0, history.length - 1)} value={frameIndex} disabled={history.length < 2} onChange={event => setFrameIndex(Number(event.target.value))} />
           <span className={marketStory.loading ? styles.captureLoading : undefined}>
             {history.length} captures · {capturedLabel}
             {board.picksCapturedAt ? ` · Picks ${new Date(board.picksCapturedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} ET` : ''}
@@ -1878,10 +1880,10 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
 
       {toolsOpen ? (
         <section className={styles.toolsPanel}>
-          <button type="button" className={stickySort ? styles.toolActive : ''} onClick={() => setStickySort(value => !value)}>
+          <Pressable type="button" className={stickySort ? styles.toolActive : ''} onClick={() => setStickySort(value => !value)}>
             <Layers3 size={15} /> Sticky sort {stickySort ? 'on' : 'off'}
-          </button>
-          <button
+          </Pressable>
+          <Pressable
             type="button"
             className={highlighter ? styles.toolActive : ''}
             onClick={() => {
@@ -1890,10 +1892,10 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
             }}
           >
             <Highlighter size={15} /> Highlighter
-          </button>
+          </Pressable>
           <div className={styles.palette}>
             {(['lime', 'cyan', 'amber', 'rose'] as HighlightColor[]).map(color => (
-              <button
+              <Pressable
                 key={color}
                 type="button"
                 className={`${styles[color]} ${highlightColor === color ? styles.paletteActive : ''}`}
@@ -1906,7 +1908,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
               />
             ))}
           </div>
-          <button
+          <Pressable
             type="button"
             className={eraser ? styles.eraseActive : ''}
             onClick={() => {
@@ -1915,8 +1917,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
             }}
           >
             <Eraser size={15} /> Eraser
-          </button>
-          <button
+          </Pressable>
+          <Pressable
             type="button"
             onClick={() => {
               setSorts([{ id: 'index', direction: 'desc' }])
@@ -1925,19 +1927,19 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
             }}
           >
             <RotateCcw size={15} /> Clear board tools
-          </button>
+          </Pressable>
         </section>
       ) : null}
 
       {!['core','props','odds-board'].includes(view) && <ResearchBookFilter available={availableBooks.map(book=>book.id)} selected={bookFilter.books} onChange={bookFilter.setBooks}/>}
       {view !== 'odds-board' && <ResearchSectionNav className={styles.boardSections} label="NFL board column groups" value={view} onChange={setView} items={VIEW_OPTIONS.filter(option=>option.id!=='odds-board').map(option=>({value:option.id,label:option.label}))}/>}
-      {view==='public-share'&&<div className={shareStyles.controls}><label>Public market<select aria-label="NFL public share market" value={shareProp} onChange={event=>setShareProp(event.target.value)}>{availablePickMarkets.map(market=><option key={market.propType} value={market.propType}>{market.label}</option>)}</select></label><p>First recorded → latest public activity. Click a share for its observations.</p></div>}
+      {view==='public-share'&&<div className={shareStyles.controls}><label>Public market<SelectField aria-label="NFL public share market" value={shareProp} onChange={event=>setShareProp(event.target.value)}>{availablePickMarkets.map(market=><option key={market.propType} value={market.propType}>{market.label}</option>)}</SelectField></label><p>First recorded → latest public activity. Click a share for its observations.</p></div>}
       {publicShares.error&&view!=='odds-board'&&view!=='props'&&<p className={shareStyles.note} role="status">Public shares could not update. Displayed observations retain their recorded times.</p>}
       {view !== 'odds-board' && <nav className={styles.roleTabs} aria-label="NFL position lanes">
         {ROLE_OPTIONS.map(option => (
-          <button key={option.id} type="button" aria-pressed={roleFilter===option.id} className={roleFilter === option.id ? styles.roleActive : ''} onClick={() => setRoleFilter(option.id)}>
+          <Pressable key={option.id} type="button" aria-pressed={roleFilter===option.id} className={roleFilter === option.id ? styles.roleActive : ''} onClick={() => setRoleFilter(option.id)}>
             {option.label}
-          </button>
+          </Pressable>
         ))}
       </nav>}
 
@@ -2019,7 +2021,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                               minWidth: column.sticky ? 'var(--player-column-width)' : column.width,
                             }}
                           >
-                            <button type="button" aria-label={column.title} onClick={() => changeSort(column.id)}>
+                            <Pressable type="button" aria-label={column.title} onClick={() => changeSort(column.id)}>
                               {column.brand ? <SlipSurgeLogo className={styles.scoreLogo} variant="symbol" width={16} /> : column.vendor ? <BookLogo vendor={column.vendor} size={14} /> : isPublicPicks ? <PicksMark/> : null}
                               <span>{isPublicPicks?column.label.replace(/ PICKS$/,''):column.label}</span>
                               {sort ? (
@@ -2028,7 +2030,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                   {stickySort ? rank + 1 : ''}
                                 </em>
                               ) : null}
-                            </button>
+                            </Pressable>
                           </th>
                         )
                       })}
@@ -2041,7 +2043,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                       const secondaryOpen = player.eligible !== false || secondaryGroups.has(groupKey)
                       return (
                         <Fragment key={player.id}>
-                        {player.eligible === false && (index === 0 || section.rows[index - 1].eligible !== false || section.rows[index - 1].availabilityEligible !== player.availabilityEligible) ? <tr className={styles.secondaryPlayers}><td colSpan={displayColumns.length}><button type="button" aria-expanded={secondaryOpen} onClick={() => setSecondaryGroups(current => { const next = new Set(current); if (next.has(groupKey)) next.delete(groupKey); else next.add(groupKey); return next })}><ChevronDown size={14}/><strong>{player.availabilityEligible === false ? 'Unavailable for this game' : 'Unlisted in this market'}</strong><span>{section.rows.filter(row => row.eligible === false && row.availabilityEligible === player.availabilityEligible).length}</span></button><small>Research available · excluded from rankings</small></td></tr> : null}
+                        {player.eligible === false && (index === 0 || section.rows[index - 1].eligible !== false || section.rows[index - 1].availabilityEligible !== player.availabilityEligible) ? <tr className={styles.secondaryPlayers}><td colSpan={displayColumns.length}><Pressable type="button" aria-expanded={secondaryOpen} onClick={() => setSecondaryGroups(current => { const next = new Set(current); if (next.has(groupKey)) next.delete(groupKey); else next.add(groupKey); return next })}><ChevronDown size={14}/><strong>{player.availabilityEligible === false ? 'Unavailable for this game' : 'Unlisted in this market'}</strong><span>{section.rows.filter(row => row.eligible === false && row.availabilityEligible === player.availabilityEligible).length}</span></Pressable><small>Research available · excluded from rankings</small></td></tr> : null}
                         {secondaryOpen ? <tr
                           key={player.id}
                           id={`nfl-player-${selected.id}-${player.id}`}
@@ -2078,7 +2080,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                   <div className={styles.playerCell}>
                                     <span className={styles.depth}>{player.eligible === false ? '—' : index + 1}</span>
                                     <PlayerAvatar player={player} team={section.team} rookie={player.rookieSeason===selected.season} />
-                                    <button
+                                    <Pressable
                                       type="button"
                                       className={styles.playerName}
                                       onClick={event => {
@@ -2094,8 +2096,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                       {player.sampleTeam && normalizedTeam(player.sampleTeam)!==normalizedTeam(player.team) ? <span className={styles.sampleTeam}>{player.sampleTeam} sample</span> : null}
                                       <SidelineFinalLine player={player} result={finalResults} finished={finished} market={view==='touchdowns'?'anytime_td':undefined} />
                                       {matches.length ? <span className={styles.matrixNames}>{matches.map(matrix => <span key={matrix.id} style={{ color: matrix.color }}>{matrix.name}</span>)}</span> : null}
-                                    </button>
-                                    <button
+                                    </Pressable>
+                                    <Pressable
                                       type="button"
                                       className={compareActive ? styles.compareActive : ''}
                                       onClick={event => {
@@ -2106,8 +2108,8 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                       aria-pressed={compareActive}
                                     >
                                       {compareActive ? <Minus size={14} /> : <Plus size={14} />}
-                                    </button>
-                                    <button
+                                    </Pressable>
+                                    <Pressable
                                       type="button"
                                       onClick={event => {
                                         event.stopPropagation()
@@ -2116,7 +2118,7 @@ export function SidelineBoardClient({ games, selectedId, sample, lens, odds, gam
                                       aria-label={`Open ${player.name}`}
                                     >
                                       <ChevronDown size={14} />
-                                    </button>
+                                    </Pressable>
                                   </div>
                                   {view==='public-share'&&<PlayerMarketPickTotals sport="nfl" position={player.position} player={player.name} market={shareProp} rows={publicShares.pickTotals[nflPublicSharePlayer(player.name,player.team)]} labels={publicPickLabels} loading={publicShares.loading} error={publicShares.error}/>}
                                   </>

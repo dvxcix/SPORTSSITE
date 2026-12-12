@@ -1,5 +1,9 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useCallback, useEffect, useState } from 'react'
 import { loadWhop } from '@whop/elements'
 import { WhopElements, Wallet, WithdrawElement, Verifications, KycElement, RfiElement } from '@whop/elements-react'
@@ -35,10 +39,10 @@ export function CreatorWalletEmbed({ intent, currency, onChanged, onVerify }: { 
   }, [session])
   const failed = () => setError('The secure form is temporarily unavailable. Please try again.')
   elements ??= loadWhop()
-  if (error) return <div className={styles.embedState}><LockKeyhole size={24}/><p role="alert">{error}</p><button className={styles.secondary} onClick={() => { setSession(null); setError(''); setAttempt(value => value + 1) }}><RefreshCw size={15}/> Try again</button></div>
+  if (error) return <div className={styles.embedState}><LockKeyhole size={24}/><p role="alert">{error}</p><Pressable className={styles.secondary} onClick={() => { setSession(null); setError(''); setAttempt(value => value + 1) }}><RefreshCw size={15}/> Try again</Pressable></div>
   if (!session) return <div className={styles.embedState} role="status"><Loader2 className="animate-spin" size={22}/> Opening secure session…</div>
   return <div className={styles.embed}>
-    {intent === 'verification' && <label className={styles.verificationKind}>Verify as<select value={kind} onChange={event => setKind(event.target.value as 'individual' | 'business')}><option value="individual">An individual</option><option value="business">A registered business</option></select></label>}
+    {intent === 'verification' && <label className={styles.verificationKind}>Verify as<SiteSelect value={String(kind)} onValueChange={nextValue => setKind(nextValue as 'individual' | 'business')} options={[{ value: String("individual"), label: ("An individual").trim() }, { value: String("business"), label: ("A registered business").trim() }]}/></label>}
     <WhopElements elements={elements} appearance={{ theme: { appearance: theme, accentColor: 'lime' } }} onLoadError={failed}>
       {intent === 'withdraw' ? <Wallet accountId={session.accountId} accessToken={session.token} currency={currency} analytics={false} onIdentityVerificationRequested={onVerify}><WithdrawElement onDone={onChanged} onWithdrawalRequested={onChanged} onError={failed}/></Wallet> : <Verifications key={kind} accountId={session.accountId} getToken={getToken} kind={kind} analytics={false}><KycElement onCompleted={onChanged} onError={failed} onLoadFailed={failed}/><RfiElement onError={failed}/></Verifications>}
     </WhopElements>

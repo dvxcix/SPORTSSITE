@@ -1,5 +1,9 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -32,24 +36,24 @@ export function CustomCodeEditor() {
     <div className="space-y-5">
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Custom CSS</label>
-        <textarea value={css} onChange={e => setCss(e.target.value)}
-          placeholder="/* Add custom styles here */" className={editorClass} rows={6} />
+        <textarea aria-label="Custom CSS" value={css} onChange={e => setCss(e.target.value)}
+          placeholder="/* Add custom styles here */" className={workspaceFields.textarea + " ss-textarea " + (editorClass)} rows={6} />
       </div>
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Custom JavaScript</label>
-        <textarea value={js} onChange={e => setJs(e.target.value)}
-          placeholder="// Add custom scripts here" className={editorClass} rows={6} />
+        <textarea aria-label="Custom JavaScript" value={js} onChange={e => setJs(e.target.value)}
+          placeholder="// Add custom scripts here" className={workspaceFields.textarea + " ss-textarea " + (editorClass)} rows={6} />
       </div>
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Custom &lt;head&gt; HTML</label>
-        <textarea value={headHtml} onChange={e => setHeadHtml(e.target.value)}
-          placeholder="<!-- Analytics, meta tags, etc. -->" className={editorClass} rows={4} />
+        <textarea aria-label="Custom <head> HTML" value={headHtml} onChange={e => setHeadHtml(e.target.value)}
+          placeholder="<!-- Analytics, meta tags, etc. -->" className={workspaceFields.textarea + " ss-textarea " + (editorClass)} rows={4} />
       </div>
       {error && <div className="bg-[color-mix(in_srgb,var(--red)_10%,transparent)] border border-[color-mix(in_srgb,var(--red)_20%,transparent)] rounded-xl px-4 py-3 text-sm text-[var(--red)]">{error}</div>}
-      <button onClick={save} disabled={saving}
+      <Pressable onClick={save} disabled={saving}
         className="w-full bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold py-2.5 rounded-xl transition-colors">
         {saved ? 'Saved!' : saving ? 'Saving…' : 'Save Custom Code'}
-      </button>
+      </Pressable>
     </div>
   )
 }

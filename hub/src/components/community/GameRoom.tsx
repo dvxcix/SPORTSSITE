@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { scrollMessagePane } from '@/lib/messageScroll'
 
 import Link from 'next/link'
@@ -127,7 +128,7 @@ export function GameRoom({ sport, gameId, phase, initialMessages, currentUserId,
       })}
       <div ref={bottomRef}/>
     </div>
-    {!currentUserId ? <div className="ss-game-room-signin"><Link href={`/auth/login?next=${encodeURIComponent(`/sports/${sport}/${gameId}`)}`}>Sign in</Link> to join the room.</div> : <form onSubmit={send}><label className="sr-only" htmlFor={`game-room-${sport}-${gameId}`}>Message Game Room</label><textarea id={`game-room-${sport}-${gameId}`} value={content} maxLength={800} rows={1} placeholder="Message Game Room" onChange={event => { setContent(event.target.value); if (error) setError('') }} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }}/><button type="submit" disabled={!content.trim() || sending} aria-label="Send message">{sending ? <Loader2 size={16} className="animate-spin"/> : <Send size={16}/>}</button></form>}
+    {!currentUserId ? <div className="ss-game-room-signin"><Link href={`/auth/login?next=${encodeURIComponent(`/sports/${sport}/${gameId}`)}`}>Sign in</Link> to join the room.</div> : <form onSubmit={send}><label className="sr-only" htmlFor={`game-room-${sport}-${gameId}`}>Message Game Room</label><textarea id={`game-room-${sport}-${gameId}`} value={content} maxLength={800} rows={1} placeholder="Message Game Room" onChange={event => { setContent(event.target.value); if (error) setError('') }} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }}/><Pressable type="submit" disabled={!content.trim() || sending} aria-label="Send message">{sending ? <Loader2 size={16} className="animate-spin"/> : <Send size={16}/>}</Pressable></form>}
     {error && <p role="alert" className="ss-game-room-error">{error}</p>}
   </section>
 }

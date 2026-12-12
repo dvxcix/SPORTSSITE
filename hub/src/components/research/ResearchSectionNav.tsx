@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import styles from './ResearchSectionNav.module.css'
@@ -38,15 +40,15 @@ export function ResearchSectionNav<T extends string>({ label, value, items, onCh
     node.scrollTo({left:Math.max(0,Math.min(left,node.scrollWidth-node.clientWidth)),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   }
   return <div ref={root} className={`${styles.root} ${className}`} data-presentation={presentation}>
-    {presentation==='adaptive'&&<label className={styles.mobile}><span className="sr-only">{label}</span><select aria-label={label} value={value} onChange={event=>onChange(event.target.value as T)}>{items.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>}
-    {presentation==='rail'&&edges.previous&&<button type="button" className={styles.scrollControl} aria-label={`Scroll ${label} left`} aria-controls={railId} onClick={()=>scroll(-1)}><ChevronLeft size={17} aria-hidden="true"/></button>}
+    {presentation==='adaptive'&&<label className={styles.mobile}><span className="sr-only">{label}</span><SelectField aria-label={label} value={value} onChange={event=>onChange(event.target.value as T)}>{items.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</SelectField></label>}
+    {presentation==='rail'&&edges.previous&&<Pressable type="button" className={styles.scrollControl} aria-label={`Scroll ${label} left`} aria-controls={railId} onClick={()=>scroll(-1)}><ChevronLeft size={17} aria-hidden="true"/></Pressable>}
     <nav ref={rail} id={railId} className={styles.rail} aria-label={label} onKeyDown={event=>{
       if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return
       const buttons=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')], index=buttons.indexOf(event.target as HTMLButtonElement)
       if (index<0) return
       event.preventDefault()
       buttons[event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length]?.focus()
-    }}>{items.map(item=><button type="button" key={item.value} aria-pressed={value===item.value} onClick={()=>onChange(item.value)}>{item.icon}{item.label}</button>)}</nav>
-    {presentation==='rail'&&edges.next&&<button type="button" className={styles.scrollControl} aria-label={`Scroll ${label} right`} aria-controls={railId} onClick={()=>scroll(1)}><ChevronRight size={17} aria-hidden="true"/></button>}
+    }}>{items.map(item=><Pressable type="button" key={item.value} aria-pressed={value===item.value} onClick={()=>onChange(item.value)}>{item.icon}{item.label}</Pressable>)}</nav>
+    {presentation==='rail'&&edges.next&&<Pressable type="button" className={styles.scrollControl} aria-label={`Scroll ${label} right`} aria-controls={railId} onClick={()=>scroll(1)}><ChevronRight size={17} aria-hidden="true"/></Pressable>}
   </div>
 }

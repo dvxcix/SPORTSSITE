@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import * as Dialog from '@radix-ui/react-dialog'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
@@ -133,16 +134,16 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                 </Dialog.Description>
               </div>
               <div className={styles.actions}>
-                <button type="button" className="ss-btn" onClick={() => closeConfirm(false)}>
+                <Pressable type="button" className="ss-btn" onClick={() => closeConfirm(false)}>
                   {currentConfirm.cancelLabel ?? 'Cancel'}
-                </button>
-                <button
+                </Pressable>
+                <Pressable
                   type="button"
                   className={currentConfirm.tone === 'error' ? styles.dangerButton : 'ss-btn ss-btn-accent'}
                   onClick={() => closeConfirm(true)}
                 >
                   {currentConfirm.confirmLabel ?? 'Confirm'}
-                </button>
+                </Pressable>
               </div>
             </Dialog.Content>
           </Dialog.Portal>
@@ -185,8 +186,8 @@ function FeedbackPrompt({ request, close }: { request: PromptRequest; close: (va
               <input id={`feedback-prompt-${request.id}`} type={request.type ?? 'text'} value={value} placeholder={request.placeholder} onChange={(event) => setValue(event.target.value)} autoFocus />
             )}
             <div className={styles.actions}>
-              <button type="button" className="ss-btn" onClick={() => close(null)}>{request.cancelLabel ?? 'Cancel'}</button>
-              <button type="submit" className="ss-btn ss-btn-accent">{request.confirmLabel ?? 'Continue'}</button>
+              <Pressable type="button" className="ss-btn" onClick={() => close(null)}>{request.cancelLabel ?? 'Cancel'}</Pressable>
+              <Pressable type="submit" className="ss-btn ss-btn-accent">{request.confirmLabel ?? 'Continue'}</Pressable>
             </div>
           </form>
         </Dialog.Content>
@@ -211,9 +212,9 @@ function FeedbackToast({ notice, dismiss }: { notice: Notice; dismiss: (id: numb
         {notice.title ? <strong>{notice.title}</strong> : null}
         <span>{notice.message}</span>
       </div>
-      <button type="button" onClick={() => dismiss(notice.id)} aria-label="Dismiss notification" className={styles.dismiss}>
+      <Pressable type="button" onClick={() => dismiss(notice.id)} aria-label="Dismiss notification" className={styles.dismiss}>
         <X size={15} aria-hidden="true" />
-      </button>
+      </Pressable>
     </div>
   )
 }

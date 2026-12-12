@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
+import { SPORTSBOOKS } from '../src/lib/sportsbooks.ts'
 
 async function compiled(file: string, imports: Record<string, any>, fallback?: (id: string) => any) {
   const source = await readFile(new URL('../' + file, import.meta.url), 'utf8')
@@ -119,6 +120,7 @@ async function renderClient(file: string, states: Record<number, any>, component
     'react/jsx-runtime': { jsx: (type: any, props: any) => ({ type, props }), jsxs: (type: any, props: any) => ({ type, props }), Fragment: 'Fragment' },
     'next/navigation': { useSearchParams: () => new URLSearchParams(), useRouter: () => ({ replace() {} }), usePathname: () => '/' },
     '@slipsurge/core/nameNorm': { normName: name, resolveNameEntry: (map: any, key: string) => map[key] },
+    '@/lib/sportsbooks': { SPORTSBOOKS },
   }
   const api = await compiled(file, imports, id => new Proxy({}, { get: (_object, key) => key === '__esModule' ? true : (key === 'default' && id.endsWith('.css') ? {} : (...args: any[]) => key === 'compareMlbPublicRows' ? args[1].picks - args[0].picks : String(key)) }))
   const tree = api[component](props)

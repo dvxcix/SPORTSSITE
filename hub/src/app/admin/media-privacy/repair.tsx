@@ -1,4 +1,6 @@
 'use client'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { useEffect, useState } from 'react'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import styles from './repair.module.css'
@@ -14,5 +16,5 @@ export function MediaPrivacyRepair() {
   catch (cause) { setError(cause instanceof Error ? cause.message : 'Image protection unavailable.') }
   finally { setBusy(false) }
  }
- return <section className={styles.page}><AdminPageHeader title="Attachment privacy" description="Protect existing chat and post images." icon={ShieldCheck}/><div className={styles.panel}><p role="status">{remaining === null ? 'Checking images…' : remaining ? remaining + ' images remaining' : 'All existing images protected'}</p><button className={styles.action} type="button" disabled={busy || remaining === null || remaining === 0} onClick={() => void protect()}>{busy ? <Loader2 size={16} className="animate-spin"/> : <ShieldCheck size={16}/>}Protect next images</button>{error && <p role="alert">{error}</p>}</div></section>
+ return <section className={styles.page}><AdminPageHeader title="Attachment privacy" description="Protect existing chat and post images." icon={ShieldCheck}/><div className={styles.panel}><p role="status">{remaining === null ? 'Checking images…' : remaining ? remaining + ' images remaining' : 'All existing images protected'}</p><WorkspaceButton variant="plain" className={styles.action} type="button" disabled={busy || remaining === null || remaining === 0} onClick={() => void protect()}>{busy ? <Loader2 size={16} className="animate-spin"/> : <ShieldCheck size={16}/>}Protect next images</WorkspaceButton>{error && <p role="alert">{error}</p>}</div></section>
 }

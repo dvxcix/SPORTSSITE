@@ -1,5 +1,11 @@
 'use client'
 
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, BadgeCheck, Search, Users, X } from 'lucide-react'
@@ -21,11 +27,11 @@ export function CreatorDirectory({ creators }: { creators: CreatorDirectoryItem[
 
   return <section id="marketplace" className={styles.marketplace} aria-label="Creator directory">
     <header>
-      <label><Search size={17} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} type="search" placeholder="Search people, sports or memberships" aria-label="Search creators" autoComplete="off" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={16} aria-hidden="true" /></button>}</label>
-      <select aria-label="Sort creators" value={sort} onChange={event => setSort(event.target.value)}><option value="featured">Featured first</option><option value="popular">Most followed</option><option value="price">Membership: low to high</option><option value="name">Name: A–Z</option></select>
+      <label><Search size={17} aria-hidden="true" /><SiteInput value={query} onChange={event => setQuery(event.target.value)} type="search" placeholder="Search people, sports or memberships" aria-label="Search creators" autoComplete="off" />{query && <WorkspaceButton variant="plain" type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={16} aria-hidden="true" /></WorkspaceButton>}</label>
+      <SiteSelect aria-label="Sort creators" value={String(sort)} onValueChange={nextValue => setSort(nextValue)} options={[{ value: String("featured"), label: ("Featured first").trim() }, { value: String("popular"), label: ("Most followed").trim() }, { value: String("price"), label: ("Membership: low to high").trim() }, { value: String("name"), label: ("Name: A–Z").trim() }]}/>
     </header>
-    <nav className={styles.sportFilters} aria-label="Filter creators by sport">{['all', ...new Set(creators.flatMap(creator => creator.sports))].map(value => <button type="button" key={value} aria-pressed={sport === value} onClick={() => setSport(value)}>{sportLogoUrl(value) && <SafeImage src={sportLogoUrl(value)} alt="" />}{value === 'all' ? 'All sports' : value}</button>)}</nav>
-    <div className={styles.results}><p role="status">{visible.length} {visible.length === 1 ? 'creator' : 'creators'}{filtering ? ' found' : ''}</p>{filtering && visible.length > 0 && <button type="button" onClick={clearFilters}>Clear filters</button>}</div>
+    <nav className={styles.sportFilters} aria-label="Filter creators by sport">{['all', ...new Set(creators.flatMap(creator => creator.sports))].map(value => <WorkspaceButton variant="plain" type="button" key={value} aria-pressed={sport === value} onClick={() => setSport(value)}>{sportLogoUrl(value) && <SafeImage src={sportLogoUrl(value)} alt="" />}{value === 'all' ? 'All sports' : value}</WorkspaceButton>)}</nav>
+    <div className={styles.results}><p role="status">{visible.length} {visible.length === 1 ? 'creator' : 'creators'}{filtering ? ' found' : ''}</p>{filtering && visible.length > 0 && <WorkspaceButton variant="plain" type="button" onClick={clearFilters}>Clear filters</WorkspaceButton>}</div>
     {visible.length ? <div className={styles.grid}>{visible.map(creator => {
       const name = creator.display_name || creator.username
       const profileHref = `/creators/${creator.username}`
@@ -50,6 +56,6 @@ export function CreatorDirectory({ creators }: { creators: CreatorDirectoryItem[
           </footer>
         </div>
       </article>
-    })}</div> : <div className={styles.empty}><Users size={28} aria-hidden="true" /><h2>{filtering ? 'No creators match' : 'No creators to show yet'}</h2><p>{filtering ? 'Try another name or clear your sport filter.' : 'Published creators will appear here.'}</p>{filtering ? <button type="button" onClick={clearFilters}>Clear filters</button> : <Link href="/creators/studio">Open Creator Studio <ArrowRight size={15} aria-hidden="true" /></Link>}</div>}
+    })}</div> : <div className={styles.empty}><Users size={28} aria-hidden="true" /><h2>{filtering ? 'No creators match' : 'No creators to show yet'}</h2><p>{filtering ? 'Try another name or clear your sport filter.' : 'Published creators will appear here.'}</p>{filtering ? <WorkspaceButton variant="plain" type="button" onClick={clearFilters}>Clear filters</WorkspaceButton> : <Link href="/creators/studio">Open Creator Studio <ArrowRight size={15} aria-hidden="true" /></Link>}</div>}
   </section>
 }

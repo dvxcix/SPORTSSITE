@@ -13,6 +13,8 @@ import Image from "next/image";
 import { Info } from "lucide-react";
 import { BookLogo, normalizeVendor } from "@/components/BookLogo";
 import { cn } from "@/lib/utils";
+import { motion, useReducedMotion } from "motion/react";
+import { shellInitial, shellTransition } from "@/components/premium/morphic-tooltip/morphic-tooltip-motion";
 
 export type TooltipMetric = {
   label: string;
@@ -164,6 +166,7 @@ function TooltipPortal({
   onPointerLeave?: () => void;
 }) {
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
   const [position, setPosition] = useState<TooltipPosition>({ left: 10, top: 10, placement: "top" });
 
   const positionSurface = useCallback(() => {
@@ -186,18 +189,21 @@ function TooltipPortal({
   }, [positionSurface]);
 
   return createPortal(
-    <div
+    <motion.div
       ref={surfaceRef}
       id={tooltipId}
       role="tooltip"
       data-placement={position.placement}
       className={`ss-tooltip-portal${typeof content === "string" ? " is-plain" : ""}`}
       style={{ left: position.left, top: position.top }}
+      initial={reduced ? false : { opacity:0, ...shellInitial(position.placement) }}
+      animate={{ opacity:1, scaleX:1, scaleY:1 }}
+      transition={shellTransition(!!reduced, false)}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >
       <TooltipVisual content={content} />
-    </div>,
+    </motion.div>,
     document.body,
   );
 }

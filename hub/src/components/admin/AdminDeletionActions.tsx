@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
@@ -40,9 +42,9 @@ export function AdminDeletionActions({ requestId, status }: { requestId: string;
   }
 
   return <div className="flex flex-wrap gap-2">
-    {status === 'pending' ? <button disabled={loading} onClick={() => update('reviewing')} className="rounded-lg border border-cyan-400/30 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10 disabled:opacity-40">Review</button> : null}
-    <button disabled={loading} onClick={() => update('blocked')} className="rounded-lg border border-[color-mix(in_srgb,var(--gold)_30%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--gold)] hover:bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] disabled:opacity-40">Block</button>
-    <button disabled={loading} onClick={() => update('scheduled')} className="rounded-lg border border-[color-mix(in_srgb,var(--red)_30%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)] disabled:opacity-40">Schedule</button>
-    <button disabled={loading} onClick={() => update('canceled')} className="rounded-lg border border-[var(--border-2)] px-3 py-1.5 text-xs font-bold text-[var(--text-2)] hover:text-[var(--text-1)] disabled:opacity-40">Cancel</button>
+    {status === 'pending' ? <Pressable disabled={loading} onClick={() => update('reviewing')} className="rounded-lg border border-cyan-400/30 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10 disabled:opacity-40">Review</Pressable> : null}
+    <Pressable disabled={loading} onClick={() => update('blocked')} className="rounded-lg border border-[color-mix(in_srgb,var(--gold)_30%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--gold)] hover:bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] disabled:opacity-40">Block</Pressable>
+    <Pressable disabled={loading} onClick={() => update('scheduled')} className="rounded-lg border border-[color-mix(in_srgb,var(--red)_30%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)] disabled:opacity-40">Schedule</Pressable>
+    <Pressable disabled={loading} onClick={() => update('canceled')} className="rounded-lg border border-[var(--border-2)] px-3 py-1.5 text-xs font-bold text-[var(--text-2)] hover:text-[var(--text-1)] disabled:opacity-40">Cancel</Pressable>
   </div>
 }

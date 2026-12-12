@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { AlertTriangle, Atom, CheckCircle2, ChevronRight, Dna, Gauge, Orbit, RefreshCw, Sparkles, Target } from 'lucide-react'
 import { mlbHeadshot } from '@slipsurge/core/mlb-api'
@@ -50,13 +51,13 @@ function PlaneVisual({ player }: { player: MechanicsPlayer }) {
 
 function PlayerRow({ player, active, onClick }: { player: MechanicsPlayer; active: boolean; onClick: () => void }) {
   return (
-    <button className={styles.playerRow} data-active={active} type="button" onClick={onClick}>
+    <Pressable className={styles.playerRow} data-active={active} type="button" onClick={onClick}>
       <span className={styles.rank}>{player.rank.toString().padStart(2, '0')}</span>
       <PlayerIdentity player={player} compact />
       <span className={styles.miniScores}><i style={{ width: `${player.scores.overall}%` }} /><small>{player.scores.trend >= 55 ? 'RISING' : player.scores.trend <= 42 ? 'COOLING' : 'STABLE'}</small></span>
       <MechanicsScoreRing score={player.scores.overall} label="SlipSurge Score" size="small" />
       <ChevronRight size={15} />
-    </button>
+    </Pressable>
   )
 }
 
@@ -100,7 +101,7 @@ export function MechanicsLab({ date, gamePk, awayTeam, homeTeam }: { date: strin
     <div className={styles.lab}>
       <header className={styles.labHeader}>
         <div className={styles.labTitle}><div><Dna /><i /></div><span><small>HR MECHANICS ENGINE</small><h2>Measured swing readiness</h2><p>Physics-calibrated MLB evidence, ranked across the complete game.</p></span></div>
-        <div className={styles.windowControl}><small>ROLLING FORM</small><div>{WINDOWS.map(value => <button key={value} type="button" data-active={window === value} onClick={() => setWindow(value)}>L{value}</button>)}</div></div>
+        <div className={styles.windowControl}><small>ROLLING FORM</small><div>{WINDOWS.map(value => <Pressable key={value} type="button" data-active={window === value} onClick={() => setWindow(value)}>L{value}</Pressable>)}</div></div>
       </header>
 
       <section className={styles.calibrationStrip}>

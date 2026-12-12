@@ -1,7 +1,10 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, Columns3, Rows3 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Columns3, Rows3 } from 'lucide-react'
+import * as Menu from '@/components/ui/AnimatedDropdown'
+import { SelectField } from '@/components/ui/SelectField'
 import styles from './DataGrid.module.css'
 
 export type DataGridColumn<Row> = {
@@ -102,27 +105,27 @@ export function DataGrid<Row>({
     <div className={styles.toolbar}>
       <span>{rows.length.toLocaleString('en-US')} row{rows.length === 1 ? '' : 's'}</span>
       <div>
-        <button type="button" onClick={toggleDensity} aria-label={`Use ${density === 'comfortable' ? 'compact' : 'comfortable'} row density`}><Rows3 size={14}/><span>{density === 'comfortable' ? 'Comfortable' : 'Compact'}</span></button>
-        <details className={styles.columns}>
-          <summary aria-label="Columns"><Columns3 size={14}/><span>Columns</span></summary>
-          <div>{columns.map(column => <button type="button" key={column.id} aria-pressed={visible.some(item => item.id === column.id)} disabled={column.pinned} onClick={() => toggleColumn(column.id)}><i>{visible.some(item => item.id === column.id) && <Check size={11}/>}</i><span>{column.mobileLabel || column.header}</span></button>)}</div>
-        </details>
+        <Pressable type="button" onClick={toggleDensity} aria-label={`Use ${density === 'comfortable' ? 'compact' : 'comfortable'} row density`}><Rows3 size={14}/><span>{density === 'comfortable' ? 'Comfortable' : 'Compact'}</span></Pressable>
+        <Menu.Root modal={false}>
+          <Menu.Trigger asChild><Pressable type="button" aria-label="Columns"><Columns3 size={14}/><span>Columns</span></Pressable></Menu.Trigger>
+          <Menu.Portal><Menu.Content className={styles.columnMenu} align="end" sideOffset={6} collisionPadding={12}>{columns.map(column => <Menu.CheckboxItem key={column.id} checked={visible.some(item => item.id === column.id)} disabled={column.pinned} onSelect={event => event.preventDefault()} onCheckedChange={() => toggleColumn(column.id)}>{column.mobileLabel || column.header}</Menu.CheckboxItem>)}</Menu.Content></Menu.Portal>
+        </Menu.Root>
       </div>
     </div>
 
     {columns.some(column=>column.sortValue)&&<div className={styles.mobileSorting}>
-      <label><span className="sr-only">Sort {ariaLabel}</span><select aria-label={`Sort ${ariaLabel}`} value={sort?.id??''} onChange={event=>setSort(event.target.value?{id:event.target.value,direction:sort?.direction??'asc'}:null)}><option value="">Original order</option>{columns.filter(column=>column.sortValue).map(column=><option key={column.id} value={column.id}>{column.mobileLabel||String(column.header)}</option>)}</select></label>
-      <button type="button" disabled={!sort} aria-label={sort?.direction==='asc'?'Sort descending':'Sort ascending'} onClick={()=>setSort(current=>current?{...current,direction:current.direction==='asc'?'desc':'asc'}:null)}>{sort?.direction==='desc'?<ArrowDown size={17}/>:<ArrowUp size={17}/>}</button>
+      <label><span className="sr-only">Sort {ariaLabel}</span><SelectField aria-label={`Sort ${ariaLabel}`} value={sort?.id??''} onChange={event=>setSort(event.target.value?{id:event.target.value,direction:sort?.direction??'asc'}:null)}><option value="">Original order</option>{columns.filter(column=>column.sortValue).map(column=><option key={column.id} value={column.id}>{column.mobileLabel||String(column.header)}</option>)}</SelectField></label>
+      <Pressable type="button" disabled={!sort} aria-label={sort?.direction==='asc'?'Sort descending':'Sort ascending'} onClick={()=>setSort(current=>current?{...current,direction:current.direction==='asc'?'desc':'asc'}:null)}>{sort?.direction==='desc'?<ArrowDown size={17}/>:<ArrowUp size={17}/>}</Pressable>
     </div>}
     {displayedRows.length ? <>
       <div className={styles.desktop} role="region" aria-label={`${ariaLabel} table`} tabIndex={0}>
         <table>
-          <thead><tr>{visible.map(column => <th key={column.id} aria-sort={column.sortValue?(sort?.id===column.id?(sort.direction==='asc'?'ascending':'descending'):'none'):undefined} className={`${column.pinned ? styles.pinned : ''} ${column.className || ''}`} data-align={column.align || 'left'}>{column.sortValue ? <button type="button" onClick={() => updateSort(column)} aria-label={`Sort by ${String(column.mobileLabel || column.header)}`}>{column.header}{sort?.id === column.id ? sort.direction === 'asc' ? <ArrowUp size={11}/> : <ArrowDown size={11}/> : null}</button> : column.header}</th>)}</tr></thead>
+          <thead><tr>{visible.map(column => <th key={column.id} aria-sort={column.sortValue?(sort?.id===column.id?(sort.direction==='asc'?'ascending':'descending'):'none'):undefined} className={`${column.pinned ? styles.pinned : ''} ${column.className || ''}`} data-align={column.align || 'left'}>{column.sortValue ? <Pressable type="button" onClick={() => updateSort(column)} aria-label={`Sort by ${String(column.mobileLabel || column.header)}`}>{column.header}{sort?.id === column.id ? sort.direction === 'asc' ? <ArrowUp size={11}/> : <ArrowDown size={11}/> : null}</Pressable> : column.header}</th>)}</tr></thead>
           <tbody>{displayedRows.map(row => <tr key={getRowKey(row)}>{visible.map(column => <td key={column.id} className={`${column.pinned ? styles.pinned : ''} ${column.className || ''}`} data-align={column.align || 'left'}>{column.cell(row)}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <div className={styles.mobile}>{displayedRows.map(row => <article key={getRowKey(row)}>{visible.map((column, index) => <div key={column.id} data-primary={index === 0 ? 'true' : undefined}><small>{column.mobileLabel || column.header}</small><span>{column.cell(row)}</span></div>)}</article>)}</div>
-      {limit < sortedRows.length && <button className={styles.more} type="button" onClick={() => setLimit(current => current + initialRowLimit)}>Show {Math.min(initialRowLimit, sortedRows.length - limit)} more</button>}
+      {limit < sortedRows.length && <Pressable className={styles.more} type="button" onClick={() => setLimit(current => current + initialRowLimit)}>Show {Math.min(initialRowLimit, sortedRows.length - limit)} more</Pressable>}
     </> : <div className={styles.empty}>{empty || 'No rows to display.'}</div>}
   </section>
 }

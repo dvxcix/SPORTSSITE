@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react'
 import { Bell, Hash, Loader2, MessageSquareText, Plus, Radio, Save, Trash2, TrendingUp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import styles from './GroupChannelManager.module.css'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { Pressable } from '@/components/ui/Pressable'
 
 export type ManagedGroupChannel = {
   id: string
@@ -101,14 +103,14 @@ export function GroupChannelManager({ groupId, primaryChannelId, initialChannels
         <fieldset className={styles.typePicker}>
           <legend>Channel type</legend>
           {CHANNEL_TYPES.map(({ value, label, icon: Icon }) => (
-            <button key={value} type="button" aria-pressed={form.channel_kind === value} onClick={() => setForm(current => ({ ...current, channel_kind: value }))}>
+            <Pressable key={value} type="button" aria-pressed={form.channel_kind === value} onClick={() => setForm(current => ({ ...current, channel_kind: value }))}>
               <Icon size={14} /> {label}
-            </button>
+            </Pressable>
           ))}
         </fieldset>
-        <button className={styles.createButton} type="submit" disabled={creating || form.name.trim().length < 2}>
+        <Pressable className={styles.createButton} type="submit" disabled={creating || form.name.trim().length < 2}>
           {creating ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />} Create channel
-        </button>
+        </Pressable>
       </form>
     </section>
   )
@@ -165,7 +167,7 @@ function ChannelEditor({ channel, primary, onChange, onDelete }: {
         <span className={styles.channelCopy}><strong>{channel.name}</strong><small>{channel.description || CHANNEL_TYPES.find(type => type.value === channel.channel_kind)?.label}</small></span>
         <span className={styles.kind}><Icon size={12} /> {channel.channel_kind}</span>
         {primary && <span className={styles.primary}>Primary</span>}
-        <button type="button" onClick={() => setEditing(true)}>Edit</button>
+        <Pressable type="button" onClick={() => setEditing(true)}>Edit</Pressable>
       </article>
     )
   }
@@ -176,14 +178,14 @@ function ChannelEditor({ channel, primary, onChange, onDelete }: {
         <label><span>Icon</span><input aria-label={`${channel.name} icon`} value={draft.icon ?? ''} maxLength={16} onChange={event => setDraft(current => ({ ...current, icon: event.target.value }))} /></label>
         <label className={styles.grow}><span>Name</span><input aria-label={`${channel.name} name`} value={draft.name} maxLength={48} onChange={event => setDraft(current => ({ ...current, name: event.target.value }))} /></label>
         <label className={styles.full}><span>Description</span><input aria-label={`${channel.name} description`} value={draft.description ?? ''} maxLength={180} onChange={event => setDraft(current => ({ ...current, description: event.target.value }))} /></label>
-        <label className={styles.full}><span>Type</span><select aria-label={`${channel.name} type`} value={draft.channel_kind} onChange={event => setDraft(current => ({ ...current, channel_kind: event.target.value as ManagedGroupChannel['channel_kind'] }))}>{CHANNEL_TYPES.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
+        <label className={styles.full}><span>Type</span><SiteSelect aria-label={`${channel.name} type`} value={draft.channel_kind} onValueChange={value => setDraft(current => ({ ...current, channel_kind: value as ManagedGroupChannel['channel_kind'] }))} options={CHANNEL_TYPES.map(type => ({ value: type.value, label: type.label }))} /></label>
       </div>
       {error && <p className={styles.inlineError} role="alert">{error}</p>}
       <div className={styles.editorActions}>
-        {!primary && (confirmDelete ? <><button className={styles.danger} type="button" onClick={remove} disabled={busy}><Trash2 size={13} /> Confirm delete</button><button type="button" onClick={() => setConfirmDelete(false)}>Cancel</button></> : <button className={styles.dangerGhost} type="button" onClick={() => setConfirmDelete(true)}><Trash2 size={13} /> Delete</button>)}
+        {!primary && (confirmDelete ? <><Pressable className={styles.danger} type="button" onClick={remove} disabled={busy}><Trash2 size={13} /> Confirm delete</Pressable><Pressable type="button" onClick={() => setConfirmDelete(false)}>Cancel</Pressable></> : <Pressable className={styles.dangerGhost} type="button" onClick={() => setConfirmDelete(true)}><Trash2 size={13} /> Delete</Pressable>)}
         <span />
-        <button type="button" onClick={() => { setDraft(channel); setEditing(false); setError('') }} disabled={busy}>Cancel</button>
-        <button className={styles.saveButton} type="button" onClick={save} disabled={busy || draft.name.trim().length < 2}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Save</button>
+        <Pressable type="button" onClick={() => { setDraft(channel); setEditing(false); setError('') }} disabled={busy}>Cancel</Pressable>
+        <Pressable className={styles.saveButton} type="button" onClick={save} disabled={busy || draft.name.trim().length < 2}>{busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Save</Pressable>
       </div>
     </article>
   )

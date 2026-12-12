@@ -6,8 +6,18 @@ import { EMOJI_CATEGORIES, useCustomEmojis, groupCustomEmojisByCategory } from '
 import { SafeImage } from '@/components/ui/SafeImage'
 import styles from './EmojiPicker.module.css'
 import { FloatingSurface } from '@/components/ui/FloatingSurface'
+import { Button } from '@/components/ui/button'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { EmojiGrid, type EmojiGridHandle, type EmojiGridItem, type GridRow } from '@/components/premium/emoji-picker/emoji-grid'
 
 const RECENTS_KEY = 'slipsurge:recent-emojis'
+const COLUMNS = 5
+const ignoreGridUpdate = () => {}
+
+// Reuse existing catalog identity and glyphs; no new dataset or recent activity.
+function gridEmoji(id: string, char: string, label: string): EmojiGridItem {
+  return { id, char, label: label.replaceAll('_', ' ') }
+}
 
 // Click inserts the raw unicode character for a standard emoji, or the
 // :code: text for a custom one (LinkifiedText renders that back into the
@@ -23,6 +33,8 @@ export function EmojiPicker({ onSelect }: { onSelect: (insertText: string) => vo
   const customEmojis = useCustomEmojis()
   const customGroups = groupCustomEmojisByCategory(customEmojis)
   const ref = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const gridRef = useRef<EmojiGridHandle>(null)
   // Panel used to always open upward-left of the trigger button
   // (bottom:110%, left:0) with no regard for the button's actual screen
   // position — fine for a desktop composer with room to spare, but a
@@ -45,6 +57,19 @@ export function EmojiPicker({ onSelect }: { onSelect: (insertText: string) => vo
     const standard = EMOJI_CATEGORIES.flatMap(group => group.emoji).find(item => item.code === code)
     return standard ? { key, code, text: standard.char, imageUrl: null } : null
   }).filter((item): item is { key: string; code: string; text: string; imageUrl: string | null } => Boolean(item)), [customEmojis, recentKeys])
+  const rows = useMemo<GridRow<EmojiGridItem>[]>(() => {
+    const groups = [
+      ...(!needle && recentEmoji.length ? [{ id: 'recent', label: 'Recent', items: recentEmoji.map(item => gridEmoji(item.key, item.text, item.code)) }] : []),
+      ...visibleCustomGroups.map((group, index) => ({ id: `custom-${index}`, label: group.label, items: group.emoji.map(item => gridEmoji(`custom:${item.code}`, `:${item.code}:`, item.code)) })),
+      ...visibleStandardGroups.map((group, index) => ({ id: `standard-${index}`, label: group.label, items: group.emoji.map(item => gridEmoji(`standard:${item.code}`, item.char, item.code)) })),
+    ]
+    return groups.flatMap(group => {
+      const entries: GridRow<EmojiGridItem>[] = [{ kind: 'header', key: `${group.id}-header`, categoryId: group.id, label: group.label }]
+      for (let index = 0; index < group.items.length; index += COLUMNS) entries.push({ kind: 'emojis', key: `${group.id}-${index}`, categoryId: group.id, items: group.items.slice(index, index + COLUMNS) })
+      return entries
+    })
+  }, [needle, recentEmoji, visibleCustomGroups, visibleStandardGroups])
+  const customImages = useMemo(() => new Map(customEmojis.map(item => [`custom:${item.code}`, item.image_url])), [customEmojis])
 
   useEffect(() => {
     let stored: string[] = []
@@ -64,66 +89,19 @@ export function EmojiPicker({ onSelect }: { onSelect: (insertText: string) => vo
 
   return (
     <div ref={ref} className={styles.root}>
-      <button
+      <Button variant="ghost" size="icon"
         type="button"
         onClick={() => setOpen(v => !v)}
         className={styles.trigger}
         aria-expanded={open}
         aria-label="Insert emoji"
       >
-        <Smile size={18} />
-      </button>
+        <Smile size={18} aria-hidden="true" />
+      </Button>
 
       <FloatingSurface open={open} anchorRef={ref} onClose={() => setOpen(false)} className={styles.panel} width={300} mobileSheet ariaLabel="Choose an emoji">
-          <div className="ss-emoji-search"><Search size={13}/><input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search emoji" aria-label="Search emoji"/>{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear emoji search"><X size={12}/></button>}</div>
-          {!needle && recentEmoji.length > 0 && (
-            <div className={styles.group}>
-              <p className={styles.groupLabel}>Recent</p>
-              <div className={styles.grid}>
-                {recentEmoji.map(item => <button key={item.key} type="button" title={item.text} onClick={() => choose(item.key, item.text)} className={styles.emoji}>{item.imageUrl ? <SafeImage src={item.imageUrl} alt={item.code} className={styles.customImage} /> : item.text}</button>)}
-              </div>
-            </div>
-          )}
-          {visibleCustomGroups.map(group => (
-            <div key={group.label} className={styles.group}>
-              <p className={styles.groupLabel}>
-                {group.label}
-              </p>
-              <div className={styles.grid}>
-                {group.emoji.map(e => (
-                  <button
-                    key={e.code}
-                    type="button"
-                    title={`:${e.code}:`}
-                    onClick={() => choose(`custom:${e.code}`, `:${e.code}:`)}
-                    className={styles.emoji}
-                  >
-                    <SafeImage src={e.image_url} alt={e.code} className={styles.customImage} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          {visibleStandardGroups.map(cat => (
-            <div key={cat.label} className={styles.group}>
-              <p className={styles.groupLabel}>
-                {cat.label}
-              </p>
-              <div className={styles.grid}>
-                {cat.emoji.map(e => (
-                  <button
-                    key={e.code}
-                    type="button"
-                    title={`:${e.code}:`}
-                    onClick={() => choose(`standard:${e.code}`, e.char)}
-                    className={styles.emoji}
-                  >
-                    {e.char}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+          <div className={styles.search}><SiteInput ref={searchRef} autoFocus value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'ArrowDown' && rows.length) { event.preventDefault(); gridRef.current?.focusFirst() } }} placeholder="Search emoji" aria-label="Search emoji" leftIcon={<Search size={16} aria-hidden="true" />} rightIcon={query ? <Button type="button" variant="ghost" size="icon" onClick={() => setQuery('')} aria-label="Clear emoji search"><X size={16} aria-hidden="true" /></Button> : undefined} /></div>
+          {rows.length > 0 && <EmojiGrid rows={rows} columns={COLUMNS} tone={0} handleRef={gridRef} onPick={emoji => choose(emoji.id, emoji.char)} onPreview={ignoreGridUpdate} onCategoryInView={ignoreGridUpdate} onEscapeUp={() => searchRef.current?.focus()} label="Choose an emoji" renderEmoji={emoji => customImages.has(emoji.id) ? <SafeImage src={customImages.get(emoji.id)} alt="" className={styles.customImage} /> : emoji.char} />}
           {!visibleCustomGroups.length && !visibleStandardGroups.length && <p className="ss-emoji-empty">No matching emoji</p>}
       </FloatingSurface>
     </div>

@@ -1,5 +1,11 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { uploadMedia } from '@/lib/uploadMedia'
@@ -83,29 +89,29 @@ export function SocialPlatformManager({ initialPlatforms }: { userId: string; in
         <div className="flex gap-3 flex-wrap">
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Key</label>
-            <input value={key} onChange={e => setKey(e.target.value.toLowerCase())} placeholder="twitter"
+            <SiteInput value={key} onChange={e => setKey(e.target.value.toLowerCase())} placeholder="twitter"
               className="w-28 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[140px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Display Name</label>
-            <input value={name} onChange={e => setName(e.target.value)} placeholder="X (Twitter)"
+            <SiteInput value={name} onChange={e => setName(e.target.value)} placeholder="X (Twitter)"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div className="flex-1 min-w-[200px]">
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">URL template (optional)</label>
-            <input value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
+            <SiteInput value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Icon</label>
             <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
-              className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+              className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
           </div>
         </div>
-        <button onClick={create} disabled={uploading || !key.trim() || !name.trim() || !file}
+        <Pressable onClick={create} disabled={uploading || !key.trim() || !name.trim() || !file}
           className="flex items-center gap-1.5 bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
           <Plus size={14} /> {uploading ? 'Creating…' : 'Create Platform'}
-        </button>
+        </Pressable>
       </div>
 
       <div className="space-y-2">
@@ -122,8 +128,8 @@ export function SocialPlatformManager({ initialPlatforms }: { userId: string; in
                   <p className="text-sm font-bold text-[var(--text-1)] truncate">{p.name} <span className="text-[var(--text-3)] font-mono text-xs">({p.key})</span></p>
                   <p className="text-xs text-[var(--text-3)] truncate">{p.url_template || 'No link — badge only'}</p>
                 </div>
-                <button onClick={() => setEditingId(p.id)} className="text-[var(--text-3)] hover:text-[var(--text-1)] shrink-0" aria-label="Edit"><Pencil size={14} /></button>
-                <button onClick={() => remove(p.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label="Delete"><Trash2 size={15} /></button>
+                <Pressable onClick={() => setEditingId(p.id)} className="text-[var(--text-3)] hover:text-[var(--text-1)] shrink-0" aria-label="Edit"><Pencil size={14} /></Pressable>
+                <Pressable onClick={() => remove(p.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label="Delete"><Trash2 size={15} /></Pressable>
               </div>
             )
           ))
@@ -155,28 +161,28 @@ function PlatformEditRow({ platform, onSave, onCancel }: {
         <SafeImage src={preview} alt="" className="w-9 h-9 object-contain rounded shrink-0" />
         <div className="flex-1 min-w-[140px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Display Name</label>
-          <input value={name} onChange={e => setName(e.target.value)}
+          <SiteInput value={name} onChange={e => setName(e.target.value)}
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">URL template (optional)</label>
-          <input value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
+          <SiteInput value={urlTemplate} onChange={e => setUrlTemplate(e.target.value)} placeholder="https://x.com/{handle}"
             className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Replace icon (optional)</label>
           <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
-            className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+            className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
         </div>
       </div>
       <div className="flex gap-2">
-        <button onClick={save} disabled={saving || !name.trim()}
+        <Pressable onClick={save} disabled={saving || !name.trim()}
           className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
           {saving ? 'Saving…' : 'Save'}
-        </button>
-        <button onClick={onCancel} className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-4 py-2 rounded-xl transition-colors">
+        </Pressable>
+        <Pressable onClick={onCancel} className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-4 py-2 rounded-xl transition-colors">
           Cancel
-        </button>
+        </Pressable>
       </div>
     </div>
   )

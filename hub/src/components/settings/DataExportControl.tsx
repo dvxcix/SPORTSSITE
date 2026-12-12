@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useState } from 'react'
 import { Check, Download, LoaderCircle } from 'lucide-react'
 
@@ -51,9 +53,9 @@ export function DataExportControl() {
           <Download size={14} /> Download JSON export
         </a>
       ) : (
-        <button onClick={requestExport} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-2)] px-3 py-2 text-xs font-bold text-[var(--text-1)] hover:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] hover:text-[var(--text-1)] disabled:opacity-50">
+        <Pressable onClick={requestExport} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-2)] px-3 py-2 text-xs font-bold text-[var(--text-1)] hover:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] hover:text-[var(--text-1)] disabled:opacity-50">
           {loading ? <LoaderCircle size={14} className="animate-spin" /> : <Download size={14} />} Prepare data export
-        </button>
+        </Pressable>
       )}
       {requests[0]?.status === 'delivered' && !available ? <span className="inline-flex items-center gap-1 text-[12px] text-[var(--text-3)]"><Check size={12} /> Last export downloaded</span> : null}
       {error ? <span className="text-[12px] text-[var(--red)]">{error}</span> : null}

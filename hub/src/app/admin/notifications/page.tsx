@@ -1,3 +1,9 @@
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { createClient } from '@/lib/supabase/server'
 import { Bell, Search } from 'lucide-react'
 import Link from 'next/link'
@@ -60,23 +66,23 @@ export default async function AdminNotificationsPage({
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">User</label>
           <Search size={14} className="absolute left-3 top-1/2 mt-1 -translate-y-1/2 text-[var(--text-3)]" />
-          <input name="q" defaultValue={q} placeholder="Recipient or actor…"
+          <SiteInput name="q" defaultValue={q} placeholder="Recipient or actor…"
             className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">From</label>
           <input type="date" name="from" defaultValue={from}
-            className="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
+            className={workspaceFields.nativeField + " ss-native-field " + ("bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]")} />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">To</label>
           <input type="date" name="to" defaultValue={to}
-            className="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
+            className={workspaceFields.nativeField + " ss-native-field " + ("bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]")} />
         </div>
         {type && <input type="hidden" name="type" value={type} />}
-        <button type="submit" className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-sm font-bold px-4 py-2 rounded-xl transition-colors">
+        <WorkspaceButton variant="plain" type="submit" className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-sm font-bold px-4 py-2 rounded-xl transition-colors">
           Apply
-        </button>
+        </WorkspaceButton>
         {(q || from || to || type) && (
           <Link href="/admin/notifications" className="text-xs font-bold text-[var(--text-3)] hover:text-[var(--text-1)] px-2 py-2">Clear</Link>
         )}

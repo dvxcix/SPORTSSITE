@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pause, Play, RefreshCw, ShieldOff } from 'lucide-react'
@@ -45,11 +47,11 @@ export function CreatorManagementActions(props: Props) {
   }
 
   return <div style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
-    <button type="button" onClick={()=>void act()} disabled={disabled} aria-busy={busy}>
+    <WorkspaceButton variant="plain" type="button" onClick={()=>void act()} disabled={disabled} aria-busy={busy}>
       {props.kind === 'product' ? (productPaused ? <Play size={13} /> : <Pause size={13} />) : props.kind === 'creator' ? <RefreshCw size={13} /> : <ShieldOff size={13} />}
       {busy ? 'Working…' : props.kind === 'product' ? (productPaused ? 'Publish' : 'Pause') : props.kind === 'creator' ? 'Check Whop' : props.held ? 'Restore access' : 'Hold access'}
-    </button>
-    {props.kind==='product'&&props.status==='paused'&&<button type="button" disabled={busy} onClick={()=>void act(true)}>Verify closed links</button>}
+    </WorkspaceButton>
+    {props.kind==='product'&&props.status==='paused'&&<WorkspaceButton variant="plain" type="button" disabled={busy} onClick={()=>void act(true)}>Verify closed links</WorkspaceButton>}
     {error && <small role="alert" style={{ color: 'var(--red)', maxWidth: 280, overflowWrap: 'anywhere' }}>{error}</small>}
   </div>
 }

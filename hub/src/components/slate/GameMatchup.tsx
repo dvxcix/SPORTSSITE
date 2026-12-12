@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState, type CSSProperties } from 'react'
 import { ArrowRight, Check, Crosshair } from 'lucide-react'
 import { PlayerAvatar, TeamLogo } from '@/components/sports/PlayerAvatar'
@@ -42,7 +44,7 @@ export function GameMatchup({ game, selectedBatterId, onResearchContextChange }:
         {directions.map(direction => {
           const active = side === direction.key
           return (
-            <button
+            <Pressable
               key={direction.key}
               type="button"
               className={styles.directionButton}
@@ -70,7 +72,7 @@ export function GameMatchup({ game, selectedBatterId, onResearchContextChange }:
                 <span><strong>{direction.opponent}</strong><small>{direction.confirmed ? 'Confirmed lineup' : 'Projected lineup'}</small></span>
               </span>
               {active && <Check className={styles.directionCheck} size={15} />}
-            </button>
+            </Pressable>
           )
         })}
       </div>

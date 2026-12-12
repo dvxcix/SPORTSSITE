@@ -1,5 +1,11 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Home, Loader2, RotateCcw } from 'lucide-react'
@@ -34,34 +40,30 @@ export function ResearchPreferencesForm({ initial, available, access }: { initia
     } finally { lock.current = false; setSaving(false) }
   }
   return <form className={styles.form} onSubmit={save}>
-    {!available && <p role="alert" className={styles.notice}>Your saved settings are unavailable. <button type="button" onClick={() => location.reload()}>Reload</button> before making changes.</p>}
+    {!available && <p role="alert" className={styles.notice}>Your saved settings are unavailable. <WorkspaceButton variant="plain" type="button" onClick={() => location.reload()}>Reload</WorkspaceButton> before making changes.</p>}
     <fieldset className={styles.section} disabled={!available || saving || uncertain}>
       <legend><Home size={19} aria-hidden="true"/> Launch page</legend>
       <label className={styles.field} htmlFor="research-launch">Open SlipSurge to</label>
-      <select id="research-launch" value={value.launchPage} onChange={event => update({ ...value, launchPage: event.target.value })}>
-        {['Workspace', 'Community', 'NBA', 'NFL'].map(group => <optgroup key={group} label={group}>{LAUNCH_PAGES.filter(page => page.group === group).map(page => {
-          const locked = (group === 'NBA' && !access.nba) || (group === 'NFL' && !access.nfl)
-          return <option key={page.id} value={page.id} disabled={locked}>{page.label}{locked ? ' · access required' : ''}</option>
-        })}</optgroup>)}
-      </select>
+      <SiteSelect id="research-launch" value={value.launchPage} onValueChange={nextValue => update({ ...value, launchPage: nextValue })} options={['Workspace', 'Community', 'NBA', 'NFL'].flatMap(group => LAUNCH_PAGES.filter(page => page.group === group).map(page => {
+        const locked = (group === 'NBA' && !access.nba) || (group === 'NFL' && !access.nfl)
+        return { value: page.id, label: page.label + (locked ? ' · access required' : ''), disabled: locked, group }
+      }))}/>
       <p>Used when you open the app, visit Home or sign in. Direct links still open the page you chose.</p>
     </fieldset>
     <fieldset className={styles.section} disabled={!available || saving || uncertain}>
       <legend>Sportsbooks</legend>
       <p>Choose the books you use. You can switch to any available book in a tool.</p>
       <div className={styles.books}>{RESEARCH_BOOKS.map(([id, label]) => <label key={id} className={styles.book} data-selected={value.books.includes(id)}>
-        <input type="checkbox" aria-label={label} checked={value.books.includes(id)} onChange={() => toggle(id)}/><span aria-hidden="true"><BookLogo vendor={id} size={27}/></span><span>{label}</span><Check size={16} className={styles.check} aria-hidden="true"/>
+        <input className={workspaceFields.nativeChoice + " ss-native-choice"} type="checkbox" aria-label={label} checked={value.books.includes(id)} onChange={() => toggle(id)}/><span aria-hidden="true"><BookLogo vendor={id} size={27}/></span><span>{label}</span><Check size={16} className={styles.check} aria-hidden="true"/>
       </label>)}</div>
-      <div className={styles.primary}><label htmlFor="research-primary">Primary book</label><select id="research-primary" disabled={!value.books.length} value={value.primaryBook ?? ''} onChange={event => update({ ...value, primaryBook: event.target.value })}>
-        {!value.books.length && <option value="">Tool defaults</option>}{RESEARCH_BOOKS.filter(([id]) => value.books.includes(id)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-      </select></div>
+      <div className={styles.primary}><label htmlFor="research-primary">Primary book</label><SiteSelect id="research-primary" disabled={!value.books.length} value={String(value.primaryBook ?? '')} onValueChange={nextValue => update({ ...value, primaryBook: nextValue })} options={[...(!value.books.length ? [({ value: String(""), label: ("Tool defaults").trim() })] : []), ...(RESEARCH_BOOKS.filter(([id]) => value.books.includes(id)).map(([id, label]) => ({ value: String(id), label: (String(label)).trim() })))]}/></div>
       <p>{value.books.length ? 'Your primary book opens single-book views. Comparisons start with your selected books; if none are available, all captured books are shown.' : 'No preferred books selected. Each tool keeps its usual default and comparisons show all captured books.'}</p>
     </fieldset>
     <div className={styles.actions}>
-      <button className={styles.save} type="submit" disabled={!dirty || saving || !available || uncertain}>{saving ? <Loader2 size={17} className={styles.spinner}/> : <Check size={17}/>} {saving ? 'Saving…' : 'Save preferences'}</button>
-      <button type="button" disabled={saving || !available || uncertain} onClick={() => update(structuredClone(DEFAULT_RESEARCH_PREFERENCES))}><RotateCcw size={16}/> Reset defaults</button>
+      <WorkspaceButton variant="plain" className={styles.save} type="submit" disabled={!dirty || saving || !available || uncertain}>{saving ? <Loader2 size={17} className={styles.spinner}/> : <Check size={17}/>} {saving ? 'Saving…' : 'Save preferences'}</WorkspaceButton>
+      <WorkspaceButton variant="plain" type="button" disabled={saving || !available || uncertain} onClick={() => update(structuredClone(DEFAULT_RESEARCH_PREFERENCES))}><RotateCcw size={16}/> Reset defaults</WorkspaceButton>
       <Link href="/launch" prefetch={false}>Open my launch page ↗</Link>
     </div>
-    {message && <p role={failed ? 'alert' : 'status'} className={styles.notice}>{message}{uncertain && <> <button type="button" onClick={() => location.reload()}>Reload settings</button></>}</p>}
+    {message && <p role={failed ? 'alert' : 'status'} className={styles.notice}>{message}{uncertain && <> <WorkspaceButton variant="plain" type="button" onClick={() => location.reload()}>Reload settings</WorkspaceButton></>}</p>}
   </form>
 }

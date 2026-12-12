@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 
 export function GroupJoinButton({ groupId, initialMember, paidProductId }: {
   groupId: string; initialMember: boolean; paidProductId?: string | null
@@ -41,13 +42,13 @@ export function GroupJoinButton({ groupId, initialMember, paidProductId }: {
 
   return (
     <div className="grid justify-items-end gap-1.5">
-      <button type="button" onClick={toggle} disabled={loading} aria-pressed={member}
+      <Button type="button" variant={member ? 'outline' : 'default'} onClick={toggle} disabled={loading} aria-pressed={member}
         className={`text-xs font-semibold px-4 py-2 rounded-lg transition-all disabled:opacity-60 ${
           member ? 'border border-[var(--border-2)] text-[var(--text-2)] hover:border-[color-mix(in_srgb,var(--red)_50%,transparent)] hover:text-[var(--red)]' : 'bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] text-[var(--accent-fg)]'
         }`}>
-        {loading ? 'Saving…' : member ? 'Leave Group' : 'Join Group'}
-      </button>
-      {paidProductId && <><Link href={`/creators/access/complete?product=${paidProductId}`} className="text-xs font-semibold text-[var(--accent)]">Manage membership</Link><p className="max-w-56 text-right text-xs text-[var(--text-3)]">Leaving the group does not cancel billing.</p></>}
+        {loading ? 'Saving…' : member ? 'Leave community' : 'Join community'}
+      </Button>
+      {paidProductId && <><Link href={`/creators/access/complete?product=${paidProductId}`} className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--accent)]">Manage membership</Link><p className="max-w-56 text-right text-xs text-[var(--text-3)]">Leaving the group does not cancel billing.</p></>}
       {error && <p className="max-w-52 text-right text-[12px] text-[var(--red)]" role="alert">{error} Try again.</p>}
     </div>
   )

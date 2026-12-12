@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import Link from 'next/link'
 import { useNflAccess } from '@/lib/useNflAccess'
@@ -42,9 +43,9 @@ export function DesktopCommandBar() {
   return (
     <div className="ss-desktop-commandbar" role="toolbar" aria-label="Desktop navigation">
       <div className="ss-desktop-history">
-        <button type="button" onClick={() => router.back()} aria-label="Go back" title="Back">
+        <Pressable type="button" onClick={() => router.back()} aria-label="Go back" title="Back">
           <ArrowLeft size={14} />
-        </button>
+        </Pressable>
       </div>
 
       <div className="ss-desktop-context-identity" aria-label={`${context.meta.label} workspace`}>
@@ -67,7 +68,7 @@ export function DesktopCommandBar() {
         })}
       </div>
 
-      <button
+      <Pressable
         type="button"
         className="ss-desktop-search-command"
         onClick={() => window.dispatchEvent(new CustomEvent('slipsurge:open-command'))}
@@ -76,7 +77,7 @@ export function DesktopCommandBar() {
         <Search size={13} />
         <span>Search SlipSurge</span>
         <kbd>Ctrl K</kbd>
-      </button>
+      </Pressable>
 
       <ThemeToggle />
       <div className="ss-desktop-connection" data-online={online} title={online ? 'Connected' : 'Offline'}>

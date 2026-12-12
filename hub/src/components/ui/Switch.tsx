@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from './Pressable'
+
 // Shared toggle switch — the admin panel previously had 4+ ad-hoc
 // reimplementations (different sizes/colors, none using the app's real
 // design tokens). This one uses the actual accent lime (--accent) and
@@ -44,7 +46,7 @@ export function Switch({ checked, onChange, label, disabled, ariaLabel, size = '
   )
 
   return (
-    <button
+    <Pressable
       type="button"
       role="switch"
       aria-checked={checked}
@@ -61,6 +63,6 @@ export function Switch({ checked, onChange, label, disabled, ariaLabel, size = '
     >
       {track}
       {label != null && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>{label}</span>}
-    </button>
+    </Pressable>
   )
 }

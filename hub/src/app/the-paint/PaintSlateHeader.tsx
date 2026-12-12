@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 
 import { useEffect, useRef, useState } from 'react'
@@ -78,29 +79,29 @@ export function PaintSlateHeader({ date, days, games, gameId, onChange }: {
         <CalendarDays size={17}/>
         <span>{monthFormat.format(new Date(`${date}T12:00:00Z`))}</span>
         <ChevronDown size={13}/>
-        <input type="date" aria-label="Slate date" value={date} onChange={event => { if (event.target.value) onChange(event.target.value) }}/>
+        <input data-ss-research-field="" type="date" aria-label="Slate date" value={date} onChange={event => { if (event.target.value) onChange(event.target.value) }}/>
       </label>
       <div className={styles.dateNavigation}>
-        <button type="button" className={styles.arrow} aria-label="Previous day" onClick={() => onChange(paintSlateDay(date, -1))}><ChevronLeft size={17}/></button>
+        <Pressable type="button" className={styles.arrow} aria-label="Previous day" onClick={() => onChange(paintSlateDay(date, -1))}><ChevronLeft size={17}/></Pressable>
         <nav className={styles.days} aria-label="NBA slate dates">
-          {slateDays.map(day => <button type="button" key={day} ref={day === date ? activeDay : undefined} aria-pressed={day === date} aria-label={new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} onClick={() => onChange(day)}>
+          {slateDays.map(day => <Pressable type="button" key={day} ref={day === date ? activeDay : undefined} aria-pressed={day === date} aria-label={new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })} onClick={() => onChange(day)}>
             <small>{dayFormat.format(new Date(`${day}T12:00:00Z`))}</small><strong>{Number(day.slice(-2))}</strong>
-          </button>)}
+          </Pressable>)}
         </nav>
-        <button type="button" className={styles.arrow} aria-label="Next day" onClick={() => onChange(paintSlateDay(date, 1))}><ChevronRight size={17}/></button>
+        <Pressable type="button" className={styles.arrow} aria-label="Next day" onClick={() => onChange(paintSlateDay(date, 1))}><ChevronRight size={17}/></Pressable>
       </div>
     </div>
     {displayed.length > 0 && <div className={styles.gamesRow}>
-      <div className={styles.slateLabel}><span>{displayed.length} {displayed.length === 1 ? 'game' : 'games'}</span><small>All times ET</small>{failedDate === date && <button type="button" className={styles.arrow} aria-label="Game status refresh delayed. Retry" title="Game status refresh delayed. Retry" onClick={() => setRetry(value => value + 1)}><RefreshCw size={14}/></button>}</div>
+      <div className={styles.slateLabel}><span>{displayed.length} {displayed.length === 1 ? 'game' : 'games'}</span><small>All times ET</small>{failedDate === date && <Pressable type="button" className={styles.arrow} aria-label="Game status refresh delayed. Retry" title="Game status refresh delayed. Retry" onClick={() => setRetry(value => value + 1)}><RefreshCw size={14}/></Pressable>}</div>
       <nav className={styles.games} aria-label="NBA matchups">
         {displayed.map(game => {
           const selected = game.id === gameId
           const hasScore = ['final', 'in_progress'].includes(game.status_state ?? '')
-          return <button type="button" key={game.id} ref={selected ? activeGame : undefined} className={styles.game} aria-pressed={selected} aria-label={`${game.visitor_team.full_name} at ${game.home_team.full_name}, ${gameTime(game)}${hasScore ? `, ${game.visitor_team_score} to ${game.home_team_score}` : ' Eastern'}`} onClick={() => onChange(game.date, game.id)}>
+          return <Pressable type="button" key={game.id} ref={selected ? activeGame : undefined} className={styles.game} aria-pressed={selected} aria-label={`${game.visitor_team.full_name} at ${game.home_team.full_name}, ${gameTime(game)}${hasScore ? `, ${game.visitor_team_score} to ${game.home_team_score}` : ' Eastern'}`} onClick={() => onChange(game.date, game.id)}>
             <span className={styles.teams}><TeamLogo abbr={game.visitor_team.abbreviation} size={36}/><span className={styles.score}>{hasScore ? <><b>{game.visitor_team_score}</b><i>–</i><b>{game.home_team_score}</b></> : <i className={styles.versus}>vs</i>}</span><TeamLogo abbr={game.home_team.abbreviation} size={36}/></span>
             <span className={styles.gameTime} data-live={game.status_state === 'in_progress'}>{game.status_state === 'in_progress' && <i/>}{gameTime(game)}</span>
             {selected && <Check className={styles.selected} size={11}/>}
-          </button>
+          </Pressable>
         })}
       </nav>
     </div>}

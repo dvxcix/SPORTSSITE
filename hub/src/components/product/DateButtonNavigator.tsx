@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import styles from './ProductPage.module.css'
 
@@ -24,9 +25,9 @@ export function DateButtonNavigator({ date, today, onChange, label = 'Choose sla
 
   return (
     <nav className={styles.dateNav} aria-label={label}>
-      <button className={styles.dateArrow} type="button" onClick={() => onChange(offsetDate(date, -1))} aria-label="Previous day"><ChevronLeft size={18} /></button>
+      <Pressable className={styles.dateArrow} type="button" onClick={() => onChange(offsetDate(date, -1))} aria-label="Previous day"><ChevronLeft size={18} /></Pressable>
       {dates.map(item => (
-        <button
+        <Pressable
           key={item.value}
           type="button"
           className={`${styles.dateCell} ${item.selected ? styles.dateCellSelected : ''}`}
@@ -37,9 +38,9 @@ export function DateButtonNavigator({ date, today, onChange, label = 'Choose sla
           <span className={styles.dateDay}>{item.isToday ? 'Today' : item.day}</span>
           <span className={styles.dateValue}>{item.compact}</span>
           {item.isToday && <span className={styles.todayDot} />}
-        </button>
+        </Pressable>
       ))}
-      <button className={styles.dateArrow} type="button" onClick={() => onChange(offsetDate(date, 1))} aria-label="Next day"><ChevronRight size={18} /></button>
+      <Pressable className={styles.dateArrow} type="button" onClick={() => onChange(offsetDate(date, 1))} aria-label="Next day"><ChevronRight size={18} /></Pressable>
     </nav>
   )
 }

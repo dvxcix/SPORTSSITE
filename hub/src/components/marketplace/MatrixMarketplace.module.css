@@ -9,7 +9,7 @@
 .sportTabs a[aria-current] { color: var(--accent); background: #a6ff4b14; border-color: #a6ff4b70; }
 .sportControls { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
 .sportControls label { display: grid; gap: 6px; color: var(--text-2); font-size: 12px; font-weight: 700; }
-.sportControls input,.sportControls select { min-height: 42px; max-width: 100%; border: 1px solid rgba(var(--line-rgb),0.1411764705882353); border-radius: 9px; padding: 8px 12px; background: var(--surface-2); color: var(--text-1); font: inherit; font-size: 13px; }
+.sportControls input,.sportControls :global(.ss-select) { min-height: 42px; max-width: 100%; border: 1px solid rgba(var(--line-rgb),0.1411764705882353); border-radius: 9px; padding: 8px 12px; background: var(--surface-2); color: var(--text-1); font: inherit; font-size: 13px; }
 .sportGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 18px; }
 .sportCard { min-width: 0; padding: 22px; border: 1px solid color-mix(in srgb,var(--matrix-color) 38%,transparent); border-radius: 14px; background: var(--surface); }
 .sportCard header { display: flex; align-items: center; gap: 12px; color: var(--matrix-color); }
@@ -695,7 +695,7 @@
   font-size: 12px;
 }
 .modal input,
-.modal select,
+.modal :global(.ss-select),
 .modal textarea {
   width: 100%;
   border: 1px solid rgba(var(--line-rgb),0.085);
@@ -706,7 +706,7 @@
   font-size: 12px;
 }
 .modal input,
-.modal select {
+.modal :global(.ss-select) {
   height: 39px;
   padding: 0 11px;
 }
@@ -717,7 +717,7 @@
   line-height: 1.55;
 }
 .modal input:focus,
-.modal select:focus,
+.modal :global(.ss-select):focus,
 .modal textarea:focus {
   border-color: rgba(166, 255, 75, 0.45);
   box-shadow: 0 0 0 3px rgba(166, 255, 75, 0.05);
@@ -1367,9 +1367,9 @@
 .heroCopy>span,.modal header span{font-size:12px;font-weight:600;line-height:1.4;letter-spacing:0}
 .hero h1{font-weight:600;line-height:1.1;letter-spacing:-.025em}
 .publishButton{box-shadow:none;font-weight:600}.sportTabs a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.sportControls label{font-size:12px;font-weight:600}.sportControls input,.sportControls select,.sportCard button{min-height:44px}
+.sportControls label{font-size:12px;font-weight:600}.sportControls input,.sportControls :global(.ss-select),.sportCard button{min-height:44px}
 .sportCard h2{font-weight:600}.sportCard small,.sportCard p,.sportCard ol{font-size:13px;line-height:1.5}
 .card{background:var(--surface);box-shadow:none;transition:border-color .18s ease,background-color .18s ease}
 .card:hover{transform:none;background:var(--surface-2);border-color:var(--border-2);box-shadow:none}
 
-.detailHero,.detailPanel,.creatorPanel,.matrixFacts,.detailActions{border-radius:10px;background:var(--surface);box-shadow:none;border-color:var(--border-2)}.detailHero{padding:22px}.detailHero h1{font-size:32px;line-height:1.15;letter-spacing:-.025em}.detailHero>div>span,.detailPanelHeading>div>span,.asideLabel{font-size:12px;color:var(--text-2);font-family:inherit;letter-spacing:0;text-transform:none}.detailPanelHeading h2{font-weight:600}.detailActions button{min-height:44px;border-radius:8px;box-shadow:none}.configurationList article{background:var(--surface-2);border-radius:8px}.configurationList i{color:var(--text-1)}.sportCard header{color:var(--text-1)}.sportCard header>svg{color:var(--matrix-color)}@media(max-width:767px){.detailHero{padding:18px}.detailHero h1{font-size:27px}.detailActions{bottom:calc(var(--mobile-dock-clearance,76px) + env(safe-area-inset-bottom) + 8px);padding:10px}.detailMain{padding-bottom:88px}.sportControls input,.sportControls select{font-size:16px}.sportGrid{gap:12px}.sportCard{padding:16px;border-radius:10px}}
+.detailHero,.detailPanel,.creatorPanel,.matrixFacts,.detailActions{border-radius:10px;background:var(--surface);box-shadow:none;border-color:var(--border-2)}.detailHero{padding:22px}.detailHero h1{font-size:32px;line-height:1.15;letter-spacing:-.025em}.detailHero>div>span,.detailPanelHeading>div>span,.asideLabel{font-size:12px;color:var(--text-2);font-family:inherit;letter-spacing:0;text-transform:none}.detailPanelHeading h2{font-weight:600}.detailActions button{min-height:44px;border-radius:8px;box-shadow:none}.configurationList article{background:var(--surface-2);border-radius:8px}.configurationList i{color:var(--text-1)}.sportCard header{color:var(--text-1)}.sportCard header>svg{color:var(--matrix-color)}@media(max-width:767px){.detailHero{padding:18px}.detailHero h1{font-size:27px}.detailActions{bottom:calc(var(--mobile-dock-clearance,76px) + env(safe-area-inset-bottom) + 8px);padding:10px}.detailMain{padding-bottom:88px}.sportControls input,.sportControls :global(.ss-select){font-size:16px}.sportGrid{gap:12px}.sportCard{padding:16px;border-radius:10px}}

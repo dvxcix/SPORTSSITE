@@ -1,5 +1,11 @@
 "use client";
 
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -257,7 +263,7 @@ export function ProductAuditClient({
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-3)]"
             />
             <span className="sr-only">Search routes</span>
-            <input
+            <SiteInput
               className="ss-input h-10 rounded-xl pl-9 text-xs"
               type="search"
               value={query}
@@ -273,19 +279,11 @@ export function ProductAuditClient({
                 aria-hidden="true"
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-3)]"
               />
-              <select
-                value={family}
-                onChange={(event) => setFamily(event.target.value)}
-                className="h-10 min-w-48 appearance-none rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] pl-8 pr-8 text-xs font-bold text-[var(--text-2)]"
-              >
-                {families.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
+              <SiteSelect value={String(family)} onValueChange={nextValue => setFamily(nextValue)} className="h-10 min-w-48 appearance-none rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] pl-8 pr-8 text-xs font-bold text-[var(--text-2)]" options={[...(families.map((value) => (({ value: (String(value)).trim(), label: (String(value)).trim() }))))]}/>
             </label>
             <div className="flex rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1">
               {PRIORITIES.map((value) => (
-                <button
+                <WorkspaceButton variant="plain"
                   key={value}
                   type="button"
                   onClick={() => setPriority(value)}
@@ -298,7 +296,7 @@ export function ProductAuditClient({
                   )}
                 >
                   {value}
-                </button>
+                </WorkspaceButton>
               ))}
             </div>
           </div>

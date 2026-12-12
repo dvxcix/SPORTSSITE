@@ -1,4 +1,8 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -50,7 +54,7 @@ export function CreatorLaunchPanel({ groupCount, liveOffers, testAccount, onRead
       <div><span data-done={liveOffers > 0}>{liveOffers ? <Check size={16}/> : '3'}</span><div><strong>Create an offer and launch</strong><p>Choose your price, create its member community, then publish.</p></div></div>
     </div>}
     {compact&&<p role="status" className={styles.setupNote}>{checking?'Checking payment status…':state?labels[state.state]:'Payment status could not be verified.'}</p>}
-    <div className={styles.launchActions}><button type="button" className={styles.secondaryButton} onClick={connect} disabled={busy || testAccount}>{busy ? <Loader2 className="animate-spin" size={16}/> : state && state.state !== 'not_connected' ? <ArrowRight size={15}/> : <ExternalLink size={15}/>} {state && state.state !== 'not_connected' ? 'Balance & verification' : 'Set up paid access'}</button><button className={styles.secondaryButton} disabled={checking || busy} onClick={() => { setChecking(true); void refresh() }}><RefreshCw size={14}/> Refresh status</button></div>
+    <div className={styles.launchActions}><WorkspaceButton variant="plain" type="button" className={styles.secondaryButton} onClick={connect} disabled={busy || testAccount}>{busy ? <Loader2 className="animate-spin" size={16}/> : state && state.state !== 'not_connected' ? <ArrowRight size={15}/> : <ExternalLink size={15}/>} {state && state.state !== 'not_connected' ? 'Balance & verification' : 'Set up paid access'}</WorkspaceButton><Pressable className={styles.secondaryButton} disabled={checking || busy} onClick={() => { setChecking(true); void refresh() }}><RefreshCw size={14}/> Refresh status</Pressable></div>
     {testAccount && <p className={styles.setupNote}>Test workspace. Financial actions are disabled.</p>}
     {error && <p role="alert" className={styles.setupError}>{error}</p>}
   </section>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu } from 'lucide-react'
@@ -36,10 +37,10 @@ export function MobileDock({ onMenuClick, hidden = false }: { onMenuClick: () =>
         {primaryNavigation.map((item) => {
           const Icon = item.icon
           const active = routeMatches(pathname, item)
-          if (item.label === 'Research') return <button key={item.href} type="button" data-label="Research" className={cn('ss-mobile-dock-item', (active || pickerOpen) && 'is-active')} aria-label="Choose sport and research tools" aria-haspopup="dialog" aria-expanded={pickerOpen} onClick={() => setPickerPath(pathname)}>
+          if (item.label === 'Research') return <Pressable key={item.href} type="button" data-label="Research" className={cn('ss-mobile-dock-item', (active || pickerOpen) && 'is-active')} aria-label="Choose sport and research tools" aria-haspopup="dialog" aria-expanded={pickerOpen} onClick={() => setPickerPath(pathname)}>
             <span className={styles.marks}>{availableResearchSports(nflAccess, mlbAccess).sort((a,b) => a === 'nfl' ? -1 : b === 'nfl' ? 1 : 0).map(league => <SafeImage key={league} src={`https://a.espncdn.com/i/teamlogos/leagues/500/${league}.png`} alt="" fallback={<span>{league.toUpperCase()}</span>} />)}</span>
             <span>Research</span>
-          </button>
+          </Pressable>
           return (
             <Link key={item.href} href={item.href} prefetch={false} className={cn('ss-mobile-dock-item', active && 'is-active')} aria-current={active ? 'page' : undefined} data-label={item.label}>
               <span className="ss-mobile-dock-icon"><Icon size={18} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" /></span>
@@ -47,10 +48,10 @@ export function MobileDock({ onMenuClick, hidden = false }: { onMenuClick: () =>
             </Link>
           )
         })}
-        <button type="button" className="ss-mobile-dock-item" onClick={onMenuClick} aria-label="Open all navigation">
+        <Pressable type="button" className="ss-mobile-dock-item" onClick={onMenuClick} aria-label="Open all navigation">
           <span className="ss-mobile-dock-icon"><Menu size={19} aria-hidden="true" /></span>
           <span>More</span>
-        </button>
+        </Pressable>
       </div>
     </nav>
     {pickerOpen && <Suspense fallback={null}><MobileResearchPicker path={pathname} sport={sport} nflAccess={nflAccess} nbaAccess={nbaAccess} mlbAccess={mlbAccess} hasUltimate={hasUltimate} onSport={chooseSport} onClose={() => setPickerPath(null)} /></Suspense>}

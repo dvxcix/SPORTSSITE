@@ -1,4 +1,6 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { publicWorkspaceHref } from '@/lib/publicWorkspaceClient'
 
 import Image from 'next/image'
@@ -50,11 +52,11 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
       <div className={styles.contextControls}>
         <label className={styles.selectControl}>
           <span>Week</span>
-          <span><select aria-label="NFL week" value={weekKey} disabled={pending} onChange={event => { const day = days.find(item => scheduleWeekKey(item) === event.target.value); if (day) change(href(workspace, '', day.date)) }}>{weeks.map(day => <option key={scheduleWeekKey(day)} value={scheduleWeekKey(day)}>{scheduleWeekLabel(day)}</option>)}</select><ChevronDown size={14} /></span>
+          <span><SelectField aria-label="NFL week" value={weekKey} disabled={pending} onChange={event => { const day = days.find(item => scheduleWeekKey(item) === event.target.value); if (day) change(href(workspace, '', day.date)) }}>{weeks.map(day => <option key={scheduleWeekKey(day)} value={scheduleWeekKey(day)}>{scheduleWeekLabel(day)}</option>)}</SelectField><ChevronDown size={14} /></span>
         </label>
         <label className={styles.selectControl}>
           <span>Stat sample</span>
-          <span><select aria-label="NFL stat sample" value={sample} disabled={pending} onChange={event => change(href(workspace, selected.id, selected.gameday, event.target.value))}><option value="previous">{selected.season - 1} regular</option><option value="preseason">{selected.season} preseason</option><option value="regular">{selected.season} regular</option></select><ChevronDown size={14} /></span>
+          <span><SelectField aria-label="NFL stat sample" value={sample} disabled={pending} onChange={event => change(href(workspace, selected.id, selected.gameday, event.target.value))}><option value="previous">{selected.season - 1} regular</option><option value="preseason">{selected.season} preseason</option><option value="regular">{selected.season} regular</option></SelectField><ChevronDown size={14} /></span>
         </label>
       </div>
     </header>
@@ -63,17 +65,17 @@ export function SidelineNavigation({ games, days, selected, sample, mode }: { ga
       <nav className={styles.dayRail} aria-label="NFL game days">
         {weekDays.map(day => {
           const [weekday, date] = shortDay(day.date).split(', ')
-          return <button key={day.date} type="button" aria-current={day.date === selected.gameday ? 'date' : undefined} disabled={pending} onClick={() => change(href(workspace, '', day.date))}><small>{weekday}</small><strong>{date}</strong></button>
+          return <Pressable key={day.date} type="button" aria-current={day.date === selected.gameday ? 'date' : undefined} disabled={pending} onClick={() => change(href(workspace, '', day.date))}><small>{weekday}</small><strong>{date}</strong></Pressable>
         })}
       </nav>
       <div className={styles.gamePicker}>
         <div className={styles.gamePickerTitle}><span>Games</span><b>{games.length}</b></div>
         <div className={styles.gameCards}>
-          {games.map(game => <button key={game.id} type="button" className={game.id === selected.id ? styles.gameActive : ''} disabled={pending} aria-pressed={game.id === selected.id} onClick={() => change(href(workspace, game.id, game.gameday))} style={{ '--away-color': game.away.color, '--home-color': game.home.color } as CSSProperties}>
+          {games.map(game => <Pressable key={game.id} type="button" className={game.id === selected.id ? styles.gameActive : ''} disabled={pending} aria-pressed={game.id === selected.id} onClick={() => change(href(workspace, game.id, game.gameday))} style={{ '--away-color': game.away.color, '--home-color': game.home.color } as CSSProperties}>
             <span className={styles.matchupTeam} data-side="away"><NavigationTeamLogo team={game.away} /><strong>{game.away.abbr}</strong></span>
             <span className={styles.matchupCenter}><i>AT</i><small>{gameStatus(game)}</small></span>
             <span className={styles.matchupTeam} data-side="home"><NavigationTeamLogo team={game.home} /><strong>{game.home.abbr}</strong></span>
-          </button>)}
+          </Pressable>)}
         </div>
       </div>
     </div>

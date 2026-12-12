@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Pressable } from '@/components/ui/Pressable'
 import { pitchColor, pitchLabel } from '@slipsurge/core/mlb-api'
 import { SortableTH, SortState, toggleSortState, cmpNullsLast, cmpAny } from '@/components/pitcher-report/MatchupTables'
 import { PlayerLink, ToggleBtn } from '@/components/players/PlayerPageClient'
@@ -106,12 +107,12 @@ export function PitchList({ rows, maxHeight = 280 }: { rows: PitchLogRow[]; maxH
             </ToggleBtn>
           ))}
           {activeFilters.size > 0 && (
-            <button
+            <Pressable
               onClick={() => setActiveFilters(new Set())}
-              style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer' }}
+              style={{ fontSize: 12, fontWeight: 550, minHeight:44, minWidth:44, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer' }}
             >
               Clear
-            </button>
+            </Pressable>
           )}
         </div>
       )}

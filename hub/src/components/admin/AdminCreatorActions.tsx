@@ -1,4 +1,8 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
 import { useState } from 'react'
 import { CheckCircle, XCircle } from 'lucide-react'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
@@ -18,11 +22,11 @@ export function AdminCreatorActions({ applicationId, userId }: { applicationId: 
   }
   if (done) return <p style={{ color: done === 'approved' ? 'var(--green)' : 'var(--red)', fontWeight: 700 }}>{done === 'approved' ? 'Approved. Payment onboarding is now available.' : 'Application rejected.'}</p>
   return <div style={{ display: 'grid', gap: 8 }}>
-    {rejecting && <input className="ss-input" value={reason} onChange={event => setReason(event.target.value)} placeholder="Reason shown to the applicant" maxLength={500} />}
+    {rejecting && <SiteInput className="ss-input" value={reason} onChange={event => setReason(event.target.value)} placeholder="Reason shown to the applicant" maxLength={500} />}
     <div style={{ display: 'flex', gap: 8 }}>
-      {!rejecting && <button className="creator-studio-primary" disabled={loading} onClick={() => decide('approved')}><CheckCircle size={14} /> Approve</button>}
-      <button className="creator-admin-reject" disabled={loading} onClick={() => rejecting ? decide('rejected') : setRejecting(true)}><XCircle size={14} /> {rejecting ? 'Confirm rejection' : 'Reject'}</button>
-      {rejecting && <button className="creator-admin-cancel" onClick={() => setRejecting(false)}>Cancel</button>}
+      {!rejecting && <Pressable className="creator-studio-primary" disabled={loading} onClick={() => decide('approved')}><CheckCircle size={14} /> Approve</Pressable>}
+      <Pressable className="creator-admin-reject" disabled={loading} onClick={() => rejecting ? decide('rejected') : setRejecting(true)}><XCircle size={14} /> {rejecting ? 'Confirm rejection' : 'Reject'}</Pressable>
+      {rejecting && <Pressable className="creator-admin-cancel" onClick={() => setRejecting(false)}>Cancel</Pressable>}
     </div>
   </div>
 }

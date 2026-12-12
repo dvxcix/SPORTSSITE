@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Award, FlaskConical, X, Zap } from 'lucide-react'
 import { useUserBadges, type Badge } from '@/lib/badges'
@@ -59,9 +60,9 @@ export function UserBadges({ userId, size = 14, maxVisible = 4, badges: supplied
   const style = { '--badge-art-size': `${Math.max(14, Math.min(size, 20))}px` } as CSSProperties
 
   return <span className="ss-user-badges" style={style}>
-    {interactive ? <button ref={anchor} type="button" className="ss-user-badge-trigger" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(value => !value)}><span aria-hidden="true">{marks}</span></button> : <span className="ss-user-badge-static" role="img" aria-label={label}><span aria-hidden="true">{marks}</span></span>}
+    {interactive ? <Pressable ref={anchor} type="button" className="ss-user-badge-trigger" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(value => !value)}><span aria-hidden="true">{marks}</span></Pressable> : <span className="ss-user-badge-static" role="img" aria-label={label}><span aria-hidden="true">{marks}</span></span>}
     {interactive && <FloatingSurface open={open} anchorRef={anchor} onClose={close} role="dialog" ariaLabel="Member badges" className="ss-member-badge-panel" width={300}>
-      <div className="ss-member-badge-panel-head"><strong>Member badges</strong><button ref={closeButton} type="button" aria-label="Close member badges" onClick={close}><X size={16} /></button></div>
+      <div className="ss-member-badge-panel-head"><strong>Member badges</strong><Pressable ref={closeButton} type="button" aria-label="Close member badges" onClick={close}><X size={16} /></Pressable></div>
       <div className="ss-member-badge-list">{badges.map(badge => <div key={badge.id} className="ss-badge-tooltip">
         <span className="ss-badge-tooltip-art"><SafeImage src={badge.icon_url} alt="" fallback={<Award size={20} />} /></span>
         <span><strong>{badge.name}</strong><small>{badge.description}</small></span>

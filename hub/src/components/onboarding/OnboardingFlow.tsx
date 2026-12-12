@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from '@/components/ui/button'
 import { uploadMedia } from "@/lib/uploadMedia";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronRight, Loader2, Upload, Users, MessageCircle, ChartNoAxesCombined } from "lucide-react";
 import {
   SuggestedUsers,
@@ -19,6 +20,9 @@ import { MLB_HIBERNATING } from "@/lib/mlbOffseason";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { SPORTSBOOKS, canonicalSportsbook } from "@/lib/sportsbooks";
 import { BookLogo } from "@/components/BookLogo";
+import { SiteInput } from '@/components/ui/SiteInput';
+import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo';
+import { sportLogoUrl } from '@/lib/sportLogos';
 
 const STEPS = [
   "Welcome",
@@ -72,6 +76,7 @@ export function OnboardingFlow({
   allowNba?: boolean;
 }) {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [displayName, setDisplayName] = useState(
     initialProfile?.display_name ?? "",
@@ -365,7 +370,8 @@ export function OnboardingFlow({
 
   return (
     <>
-      <div className="ss-onboarding-card">
+      <div className="ss-onboarding-card" data-beui-block="onboarding-steps">
+        <Link href="/" className="ss-onboarding-brand" aria-label="SlipSurge home"><SlipSurgeLogo width={160} decorative /></Link>
         {/* Progress */}
         <div className="ss-onboarding-progress">
           <div className="ss-onboarding-progress-copy">
@@ -413,10 +419,10 @@ export function OnboardingFlow({
             className="ss-onboarding-stage"
             key={step}
             variants={slide}
-            initial="enter"
+            initial={reduce ? false : "enter"}
             animate="center"
-            exit="exit"
-            transition={{ duration: 0.22 }}
+            exit={reduce ? undefined : "exit"}
+            transition={reduce ? { duration: 0 } : { duration: .28, ease: [.16, 1, .3, 1] }}
           >
             {step === 0 && (
               <div className="ss-onboarding-screen is-centered">
@@ -442,12 +448,12 @@ export function OnboardingFlow({
                     </div>
                   ))}
                 </div>
-                <button
+                <Button variant="ghost"
                   onClick={() => setStep(1)}
                   className="ss-onboarding-primary"
                 >
                   Get Started <ChevronRight size={16} />
-                </button>
+                </Button>
               </div>
             )}
 
@@ -460,7 +466,7 @@ export function OnboardingFlow({
                 <div className="ss-onboarding-fields">
                   <label>
                     <span>Display Name</span>
-                    <input
+                    <SiteInput
                       value={displayName}
                       maxLength={60}
                       autoComplete="name"
@@ -503,10 +509,10 @@ export function OnboardingFlow({
                       event.target.value = "";
                     }}
                   />
-                  <button type="button" onClick={() => bannerInputRef.current?.click()} disabled={bannerUploading} className="ss-onboarding-banner" aria-label="Upload profile banner">
+                  <Button variant="ghost" type="button" onClick={() => bannerInputRef.current?.click()} disabled={bannerUploading} className="ss-onboarding-banner" aria-label="Upload profile banner">
                     <SafeImage src={bannerUrl} alt="" className="h-full w-full object-cover" fallback={<span>{bannerUploading ? "Uploading…" : "Add a banner"}</span>} />
                     <span className="ss-onboarding-banner-action"><Upload size={14}/>{bannerUrl ? "Change" : "Upload"}</span>
-                  </button>
+                  </Button>
                   <div className="ss-onboarding-photo">
                   <input
                     ref={avatarInputRef}
@@ -519,7 +525,7 @@ export function OnboardingFlow({
                       e.target.value = "";
                     }}
                   />
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={uploading}
@@ -547,8 +553,8 @@ export function OnboardingFlow({
                         <Upload size={22} color="var(--text-1)" />
                       )}
                     </div>
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={uploading}
@@ -559,7 +565,7 @@ export function OnboardingFlow({
                       : avatarUrl
                         ? "Change photo"
                         : "Upload a photo"}
-                  </button>
+                  </Button>
                 </div>
                 </div>
                 <StepNav
@@ -578,22 +584,22 @@ export function OnboardingFlow({
                 />
                 <div className="ss-onboarding-sports">
                   {SPORTS.filter((sport) => (allowNba || sport !== "NBA") && (!MLB_HIBERNATING || initialProfile?.account_type === "admin" || sport !== "MLB")).map((sport) => (
-                    <button
+                    <Button variant="ghost"
                       key={sport}
                       type="button"
                       aria-pressed={sports.includes(sport)}
                       className={sports.includes(sport) ? "is-selected" : ""}
                       onClick={() => toggleSport(sport)}
                     >
-                      {sports.includes(sport) && <Check size={12} />} {sport}
-                    </button>
+                      <SafeImage src={sportLogoUrl(sport)} alt="" width={20} height={20} />{sport}{sports.includes(sport) && <Check size={12} />}
+                    </Button>
                   ))}
                 </div>
                 <FavoritePicker teams={teams} players={favoritePlayers} sports={sports} allowNba={allowNba} onTeamsChange={setTeams} onPlayersChange={setFavoritePlayers}/>
                 <details className="ss-onboarding-book-picker">
                   <summary>Sportsbooks you use <span>{books.length?`${books.length} selected`:'Choose your defaults'}</span></summary>
                   <div className="ss-onboarding-sports" role="group" aria-label="Your sportsbooks">
-                    {SPORTSBOOKS.map(book=><button key={book.key} type="button" aria-pressed={books.includes(book.key)} className={books.includes(book.key)?'is-selected':''} onClick={()=>setBooks(current=>current.includes(book.key)?current.filter(key=>key!==book.key):[...current,book.key])}><BookLogo vendor={book.key} size={22}/>{book.label}{books.includes(book.key)&&<Check size={14}/>}</button>)}
+                    {SPORTSBOOKS.map(book=><Button variant="ghost" key={book.key} type="button" aria-pressed={books.includes(book.key)} className={books.includes(book.key)?'is-selected':''} onClick={()=>setBooks(current=>current.includes(book.key)?current.filter(key=>key!==book.key):[...current,book.key])}><BookLogo vendor={book.key} size={22}/>{book.label}{books.includes(book.key)&&<Check size={14}/>}</Button>)}
                   </div>
                 </details>
                 <div>
@@ -602,7 +608,7 @@ export function OnboardingFlow({
                   </p>
                   <div className="ss-onboarding-sports">
                     {CONTENT_INTERESTS.map(([value, label]) => (
-                      <button
+                      <Button variant="ghost"
                         key={value}
                         type="button"
                         aria-pressed={contentMix.includes(value)}
@@ -615,7 +621,7 @@ export function OnboardingFlow({
                       >
                         {contentMix.includes(value) && <Check size={12} />}{" "}
                         {label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -623,7 +629,7 @@ export function OnboardingFlow({
                   <p className="ss-onboarding-kicker">Markets you follow</p>
                   <div className="ss-onboarding-sports">
                     {MARKET_INTERESTS.map(([value, label]) => (
-                      <button
+                      <Button variant="ghost"
                         key={value}
                         type="button"
                         aria-pressed={marketFocus.includes(value)}
@@ -636,7 +642,7 @@ export function OnboardingFlow({
                       >
                         {marketFocus.includes(value) && <Check size={12} />}{" "}
                         {label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -793,19 +799,19 @@ export function OnboardingFlow({
                   <span><b>{contentMix.length || "—"}</b><small>feed lanes</small></span>
                 </div>
                 <div className="ss-onboarding-destination" role="group" aria-label="Choose where to go next">
-                  <button type="button" aria-pressed={destination === "feed"} className={destination === "feed" ? "is-selected" : ""} onClick={() => setDestination("feed")}>
+                  <Button variant="ghost" type="button" aria-pressed={destination === "feed"} className={destination === "feed" ? "is-selected" : ""} onClick={() => setDestination("feed")}>
                     <b>Open my feed</b><small>Start with your personalized home.</small>
-                  </button>
-                  <button type="button" aria-pressed={destination === "pricing"} className={destination === "pricing" ? "is-selected" : ""} onClick={() => setDestination("pricing")}>
+                  </Button>
+                  <Button variant="ghost" type="button" aria-pressed={destination === "pricing"} className={destination === "pricing" ? "is-selected" : ""} onClick={() => setDestination("pricing")}>
                     <b>Explore membership</b><small>See Free and Ultimate before entering the app.</small>
-                  </button>
-                  <button type="button" aria-pressed={destination === "connections"} className={destination === "connections" ? "is-selected" : ""} onClick={() => setDestination("connections")}>
+                  </Button>
+                  <Button variant="ghost" type="button" aria-pressed={destination === "connections"} className={destination === "connections" ? "is-selected" : ""} onClick={() => setDestination("connections")}>
                     <b>Connect my accounts</b><small>Link Whop, Discord, or X.</small>
-                  </button>
+                  </Button>
                 </div>
                 <div className="ss-onboarding-nav">
-                <button type="button" disabled={saving} onClick={() => setStep(6)}>Back</button>
-                <button
+                <Button variant="ghost" type="button" disabled={saving} onClick={() => setStep(6)}>Back</Button>
+                <Button variant="ghost"
                   type="button"
                   onClick={finish}
                   disabled={saving}
@@ -822,7 +828,7 @@ export function OnboardingFlow({
                         ? "Finish & Connect Accounts →"
                         : "Finish & Open My Feed →"
                   )}
-                </button>
+                </Button>
                 </div>
               </div>
             )}
@@ -844,12 +850,12 @@ function StepNav({
 }) {
   return (
     <div className="ss-onboarding-nav">
-      <button type="button" onClick={onBack}>
+      <Button variant="ghost" type="button" onClick={onBack}>
         Back
-      </button>
-      <button type="button" onClick={onNext}>
+      </Button>
+      <Button variant="ghost" type="button" onClick={onNext}>
         {nextLabel} <ChevronRight size={16} />
-      </button>
+      </Button>
     </div>
   );
 }

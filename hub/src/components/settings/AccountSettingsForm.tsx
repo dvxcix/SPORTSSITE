@@ -1,5 +1,9 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Check, Database, Loader2 } from 'lucide-react'
@@ -60,10 +64,10 @@ export function AccountSettingsForm({ profile }: { profile: any }) {
       {error && <div role="alert" className="rounded-xl border border-[color-mix(in_srgb,var(--red)_25%,transparent)] bg-[color-mix(in_srgb,var(--red)_10%,transparent)] px-4 py-3 text-sm text-[var(--red)]">{error}</div>}
       <form className="ss-settings-card" onSubmit={updateEmail}>
         <h2 className="mb-3 font-semibold text-[var(--text-1)]">Email address</h2>
-        <input type="email" aria-label="Email address" value={email} required maxLength={254} autoComplete="email" onChange={e => setEmail(e.target.value)} className={inputClass + ' mb-3'} />
-        <button type="submit" disabled={saving !== null || !email.trim()} className="ss-settings-primary">
+        <SiteInput type="email" aria-label="Email address" value={email} required maxLength={254} autoComplete="email" onChange={e => setEmail(e.target.value)} className={inputClass + ' mb-3'} />
+        <WorkspaceButton variant="plain" type="submit" disabled={saving !== null || !email.trim()} className="ss-settings-primary">
           {saved === 'email' ? <><Check size={13} /> Saved</> : saving === 'email' ? <><Loader2 size={13} className="animate-spin" /> Updating…</> : 'Update email'}
-        </button>
+        </WorkspaceButton>
       </form>
       <section className="ss-settings-card">
         <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[rgba(var(--line-rgb),0.08)] bg-[var(--surface)] text-[var(--accent)]"><Database size={17} /></span><div><h2 className="font-semibold text-[var(--text-1)]">Your data</h2><p className="mt-1 text-xs leading-5 text-[var(--text-3)]">Download a private copy of your account data.</p><DataExportControl /></div></div>
@@ -71,12 +75,12 @@ export function AccountSettingsForm({ profile }: { profile: any }) {
       <form className="ss-settings-card" onSubmit={updatePassword}>
         <h2 className="mb-3 font-semibold text-[var(--text-1)]">Change password</h2>
         <div className="space-y-3">
-          <input type="password" aria-label="New password" value={newPassword} minLength={8} maxLength={128} autoComplete="new-password" onChange={e => setNewPassword(e.target.value)} placeholder="New password" className={inputClass} />
-          <input type="password" aria-label="Confirm new password" value={confirmPassword} minLength={8} maxLength={128} autoComplete="new-password" onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className={inputClass} />
+          <SiteInput type="password" aria-label="New password" value={newPassword} minLength={8} maxLength={128} autoComplete="new-password" onChange={e => setNewPassword(e.target.value)} placeholder="New password" className={inputClass} />
+          <SiteInput type="password" aria-label="Confirm new password" value={confirmPassword} minLength={8} maxLength={128} autoComplete="new-password" onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className={inputClass} />
         </div>
-        <button type="submit" disabled={saving !== null || !newPassword} className="ss-settings-primary mt-3">
+        <WorkspaceButton variant="plain" type="submit" disabled={saving !== null || !newPassword} className="ss-settings-primary mt-3">
           {saved === 'password' ? <><Check size={13} /> Updated</> : saving === 'password' ? <><Loader2 size={13} className="animate-spin" /> Updating…</> : 'Change password'}
-        </button>
+        </WorkspaceButton>
       </form>
       <section className="ss-settings-card !border-[color-mix(in_srgb,var(--red)_20%,transparent)]">
         <h2 className="mb-2 font-semibold text-[var(--red)]">Delete account</h2>

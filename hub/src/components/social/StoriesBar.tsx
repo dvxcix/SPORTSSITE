@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { Plus, Sparkles } from 'lucide-react'
@@ -59,7 +61,7 @@ export function StoriesBar() {
           )}
 
           {groups.map(({stories:items,start}) => { const s=items[0]; return (
-            <button type="button" key={s.id} onClick={() => openViewer(start)} className="ss-story-item" aria-label={`View ${s.author?.display_name || s.author?.username || 'member'}'s ${items.length > 1 ? `${items.length} stories` : 'story'}`}>
+            <Pressable type="button" key={s.id} onClick={() => openViewer(start)} className="ss-story-item" aria-label={`View ${s.author?.display_name || s.author?.username || 'member'}'s ${items.length > 1 ? `${items.length} stories` : 'story'}`}>
               <div className="ss-story-ring">
                 <div>
                   <MemberAvatar src={s.author?.avatar_url} name={s.author?.display_name || s.author?.username || 'Member'} size={50} ringStyle={s.author?.avatar_ring_style} ringColor={s.author?.avatar_ring_color} />
@@ -67,7 +69,7 @@ export function StoriesBar() {
               </div>
               {items.length > 1 && <small className="ss-story-count" aria-hidden="true">{items.length}</small>}
               <span>{s.author?.display_name || s.author?.username}</span>
-            </button>
+            </Pressable>
           )})}
         </div>
       </section>

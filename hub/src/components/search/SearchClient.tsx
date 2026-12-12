@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -279,7 +280,7 @@ export function SearchClient() {
           placeholder="Search players, people, tools…"
           className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-10 pr-24 py-3 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] focus:ring-1 ring-green-500/20 transition-all"
         />
-        {currentUserId && q.trim() ? <button type="button" className="ss-search-save" aria-label="Save search" disabled={savingSearch} onClick={saveSearch}>{savingSearch || loading ? <span aria-label={savingSearch ? 'Saving search' : 'Searching'} role="status" className="h-3.5 w-3.5 rounded-full border-2 border-[var(--border-2)] border-t-green-400 animate-spin"/> : savedSearches.some(item => item.query.toLowerCase() === q.trim().toLowerCase() && item.result_tab === tab) ? <BookmarkCheck size={14}/> : <Bookmark size={14}/>}<span>Save</span></button> : loading ? <div aria-label="Searching" role="status" className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-[var(--border-2)] border-t-green-400 rounded-full animate-spin"/> : null}
+        {currentUserId && q.trim() ? <Pressable type="button" className="ss-search-save" aria-label="Save search" disabled={savingSearch} onClick={saveSearch}>{savingSearch || loading ? <span aria-label={savingSearch ? 'Saving search' : 'Searching'} role="status" className="h-3.5 w-3.5 rounded-full border-2 border-[var(--border-2)] border-t-green-400 animate-spin"/> : savedSearches.some(item => item.query.toLowerCase() === q.trim().toLowerCase() && item.result_tab === tab) ? <BookmarkCheck size={14}/> : <Bookmark size={14}/>}<span>Save</span></Pressable> : loading ? <div aria-label="Searching" role="status" className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-[var(--border-2)] border-t-green-400 rounded-full animate-spin"/> : null}
       </div>
       {saveError && <p role="alert" className="-mt-3 mb-4 text-xs font-semibold text-[var(--red)]">{saveError}</p>}
 
@@ -287,21 +288,21 @@ export function SearchClient() {
         <div className="space-y-6">
           {savedSearches.length > 0 && <section aria-labelledby="saved-searches-heading">
             <h2 id="saved-searches-heading" className="mb-3 flex items-center gap-2 text-sm font-bold text-[var(--text-2)]"><Bookmark size={14}/> Saved searches</h2>
-            <div className="ss-saved-searches">{savedSearches.map(item => <div key={item.id}><button type="button" onClick={() => void openSavedSearch(item)}><BookmarkCheck size={13}/><span><strong>{item.query}</strong><small>{item.result_tab === 'all' ? 'All results' : item.result_tab.toUpperCase()}</small></span></button><button type="button" aria-label={`Remove saved search ${item.query}`} onClick={() => void removeSavedSearch(item.id)}><X size={12}/></button></div>)}</div>
+            <div className="ss-saved-searches">{savedSearches.map(item => <div key={item.id}><Pressable type="button" onClick={() => void openSavedSearch(item)}><BookmarkCheck size={13}/><span><strong>{item.query}</strong><small>{item.result_tab === 'all' ? 'All results' : item.result_tab.toUpperCase()}</small></span></Pressable><Pressable type="button" aria-label={`Remove saved search ${item.query}`} onClick={() => void removeSavedSearch(item.id)}><X size={12}/></Pressable></div>)}</div>
           </section>}
           {recentSearches.length > 0 && <section aria-labelledby="recent-searches-heading">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 id="recent-searches-heading" className="flex items-center gap-2 text-sm font-bold text-[var(--text-2)]"><Clock3 size={14} /> Recent</h2>
-              <button type="button" onClick={clearRecentSearches} className="text-xs font-bold text-[var(--text-3)] transition hover:text-[var(--text-1)]">Clear</button>
+              <Pressable type="button" onClick={clearRecentSearches} className="text-xs font-bold text-[var(--text-3)] transition hover:text-[var(--text-1)]">Clear</Pressable>
             </div>
             <div className="flex flex-wrap gap-2">
               {recentSearches.map(item => <span key={item} className="inline-flex items-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface)]">
-                <button type="button" onClick={() => setQ(item)} className="ss-touch-control px-3 py-1.5 text-sm text-[var(--text-2)] transition hover:text-[var(--text-1)]">{item}</button>
-                <button type="button" aria-label={`Remove ${item} from recent searches`} onClick={() => {
+                <Pressable type="button" onClick={() => setQ(item)} className="ss-touch-control px-3 py-1.5 text-sm text-[var(--text-2)] transition hover:text-[var(--text-1)]">{item}</Pressable>
+                <Pressable type="button" aria-label={`Remove ${item} from recent searches`} onClick={() => {
                   const next = recentSearches.filter(value => value !== item)
                   setRecentSearches(next)
                   window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next))
-                }} className="grid min-h-8 min-w-8 place-items-center border-l border-[var(--border)] text-[var(--text-3)] transition hover:text-[var(--text-1)]"><X size={12} /></button>
+                }} className="grid min-h-8 min-w-8 place-items-center border-l border-[var(--border)] text-[var(--text-3)] transition hover:text-[var(--text-1)]"><X size={12} /></Pressable>
               </span>)}
             </div>
           </section>}
@@ -311,10 +312,10 @@ export function SearchClient() {
           </h2>
           <div className="flex flex-wrap gap-2">
             {TRENDING_TAGS.map(tag => (
-              <button key={tag} onClick={() => setQ(tag)}
+              <Pressable key={tag} onClick={() => setQ(tag)}
                 className="ss-touch-control flex items-center gap-1.5 px-3 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-full text-sm text-[var(--text-2)] hover:border-[color-mix(in_srgb,var(--green)_50%,transparent)] hover:text-[var(--text-1)] transition-all">
                 <Hash size={12} className="text-[var(--green)]" /> {tag}
-              </button>
+              </Pressable>
             ))}
           </div>
           </section>
@@ -326,10 +327,10 @@ export function SearchClient() {
           {/* Tabs */}
           <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 scrollbar-hide">
             {([['all', 'All'], ...(mlbAccess ? [['mlb', 'MLB']] : []), ['nfl', 'NFL'], ...(nbaAllowed ? [['nba', 'NBA']] : []), ['community', 'Community'], ['users', 'Users'], ['posts', 'Posts'], ['picks', 'Picks']] as [SearchTab, string][]).map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)}
+              <Pressable key={k} onClick={() => setTab(k)}
                 className={`min-w-16 flex-1 rounded-lg px-3 py-2 text-xs font-bold transition-all ${tab === k ? 'bg-[var(--surface-2)] text-[var(--text-1)]' : 'text-[var(--text-3)] hover:text-[var(--text-2)]'}`}>
                 {l}
-              </button>
+              </Pressable>
             ))}
           </div>
 

@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { BadgeCheck, Check, LoaderCircle, MessageCircle, Search, Send, UserMinus, UserPlus, UsersRound } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -112,7 +114,7 @@ export function WorkspaceCollaboration({ workspace, userId }: { workspace: Works
     <header><div><span>COLLABORATION</span><strong>{activeIds.size} active now</strong></div><UsersRound aria-hidden="true" /></header>
     {isOwner ? <div className={styles.invite}>
       <div className={styles.memberSearch}>
-        <label><Search size={13}/><span className="sr-only">Find a member</span><input
+        <label><Search size={13}/><span className="sr-only">Find a member</span><input data-ss-research-field=""
           value={username}
           onChange={event => { setUsername(event.target.value); setSelectedUser(null); setSuggestions([]); setSuggestionsOpen(false); setSearching(false) }}
           onFocus={() => { if (suggestions.length) setSuggestionsOpen(true) }}
@@ -133,22 +135,22 @@ export function WorkspaceCollaboration({ workspace, userId }: { workspace: Works
           aria-activedescendant={suggestionsOpen && suggestions[activeSuggestion] ? `${suggestionId}-${activeSuggestion}` : undefined}
         />{searching && <LoaderCircle className={styles.spin} size={12}/>}</label>
         {suggestionsOpen && <div id={suggestionId} className={styles.suggestions} role="listbox" aria-label="Matching members">
-          {suggestions.map((user, index) => <button type="button" key={user.id} id={`${suggestionId}-${index}`} tabIndex={-1} role="option" aria-selected={index === activeSuggestion} data-active={index === activeSuggestion} onMouseDown={event => event.preventDefault()} onClick={() => chooseSuggestion(user)}>
+          {suggestions.map((user, index) => <Pressable type="button" key={user.id} id={`${suggestionId}-${index}`} tabIndex={-1} role="option" aria-selected={index === activeSuggestion} data-active={index === activeSuggestion} onMouseDown={event => event.preventDefault()} onClick={() => chooseSuggestion(user)}>
             <MemberAvatar src={user.avatar_url} ringStyle={user.avatar_ring_style} ringColor={user.avatar_ring_color} name={user.display_name || user.username || 'Member'} size={31}/>
             <span><strong>{user.display_name || user.username || 'Member'}{user.is_verified && <BadgeCheck size={12}/>}</strong><small>@{user.username}{user.tier ? ` · ${user.tier}` : ''}</small></span>
-          </button>)}
+          </Pressable>)}
           {!searching && !suggestions.length && username.trim().length >= 2 ? <p>No matching members</p> : null}
         </div>}
       </div>
-      <select value={role} onChange={event => setRole(event.target.value as 'viewer' | 'editor')} aria-label="Workspace role"><option value="viewer">Can view</option><option value="editor">Can edit</option></select>
-      <button type="button" onClick={() => void invite()} disabled={!username.trim() || busy === 'invite'} aria-label="Invite member">{busy === 'invite' ? <LoaderCircle className={styles.spin} /> : <UserPlus />}</button>
+      <SelectField value={role} onChange={event => setRole(event.target.value as 'viewer' | 'editor')} aria-label="Workspace role"><option value="viewer">Can view</option><option value="editor">Can edit</option></SelectField>
+      <Pressable type="button" onClick={() => void invite()} disabled={!username.trim() || busy === 'invite'} aria-label="Invite member">{busy === 'invite' ? <LoaderCircle className={styles.spin} /> : <UserPlus />}</Pressable>
     </div> : null}
     <div className={styles.members}>
-      {members.map(member => { const user = profile(member.users); return <div key={member.user_id}><span className={activeIds.has(member.user_id) ? styles.activeAvatar : ''}><MemberAvatar src={user?.avatar_url} ringStyle={user?.avatar_ring_style} ringColor={user?.avatar_ring_color} name={user?.display_name || user?.username || 'Member'} size={28} /></span><span><strong>{user?.display_name || user?.username || 'Member'}</strong><small>{member.role}</small></span>{(isOwner || member.user_id === userId) ? <button type="button" onClick={() => void remove(member.user_id)} aria-label={`Remove ${user?.display_name || user?.username || 'member'}`}>{busy === member.user_id ? <LoaderCircle className={styles.spin} /> : <UserMinus />}</button> : null}</div>})}
+      {members.map(member => { const user = profile(member.users); return <div key={member.user_id}><span className={activeIds.has(member.user_id) ? styles.activeAvatar : ''}><MemberAvatar src={user?.avatar_url} ringStyle={user?.avatar_ring_style} ringColor={user?.avatar_ring_color} name={user?.display_name || user?.username || 'Member'} size={28} /></span><span><strong>{user?.display_name || user?.username || 'Member'}</strong><small>{member.role}</small></span>{(isOwner || member.user_id === userId) ? <Pressable type="button" onClick={() => void remove(member.user_id)} aria-label={`Remove ${user?.display_name || user?.username || 'member'}`}>{busy === member.user_id ? <LoaderCircle className={styles.spin} /> : <UserMinus />}</Pressable> : null}</div>})}
       {!members.length ? <p className={styles.empty}>Search for a member to research together.</p> : null}
     </div>
     <div className={styles.thread}><div className={styles.threadTitle}><MessageCircle /> Board comments</div>{comments.map(item => { const user = profile(item.users); return <article key={item.id}><MemberAvatar src={user?.avatar_url} ringStyle={user?.avatar_ring_style} ringColor={user?.avatar_ring_color} name={user?.display_name || user?.username || 'Member'} size={25} /><div><strong>{user?.display_name || user?.username || 'Member'}</strong><p><LinkifiedText text={item.body} /></p><time>{new Date(item.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time></div></article>})}{!comments.length ? <p className={styles.empty}>No board comments yet.</p> : null}</div>
-    <div className={styles.composer}><textarea value={body} onChange={event => setBody(event.target.value)} placeholder="Add context to this board" maxLength={2000} aria-label="Workspace comment" /><button type="button" onClick={() => void comment()} disabled={!body.trim() || busy === 'comment'}>{busy === 'comment' ? <LoaderCircle className={styles.spin} /> : <Send />}<span className="sr-only">Post comment</span></button></div>
+    <div className={styles.composer}><textarea data-ss-research-field="" value={body} onChange={event => setBody(event.target.value)} placeholder="Add context to this board" maxLength={2000} aria-label="Workspace comment" /><Pressable type="button" onClick={() => void comment()} disabled={!body.trim() || busy === 'comment'}>{busy === 'comment' ? <LoaderCircle className={styles.spin} /> : <Send />}<span className="sr-only">Post comment</span></Pressable></div>
     {notice ? <div className={styles.notice} role="status">{notice.includes('updated') ? <Check /> : null}{notice}</div> : null}
   </section>
 }

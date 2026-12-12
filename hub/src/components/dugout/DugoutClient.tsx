@@ -1,4 +1,10 @@
 'use client'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import { PickBadge } from '@/components/shared/OddsBadges'
 import type { MlbPublicMovement } from '@/lib/mlbPublicMovement'
@@ -1303,19 +1309,19 @@ function PlayerDrillDown({
 
   const dialog = (
     <div className="dg-player-drilldown-portal">
-      {onClose ? <button type="button" className="dg-player-drilldown-backdrop" onClick={onClose} aria-label={`Close ${row.name} player analysis`} /> : null}
+      {onClose ? <Pressable type="button" className="dg-player-drilldown-backdrop" onClick={onClose} aria-label={`Close ${row.name} player analysis`} /> : null}
       <div ref={dialogRef} className="dg-player-drilldown" role="dialog" aria-modal="true" aria-label={`${row.name} player analysis`} onKeyDown={trapDialogFocus}>
         <div className="dg-player-drilldown-head">
           <span><strong>{row.name}</strong><small>{row.team} · {row.position} · {row.bats}HB</small></span>
-          {onClose && <button ref={closeButtonRef} type="button" onClick={onClose} aria-label={`Close ${row.name} player analysis`}>Close <X size={15} /></button>}
+          {onClose && <Pressable ref={closeButtonRef} type="button" onClick={onClose} aria-label={`Close ${row.name} player analysis`}>Close <X size={15} /></Pressable>}
         </div>
         <div className="dg-inspector-summary">
           <PlayerAvatar mlbId={row.mlb_id} size={42} teamAbbr={row.team} name={row.name} />
           <span><b>#{row.batting_order}</b><small><SlipSurgeScoreLabel compact /></small><strong>{row.mechanics_index != null ? Math.round(row.mechanics_index) : '-'}</strong><small>FHR</small><strong>{oStr(row.fhr_fd)}</strong><small>HR</small><strong>{oStr(row.sa_fd)}</strong></span>
-          <div className="dg-inspector-arrows"><button type="button" onClick={onPrevious} aria-label="Previous player"><ChevronLeft size={16} /></button><button type="button" onClick={onNext} aria-label="Next player"><ChevronRight size={16} /></button></div>
+          <div className="dg-inspector-arrows"><Pressable type="button" onClick={onPrevious} aria-label="Previous player"><ChevronLeft size={16} /></Pressable><Pressable type="button" onClick={onNext} aria-label="Next player"><ChevronRight size={16} /></Pressable></div>
         </div>
         <nav className="dg-inspector-tabs" aria-label="Player inspector sections">
-          {(['matchup', 'contact', 'park'] as const).map(value => <button key={value} type="button" aria-pressed={(tab ?? 'matchup') === value} onClick={() => onTabChange?.(value)}><span>{value === 'park' ? 'Park Projection' : value[0].toUpperCase() + value.slice(1)}</span><i>{value === 'park' ? 'Park' : value[0].toUpperCase() + value.slice(1)}</i></button>)}
+          {(['matchup', 'contact', 'park'] as const).map(value => <Pressable key={value} type="button" aria-pressed={(tab ?? 'matchup') === value} onClick={() => onTabChange?.(value)}><span>{value === 'park' ? 'Park Projection' : value[0].toUpperCase() + value.slice(1)}</span><i>{value === 'park' ? 'Park' : value[0].toUpperCase() + value.slice(1)}</i></Pressable>)}
         </nav>
       <div className={`dg-player-drilldown-grid inspector-${tab ?? 'matchup'}`} style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
 
@@ -1895,20 +1901,20 @@ export function BatterRowEl({ row, pool, expanded, onToggle, gameInfo, onShowHr,
                 showLabel className="dg-player-action"
               />
               {onToggleCompare && (
-                <button
+                <Pressable
                   type="button"
                   className="dg-player-action"
                   aria-label={`${compared ? 'Remove' : 'Add'} ${row.name} ${compared ? 'from' : 'to'} comparison`}
                   aria-pressed={compared}
                   onClick={onToggleCompare}
-                ><span aria-hidden="true">{compared ? '✓' : '+'}</span><span>{compared ? 'Compared' : 'Compare'}</span></button>
+                ><span aria-hidden="true">{compared ? '✓' : '+'}</span><span>{compared ? 'Compared' : 'Compare'}</span></Pressable>
               )}
-              <button
+              <Pressable
                 type="button"
                 className="dg-player-action dg-player-details-action"
                 aria-expanded={expanded}
                 onClick={onToggle}
-              ><span>{expanded ? 'Hide' : 'Details'}</span><span aria-hidden="true">{expanded ? '▲' : '▼'}</span></button>
+              ><span>{expanded ? 'Hide' : 'Details'}</span><span aria-hidden="true">{expanded ? '▲' : '▼'}</span></Pressable>
               {row.matrix_matches.length > 0 && (
                 <Tooltip content={`Matrix: ${row.matrix_matches.map(m => m.name).join(' · ')}`}>
                   <span className={`dg-player-matrix-matches ${playerRowStyles.matrixMatches}`} aria-label={`${row.matrix_matches.length} Matrix matches`}>
@@ -2312,7 +2318,7 @@ export function HrPopup({ row, onClose }: { row: BatterRow; onClose: () => void 
               </div>
             </div>
           </Link>
-          <button type="button" data-modal-autofocus onClick={onClose} aria-label={`Close ${row.name} home run details`} style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</button>
+          <Pressable type="button" data-modal-autofocus onClick={onClose} aria-label={`Close ${row.name} home run details`} style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</Pressable>
         </div>
 
         <div style={{ padding: 16 }}>
@@ -2407,17 +2413,17 @@ function HrLeaderboard({ hits, teamByMlbId, onJumpToGame, onClose }: {
             <div id="dugout-hr-board-title" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>Today's Home Runs</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{hits.length} HR{hits.length === 1 ? '' : 's'} across the slate. Select a player to open that game.</div>
           </div>
-          <button type="button" data-modal-autofocus onClick={onClose} aria-label="Close today's home runs" style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</button>
+          <Pressable type="button" data-modal-autofocus onClick={onClose} aria-label="Close today's home runs" style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</Pressable>
         </div>
 
         <div style={{ display: 'flex', gap: 6, padding: '10px 16px', borderBottom: '1px solid var(--border)' }}>
           {([['ev', 'Exit Velo'], ['dist', 'Distance'], ['time', 'Time']] as const).map(([key, label]) => (
-            <button key={key} onClick={() => setSortBy(key)} style={{
+            <Pressable key={key} onClick={() => setSortBy(key)} style={{
               padding: '4px 10px', borderRadius: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer',
               border: sortBy === key ? '1px solid var(--accent)' : '1px solid var(--border)',
               background: sortBy === key ? 'var(--accent-dim)' : 'transparent',
               color: sortBy === key ? 'var(--accent)' : 'var(--text-3)',
-            }}>{label}</button>
+            }}>{label}</Pressable>
           ))}
         </div>
 
@@ -2539,17 +2545,17 @@ function NearHrLeaderboard({ nearHrs, teamByMlbId, onJumpToGame, onClose }: {
             <div id="dugout-near-hr-board-title" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>Today's Near Home Runs</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{nearHrs.length} ball{nearHrs.length === 1 ? '' : 's'} that would've left another park. Select a player to open that game.</div>
           </div>
-          <button type="button" data-modal-autofocus onClick={onClose} aria-label="Close today's near home runs" style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</button>
+          <Pressable type="button" data-modal-autofocus onClick={onClose} aria-label="Close today's near home runs" style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</Pressable>
         </div>
 
         <div style={{ display: 'flex', gap: 6, padding: '10px 16px', borderBottom: '1px solid var(--border)' }}>
           {([['ev', 'Exit Velo'], ['dist', 'Distance'], ['time', 'Time']] as const).map(([key, label]) => (
-            <button key={key} onClick={() => setSortBy(key)} style={{
+            <Pressable key={key} onClick={() => setSortBy(key)} style={{
               padding: '4px 10px', borderRadius: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer',
               border: sortBy === key ? '1px solid var(--accent)' : '1px solid var(--border)',
               background: sortBy === key ? 'var(--accent-dim)' : 'transparent',
               color: sortBy === key ? 'var(--accent)' : 'var(--text-3)',
-            }}>{label}</button>
+            }}>{label}</Pressable>
           ))}
         </div>
 
@@ -2698,7 +2704,7 @@ function StatcastWindowToggle({ value, onChange, compact = false, ariaLabel = 'S
     <div className={`dugout-window-toggle${compact ? ' is-team-header' : ''}`} role="group" aria-label={ariaLabel} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: 2, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)' }}>
       <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: 0.4, textTransform: 'uppercase', padding: '0 6px 0 4px' }}>{compact ? 'View' : 'Statcast'}</span>
       {(['l1', 'l3', 'l5', 'l10'] as const).map(w => (
-        <button
+        <Pressable
           key={w}
           type="button"
           onClick={() => onChange(w)}
@@ -2712,7 +2718,7 @@ function StatcastWindowToggle({ value, onChange, compact = false, ariaLabel = 'S
           }}
         >
           <span>{STATCAST_WINDOW_LABEL[w]}</span><i>{w.toUpperCase()}</i>
-        </button>
+        </Pressable>
       ))}
     </div>
   )
@@ -3175,7 +3181,7 @@ function ColumnCustomizePanel({ prefs, onSave, onClose, saving, error }: {
             <div id="dugout-columns-title" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>Customize Columns</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Show, hide, and reorder the data that matters to you.</div>
           </div>
-          <button type="button" data-modal-autofocus onClick={onClose} disabled={saving} aria-label="Close column settings" style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</button>
+          <Pressable type="button" data-modal-autofocus onClick={onClose} disabled={saving} aria-label="Close column settings" style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: 4 }}>×</Pressable>
         </div>
 
         <fieldset disabled={saving} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
@@ -3183,12 +3189,12 @@ function ColumnCustomizePanel({ prefs, onSave, onClose, saving, error }: {
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 8 }}>Quick layouts</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
             {([['compact', 'Compact'], ['markets', 'Markets'], ['power', 'Power'], ['statcast', 'Statcast']] as const).map(([key, label]) => (
-              <button key={key} type="button" onClick={() => applyPreset(key)} style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{label}</button>
+              <Pressable key={key} type="button" onClick={() => applyPreset(key)} style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{label}</Pressable>
             ))}
           </div>
           <label style={{ position: 'relative', display: 'block', marginBottom: 14 }}>
             <Search size={14} aria-hidden="true" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', pointerEvents: 'none' }} />
-            <input
+            <SiteInput
               value={columnQuery}
               onChange={event => setColumnQuery(event.target.value)}
               placeholder="Find a column"
@@ -3240,8 +3246,8 @@ function ColumnCustomizePanel({ prefs, onSave, onClose, saving, error }: {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)' }}>{DUGOUT_GROUP_LABELS[run.group]}</span>
                 <div style={{ display: 'flex', gap: 2 }}>
-                  <button disabled={runIndex === 0} onClick={() => moveRun(runIndex, -1)} title="Move this whole section up" style={moveBtnStyle(runIndex === 0)}>▲ section</button>
-                  <button disabled={runIndex === runs.length - 1} onClick={() => moveRun(runIndex, 1)} title="Move this whole section down" style={moveBtnStyle(runIndex === runs.length - 1)}>▼ section</button>
+                  <Pressable disabled={runIndex === 0} onClick={() => moveRun(runIndex, -1)} title="Move this whole section up" style={moveBtnStyle(runIndex === 0)}>▲ section</Pressable>
+                  <Pressable disabled={runIndex === runs.length - 1} onClick={() => moveRun(runIndex, 1)} title="Move this whole section down" style={moveBtnStyle(runIndex === runs.length - 1)}>▼ section</Pressable>
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -3250,10 +3256,10 @@ function ColumnCustomizePanel({ prefs, onSave, onClose, saving, error }: {
                   return (
                     <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: 6, background: 'var(--surface-2)' }}>
                       <div style={{ display: 'flex', gap: 0 }}>
-                        <button disabled={i === 0} onClick={() => moveColumnToEdge(key, 'top')} title="Move to top" style={moveBtnStyle(i === 0)}>⤒</button>
-                        <button disabled={i === 0} onClick={() => moveColumn(key, -1)} title="Move up" style={moveBtnStyle(i === 0)}>▲</button>
-                        <button disabled={i === visibleOrder.length - 1} onClick={() => moveColumn(key, 1)} title="Move down" style={moveBtnStyle(i === visibleOrder.length - 1)}>▼</button>
-                        <button disabled={i === visibleOrder.length - 1} onClick={() => moveColumnToEdge(key, 'bottom')} title="Move to bottom" style={moveBtnStyle(i === visibleOrder.length - 1)}>⤓</button>
+                        <Pressable disabled={i === 0} onClick={() => moveColumnToEdge(key, 'top')} title="Move to top" style={moveBtnStyle(i === 0)}>⤒</Pressable>
+                        <Pressable disabled={i === 0} onClick={() => moveColumn(key, -1)} title="Move up" style={moveBtnStyle(i === 0)}>▲</Pressable>
+                        <Pressable disabled={i === visibleOrder.length - 1} onClick={() => moveColumn(key, 1)} title="Move down" style={moveBtnStyle(i === visibleOrder.length - 1)}>▼</Pressable>
+                        <Pressable disabled={i === visibleOrder.length - 1} onClick={() => moveColumnToEdge(key, 'bottom')} title="Move to bottom" style={moveBtnStyle(i === visibleOrder.length - 1)}>⤓</Pressable>
                       </div>
                       <span style={{ flex: 1, fontSize: 12, color: 'var(--text-2)' }}>{DUGOUT_COLUMN_LABELS[key] ?? key}</span>
                       <Switch
@@ -3300,16 +3306,16 @@ function ColumnCustomizePanel({ prefs, onSave, onClose, saving, error }: {
         </fieldset>
         {error && <p role="alert" style={{ padding: '8px 16px', color: 'var(--text-1)' }}>{error}</p>}
         <div style={{ position: 'sticky', bottom: 0, padding: '12px 16px', display: 'flex', gap: 8, justifyContent: 'space-between', borderTop: '1px solid var(--border)', background: 'var(--surface)' }}>
-          <button
+          <Pressable
             onClick={() => { setHiddenGroups(new Set()); setHiddenColumns(new Set()); setOrder(DUGOUT_ALL_COLUMNS.map(c => c.key)) }}
             disabled={saving}
             style={{ fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', background: 'none', color: 'var(--text-3)' }}
           >
             Reset to default
-          </button>
-          <button onClick={save} disabled={saving} style={{ fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--accent)', borderRadius: 8, padding: '7px 16px', background: 'var(--accent-dim)', color: 'var(--accent)' }}>
+          </Pressable>
+          <Pressable onClick={save} disabled={saving} style={{ fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--accent)', borderRadius: 8, padding: '7px 16px', background: 'var(--accent-dim)', color: 'var(--accent)' }}>
             {saving ? 'Saving…' : 'Save'}
-          </button>
+          </Pressable>
         </div>
     </ModalSurface>
   )
@@ -3907,7 +3913,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
         ? 'Multi-sort on. Select headers to build the order.'
         : 'Build a multi-column sort.'}
       >
-        <button
+        <Pressable
           onClick={() => setStickyMode(v => !v)}
           aria-label={`Sticky column sorting ${stickyMode ? 'on' : 'off'}`}
           aria-pressed={stickyMode}
@@ -3920,17 +3926,17 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           }}
         >
           📌{stickyMode && stickyCols.length > 0 ? ` ${stickyCols.length}` : ''}
-        </button>
+        </Pressable>
       </Tooltip>
       {stickyMode && stickyCols.length > 0 && (
         <Tooltip content="Clear the sticky sort chain">
-          <button
+          <Pressable
             onClick={() => setStickyCols([])}
             aria-label="Clear sticky column sorting"
             style={{ padding: '3px 6px', borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-3)' }}
           >
             ✕
-          </button>
+          </Pressable>
         </Tooltip>
       )}
       <div style={{ position: 'relative' }}>
@@ -3938,7 +3944,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           ? 'Highlighter on. Select a cell to paint or clear it.'
           : 'Highlight cells in this game.'}
         >
-          <button
+          <Pressable
             onClick={() => setHighlightMode(v => !v)}
             aria-label={`Cell highlighter ${highlightMode ? 'on' : 'off'}`}
             aria-pressed={highlightMode}
@@ -3951,7 +3957,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
             }}
           >
             🖍️{highlightCount > 0 ? ` ${highlightCount}` : ''}
-          </button>
+          </Pressable>
         </Tooltip>
         {highlightMode && (
           <div
@@ -3962,7 +3968,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
             }}
           >
             {HL_SWATCHES.map(c => (
-              <button
+              <Pressable
                 key={c} title={c} onClick={() => setActiveHlColor(c)}
                 aria-label={`Use ${c} highlight color`}
                 aria-pressed={activeHlColor === c}
@@ -3974,13 +3980,13 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
             ))}
             {highlightCount > 0 && (
               <Tooltip content="Clear every highlight in this game">
-                <button
+                <Pressable
                   onClick={() => setCellHighlights({})}
                   aria-label="Clear all cell highlights"
                   style={{ marginLeft: 2, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--border)', borderRadius: 6, padding: '3px 6px', background: 'none', color: 'var(--text-3)' }}
                 >
                   ✕
-                </button>
+                </Pressable>
               </Tooltip>
             )}
           </div>
@@ -3990,7 +3996,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
         ? 'Eraser on. Select a row to hide or restore it.'
         : 'Temporarily hide player rows.'}
       >
-        <button
+        <Pressable
           onClick={() => setEraserMode(v => !v)}
           aria-label={`Player row eraser ${eraserMode ? 'on' : 'off'}`}
           aria-pressed={eraserMode}
@@ -4003,29 +4009,29 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           }}
         >
           🧹{erasedIds.size > 0 ? ` ${erasedIds.size}` : ''}
-        </button>
+        </Pressable>
       </Tooltip>
       {erasedIds.size > 0 && (
         <Tooltip content="Bring every erased player back">
-          <button
+          <Pressable
             onClick={() => setErasedIds(new Set())}
             aria-label="Restore all erased player rows"
             style={{ padding: '3px 6px', borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-3)' }}
           >
             ✕
-          </button>
+          </Pressable>
         </Tooltip>
       )}
       <StatcastWindowToggle value={statcastWindow} onChange={onStatcastWindowChange} />
       <Tooltip content={density === 'compact' ? 'Use roomier rows and text' : 'Fit more data on screen'}>
-        <button
+        <Pressable
           type="button"
           onClick={() => onDensityChange(density === 'compact' ? 'comfortable' : 'compact')}
           aria-label={`Use ${density === 'compact' ? 'comfortable' : 'compact'} table density`}
           style={{ padding: '3px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-2)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
         >
           {density === 'compact' ? 'Compact' : 'Comfort'}
-        </button>
+        </Pressable>
       </Tooltip>
     </div>
   )
@@ -4075,7 +4081,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
       }}
     >
       <div className="dg-team-identity" style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <button type="button" className="dg-team-collapse" onClick={() => toggleTeamCollapsed(abbr)} aria-expanded={!collapsedTeams.has(abbr)} aria-label={`${collapsedTeams.has(abbr) ? 'Expand' : 'Collapse'} ${abbr}`}><ChevronUp size={15} /></button>
+        <Pressable type="button" className="dg-team-collapse" onClick={() => toggleTeamCollapsed(abbr)} aria-expanded={!collapsedTeams.has(abbr)} aria-label={`${collapsedTeams.has(abbr) ? 'Expand' : 'Collapse'} ${abbr}`}><ChevronUp size={15} /></Pressable>
         <TeamLogo abbr={abbr} size={28} />
         <span className="dg-team-name" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-1)' }}>{side === 'home' ? game.homeTeam : game.awayTeam}</span>
         {side === 'home' && !game.homeLineupConfirmed && (
@@ -4271,9 +4277,9 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
       {game.customPitchlogUnavailable && <p role="status" style={{ color: 'var(--text-2)', fontSize: 12, padding: '8px 12px' }}>Custom pitch-log Matrix inputs were not captured before start. Those highlights are unavailable.</p>}
       <section ref={commandBarRef} className="dugout-command-bar" aria-label="Dugout board controls">
         <div className="dugout-command-navigation">
-          <button type="button" onClick={navigation.onPrevious} disabled={navigation.index === 0} aria-label="Previous game"><ChevronLeft size={17} /></button>
-          <button type="button" className="dugout-all-games" onClick={navigation.onAllGames}>All Games <small>{navigation.index + 1}/{navigation.total}</small></button>
-          <button type="button" onClick={navigation.onNext} disabled={navigation.index === navigation.total - 1} aria-label="Next game"><ChevronRight size={17} /></button>
+          <Pressable type="button" onClick={navigation.onPrevious} disabled={navigation.index === 0} aria-label="Previous game"><ChevronLeft size={17} /></Pressable>
+          <Pressable type="button" className="dugout-all-games" onClick={navigation.onAllGames}>All Games <small>{navigation.index + 1}/{navigation.total}</small></Pressable>
+          <Pressable type="button" onClick={navigation.onNext} disabled={navigation.index === navigation.total - 1} aria-label="Next game"><ChevronRight size={17} /></Pressable>
         </div>
         <div className="dugout-command-matchup">
           <span><TeamLogo abbr={game.awayAbbr} size={32} /><strong>{game.awayAbbr}</strong></span>
@@ -4281,8 +4287,8 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           <span><TeamLogo abbr={game.homeAbbr} size={32} /><strong>{game.homeAbbr}</strong></span>
           <em data-status={matchupStatus.toLowerCase()}>{matchupStatus}</em>
         </div>
-        <div className="dugout-command-primary"><StatcastWindowToggle value={statcastWindow} onChange={onStatcastWindowChange} /><button type="button" aria-label={`Select view preset, currently ${viewPreset}`} onClick={() => setShowTools(value => !value)} aria-expanded={showTools} aria-controls={toolsPopoverId}><BarChart3 size={14} /><span>{viewPreset[0].toUpperCase() + viewPreset.slice(1)}</span></button><button type="button" aria-label="Customize columns" onClick={onOpenColumns}><Settings2 size={14} /><span>Columns</span></button><button type="button" aria-label="Open board tools" onClick={() => setShowTools(value => !value)} aria-expanded={showTools} aria-controls={toolsPopoverId}><Sparkles size={14} /><span>Tools</span><small>{gameWatchlistItems.length + matrixCount}</small></button><button type="button" onClick={() => setShowGlossary(true)} aria-label="Open glossary">?</button></div>
-        {showTools && <div id={toolsPopoverId} className="dugout-tools-popover" role="group" aria-label="Board tools"><div className="dugout-tools-presets">{(['signal', 'market', 'power', 'props', 'all', 'custom'] as const).map(preset => <button key={preset} type="button" aria-pressed={viewPreset === preset} onClick={() => { setViewPreset(preset); setShowTools(false) }}>{preset[0].toUpperCase() + preset.slice(1)}</button>)}</div>{modeButtons}<button type="button" onClick={() => { setCompareOpen(value => !value); setShowTools(false) }}>{compareOpen ? 'Hide' : 'Show'} comparison</button></div>}
+        <div className="dugout-command-primary"><StatcastWindowToggle value={statcastWindow} onChange={onStatcastWindowChange} /><Pressable type="button" aria-label={`Select view preset, currently ${viewPreset}`} onClick={() => setShowTools(value => !value)} aria-expanded={showTools} aria-controls={toolsPopoverId}><BarChart3 size={14} /><span>{viewPreset[0].toUpperCase() + viewPreset.slice(1)}</span></Pressable><Pressable type="button" aria-label="Customize columns" onClick={onOpenColumns}><Settings2 size={14} /><span>Columns</span></Pressable><Pressable type="button" aria-label="Open board tools" onClick={() => setShowTools(value => !value)} aria-expanded={showTools} aria-controls={toolsPopoverId}><Sparkles size={14} /><span>Tools</span><small>{gameWatchlistItems.length + matrixCount}</small></Pressable><Pressable type="button" onClick={() => setShowGlossary(true)} aria-label="Open glossary">?</Pressable></div>
+        {showTools && <div id={toolsPopoverId} className="dugout-tools-popover" role="group" aria-label="Board tools"><div className="dugout-tools-presets">{(['signal', 'market', 'power', 'props', 'all', 'custom'] as const).map(preset => <Pressable key={preset} type="button" aria-pressed={viewPreset === preset} onClick={() => { setViewPreset(preset); setShowTools(false) }}>{preset[0].toUpperCase() + preset.slice(1)}</Pressable>)}</div>{modeButtons}<Pressable type="button" onClick={() => { setCompareOpen(value => !value); setShowTools(false) }}>{compareOpen ? 'Hide' : 'Show'} comparison</Pressable></div>}
       </section>
       <section className="dugout-intelligence-strip" aria-label="Game intelligence">
         <GameWeatherSummary gamePk={String(game.gamePk)} date={date} venue={game.venue} />
@@ -4306,7 +4312,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           <small>MARKET STORY</small>
           <span>
             <b className={selectedTimelineIndex === 0 || (!marketTimeline.length && marketSnapshot === 'open') ? 'is-active' : ''}>Open</b>
-            <input
+            <input className={workspaceFields.nativeChoice + " ss-native-choice"}
               aria-label="Market history"
               type="range"
               min={0}
@@ -4320,16 +4326,16 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           <em>{marketHistoryLoading ? 'Loading captures' : marketTimeline.length > 1 ? `${marketHistorySourceCount || marketTimeline.length} captures · ${selectedTimelineLabel}` : 'Open / latest only'}</em>
         </label>
       </section>
-      <nav className="dugout-timeline-phases" data-count={timelinePhaseIndices.length} aria-label="Market timeline phases">{timelinePhaseIndices.map(phase => <button key={phase.label} type="button" aria-pressed={selectedTimelineIndex === phase.index} onClick={() => chooseTimelineIndex(phase.index)}>{phase.label}</button>)}</nav>
+      <nav className="dugout-timeline-phases" data-count={timelinePhaseIndices.length} aria-label="Market timeline phases">{timelinePhaseIndices.map(phase => <Pressable key={phase.label} type="button" aria-pressed={selectedTimelineIndex === phase.index} onClick={() => chooseTimelineIndex(phase.index)}>{phase.label}</Pressable>)}</nav>
       {activeSortKeys.length > 0 && (
         <div className="dugout-redundant-sort-summary" aria-label="Active table sorts" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6, padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 9, background: 'var(--surface)' }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Sorted by</span>
           {activeSortKeys.map((entry, index) => (
-            <button key={entry.col} type="button" onClick={() => toggleSort(entry.col)} title="Click to change or remove this sort" style={{ border: '1px solid color-mix(in srgb, var(--accent) 45%, var(--border))', borderRadius: 999, background: 'var(--accent-dim)', color: 'var(--accent)', padding: '3px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
+            <Pressable key={entry.col} type="button" onClick={() => toggleSort(entry.col)} title="Click to change or remove this sort" style={{ border: '1px solid color-mix(in srgb, var(--accent) 45%, var(--border))', borderRadius: 999, background: 'var(--accent-dim)', color: 'var(--accent)', padding: '3px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
               {activeSortKeys.length > 1 ? `${index + 1}. ` : ''}{DUGOUT_COLUMN_LABELS[entry.col] ?? entry.col} {entry.dir === 'desc' ? '↓' : '↑'}
-            </button>
+            </Pressable>
           ))}
-          <button type="button" onClick={() => { setSort(null); setStickyCols([]) }} style={{ marginLeft: 'auto', border: 0, background: 'none', color: 'var(--text-3)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Clear</button>
+          <Pressable type="button" onClick={() => { setSort(null); setStickyCols([]) }} style={{ marginLeft: 'auto', border: 0, background: 'none', color: 'var(--text-3)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Clear</Pressable>
         </div>
       )}
       <div className="dugout-jump-menu" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6, padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 9, background: 'var(--surface)' }}>
@@ -4337,7 +4343,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
         {(['signal', 'market', 'power', 'props', 'all', 'custom'] as const).map(preset => {
           const columnCount = applyDugoutViewPreset(visibleDugoutColumns, preset).length
           return (
-            <button
+            <Pressable
               key={preset}
               type="button"
               aria-pressed={viewPreset === preset}
@@ -4349,18 +4355,18 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
               style={{ border: '1px solid var(--border)', borderRadius: 999, background: 'var(--surface-2)', color: 'var(--text-2)', padding: '3px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
             >
               {preset[0].toUpperCase() + preset.slice(1)} <small>{columnCount}</small>
-            </button>
+            </Pressable>
           )
         })}
         <span className="dugout-lane-note">Temporary view · saved columns and order stay untouched</span>
-        <button
+        <Pressable
           type="button"
           onClick={() => setTourStep(0)}
           aria-label="Start the Dugout table walkthrough"
           style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, border: '1px solid color-mix(in srgb, var(--accent) 45%, var(--border))', borderRadius: 7, background: 'var(--accent-dim)', color: 'var(--accent)', padding: '4px 8px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
         >
           <BookOpen size={12} aria-hidden="true" /> Take the table tour
-        </button>
+        </Pressable>
       </div>
       <nav className="dugout-group-nav" aria-label="Column groups">
         {([
@@ -4372,25 +4378,25 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
           ['pitch-fit', 'PITCH FIT', 'paper'],
         ] as const).map(([group, label, key]) => {
           const available = renderedDugoutColumns.some(column => column.key === key)
-          return <button key={group} type="button" disabled={!available} aria-pressed={activeGroup === group} onClick={() => {
+          return <Pressable key={group} type="button" disabled={!available} aria-pressed={activeGroup === group} onClick={() => {
             setActiveGroup(group)
             const target = tableScrollRef.current?.querySelector(`[data-col-key="${key}"]`) as HTMLElement | null
             if (target && tableScrollRef.current) tableScrollRef.current.scrollTo({ left: Math.max(0, target.offsetLeft - 190), behavior: 'smooth' })
-          }}>{label}</button>
+          }}>{label}</Pressable>
         })}
       </nav>
       <section className="dugout-related-market-control" aria-label="Home-run related market display">
         <span><small>MARKET VALUES</small><strong>{relatedMarketDisplay === 'ratio' ? 'HR Ratios' : 'Raw Odds'}</strong></span>
         <div role="group" aria-label="Choose RBI and total-base values">
-          <button type="button" aria-pressed={relatedMarketDisplay === 'ratio'} onClick={() => setRelatedMarketDisplay('ratio')}>HR Ratios</button>
-          <button type="button" aria-pressed={relatedMarketDisplay === 'odds'} onClick={() => setRelatedMarketDisplay('odds')}><BookLogo vendor="fanduel" size={14} /> Raw Odds</button>
+          <Pressable type="button" aria-pressed={relatedMarketDisplay === 'ratio'} onClick={() => setRelatedMarketDisplay('ratio')}>HR Ratios</Pressable>
+          <Pressable type="button" aria-pressed={relatedMarketDisplay === 'odds'} onClick={() => setRelatedMarketDisplay('odds')}><BookLogo vendor="fanduel" size={14} /> Raw Odds</Pressable>
         </div>
       </section>
       <nav className="dugout-board-nav" aria-label="Board minimap">
         {(['start', 'home', 'away', 'end'] as const).map(stop => (
-          <button key={stop} type="button" onClick={() => scrollBoardToStop(stop)} disabled={(stop === 'start' && !horizontalState.canGoLeft) || (stop === 'end' && !horizontalState.canGoRight)}>
+          <Pressable key={stop} type="button" onClick={() => scrollBoardToStop(stop)} disabled={(stop === 'start' && !horizontalState.canGoLeft) || (stop === 'end' && !horizontalState.canGoRight)}>
             {stop === 'start' && <ChevronLeft size={12} aria-hidden="true" />}{stop === 'home' ? <><TeamLogo abbr={game.homeAbbr} size={18} /><span>{game.homeAbbr}</span></> : stop === 'away' ? <><TeamLogo abbr={game.awayAbbr} size={18} /><span>{game.awayAbbr}</span></> : <span>{stop[0].toUpperCase() + stop.slice(1)}</span>}{stop === 'end' && <ChevronRight size={12} aria-hidden="true" />}
-          </button>
+          </Pressable>
         ))}
         <div className="dugout-board-progress" aria-label={`Board position ${Math.round(horizontalState.progress)} percent`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(horizontalState.progress)}><i style={{ width: `${Math.max(3, horizontalState.progress)}%` }} /></div>
       </nav>
@@ -4521,7 +4527,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
         <div className="dugout-compare-head">
           <span><strong>Player comparison</strong><small>{comparedRows.length}/4 selected · {selectedTimelineLabel}{marketTimeline.length > 1 ? ` · ${marketHistorySourceCount || marketTimeline.length} captures` : ''}</small></span>
           <div className="dugout-compare-legend" aria-label="Relative comparison heat"><i data-tone="strong">Stronger</i><i data-tone="weak">Weaker</i></div>
-          <button type="button" onClick={() => setComparedKeys([])}>Clear</button>
+          <Pressable type="button" onClick={() => setComparedKeys([])}>Clear</Pressable>
         </div>
         <div className="dugout-compare-grid" data-count={comparedRows.length}>
           {comparedRows.map(row => {
@@ -4533,7 +4539,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
               <div className="dugout-compare-player">
                 <PlayerAvatar mlbId={row.mlb_id} size={40} teamAbbr={row.team} name={row.name} />
                 <span><strong>{row.name}</strong><small>{row.team} · #{row.batting_order} · {row.position}</small></span>
-                <button type="button" aria-label={`Remove ${row.name} from comparison`} onClick={() => toggleCompared(row)}>×</button>
+                <Pressable type="button" aria-label={`Remove ${row.name} from comparison`} onClick={() => toggleCompared(row)}>×</Pressable>
               </div>
               <div className="dugout-compare-windows" aria-label={`${row.name} mechanics scores by window`}>
                 {(['l1', 'l3', 'l5', 'l10'] as const).map(window => { const value = row.mechanics_windows[window]?.index ?? null; return <span key={window} style={comparisonHeat(value, comparedRows.map(item => item.mechanics_windows[window]?.index ?? null))}><small>{window.toUpperCase()}</small><strong>{value != null ? Math.round(value) : '-'}</strong></span> })}
@@ -4567,7 +4573,7 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
     {showGlossary && (
       <div className="dugout-glossary-backdrop" role="presentation" onClick={() => setShowGlossary(false)}>
         <aside className="dugout-glossary" role="dialog" aria-modal="true" aria-labelledby="dugout-glossary-title" aria-describedby="dugout-glossary-description" onClick={event => event.stopPropagation()}>
-          <header><span><strong id="dugout-glossary-title">Board glossary</strong><small id="dugout-glossary-description">Quick definitions only</small></span><button type="button" autoFocus onClick={() => setShowGlossary(false)} aria-label="Close glossary"><X size={16} /></button></header>
+          <header><span><strong id="dugout-glossary-title">Board glossary</strong><small id="dugout-glossary-description">Quick definitions only</small></span><Pressable type="button" autoFocus onClick={() => setShowGlossary(false)} aria-label="Close glossary"><X size={16} /></Pressable></header>
           <div>{[
             ['SLIPSURGE SCORE', 'The selected window’s SlipSurge batter score.'],
             ['FORM BATTERY', 'L10-to-L1 trajectory. Green is charging, red is cooling, yellow is steady or mixed.'],
@@ -4585,9 +4591,9 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
       </div>
     )}
     {horizontalState.canGoLeft && (
-      <button className="dugout-return-player" type="button" onClick={() => scrollBoardTo('start')} aria-label="Return to the Player column" title="Return to Player column" style={{ position: 'absolute', left: 10, bottom: 12, zIndex: 30, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 999, border: '1px solid var(--accent)', background: 'color-mix(in srgb, var(--surface) 90%, transparent)', backdropFilter: 'blur(10px)', color: 'var(--accent)', fontSize: 12, fontWeight: 700, cursor: 'pointer', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
+      <Pressable className="dugout-return-player" type="button" onClick={() => scrollBoardTo('start')} aria-label="Return to the Player column" title="Return to Player column" style={{ position: 'absolute', left: 10, bottom: 12, zIndex: 30, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 9px', borderRadius: 999, border: '1px solid var(--accent)', background: 'color-mix(in srgb, var(--surface) 90%, transparent)', backdropFilter: 'blur(10px)', color: 'var(--accent)', fontSize: 12, fontWeight: 700, cursor: 'pointer', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
         <ChevronLeft size={13} aria-hidden="true" /> Player
-      </button>
+      </Pressable>
     )}
     {activeTourStep && tourStep != null && (
       <aside className="dugout-table-tour" role="dialog" aria-modal="false" aria-label="Dugout table walkthrough" style={{ position: 'fixed', right: 22, bottom: 22, zIndex: 1200, width: 'min(390px, calc(100vw - 24px))', overflow: 'hidden', border: '1px solid color-mix(in srgb, var(--accent) 52%, var(--border))', borderRadius: 16, background: 'color-mix(in srgb, var(--surface) 96%, transparent)', backdropFilter: 'blur(18px)', boxShadow: '0 24px 70px rgba(0,0,0,.58), 0 0 30px color-mix(in srgb, var(--accent) 12%, transparent)' }}>
@@ -4603,14 +4609,14 @@ function GameTable({ game, splitMap, pitcherMap, fhrAvgMap, saAvgMap, communityP
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{activeTourStep.label}</div>
               <div style={{ marginTop: 3, fontSize: 15, fontWeight: 700, color: 'var(--text-1)', lineHeight: 1.2 }}>{activeTourStep.title}</div>
             </div>
-            <button type="button" onClick={() => setTourStep(null)} aria-label="Close table walkthrough" style={{ width: 28, height: 28, display: 'grid', placeItems: 'center', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface-2)', color: 'var(--text-3)', cursor: 'pointer' }}><X size={14} /></button>
+            <Pressable type="button" onClick={() => setTourStep(null)} aria-label="Close table walkthrough" style={{ width: 28, height: 28, display: 'grid', placeItems: 'center', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface-2)', color: 'var(--text-3)', cursor: 'pointer' }}><X size={14} /></Pressable>
           </div>
           <p style={{ margin: '12px 0 0', fontSize: 12, lineHeight: 1.65, color: 'var(--text-2)' }}>{activeTourStep.body}</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 14 }}>
             {tableTourSteps.map((step, index) => <span key={step.key} aria-hidden="true" style={{ width: index === tourStep ? 18 : 5, height: 5, borderRadius: 999, background: index <= tourStep ? 'var(--accent)' : 'var(--border)', transition: 'all 180ms ease' }} />)}
             <span style={{ marginLeft: 4, fontSize: 11, color: 'var(--text-3)' }}>{tourStep + 1} of {tableTourSteps.length}</span>
-            <button type="button" disabled={tourStep === 0} onClick={() => setTourStep(step => step == null ? 0 : Math.max(0, step - 1))} style={{ marginLeft: 'auto', border: '1px solid var(--border)', borderRadius: 8, background: 'transparent', color: tourStep === 0 ? 'var(--text-4)' : 'var(--text-2)', padding: '6px 10px', fontSize: 12, fontWeight: 700, cursor: tourStep === 0 ? 'default' : 'pointer' }}>Back</button>
-            <button type="button" onClick={() => tourStep === tableTourSteps.length - 1 ? setTourStep(null) : setTourStep(tourStep + 1)} style={{ border: '1px solid var(--accent)', borderRadius: 8, background: 'var(--accent-fill)', color: 'var(--text-1)', padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{tourStep === tableTourSteps.length - 1 ? 'Finish' : 'Next'}</button>
+            <Pressable type="button" disabled={tourStep === 0} onClick={() => setTourStep(step => step == null ? 0 : Math.max(0, step - 1))} style={{ marginLeft: 'auto', border: '1px solid var(--border)', borderRadius: 8, background: 'transparent', color: tourStep === 0 ? 'var(--text-4)' : 'var(--text-2)', padding: '6px 10px', fontSize: 12, fontWeight: 700, cursor: tourStep === 0 ? 'default' : 'pointer' }}>Back</Pressable>
+            <Pressable type="button" onClick={() => tourStep === tableTourSteps.length - 1 ? setTourStep(null) : setTourStep(tourStep + 1)} style={{ border: '1px solid var(--accent)', borderRadius: 8, background: 'var(--accent-fill)', color: 'var(--text-1)', padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{tourStep === tableTourSteps.length - 1 ? 'Finish' : 'Next'}</Pressable>
           </div>
         </div>
       </aside>
@@ -4830,7 +4836,7 @@ export function DailyRecapTable({ data, date }: { data: any; date: string }) {
           </div>
           <div className="daily-recap-market-story-track">
             <b className={selectedTimelineIndex === 0 ? 'is-active' : ''}>Open</b>
-            <input
+            <input className={workspaceFields.nativeChoice + " ss-native-choice"}
               type="range"
               aria-label="Scrub Daily Recap market captures"
               min={0}
@@ -5292,7 +5298,7 @@ export function DugoutClient({ date }: { date: string }) {
     <div role="alert" style={{ display: 'grid', justifyItems: 'center', gap: 10, textAlign: 'center', padding: '44px 20px', border: '1px solid rgba(248,113,113,0.28)', borderRadius: 12, background: 'rgba(248,113,113,0.06)' }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>The Dugout could not load</div>
       <div style={{ maxWidth: 520, fontSize: 12, color: 'var(--text-3)' }}>{err}</div>
-      <button type="button" onClick={() => setReloadToken(value => value + 1)} style={{ border: '1px solid var(--accent)', borderRadius: 8, background: 'var(--accent-dim)', color: 'var(--accent)', padding: '7px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Try again</button>
+      <Pressable type="button" onClick={() => setReloadToken(value => value + 1)} style={{ border: '1px solid var(--accent)', borderRadius: 8, background: 'var(--accent-dim)', color: 'var(--accent)', padding: '7px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Try again</Pressable>
     </div>
   )
   if (!data?.games?.length) return (
@@ -5334,7 +5340,7 @@ export function DugoutClient({ date }: { date: string }) {
       {staleSnapshot && (
         <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 11px', marginBottom: 12, border: '1px solid rgba(251,191,36,.28)', borderRadius: 9, background: 'rgba(251,191,36,.07)', color: '#fcd34d', fontSize: 12, fontWeight: 750 }}>
           <span>Showing the last board loaded in this session. Live movement is paused.</span>
-          <button type="button" onClick={() => setReloadToken(value => value + 1)} style={{ flex: 'none', minHeight: 30, padding: '0 9px', border: '1px solid rgba(251,191,36,.35)', borderRadius: 7, background: 'transparent', color: 'inherit', fontSize: 11, fontWeight: 700 }}>Reconnect</button>
+          <Pressable type="button" onClick={() => setReloadToken(value => value + 1)} style={{ flex: 'none', minHeight: 30, padding: '0 9px', border: '1px solid rgba(251,191,36,.35)', borderRadius: 7, background: 'transparent', color: 'inherit', fontSize: 11, fontWeight: 700 }}>Reconnect</Pressable>
         </div>
       )}
       {!hasStats && (
@@ -5377,46 +5383,46 @@ export function DugoutClient({ date }: { date: string }) {
         )}
 
         {hrCount > 0 && (
-          <button className="dugout-summary-action" aria-label={`Open today's ${hrCount} home runs`} onClick={() => { setShowNearHrBoard(false); setShowHrBoard(true) }} style={{
+          <Pressable className="dugout-summary-action" aria-label={`Open today's ${hrCount} home runs`} onClick={() => { setShowNearHrBoard(false); setShowHrBoard(true) }} style={{
             minHeight: 36, display: 'flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 9,
             border: '1px solid rgba(74,222,128,0.35)', background: 'rgba(74,222,128,0.1)', color: 'var(--green)',
             fontSize: 12, fontWeight: 700, cursor: 'pointer',
           }}>
             <Flame size={14} aria-hidden="true" /> Home Runs
             <span style={{ background: 'rgba(74,222,128,0.25)', borderRadius: 999, padding: '1px 7px', fontSize: 12 }}>{hrCount}</span>
-          </button>
+          </Pressable>
         )}
 
         {nearHrCount > 0 && (
-          <button className="dugout-summary-action" aria-label={`Open today's ${nearHrCount} near home runs`} onClick={() => { setShowHrBoard(false); setShowNearHrBoard(true) }} style={{
+          <Pressable className="dugout-summary-action" aria-label={`Open today's ${nearHrCount} near home runs`} onClick={() => { setShowHrBoard(false); setShowNearHrBoard(true) }} style={{
             minHeight: 36, display: 'flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 9,
             border: '1px solid rgba(251,146,60,0.35)', background: 'rgba(251,146,60,0.1)', color: 'var(--gold)',
             fontSize: 12, fontWeight: 700, cursor: 'pointer',
           }}>
             <Sparkles size={14} aria-hidden="true" /> Near HRs
             <span style={{ background: 'rgba(251,146,60,0.25)', borderRadius: 999, padding: '1px 7px', fontSize: 12 }}>{nearHrCount}</span>
-          </button>
+          </Pressable>
         )}
 
-        <button className="dugout-summary-action" aria-label="Open full-slate Slate Edge" onClick={() => { setShowHrBoard(false); setShowNearHrBoard(false); setShowSlateEdge(true) }} style={{
+        <Pressable className="dugout-summary-action" aria-label="Open full-slate Slate Edge" onClick={() => { setShowHrBoard(false); setShowNearHrBoard(false); setShowSlateEdge(true) }} style={{
           minHeight: 36, display: 'flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 9,
           border: '1px solid color-mix(in srgb, var(--accent) 48%, var(--border))', background: 'var(--accent-dim)', color: 'var(--accent)',
           fontSize: 12, fontWeight: 700, cursor: 'pointer',
         }}>
           <BarChart3 size={14} aria-hidden="true" /> Slate Edge
           <span style={{ background: 'color-mix(in srgb, var(--accent-fill) 20%, transparent)', borderRadius: 999, padding: '1px 7px', fontSize: 12 }}>Full slate</span>
-        </button>
+        </Pressable>
 
         {/* Per-account column customization — applies across every game's
             table below, not just the active one, so it lives up here at
             the page level rather than inside GameTable's per-game toolbar. */}
-        <button className="dugout-summary-action dugout-columns-launch" onClick={() => setShowColumnPanel(true)} style={{
+        <Pressable className="dugout-summary-action dugout-columns-launch" onClick={() => setShowColumnPanel(true)} style={{
           minHeight: 36, display: 'flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 9, marginLeft: 'auto',
           border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-2)',
           fontSize: 12, fontWeight: 700, cursor: 'pointer',
         }}>
           <Settings2 size={14} aria-hidden="true" /> Columns
-        </button>
+        </Pressable>
       </div>
 
       {showColumnPanel && (
@@ -5443,13 +5449,13 @@ export function DugoutClient({ date }: { date: string }) {
             <span style={{ fontSize: 11, color: 'var(--text-3)' }}>{activeGameIndex + 1} of {games.length}</span>
           </div>
           <div style={{ display: 'flex', gap: 4 }}>
-            <button type="button" className="md:hidden" onClick={() => setShowGamePicker(true)} aria-label="Open all games" style={{ height: 25, padding: '0 9px', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>All games</button>
-            <button type="button" title="Previous game (Alt + Left Arrow)" disabled={activeGameIndex === 0} onClick={() => setActiveGame(games[activeGameIndex - 1]?.gameKey ?? active.gameKey)} aria-label="Previous game" style={{ width: 28, height: 25, display: 'grid', placeItems: 'center', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-2)', color: activeGameIndex === 0 ? 'var(--text-4)' : 'var(--text-2)', cursor: activeGameIndex === 0 ? 'default' : 'pointer' }}>
+            <Pressable type="button" className="md:hidden" onClick={() => setShowGamePicker(true)} aria-label="Open all games" style={{ height: 25, padding: '0 9px', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text-2)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>All games</Pressable>
+            <Pressable type="button" title="Previous game (Alt + Left Arrow)" disabled={activeGameIndex === 0} onClick={() => setActiveGame(games[activeGameIndex - 1]?.gameKey ?? active.gameKey)} aria-label="Previous game" style={{ width: 28, height: 25, display: 'grid', placeItems: 'center', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-2)', color: activeGameIndex === 0 ? 'var(--text-4)' : 'var(--text-2)', cursor: activeGameIndex === 0 ? 'default' : 'pointer' }}>
               <ChevronLeft size={14} aria-hidden="true" />
-            </button>
-            <button type="button" title="Next game (Alt + Right Arrow)" disabled={activeGameIndex === games.length - 1} onClick={() => setActiveGame(games[activeGameIndex + 1]?.gameKey ?? active.gameKey)} aria-label="Next game" style={{ width: 28, height: 25, display: 'grid', placeItems: 'center', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-2)', color: activeGameIndex === games.length - 1 ? 'var(--text-4)' : 'var(--text-2)', cursor: activeGameIndex === games.length - 1 ? 'default' : 'pointer' }}>
+            </Pressable>
+            <Pressable type="button" title="Next game (Alt + Right Arrow)" disabled={activeGameIndex === games.length - 1} onClick={() => setActiveGame(games[activeGameIndex + 1]?.gameKey ?? active.gameKey)} aria-label="Next game" style={{ width: 28, height: 25, display: 'grid', placeItems: 'center', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface-2)', color: activeGameIndex === games.length - 1 ? 'var(--text-4)' : 'var(--text-2)', cursor: activeGameIndex === games.length - 1 ? 'default' : 'pointer' }}>
               <ChevronRight size={14} aria-hidden="true" />
-            </button>
+            </Pressable>
           </div>
         </div>
         <div className="dugout-game-rail" style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(142px, 1fr)', gap: 7, padding: 8, overflowX: 'auto', overscrollBehaviorX: 'contain', scrollSnapType: 'x proximity', scrollbarWidth: 'thin' }}>
@@ -5459,7 +5465,7 @@ export function DugoutClient({ date }: { date: string }) {
             const isFin = g.status === 'Final'
             const gameTime = g.gameDate ? new Date(g.gameDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : null
             return (
-              <button
+              <Pressable
                 key={g.gameKey}
                 ref={node => { if (node) gameButtonRefs.current.set(g.gameKey, node); else gameButtonRefs.current.delete(g.gameKey) }}
                 type="button"
@@ -5487,7 +5493,7 @@ export function DugoutClient({ date }: { date: string }) {
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}><TeamLogo abbr={g.homeAbbr} size={20} /><span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-2)' }}>{g.homeAbbr}</span></span>
                 {isAct && <span aria-hidden="true" style={{ position: 'absolute', left: 10, right: 10, bottom: 0, height: 2, borderRadius: '2px 2px 0 0', background: 'var(--accent-fill)', boxShadow: '0 0 10px var(--accent)' }} />}
-              </button>
+              </Pressable>
             )
           })}
         </div>
@@ -5540,20 +5546,20 @@ export function DugoutClient({ date }: { date: string }) {
       >
             <div style={{ position: 'sticky', top: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
               <div><div id="dugout-game-picker-title" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>Choose a game</div><div style={{ marginTop: 2, fontSize: 12, color: 'var(--text-3)' }}>{games.length} games on this slate</div></div>
-              <button type="button" data-modal-autofocus onClick={() => setShowGamePicker(false)} aria-label="Close game picker" style={{ border: 0, background: 'none', color: 'var(--text-2)', fontSize: 20, cursor: 'pointer' }}>×</button>
+              <Pressable type="button" data-modal-autofocus onClick={() => setShowGamePicker(false)} aria-label="Close game picker" style={{ border: 0, background: 'none', color: 'var(--text-2)', fontSize: 20, cursor: 'pointer' }}>×</Pressable>
             </div>
             <div className="dugout-game-picker-filters" aria-label="Filter games">
-              {(['all', 'live', 'upcoming', 'final'] as const).map(filter => <button key={filter} type="button" aria-pressed={gamePickerFilter === filter} onClick={() => setGamePickerFilter(filter)}>{filter}</button>)}
+              {(['all', 'live', 'upcoming', 'final'] as const).map(filter => <Pressable key={filter} type="button" aria-pressed={gamePickerFilter === filter} onClick={() => setGamePickerFilter(filter)}>{filter}</Pressable>)}
             </div>
             <div className="dugout-game-picker-list" style={{ display: 'grid', gap: 7, padding: 10 }}>
               {filteredPickerGames.map(game => {
                 const selected = game.gameKey === active.gameKey
                 const time = game.gameDate ? new Date(game.gameDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''
                 return (
-                  <button key={game.gameKey} type="button" onClick={() => { setActiveGame(game.gameKey); setShowGamePicker(false) }} aria-pressed={selected} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center', padding: '11px 12px', borderRadius: 11, border: selected ? '1px solid var(--accent)' : '1px solid var(--border)', background: selected ? 'var(--accent-dim)' : 'var(--surface-2)', color: 'var(--text-1)', cursor: 'pointer', textAlign: 'left' }}>
+                  <Pressable key={game.gameKey} type="button" onClick={() => { setActiveGame(game.gameKey); setShowGamePicker(false) }} aria-pressed={selected} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center', padding: '11px 12px', borderRadius: 11, border: selected ? '1px solid var(--accent)' : '1px solid var(--border)', background: selected ? 'var(--accent-dim)' : 'var(--surface-2)', color: 'var(--text-1)', cursor: 'pointer', textAlign: 'left' }}>
                     <span className="dugout-picker-matchup" style={{ display: 'grid', gap: 7 }}><span style={{ display: 'flex', alignItems: 'center', gap: 7 }}><TeamLogo abbr={game.awayAbbr} size={22} /><strong>{game.awayAbbr}</strong></span><span style={{ display: 'flex', alignItems: 'center', gap: 7 }}><TeamLogo abbr={game.homeAbbr} size={22} /><strong>{game.homeAbbr}</strong></span></span>
                     <span style={{ display: 'grid', justifyItems: 'end', gap: 4, fontSize: 12, color: 'var(--text-3)' }}><span>{game.status === 'Live' ? 'LIVE' : game.status === 'Final' ? 'FINAL' : time}</span>{(game.status === 'Live' || game.status === 'Final') && <strong style={{ color: 'var(--text-1)', fontFamily: 'monospace', fontSize: 13 }}>{game.awayScore}–{game.homeScore}</strong>}</span>
-                  </button>
+                  </Pressable>
                 )
               })}
               {filteredPickerGames.length === 0 && <div className="dugout-picker-empty">No {gamePickerFilter} games on this slate.</div>}

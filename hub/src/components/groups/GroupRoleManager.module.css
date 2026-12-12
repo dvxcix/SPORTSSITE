@@ -10,3 +10,29 @@
 @media(max-width:720px){.panel{padding:14px}.workspace{grid-template-columns:1fr}.roleRail{min-height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--hairline)}.roleRail button{flex:0 0 auto}.editor{padding:13px}.roleIdentity,.permissionGrid,.assignments>div{grid-template-columns:1fr}.overrideTable{overflow-x:auto}.overrideHead,.overrideRow{min-width:500px}}
 
 .panel{border-radius:10px;background:var(--surface);box-shadow:none}.panel header p{font-family:inherit;font-size:12px;font-weight:550;letter-spacing:0;text-transform:none}.panel input,.panel select{border-radius:8px}.panel :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(max-width:767px){.panel{padding:14px}.panel input,.panel select{font-size:16px}.panel button{min-height:44px}}
+
+/* Keep each channel's three permissions readable without a desktop-width table. */
+.overrideRow { min-width: 0; }
+.overrideRow strong { overflow-wrap: anywhere; }
+.overrideRow label { display: grid; min-width: 0; gap: 7px; }
+.overrideRow label > span { display: none; color: var(--text-2); font-size: 12px; }
+.overrideRow select { width: 100%; min-width: 0; min-height: 44px; }
+.overrideRow :global(.ss-select) { width: 100%; min-width: 0; min-height: 44px; padding-inline: 10px; }
+.roleIdentity input:not([type=color]), .roleIdentity label > div { min-height: 44px; }
+.roleIdentity input[type=color] { min-width: 44px; min-height: 44px; cursor: pointer; }
+.assignments summary, .overrides summary { min-height: 48px; }
+.permissionGrid label, .assignments label { min-height: 56px; }
+.roleRail button { min-width: 44px; }
+.roleRail button small { font: inherit; font-size: 11px; text-transform: none; }
+.editor footer { flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .overrideTable { min-width: 0; overflow: visible; }
+  .overrideHead { display: none; }
+  .overrideRow { min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding: 14px 10px; }
+  .overrideRow > strong { grid-column: 1 / -1; }
+  .overrideRow label > span { display: block; }
+}
+@media (max-width: 380px) {
+  .overrideRow { grid-template-columns: minmax(0, 1fr); }
+  .overrideRow label { grid-template-columns: minmax(0, 1fr) minmax(110px, 1fr); align-items: center; }
+}

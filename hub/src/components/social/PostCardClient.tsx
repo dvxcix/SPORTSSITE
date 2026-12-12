@@ -4,7 +4,8 @@ import { memberTone } from '@/lib/memberIdentity'
 
 import { useState, useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion } from 'motion/react'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 import { createClient } from '@/lib/supabase/client'
 import { notify } from '@/lib/notify'
 import { notifyMentions } from '@/lib/mentions'
@@ -38,6 +39,7 @@ import { SlateEdgeEvidenceCard } from './SlateEdgeEvidenceCard'
 import { isSlateEdgeEvidence } from '@/lib/slateEdgeEvidence'
 import { CommentComposer } from './CommentComposer'
 import { CommentActions } from './CommentActions'
+import journey from './MemberJourney.module.css'
 
 interface PostCardClientProps {
   post: Post & { author: { id?: string; username: string; display_name?: string; avatar_url?: string; avatar_ring_style?: import('@/lib/avatarStyles').MemberRingStyle; avatar_ring_color?: string; bio?: string; follower_count?: number; is_verified?: boolean; account_type?: string; tier?: 'free' | 'basic' | 'advanced' | 'ultimate'; beta_access_active?: boolean; pick_record?: { wins: number; losses: number } | null } }
@@ -628,7 +630,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
   return (
     <>
       <article
-        className={`ss-feed-post${post.author.tier === 'ultimate' ? ' ss-feed-post--ultimate' : post.author.tier === 'advanced' ? ' ss-feed-post--advanced' : ''}`}
+        className={`ss-feed-post ${journey.post}${post.author.tier === 'ultimate' ? ' ss-feed-post--ultimate' : post.author.tier === 'advanced' ? ' ss-feed-post--advanced' : ''}`}
         style={{
           borderRadius: 'var(--radius)',
           transition: 'border-color 150ms, transform 150ms, box-shadow 150ms',
@@ -686,7 +688,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
 
                 {/* More menu */}
                 <div ref={postMenuRef} style={{ position: 'relative', flexShrink: 0 }}>
-                  <button type="button" className="ss-post-more" aria-expanded={showMenu} aria-label="More post actions" onClick={() => setShowMenu(v => !v)} style={{
+                  <Pressable type="button" className="ss-post-more" aria-expanded={showMenu} aria-label="More post actions" onClick={() => setShowMenu(v => !v)} style={{
                     background: 'none', border: 'none', cursor: 'pointer',
                     color: 'var(--text-3)', padding: '2px 4px', borderRadius: 6,
                     display: 'flex', alignItems: 'center',
@@ -694,35 +696,35 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-1)'; (e.currentTarget as HTMLElement).style.background = 'var(--surface-3)'; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-3)'; (e.currentTarget as HTMLElement).style.background = 'none'; }}>
                     <MoreHorizontal size={16} />
-                  </button>
+                  </Pressable>
                   {showMenu && (
                     <div className="ss-dropdown ss-post-menu" role="menu">
                       {isOwnPost && canEditPost && (
-                        <button type="button" onClick={() => { startEditPost(); setShowMenu(false) }}
+                        <Pressable type="button" onClick={() => { startEditPost(); setShowMenu(false) }}
                           className="ss-dropdown-item" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <Pencil size={12} /> Edit post
-                        </button>
+                        </Pressable>
                       )}
                       {isOwnPost && (
-                        <button type="button" onClick={() => { deletePost(); setShowMenu(false) }}
+                        <Pressable type="button" onClick={() => { deletePost(); setShowMenu(false) }}
                           className="ss-dropdown-item danger" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <Trash2 size={12} /> Delete post
-                        </button>
+                        </Pressable>
                       )}
                       {!isOwnPost && (
-                        <button type="button" onClick={() => { setShowReport(true); setShowMenu(false) }}
+                        <Pressable type="button" onClick={() => { setShowReport(true); setShowMenu(false) }}
                           className="ss-dropdown-item danger" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <Flag size={12} /> Report post
-                        </button>
+                        </Pressable>
                       )}
                       {!isOwnPost && user && post.author.id && (
                         <>
-                        <button type="button" onClick={() => void suppressFromFeed('post', post.id)} className="ss-dropdown-item" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <Pressable type="button" onClick={() => void suppressFromFeed('post', post.id)} className="ss-dropdown-item" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <EyeOff size={12} /> Not interested
-                        </button>
-                        <button type="button" onClick={() => void suppressFromFeed('author', post.author.id!)} className="ss-dropdown-item" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        </Pressable>
+                        <Pressable type="button" onClick={() => void suppressFromFeed('author', post.author.id!)} className="ss-dropdown-item" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <VolumeX size={12} /> Mute @{post.author.username}
-                        </button>
+                        </Pressable>
                         <BlockUserButton
                           currentUserId={user.id}
                           targetUserId={post.author.id}
@@ -732,10 +734,10 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                         />
                         </>
                       )}
-                      {!isPrivate && <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + '/posts/' + post.id); setShowMenu(false) }}
+                      {!isPrivate && <Pressable type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + '/posts/' + post.id); setShowMenu(false) }}
                         className="ss-dropdown-item" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Link2 size={12} /> Copy link
-                      </button>}
+                      </Pressable>}
                     </div>
                   )}
                 </div>
@@ -756,9 +758,9 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                 </Link>
               )}
               {post.is_spoiler && !spoilerRevealed && (
-                <button type="button" className="ss-post-spoiler-cover" onClick={(event) => { event.stopPropagation(); setSpoilerRevealed(true) }}>
+                <Pressable type="button" className="ss-post-spoiler-cover" onClick={(event) => { event.stopPropagation(); setSpoilerRevealed(true) }}>
                   <EyeOff size={16}/><span><strong>Spoiler</strong><small>Show post</small></span>
-                </button>
+                </Pressable>
               )}
 
               {/* Content */}
@@ -779,14 +781,14 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                     <EmojiPicker onSelect={insertAtEditCursor} />
                     <GifPicker onSelect={url => insertAtEditCursor(` ${url} `)} />
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <button onClick={() => setIsEditingPost(false)}
+                      <Pressable onClick={() => setIsEditingPost(false)}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700, color: 'var(--text-3)' }}>
                         Cancel
-                      </button>
-                      <button onClick={saveEditPost}
+                      </Pressable>
+                      <Pressable onClick={saveEditPost}
                         style={{ background: 'var(--accent-fill)', border: 'none', borderRadius: 6, padding: '4px 12px', cursor: 'pointer', fontSize: 12, fontWeight: 700, color: 'var(--text-1)' }}>
                         Save
-                      </button>
+                      </Pressable>
                     </div>
                   </div>
                 </div>
@@ -931,7 +933,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                     const isWinner = pollEnded && pollCounts[i] === Math.max(...pollCounts)
                     const showResults = pollVoted !== null || !!pollEnded
                     return (
-                      <button key={i} onClick={() => votePoll(i)}
+                      <Pressable key={i} onClick={() => votePoll(i)}
                         disabled={pollVoted !== null || !!pollEnded || !user}
                         style={{
                           position: 'relative', overflow: 'hidden', textAlign: 'left',
@@ -952,7 +954,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>{opt.text}</span>
                           {showResults && <span style={{ fontSize: 12, color: 'var(--text-2)', fontWeight: 600 }}>{pct}%</span>}
                         </div>
-                      </button>
+                      </Pressable>
                     )
                   })}
                   <p style={{ fontSize: 12, color: 'var(--text-3)', paddingTop: 4 }}>
@@ -974,7 +976,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                     const customEmoji = custom ? customEmojis.find(e => e.code === custom[1]) : null
                     return (
                       <Tooltip key={emoji} content={<ReactionNames postId={post.id} emoji={emoji} />}>
-                        <button className="ss-reaction-pill"
+                        <Pressable className="ss-reaction-pill"
                           onClick={() => toggleReaction(emoji)}
                           disabled={!user}
                           aria-pressed={mine}
@@ -990,7 +992,7 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
                             : <span style={{ fontSize: 13, lineHeight: 1 }}>{emoji}</span>
                           }
                           <span style={{ fontWeight: 700, color: mine ? 'var(--accent)' : 'var(--text-2)' }}>{count}</span>
-                        </button>
+                        </Pressable>
                       </Tooltip>
                     )
                   })}
@@ -1062,14 +1064,14 @@ export function PostCardClient({ post: initialPost, detail = false }: PostCardCl
             {detail && commentTree.length > 0 && (
               <div style={{ display: 'flex', gap: 6 }}>
                 {(['top', 'new'] as const).map(s => (
-                  <button key={s} className="ss-touch-control" aria-pressed={commentSort === s} onClick={() => setCommentSort(s)} style={{
+                  <Pressable key={s} className="ss-touch-control" aria-pressed={commentSort === s} onClick={() => setCommentSort(s)} style={{
                     padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer',
                     border: `1px solid ${commentSort === s ? 'var(--accent)' : 'var(--border)'}`,
                     background: commentSort === s ? 'var(--accent-dim)' : 'transparent',
                     color: commentSort === s ? 'var(--accent)' : 'var(--text-3)',
                   }}>
                     {s === 'top' ? 'Top comments' : 'Newest'}
-                  </button>
+                  </Pressable>
                 ))}
               </div>
             )}
@@ -1195,9 +1197,9 @@ function CommentItem({
         </div>
         {editingCommentId === node.id ? <CommentComposer value={editText} onChange={setEditText} onSubmit={() => onSaveEdit(node.id)} onCancel={onCancelEdit} label="Save" placeholder="Edit comment…" autoFocus /> : <p className="ss-comment-text"><LinkifiedText text={node.content} /></p>}
         <div className="ss-comment-actions">
-          <button type="button" aria-label={`${node.liked_by_me ? 'Unlike' : 'Like'} ${name}'s comment`} aria-pressed={node.liked_by_me} onClick={() => onToggleLike(node.id, node.liked_by_me)} disabled={!currentUserId}><Heart size={14} fill={node.liked_by_me ? 'currentColor' : 'none'} aria-hidden="true" />{node.reaction_count > 0 && <span>{node.reaction_count}</span>}</button>
-          {currentUserId && <button type="button" disabled={replyPending} onClick={() => onStartReply(node.id)}>Reply</button>}
-          {node.replies.length > 0 && <button type="button" aria-expanded={!collapsed} onClick={() => onToggleCollapsed(node.id)}>{collapsed ? `Show ${node.replies.length} replies` : 'Hide replies'}</button>}
+          <Pressable type="button" aria-label={`${node.liked_by_me ? 'Unlike' : 'Like'} ${name}'s comment`} aria-pressed={node.liked_by_me} onClick={() => onToggleLike(node.id, node.liked_by_me)} disabled={!currentUserId}><Heart size={14} fill={node.liked_by_me ? 'currentColor' : 'none'} aria-hidden="true" />{node.reaction_count > 0 && <span>{node.reaction_count}</span>}</Pressable>
+          {currentUserId && <Pressable type="button" disabled={replyPending} onClick={() => onStartReply(node.id)}>Reply</Pressable>}
+          {node.replies.length > 0 && <Pressable type="button" aria-expanded={!collapsed} onClick={() => onToggleCollapsed(node.id)}>{collapsed ? `Show ${node.replies.length} replies` : 'Hide replies'}</Pressable>}
         </div>
       </div>
     </div>
@@ -1215,10 +1217,9 @@ function ActionBtn({ icon, label, active, activeColor, hoverBg, hoverColor, onCl
 }) {
   const [hovered, setHovered] = useState(false)
   return (
-    <motion.button type="button" className="ss-post-action" onClick={onClick} aria-label={label} aria-expanded={expanded} aria-busy={busy || undefined} disabled={busy}
+    <Button type="button" variant="ghost" className="ss-post-action" onClick={onClick} aria-label={label} aria-expanded={expanded} aria-busy={busy || undefined} disabled={busy}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      whileTap={{ scale: 0.92 }}
       aria-pressed={active === undefined ? undefined : active}
       style={{
         display: 'flex', alignItems: 'center', gap: 5,
@@ -1229,6 +1230,6 @@ function ActionBtn({ icon, label, active, activeColor, hoverBg, hoverColor, onCl
       }}>
       {icon}
       {label && <span>{label}</span>}
-    </motion.button>
+    </Button>
   )
 }

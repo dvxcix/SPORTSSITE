@@ -1,0 +1,65 @@
+/* SlipSurge mapping for the licensed BEUI controls. Identity stays in our tokens. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text-1);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text-1);
+  --color-popover: var(--surface-overlay);
+  --color-popover-foreground: var(--text-1);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-fg);
+  --color-secondary: var(--surface-3);
+  --color-secondary-foreground: var(--text-1);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-2);
+  --color-accent: var(--accent-dim);
+  --color-accent-foreground: var(--text-1);
+  --color-border: var(--border-2);
+  --color-border-strong: var(--border-3);
+  --color-input: var(--border-2);
+  --color-ring: var(--accent);
+  --color-destructive: var(--red);
+  --color-success: var(--green);
+  --color-warning: var(--gold);
+  --color-neon: var(--accent);
+}
+:root {
+  --glass-bg: var(--surface-overlay);
+  --glass-border: var(--border-2);
+  --glass-strong-bg: var(--surface-overlay);
+  --glass-thin-bg: var(--surface-raised);
+  --success: var(--green);
+  --warning: var(--gold);
+}
+.ss-button { transform-origin:center; box-shadow:inset 0 1px color-mix(in srgb,var(--text-1) 4%,transparent); }
+.ss-button:hover { translate:none; }
+.ss-select-field { display:inline-flex; position:relative; min-width:0; width:100%; max-width:100%; vertical-align:middle; }
+.ss-select-native { position:absolute!important; left:0!important; top:0!important; width:1px!important; height:1px!important; min-width:0!important; min-height:0!important; margin:0!important; padding:0!important; border:0!important; opacity:0; pointer-events:none; clip-path:inset(50%); }
+.ss-select { min-width:0; max-width:100%; min-height:40px; height:auto; white-space:normal; padding:10px 12px; border:1px solid var(--border-2); border-radius:var(--radius-sm); background:var(--surface-2); color:var(--text-1); font:inherit; font-size:13px; font-weight:550; box-shadow:inset 0 1px color-mix(in srgb,var(--text-1) 3%,transparent); }
+.beui-animated-dropdown { z-index:var(--layer-critical); background:var(--surface-overlay); color:var(--text-1); border-color:var(--border-2); box-shadow:var(--shadow-overlay); }
+.beui-animated-dropdown [data-beui-dropdown-item] { min-height:40px; }
+.ss-select-menu { z-index:var(--layer-critical); background:var(--surface-overlay); color:var(--text-1); border:1px solid var(--border-2); border-radius:16px; box-shadow:var(--shadow-overlay); }
+.ss-select-menu [role=option] { min-height:40px; padding:10px 12px; border-radius:9px; }
+.ss-select-menu [role=option][aria-selected=true] { color:var(--accent); }
+.ss-input { min-width:0; width:100%; }
+div.ss-input { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.ss-input-field { min-height:40px; border-radius:var(--radius-sm); border-color:var(--border-2); background:var(--surface-2); color:var(--text-1); }
+.ss-input-field:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-dim); }
+[data-ss-research-field] { accent-color:var(--accent); transition:border-color 150ms ease,box-shadow 150ms ease,background-color 150ms ease; }
+[data-ss-research-field]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+textarea[data-ss-research-field] { max-width:100%; border-color:var(--border-2); border-radius:var(--radius-sm); background:var(--surface-2); color:var(--text-1); line-height:1.55; }
+@media(max-width:640px) { input[data-ss-research-field]:is([type=search],[type=text],:not([type])),textarea[data-ss-research-field] { font-size:16px; } }
+@media(prefers-reduced-motion:reduce) { [data-ss-research-field] { transition:none; } }
+.ss-modal-panel { transform-origin:center; animation:ss-panel-enter 180ms cubic-bezier(.16,1,.3,1) both; }
+.ss-modal-viewport { animation:ss-backdrop-enter 150ms ease-out both; }
+@keyframes ss-panel-enter { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes ss-backdrop-enter { from { opacity:0; } to { opacity:1; } }
+@media(hover:hover) { .ss-select:hover { border-color:var(--border-3); background:var(--surface-3); } }
+@media(max-width:640px) {
+  .ss-select,.ss-select-menu [role=option],.ss-input-field { min-height:44px; }
+  .ss-input-field input { font-size:16px; }
+  .ss-select-field { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ss-modal-panel,.ss-modal-viewport { animation:none; }
+}

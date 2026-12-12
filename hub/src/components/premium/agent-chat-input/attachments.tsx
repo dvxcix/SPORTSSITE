@@ -1,0 +1,91 @@
+"use client";
+
+import { X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Button } from "@/components/motion/button";
+import { ImageHoverPreview } from "@/components/premium/image-hover-preview";
+import { SPRING_LAYOUT, SPRING_PRESS } from "@/lib/ease";
+import { attachmentIcon } from "./attachment-utils";
+import {
+  type AgentChatInputLabels,
+  DEFAULT_STUDIO_LABELS,
+} from "./studio-labels";
+import type { AgentChatAttachment } from "./types";
+
+export interface AgentChatAttachmentListProps {
+  /** Attached files shown as chips. */
+  attachments: readonly AgentChatAttachment[];
+  /** Preview image URLs keyed by attachment id. */
+  imagePreviewUrls: Record<string, string>;
+  /** Skips motion when true, usually from useReducedMotion. */
+  reduce?: boolean | null;
+  /** Called with the attachment id when an image chip is opened. */
+  onPreview: (attachmentId: string) => void;
+  /** Called with the attachment id when its remove button is clicked. */
+  onRemove: (attachmentId: string) => void;
+  /** Button names; defaults to English. */
+  labels?: Pick<AgentChatInputLabels, "previewAttachment" | "removeAttachment">;
+}
+
+export function AgentChatAttachmentList({
+  attachments,
+  imagePreviewUrls,
+  reduce,
+  onPreview,
+  onRemove,
+  labels = DEFAULT_STUDIO_LABELS,
+}: AgentChatAttachmentListProps) {
+  return (
+    <AnimatePresence initial={false}>
+      {attachments.map((attachment) => (
+        <motion.div
+          layout
+          key={attachment.id}
+          initial={reduce ? false : { opacity: 0, scale: 0.96, y: 4 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={reduce ? undefined : { opacity: 0, scale: 0.96, y: -2 }}
+          transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+          className="group inline-flex h-8 max-w-full items-center gap-1.5 rounded-xl border border-border/60 px-1.5 text-xs"
+        >
+          {imagePreviewUrls[attachment.id] ? (
+            <Button
+              variant="plain"
+              type="button"
+              aria-label={labels.previewAttachment(attachment.name)}
+              onClick={() => onPreview(attachment.id)}
+              className="inline-flex min-w-0 items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ImageHoverPreview src={imagePreviewUrls[attachment.id]}>
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  {attachmentIcon(attachment.type)}
+                  <span className="max-w-48 truncate font-medium">
+                    {attachment.name}
+                  </span>
+                </span>
+              </ImageHoverPreview>
+            </Button>
+          ) : (
+            <>
+              {attachmentIcon(attachment.type)}
+              <span className="max-w-48 truncate font-medium">
+                {attachment.name}
+              </span>
+            </>
+          )}
+          <Button
+            variant="plain"
+            type="button"
+            aria-label={labels.removeAttachment(attachment.name)}
+            onClick={() => onRemove(attachment.id)}
+            initial={false}
+            whileTap={reduce ? undefined : { scale: 0.92 }}
+            transition={SPRING_PRESS}
+            className="pointer-events-none grid h-5 w-0 shrink-0 scale-75 place-items-center overflow-hidden rounded-full text-muted-foreground opacity-0 transition-[width,opacity,transform,color,background-color] duration-200 ease-out group-hover:pointer-events-auto group-hover:w-5 group-hover:scale-100 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:w-5 group-focus-within:scale-100 group-focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:w-5 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100 hover:bg-muted hover:text-foreground focus-visible:w-5 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-3.5" />
+          </Button>
+        </motion.div>
+      ))}
+    </AnimatePresence>
+  );
+}

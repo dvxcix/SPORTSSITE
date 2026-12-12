@@ -3,7 +3,7 @@
 .section legend{display:flex;align-items:center;gap:9px;padding:0 6px;font-size:18px;font-weight:700;color:var(--text-1)}
 .section p{margin:0;color:var(--text-2);font-size:13px;line-height:1.65;max-width:66ch}
 .field,.primary label{font-size:13px;font-weight:600;color:var(--text-2)}
-.section select{width:100%;min-width:0;min-height:46px;padding:10px 36px 10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-1);font:inherit;font-size:14px}
+.section :global(.ss-select){width:100%;min-width:0;min-height:46px;padding:10px 36px 10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-1);font:inherit;font-size:14px}
 .books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .book{position:relative;display:flex;align-items:center;gap:11px;min-height:62px;padding:14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-1);transition:background .15s,border-color .15s}
 .book input{position:absolute;opacity:0;width:1px;height:1px}
@@ -17,7 +17,7 @@
 .actions button:disabled{opacity:.5;cursor:default}.actions a{font-size:13px;color:var(--text-2);padding:10px 0}
 .notice{margin:0;font-size:13px;line-height:1.6;color:var(--text-1);padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
 .notice button{min-height:36px;padding:5px 10px;margin-left:5px}.section:disabled{opacity:.65}
-.section select:focus-visible,.actions button:focus-visible,.actions a:focus-visible,.notice button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.section :global(.ss-select):focus-visible,.actions button:focus-visible,.actions a:focus-visible,.notice button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .spinner{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:1050px){.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.section{padding:18px 14px;border-radius:14px}.book{padding:11px;gap:8px;font-size:13px}.check{width:13px}.actions{align-items:stretch}.actions button{flex:1}.actions a{width:100%}}

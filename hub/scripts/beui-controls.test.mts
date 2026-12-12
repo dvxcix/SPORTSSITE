@@ -1,0 +1,217 @@
+import assert from 'node:assert/strict'
+import test, { after } from 'node:test'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { build } from 'esbuild'
+import { act, createElement as h, createRef, useState, type ComponentType, type SelectHTMLAttributes } from 'react'
+
+const require = createRequire(import.meta.url)
+const { JSDOM } = require('jsdom')
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://slipsurge.invalid/design-review', pretendToBeVisual: true })
+const win = dom.window
+Object.defineProperty(win, 'matchMedia', { value: (query: string) => ({ matches: query.includes('prefers-reduced-motion'), media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true } }) })
+class ResizeObserverFixture { observe() {} unobserve() {} disconnect() {} }
+Object.assign(globalThis, {
+  window: win, document: win.document, HTMLElement: win.HTMLElement, Element: win.Element,
+  HTMLSelectElement: win.HTMLSelectElement, HTMLInputElement: win.HTMLInputElement,
+  SVGElement: win.SVGElement, Node: win.Node, Event: win.Event, MouseEvent: win.MouseEvent,
+  KeyboardEvent: win.KeyboardEvent, FocusEvent: win.FocusEvent, MutationObserver: win.MutationObserver,
+  FormData: win.FormData, ResizeObserver: ResizeObserverFixture, getComputedStyle: win.getComputedStyle.bind(win),
+  requestAnimationFrame: win.requestAnimationFrame.bind(win), cancelAnimationFrame: win.cancelAnimationFrame.bind(win),
+  IS_REACT_ACT_ENVIRONMENT: true,
+})
+Object.defineProperty(globalThis, 'navigator', { value: win.navigator, configurable: true })
+Object.defineProperty(win, 'ResizeObserver', { value: ResizeObserverFixture })
+win.HTMLElement.prototype.scrollIntoView = function () {}
+const { createRoot } = await import('react-dom/client')
+
+// The licensed select, portal, native event bridge and form adapter are real.
+// Only browser layout APIs absent from JSDOM are supplied above.
+const bundle = await build({
+  stdin: { contents: "export { SelectField } from './src/components/ui/SelectField'; export { PlayerPicker } from './src/components/players/PlayerPicker'", resolveDir: resolve('.'), loader: 'tsx' },
+  bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', tsconfig: 'tsconfig.json',
+  external: ['react', 'react-dom', 'react-dom/client', 'motion/react'],
+})
+const compiled = { exports: {} as { SelectField: ComponentType<SelectHTMLAttributes<HTMLSelectElement> & { ref?: ReturnType<typeof createRef<HTMLSelectElement>> }>; PlayerPicker: typeof import('../src/components/players/PlayerPicker').PlayerPicker } }
+new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(require, compiled, compiled.exports)
+const { SelectField, PlayerPicker } = compiled.exports
+
+const options = () => [
+  h('option', { key: 'all', value: '' }, 'All markets'),
+  h('optgroup', { key: 'games', label: 'Game markets' }, [h('option', { key: 'a', value: 'a' }, 'Moneyline'), h('option', { key: 'b', value: 'b' }, 'Spread')]),
+  h('optgroup', { key: 'unavailable', label: 'Unavailable markets', disabled: true }, h('option', { value: 'blocked' }, 'Unavailable option')),
+]
+
+async function mount(Component: ComponentType) {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  await act(async () => root.render(h(Component)))
+  const field = () => host.querySelector('select')!
+  const form = () => host.querySelector('form')!
+  const trigger = () => host.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!
+  const open = async () => { await act(async () => trigger().click()) }
+  const choose = async (value: string) => {
+    await open()
+    const option = document.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)
+    assert.ok(option, `real menu option ${JSON.stringify(value)}`)
+    await act(async () => option.click())
+  }
+  return { host, field, form, trigger, open, choose, close: async () => { await act(async () => root.unmount()); host.remove() } }
+}
+
+test('a licensed menu choice calls the existing handler once with the genuine native select event', async () => {
+  const seen: { target: EventTarget | null; currentTarget: EventTarget | null; value: string; native: boolean }[] = []
+  const ref = createRef<HTMLSelectElement>()
+  function Fixture() {
+    const [value, setValue] = useState('a')
+    return h('form', null, h(SelectField, { ref, name: 'market', 'aria-label': 'Market', value, onChange: event => { seen.push({ target: event.target, currentTarget: event.currentTarget, value: event.currentTarget.value, native: event.nativeEvent instanceof win.Event }); setValue(event.currentTarget.value) } }, options()))
+  }
+  const ui = await mount(Fixture)
+  try {
+    await ui.choose('b')
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].target, ui.field())
+    assert.equal(seen[0].currentTarget, ui.field())
+    assert.equal(seen[0].native, true)
+    assert.equal(seen[0].value, 'b')
+    assert.equal(ref.current, ui.field())
+    assert.equal(ui.field().value, 'b')
+    assert.match(ui.trigger().textContent ?? '', /Spread/)
+  } finally { await ui.close() }
+})
+
+test('empty option values remain exact and FormData contains one successful native field', async () => {
+  const changes: string[] = []
+  function Fixture() { return h('form', null, h(SelectField, { defaultValue: 'b', name: 'market', 'aria-label': 'Market', onChange: event => changes.push(event.currentTarget.value) }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    await ui.choose('')
+    assert.deepEqual(changes, [''])
+    assert.equal(ui.field().value, '')
+    assert.match(ui.trigger().textContent ?? '', /All markets/)
+    assert.deepEqual(new FormData(ui.form()).getAll('market'), [''])
+    assert.equal([...new FormData(ui.form()).keys()].length, 1)
+  } finally { await ui.close() }
+})
+
+test('optgroup headings and inherited disabled options survive the custom menu adapter', async () => {
+  let changes = 0
+  function Fixture() { return h('form', null, h(SelectField, { defaultValue: 'a', name: 'market', 'aria-label': 'Market', onChange: () => { changes++ } }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    await ui.open()
+    assert.match(document.querySelector('[role="listbox"]')?.textContent ?? '', /Game markets/)
+    const blocked = document.querySelector<HTMLElement>('[role="option"][data-value="blocked"]')!
+    assert.ok(blocked)
+    assert.equal(blocked.getAttribute('aria-disabled'), 'true')
+    await act(async () => blocked.click())
+    assert.equal(changes, 0)
+    assert.equal(ui.field().value, 'a')
+    assert.equal(ui.trigger().getAttribute('aria-expanded'), 'true')
+  } finally { await ui.close() }
+})
+
+test('native required validation focuses the visible licensed trigger', async () => {
+  let invalid = 0
+  function Fixture() { return h('form', null, h('label', { htmlFor: 'required-market' }, 'Market'), h(SelectField, { id: 'required-market', name: 'market', required: true, defaultValue: '', onInvalid: () => { invalid++ } }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    let valid = true
+    await act(async () => { valid = ui.form().reportValidity() })
+    assert.equal(valid, false)
+    assert.equal(invalid, 1)
+    assert.equal(document.activeElement, ui.trigger())
+    await ui.choose('a')
+    assert.equal(ui.form().checkValidity(), true)
+    assert.deepEqual(new FormData(ui.form()).getAll('market'), ['a'])
+  } finally { await ui.close() }
+})
+
+test('native form reset restores the uncontrolled label and value without inventing a change event', async () => {
+  let changes = 0
+  function Fixture() { return h('form', null, h(SelectField, { defaultValue: 'a', name: 'market', 'aria-label': 'Market', onChange: () => { changes++ } }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    await ui.choose('b')
+    assert.equal(ui.field().value, 'b')
+    await act(async () => ui.form().reset())
+    assert.equal(ui.field().value, 'a')
+    assert.match(ui.trigger().textContent ?? '', /Moneyline/)
+    assert.deepEqual(new FormData(ui.form()).getAll('market'), ['a'])
+    assert.equal(changes, 1)
+  } finally { await ui.close() }
+})
+
+test('multiple selects retain native listbox and repeated FormData semantics', async () => {
+  function Fixture() { return h('form', null, h(SelectField, { multiple: true, name: 'market', defaultValue: ['a', 'b'], 'aria-label': 'Markets' }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    assert.equal(ui.host.querySelector('[aria-haspopup="listbox"]'), null)
+    assert.equal(ui.field().hasAttribute('aria-hidden'), false)
+    assert.deepEqual(new FormData(ui.form()).getAll('market'), ['a', 'b'])
+  } finally { await ui.close() }
+})
+
+test('native label and id association also names and focuses the visible select control', async () => {
+  let focused = 0
+  function Fixture() { return h('form', null, h('label', { id: 'book-label', htmlFor: 'book-filter' }, 'Sportsbook'), h(SelectField, { id: 'book-filter', name: 'book', defaultValue: 'a', onFocus: () => { focused++ } }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    assert.equal(ui.field().id, 'book-filter')
+    assert.equal(ui.field().labels?.[0]?.textContent, 'Sportsbook')
+    const naming = ui.trigger().getAttribute('aria-labelledby')?.split(/\s+/).map(id => document.getElementById(id)?.textContent ?? '').join(' ') || ui.trigger().getAttribute('aria-label') || ui.trigger().textContent
+    assert.match(naming ?? '', /Sportsbook/)
+    await act(async () => ui.field().focus())
+    assert.equal(document.activeElement, ui.trigger())
+    assert.equal(focused, 1)
+  } finally { await ui.close() }
+})
+
+test('an explicit id, labelledby and describedby leave no dangling accessible-name references', async () => {
+  function Fixture() { return h('form', null, h('span', { id: 'filter-label' }, 'Market'), h('span', { id: 'filter-help' }, 'Choose one market'), h(SelectField, { id: 'named-filter', 'aria-labelledby': 'filter-label', 'aria-describedby': 'filter-help', defaultValue: 'a' }, options())) }
+  const ui = await mount(Fixture)
+  try {
+    const namingIds = ui.trigger().getAttribute('aria-labelledby')?.split(/\s+/) ?? []
+    assert.ok(namingIds.includes('filter-label'))
+    for (const id of namingIds) assert.ok(document.getElementById(id), `accessible-name target ${id}`)
+    assert.equal(ui.trigger().getAttribute('aria-describedby'), 'filter-help')
+    assert.ok(document.getElementById(ui.trigger().id))
+  } finally { await ui.close() }
+})
+
+test('player selection keeps numeric/all callbacks and exposes search, expanded state, Escape focus and viewport clamping', async () => {
+  const changes: (number | 'all')[] = []
+  function Fixture() {
+    const [value,setValue] = useState<number | 'all'>('all')
+    return h(PlayerPicker, {options:[{id:42,name:'Player Alpha',count:3},{id:73,name:'Player Beta',count:7}],value,onChange:next=>{changes.push(next);setValue(next)},placeholder:'All batters'})
+  }
+  const priorWidth=win.innerWidth
+  Object.defineProperty(win,'innerWidth',{value:240,configurable:true})
+  const ui=await mount(Fixture)
+  try {
+    assert.match(ui.trigger().getAttribute('aria-label')??'',/^All batters(?:, |$)/)
+    assert.equal(ui.trigger().getAttribute('aria-expanded'),'false')
+    ui.trigger().getBoundingClientRect=()=>win.DOMRect.fromRect({x:180,y:100,width:50,height:44})
+    await ui.open()
+    assert.equal(ui.trigger().getAttribute('aria-expanded'),'true')
+    const search=document.querySelector<HTMLInputElement>('input[aria-label="Search"]')
+    assert.ok(search,'licensed menu search is named')
+    assert.equal(document.activeElement,search)
+    const menu=document.querySelector<HTMLElement>('.ss-select-menu')!
+    assert.ok(menu)
+    assert.ok(parseFloat(menu.style.left)>=8)
+    assert.ok(parseFloat(menu.style.left)+parseFloat(menu.style.width)<=232,'menu fits the real narrow viewport fixture')
+    await act(async()=>search.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true})))
+    assert.equal(ui.trigger().getAttribute('aria-expanded'),'false')
+    assert.equal(document.activeElement,ui.trigger())
+    await ui.choose('42')
+    assert.deepEqual(changes,[42])
+    assert.match(ui.trigger().textContent??'',/Player Alpha/)
+    await ui.choose('all')
+    assert.deepEqual(changes,[42,'all'])
+    assert.match(ui.trigger().textContent??'',/All batters/)
+  } finally {await ui.close();Object.defineProperty(win,'innerWidth',{value:priorWidth,configurable:true})}
+})
+
+after(() => dom.window.close())

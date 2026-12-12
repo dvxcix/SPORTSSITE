@@ -1,5 +1,9 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useState } from 'react'
 import { PageState } from '@/components/layout/PageState'
 import { DailyRecapTable } from '@/components/dugout/DugoutClient'
@@ -81,14 +85,14 @@ export function DailyRecapClient() {
     <div className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] p-2.5 sm:p-3">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
-          <button onClick={() => setDate(d => addDays(d, -1))} style={navBtnStyle}>←</button>
-          <input
+          <Pressable onClick={() => setDate(d => addDays(d, -1))} style={navBtnStyle}>←</Pressable>
+          <input className={workspaceFields.nativeField + " ss-native-field"}
             type="date" value={date} max={todayEt()}
             onChange={e => e.target.value && setDate(e.target.value)}
             style={{ ...navBtnStyle, fontWeight: 700, cursor: 'pointer' }}
           />
-          <button onClick={() => setDate(d => addDays(d, 1))} disabled={isToday} style={{ ...navBtnStyle, opacity: isToday ? 0.4 : 1 }}>→</button>
-          {!isToday && <button onClick={() => setDate(todayEt())} style={navBtnStyle}>Today</button>}
+          <Pressable onClick={() => setDate(d => addDays(d, 1))} disabled={isToday} style={{ ...navBtnStyle, opacity: isToday ? 0.4 : 1 }}>→</Pressable>
+          {!isToday && <Pressable onClick={() => setDate(todayEt())} style={navBtnStyle}>Today</Pressable>}
         </div>
       </div>
 

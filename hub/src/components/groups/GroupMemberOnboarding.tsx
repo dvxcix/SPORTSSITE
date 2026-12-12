@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Modal } from '@/components/ui/Modal'
 import styles from './GroupMemberOnboarding.module.css'
+import { Button } from '@/components/ui/button'
 
 export type GroupOnboardingChannel = {
   id: string
@@ -103,14 +104,14 @@ export function GroupMemberOnboarding({
 
   return (
     <>
-      <button
+      <Button variant="outline"
         type="button"
         className={completed ? styles.preferencesButton : styles.setupButton}
         onClick={() => setOpen(true)}
       >
         {completed ? <Settings2 size={14} /> : <Sparkles size={14} />}
         {triggerLabel || (completed ? 'Preferences' : 'Finish setup')}
-      </button>
+      </Button>
 
       {open && (
         <Modal onClose={close} maxWidth={560} label={`${groupName} community setup`} showClose>
@@ -196,18 +197,18 @@ export function GroupMemberOnboarding({
 
             <footer className={styles.footer}>
               {step > 0 ? (
-                <button type="button" className={styles.backButton} onClick={() => setStep(current => current - 1)} disabled={saving}>
+                <Button type="button" variant="outline" className={styles.backButton} onClick={() => setStep(current => current - 1)} disabled={saving}>
                   <ChevronLeft size={15} /> Back
-                </button>
+                </Button>
               ) : <span />}
               {step < 2 ? (
-                <button type="button" className={styles.nextButton} onClick={() => setStep(current => current + 1)} disabled={step === 0 && !rulesAccepted}>
+                <Button type="button" className={styles.nextButton} onClick={() => setStep(current => current + 1)} disabled={step === 0 && !rulesAccepted}>
                   Continue <ChevronRight size={15} />
-                </button>
+                </Button>
               ) : (
-                <button type="button" className={styles.nextButton} onClick={save} disabled={saving || !rulesAccepted}>
+                <Button type="button" className={styles.nextButton} onClick={save} disabled={saving || !rulesAccepted}>
                   {saving ? <><Loader2 size={15} className="animate-spin" /> Saving…</> : <><Check size={15} /> Save preferences</>}
-                </button>
+                </Button>
               )}
             </footer>
           </div>

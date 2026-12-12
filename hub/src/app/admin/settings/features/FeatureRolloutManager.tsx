@@ -1,5 +1,11 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useEffect, useMemo, useState } from 'react'
 import { Check, LoaderCircle, Save, ShieldCheck, UsersRound } from 'lucide-react'
 import { FEATURE_FLAGS, isRetiredCommunityFeature, type FeatureFlagKey, type FeatureRollout, type FeatureRolloutAudience } from '@/lib/featureFlags'
@@ -62,9 +68,9 @@ export function FeatureRolloutManager() {
     <div className={styles.grid}>
       {rows.map(row => <article key={row.feature_key}>
         <div className={styles.title}><div><strong>{LABELS[row.feature_key]}</strong><small>{row.feature_key}</small></div><UsersRound aria-hidden="true" /></div>
-        <label>Audience<select value={row.audience} onChange={event => update(row.feature_key, { audience: event.target.value as FeatureRolloutAudience })}>{AUDIENCES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-        {row.audience === 'percentage' ? <label>Cohort <output>{row.rollout_percent}%</output><input type="range" min="1" max="99" value={row.rollout_percent} onChange={event => update(row.feature_key, { rollout_percent: Number(event.target.value) })} /></label> : null}
-        <button type="button" onClick={() => save(row)} disabled={saving === row.feature_key}>{saving === row.feature_key ? <LoaderCircle className={styles.spin} /> : saved === row.feature_key ? <Check /> : <Save />} {saved === row.feature_key ? 'Saved' : 'Save rollout'}</button>
+        <label>Audience<SiteSelect value={String(row.audience)} onValueChange={nextValue => update(row.feature_key, { audience: nextValue as FeatureRolloutAudience })} options={[...(AUDIENCES.map(option => ({ value: String(option.value), label: (String(option.label)).trim() })))]}/></label>
+        {row.audience === 'percentage' ? <label>Cohort <output>{row.rollout_percent}%</output><input className={workspaceFields.nativeChoice + " ss-native-choice"} type="range" min="1" max="99" value={row.rollout_percent} onChange={event => update(row.feature_key, { rollout_percent: Number(event.target.value) })} /></label> : null}
+        <WorkspaceButton variant="plain" type="button" onClick={() => save(row)} disabled={saving === row.feature_key}>{saving === row.feature_key ? <LoaderCircle className={styles.spin} /> : saved === row.feature_key ? <Check /> : <Save />} {saved === row.feature_key ? 'Saved' : 'Save rollout'}</WorkspaceButton>
       </article>)}
     </div>
   </div>

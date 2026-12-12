@@ -1,0 +1,7 @@
+/* Quote actions repeat across large ladders; CSS feedback keeps their idle tree light. */
+.actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.actions button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--border-2);border-radius:11px;background:var(--surface-2);color:var(--text-2);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,scale .1s ease}
+.actions button[aria-pressed=true]{color:var(--accent);border-color:var(--selected-border);background:var(--selected-bg)}
+.actions button:hover{border-color:var(--border-3);color:var(--text-1);background:var(--surface-3)}
+.actions button:active{scale:.985}.actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.actions button:disabled{opacity:.5;cursor:wait}.actions small{flex-basis:100%;color:var(--red);font-size:12px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.actions button{transition:none;scale:none}}

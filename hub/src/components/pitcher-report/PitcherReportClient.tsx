@@ -1,4 +1,8 @@
+
+
 ﻿'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -415,7 +419,7 @@ export function PitcherReportClient({ date: controlledDate, gameKey, embedded = 
           </div>
 
           {selected ? (
-            <button type="button" className="pitcher-starter-mobile-trigger" onClick={() => setStarterPickerOpen(true)} aria-haspopup="dialog">
+            <Pressable type="button" className="pitcher-starter-mobile-trigger" onClick={() => setStarterPickerOpen(true)} aria-haspopup="dialog">
               <PlayerAvatar headshot={mlbHeadshot(selected.pitcher.id)} teamLogo={getTeamLogoUrl(selected.teamAbbr)} teamAbbr={selected.teamAbbr} name={selected.pitcher.name} size={38} />
               <span>
                 <small>Selected starter</small>
@@ -423,7 +427,7 @@ export function PitcherReportClient({ date: controlledDate, gameKey, embedded = 
                 <em>{selected.pitcher.hand}HP · {selected.teamAbbr} vs {selected.oppAbbr}</em>
               </span>
               <b>Change <ChevronDown size={14} /></b>
-            </button>
+            </Pressable>
           ) : null}
 
           {selected && (
@@ -453,7 +457,7 @@ export function PitcherReportClient({ date: controlledDate, gameKey, embedded = 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
                   {[3, 5, 10].map(n => (
-                    <button key={n} onClick={() => setLiveN(n)} style={{ padding: '5px 10px', fontSize: 12, fontWeight: 700, border: 'none', borderLeft: n !== 3 ? '1px solid var(--border)' : 'none', cursor: 'pointer', background: liveN === n ? 'var(--accent-dim)' : 'var(--surface)', color: liveN === n ? 'var(--accent)' : 'var(--text-2)' }}>Last {n} Starts</button>
+                    <Pressable key={n} onClick={() => setLiveN(n)} style={{ padding: '5px 10px', fontSize: 12, fontWeight: 700, border: 'none', borderLeft: n !== 3 ? '1px solid var(--border)' : 'none', cursor: 'pointer', background: liveN === n ? 'var(--accent-dim)' : 'var(--surface)', color: liveN === n ? 'var(--accent)' : 'var(--text-2)' }}>Last {n} Starts</Pressable>
                   ))}
                 </div>
                 {liveLoading && <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Computing from MLB play-by-play…</span>}
@@ -497,12 +501,12 @@ export function PitcherReportClient({ date: controlledDate, gameKey, embedded = 
                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>
                       {pinned.length > 0 ? '📌 Pinned pitches' : showAll ? 'Every pitch vs every batter' : 'Getting hit on these pitches lately'}
                     </div>
-                    <button
+                    <Pressable
                       onClick={() => setShowAll(v => !v)}
                       style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 99, cursor: 'pointer', border: `1px solid ${showAll ? 'var(--accent)' : 'var(--border)'}`, background: showAll ? 'var(--accent-fill)' : 'var(--surface)', color: showAll ? 'var(--accent-fg)' : 'var(--text-2)' }}
                     >
                       {showAll ? '✓ Showing all pitches' : 'Show all pitches'}
-                    </button>
+                    </Pressable>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 12 }}>
                     {pinned.length > 0
@@ -534,12 +538,12 @@ export function PitcherReportClient({ date: controlledDate, gameKey, embedded = 
                             </span>
                             {isManual && (
                               <Tooltip content="Unpin">
-                                <button
+                                <Pressable
                                   onClick={() => onTogglePin(hand, pitchType)}
                                   style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-dim)', border: 'none', borderRadius: 99, padding: '2px 7px', cursor: 'pointer' }}
                                 >
                                   📌 pinned ✕
-                                </button>
+                                </Pressable>
                               </Tooltip>
                             )}
                           </div>
@@ -581,7 +585,7 @@ export function PitcherReportClient({ date: controlledDate, gameKey, embedded = 
                 <span>Probable starters</span>
                 <strong>Choose a matchup</strong>
               </div>
-              <button type="button" onClick={() => setStarterPickerOpen(false)} aria-label="Close starter picker"><X size={17} /></button>
+              <Pressable type="button" onClick={() => setStarterPickerOpen(false)} aria-label="Close starter picker"><X size={17} /></Pressable>
             </header>
             <div className="pitcher-picker-list">
               {starters.map(starter => (

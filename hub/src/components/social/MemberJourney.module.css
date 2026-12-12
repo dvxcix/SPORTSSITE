@@ -1,0 +1,188 @@
+/* Licensed BEUI messenger/profile-card composition adapted to SlipSurge data.
+   Keep conversation reading steady; actions and real sports artwork carry color. */
+.conversation {
+  min-width: 0;
+  background: var(--surface);
+}
+.conversation :global(.ss-dm-header) {
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 10px 16px;
+}
+.conversation :global(.ss-dm-header-action),
+.conversation :global(.ss-dm-back) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  border-radius: var(--radius-sm);
+}
+.conversation :global(.ss-dm-messages) {
+  min-height: 0;
+  padding: 20px clamp(16px, 3vw, 32px);
+  overscroll-behavior: contain;
+}
+.conversation :global(.ss-dm-message) { margin-top: 16px; }
+.conversation :global(.ss-dm-bubble-wrap) { max-width: min(82%, 620px); min-width: 0; }
+.conversation :global(.ss-dm-bubble) {
+  padding: 11px 15px;
+  border-color: transparent;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.conversation :global(.ss-dm-message.is-mine .ss-dm-bubble) {
+  border-color: color-mix(in srgb, var(--accent) 15%, var(--border));
+  border-radius: 18px 18px 6px 18px;
+  background: var(--accent-dim);
+  color: var(--text-1);
+}
+.conversation :global(.ss-dm-message-meta) { flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+.conversation :global(.ss-dm-bubble-wrap time) {
+  margin: 0;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.conversation :global(.ss-dm-message-meta > button) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-weight: 500;
+}
+.conversation :global(.ss-dm-message-actions > summary) { min-width: 44px; min-height: 44px; }
+.conversation :global(.ss-dm-composer) {
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  backdrop-filter: none;
+}
+.conversation :global(.ss-dm-composer-row) { align-items: flex-end; gap: 6px; }
+.conversation :global(.ss-dm-input) {
+  min-height: 46px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.conversation :global(.ss-dm-send),
+.conversation :global(.ss-chat-attach),
+.conversation :global(.ss-dm-replying > button),
+.conversation :global(.ss-chat-media-preview > button) {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+}
+.conversation :global(.ss-dm-new) { min-height: 44px; background: var(--surface); box-shadow: var(--shadow-card); }
+.conversation :global(.ss-group-member-panel) { background: var(--surface-2); }
+.conversation :global(.ss-group-member-panel button) { min-height: 44px; }
+.channel { min-width: 0; background: var(--surface); }
+.channel :global(.ss-chat-messages) { padding: 16px clamp(12px, 2vw, 24px) 24px; }
+.channel :global(.ss-chat-message-body > p) { font-size: 14px; line-height: 1.6; }
+.channel :global(.ss-chat-message-actions) { flex-wrap: wrap; gap: 4px; min-height: 44px; }
+.channel :global(.ss-chat-inline-action) {
+  min-height: 44px;
+  padding: 0 9px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.channel :global(.ss-chat-composer-wrap) { padding: 12px clamp(12px, 2vw, 24px) max(12px, env(safe-area-inset-bottom)); background: var(--surface); }
+.channel :global(.ss-chat-composer) {
+  grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+  gap: 4px;
+  padding: 7px;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.channel :global(.ss-chat-composer textarea) { min-height: 44px; padding: 11px 6px; font-size: 14px; }
+.channel :global(.ss-chat-composer > button),
+.channel :global(.ss-chat-replying > button),
+.channel :global(.ss-chat-media-preview > button) { min-width: 44px; min-height: 44px; }
+.channel :global(.ss-chat-new) { min-height: 44px; box-shadow: var(--shadow-card); }
+.newConversation :global(.ss-new-dm-person) {
+  min-height: 76px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  transform: none;
+}
+.newConversation :global(.ss-new-dm-person:hover),
+.newConversation :global(.ss-new-dm-person.is-selected) { background: var(--surface-2); border-color: var(--border-2); transform: none; }
+.newConversation :global(.ss-new-dm-back),
+.newConversation :global(.ss-new-dm-mode button),
+.newConversation :global(.ss-new-dm-selected button),
+.newConversation :global(.ss-new-dm-search > button) { min-width: 44px; min-height: 44px; }
+.newConversation :global(.ss-new-dm-group-name) { align-items: flex-end; }
+.newConversation :global(.ss-new-dm-group-name input),
+.newConversation :global(.ss-new-dm-input) { min-height: 46px; font-size: 14px; }
+.newConversation :global(.ss-new-dm-selected) { gap: 8px; }
+.composer :global(.ss-composer-modes) { gap: 4px; }
+.composer :global(.ss-composer-modes button) { border-radius: var(--radius-sm); }
+.composer :global(.ss-composer-modes button[aria-selected=true]) { background: var(--surface-3); color: var(--text-1); }
+.composer :global(.ss-feed-composer-main textarea:focus-visible) { outline: 2px solid var(--accent) !important; outline-offset: 3px; border-radius: 4px; }
+.composer :global(.ss-composer-options) { gap: 8px; }
+.composer :global(.ss-composer-media-remove),
+.composer :global(.ss-composer-poll-remove),
+.composer :global(.ss-composer-poll-head > button) { min-width: 44px; min-height: 44px; }
+.composer :global(.ss-feed-composer-tools) { flex-wrap: wrap; }
+.composer :global(.ss-composer-poll-duration) { flex-wrap: wrap; }
+.post :global(.ss-post-actions) { align-items: center; flex-wrap: wrap; row-gap: 4px; }
+.post :global(.ss-post-action),
+.post :global(.ss-post-more),
+.post :global(.ss-comment-more),
+.post :global(.ss-comment-actions > button) { min-width: 44px; min-height: 44px; }
+.post :global(.ss-comment-text) { font-size: 14px; line-height: 1.6; }
+.post :global(.ss-comment-composer) { border-radius: var(--radius); background: var(--surface-2); }
+.post :global(.ss-comment-composer textarea) { font-size: 14px; line-height: 1.6; }
+.post :global(.ss-comment-composer-tools) { gap: 8px; flex-wrap: wrap; }
+.post :global(.ss-comment-composer-tools > div) { flex-wrap: wrap; }
+.profile { min-width: 0; }
+.profile :global(.ss-profile-stats) { background: var(--surface-2); border-radius: var(--radius); }
+.profile :global(.ss-profile-stat) { min-width: 0; padding-block: 18px; }
+.profile :global(.ss-profile-relationship-actions) { gap: 8px; }
+.groupForm { min-width: 0; }
+.groupForm :global(.ss-flow-card) { border-radius: var(--radius); background: var(--surface); }
+.groupForm :is(input:not([type=file]), textarea, select) { border-radius: var(--radius-sm); min-height: 44px; }
+.groupForm button { min-height: 44px; }
+.groupForm label { min-width: 0; }
+.saved button, .saved a { min-height: 44px; }
+.saved :global(.ss-watchlist-select) { min-width: 44px; min-height: 44px; }
+.saved :global(.ss-saved-research-tabs) { gap: 6px; }
+.saved :global(.ss-saved-research-tabs button) { border-radius: var(--radius-sm); }
+.saved :global(.ss-saved-research-tabs button[aria-pressed=true]) { background: var(--surface-3); }
+.stories :global(.ss-story-viewer-head button),
+.stories :global(.ss-story-arrow),
+.stories :global(.ss-story-error button) { min-width: 44px; min-height: 44px; }
+.conversation :is(button, summary, a):focus-visible,
+.channel :is(button, summary, a):focus-visible,
+.newConversation :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .conversation :global(.ss-dm-header) { padding: 8px 10px; gap: 8px; }
+  .conversation :global(.ss-dm-messages) { padding: 16px 10px; }
+  .conversation :global(.ss-dm-bubble-wrap) { max-width: calc(100% - 38px); }
+  .conversation :global(.ss-dm-bubble) { padding: 10px 13px; }
+  .conversation :global(.ss-dm-composer) { padding-inline: 8px; }
+  .conversation :global(.ss-dm-composer-row) { flex-wrap: wrap; }
+  .conversation :global(.ss-dm-input) { flex-basis: 100%; font-size: 16px; }
+  .conversation :global(.ss-dm-send) { margin-left: auto; }
+  .channel :global(.ss-chat-composer) { grid-template-columns: repeat(4, auto) minmax(0, 1fr); }
+  .channel :global(.ss-chat-composer > .ss-mention-input-wrap) { grid-column: 1 / -1; min-width: 0; }
+  .channel :global(.ss-chat-composer textarea) { grid-column: 1 / -1; width: 100%; font-size: 16px; }
+  .channel :global(.ss-chat-composer > button:last-child) { justify-self: end; grid-column: 5; }
+  .newConversation :global(.ss-new-dm-group-name) { flex-wrap: wrap; }
+  .newConversation :global(.ss-new-dm-group-name input) { flex-basis: 100%; }
+  .newConversation :global(.ss-new-dm-input),
+  .composer :global(.ss-feed-composer-main textarea),
+  .post :global(.ss-comment-composer textarea),
+  .groupForm :is(input:not([type=file]), textarea, select) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conversation :global(.ss-dm-messages) { scroll-behavior: auto; }
+  .newConversation :global(.ss-new-dm-person) { transition: none; }
+}

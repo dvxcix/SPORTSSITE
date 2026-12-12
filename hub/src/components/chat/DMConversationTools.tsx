@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useMemo, useState } from 'react'
 import { Images, Pin, Search, X } from 'lucide-react'
 import { SafeImage } from '@/components/ui/SafeImage'
@@ -31,11 +33,11 @@ export function DMConversationTools({ mode, messages, pinnedMessageIds, onModeCh
 
   return (
     <aside className={styles.panel} aria-label={heading}>
-      <header><span><Icon size={15} /></span><strong>{heading}</strong><button type="button" onClick={onClose} aria-label="Close conversation tools"><X size={16} /></button></header>
+      <header><span><Icon size={15} /></span><strong>{heading}</strong><Pressable type="button" onClick={onClose} aria-label="Close conversation tools"><X size={16} /></Pressable></header>
       <div className={styles.tabs} role="tablist" aria-label="Conversation tools">
-        <button type="button" role="tab" aria-selected={mode === 'search'} onClick={() => onModeChange('search')}><Search size={13} /> Search</button>
-        <button type="button" role="tab" aria-selected={mode === 'pins'} onClick={() => onModeChange('pins')}><Pin size={13} /> Pins</button>
-        <button type="button" role="tab" aria-selected={mode === 'media'} onClick={() => onModeChange('media')}><Images size={13} /> Media</button>
+        <Pressable type="button" role="tab" aria-selected={mode === 'search'} onClick={() => onModeChange('search')}><Search size={13} /> Search</Pressable>
+        <Pressable type="button" role="tab" aria-selected={mode === 'pins'} onClick={() => onModeChange('pins')}><Pin size={13} /> Pins</Pressable>
+        <Pressable type="button" role="tab" aria-selected={mode === 'media'} onClick={() => onModeChange('media')}><Images size={13} /> Media</Pressable>
       </div>
       {mode === 'search' && (
         <label className={styles.search}><Search size={14} /><input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search messages" aria-label="Search messages" /></label>
@@ -44,14 +46,14 @@ export function DMConversationTools({ mode, messages, pinnedMessageIds, onModeCh
         {visibleMessages.length === 0 ? (
           <div className={styles.empty}><Icon size={22} /><p>{mode === 'search' && query ? 'No matching messages' : mode === 'pins' ? 'No pinned messages' : mode === 'media' ? 'No shared media' : 'No messages yet'}</p></div>
         ) : visibleMessages.map(message => mode === 'media' ? (
-          <button key={message.id} type="button" className={styles.mediaItem} onClick={() => onJump(message.id)} aria-label={`Open media from ${new Date(message.created_at).toLocaleDateString('en-US', {timeZone:'UTC'})}`}>
+          <Pressable key={message.id} type="button" className={styles.mediaItem} onClick={() => onJump(message.id)} aria-label={`Open media from ${new Date(message.created_at).toLocaleDateString('en-US', {timeZone:'UTC'})}`}>
             <SafeImage src={message.media_urls?.[0]} alt="" />
-          </button>
+          </Pressable>
         ) : (
-          <button key={message.id} type="button" className={styles.result} onClick={() => onJump(message.id)}>
+          <Pressable key={message.id} type="button" className={styles.result} onClick={() => onJump(message.id)}>
             <span><time>{new Date(message.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time>{pinnedMessageIds.has(message.id) && <Pin size={10} />}</span>
             <p><EmojiText text={message.content || (message.media_urls?.length ? 'Shared media' : 'Message')} /></p>
-          </button>
+          </Pressable>
         ))}
       </div>
     </aside>

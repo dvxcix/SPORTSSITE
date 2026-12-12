@@ -1,3 +1,9 @@
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
 import Link from 'next/link'
 import { ScrollText, Search, ShieldCheck } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -48,13 +54,13 @@ export default async function AdminAuditPage({
       <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <label className="min-w-56 flex-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-3)]">
           Search
-          <span className="relative mt-1 block"><Search className="absolute left-3 top-1/2 -translate-y-1/2" size={14} /><input name="q" defaultValue={q} placeholder="Action, target, or request ID" className="ss-input h-10 pl-9 text-sm normal-case tracking-normal" /></span>
+          <span className="relative mt-1 block"><Search className="absolute left-3 top-1/2 -translate-y-1/2" size={14} /><SiteInput name="q" defaultValue={q} placeholder="Action, target, or request ID" className="ss-input h-10 pl-9 text-sm normal-case tracking-normal" /></span>
         </label>
         <label className="min-w-52 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-3)]">
           Action
-          <select name="action" defaultValue={action ?? ''} className="ss-input mt-1 h-10 text-sm normal-case tracking-normal"><option value="">All actions</option>{actions.map(value => <option key={value} value={value}>{value}</option>)}</select>
+          <SiteSelect name="action" defaultValue={String(action ?? '')} className="ss-input mt-1 h-10 text-sm normal-case tracking-normal" options={[{ value: String(""), label: ("All actions").trim() }, ...(actions.map(value => ({ value: String(value), label: (String(value)).trim() })))]}/>
         </label>
-        <button type="submit" className="ss-button-primary h-10 px-5 text-sm">Apply</button>
+        <WorkspaceButton variant="plain" type="submit" className="ss-button-primary h-10 px-5 text-sm">Apply</WorkspaceButton>
         {(q || action) ? <Link href="/admin/audit" className="grid h-10 place-items-center px-3 text-xs font-bold text-[var(--text-3)] hover:text-[var(--text-1)]">Clear</Link> : null}
       </form>
 

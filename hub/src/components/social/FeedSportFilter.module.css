@@ -1,0 +1,3 @@
+.filter { flex: 0 0 auto; width: 98px; max-width: 98px; }
+.filter :global(.ss-select) { width: 100%; height: 44px; min-height: 44px; gap: 4px; padding: 8px; white-space: nowrap; font-size: 12px; line-height: 1; }
+.filter :global(.ss-select) > span:first-child { white-space: nowrap; }

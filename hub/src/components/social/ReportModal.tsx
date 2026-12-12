@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { X, Flag } from 'lucide-react'
+import { X, Flag, CheckCircle2 } from 'lucide-react'
 import { REPORT_REASONS } from '@/lib/reportReasons'
+import { ModalSurface } from '@/components/ui/ModalSurface'
+import { Button } from '@/components/ui/button'
 
 export function ReportModal({ targetType, targetId, onClose }: {
   targetType: 'post' | 'user' | 'comment' | 'blog' | 'event' | 'page'
@@ -34,17 +36,18 @@ export function ReportModal({ targetType, targetId, onClose }: {
     // Previously showed "Report submitted" and closed regardless of
     // whether the insert actually succeeded — someone reporting
     // harassment or abuse would have no way of knowing it silently failed.
-    if (err) { setError('Could not submit report — please try again.'); return }
+    if (err) { setError('Could not submit report. Please try again.'); return }
     setDone(true)
     setTimeout(onClose, 1500)
   }
 
   return (
-    <div role="presentation" className="fixed inset-0 bg-[var(--overlay)] backdrop-blur-sm z-50 flex items-center justify-center p-4" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="report-dialog-title" className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 w-full max-w-sm">
+    <ModalSurface open onClose={onClose} label={done ? 'Report submitted' : 'Report'} labelledBy={done ? undefined : 'report-dialog-title'}
+      backdropClassName="bg-[var(--overlay)] backdrop-blur-sm z-[var(--layer-modal)] items-center justify-center p-4"
+      panelClassName="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
         {done ? (
           <div className="text-center py-4">
-            <p className="text-2xl mb-2">✅</p>
+            <CheckCircle2 className="mx-auto mb-3 text-[var(--accent)]" size={28} aria-hidden="true" />
             <p className="font-bold text-[var(--text-1)]">Report submitted</p>
             <p className="text-xs text-[var(--text-2)] mt-1">Our team will review it</p>
           </div>
@@ -52,7 +55,7 @@ export function ReportModal({ targetType, targetId, onClose }: {
           <>
             <div className="flex items-center justify-between mb-4">
               <h2 id="report-dialog-title" className="font-semibold text-[var(--text-1)] flex items-center gap-2"><Flag size={16} className="text-[var(--red)]" /> Report</h2>
-              <button type="button" onClick={onClose} aria-label="Close report dialog" className="text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors"><X size={18} /></button>
+              <Button type="button" variant="ghost" size="icon" data-modal-autofocus onClick={onClose} aria-label="Close report dialog"><X size={18} aria-hidden="true" /></Button>
             </div>
             <div className="space-y-2 mb-4">
               {REPORT_REASONS.map(r => (
@@ -62,16 +65,14 @@ export function ReportModal({ targetType, targetId, onClose }: {
                 </label>
               ))}
             </div>
-            <textarea aria-label="Additional report details" value={details} onChange={e => setDetails(e.target.value)} placeholder="Additional details (optional)" rows={2}
-              className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none mb-4 resize-none" />
+            <label className="mb-4 grid gap-2 text-xs text-[var(--text-2)]"><span>Additional details (optional)</span><textarea aria-label="Additional report details" value={details} onChange={e => setDetails(e.target.value)} rows={2}
+              className="w-full resize-none rounded-[var(--radius-sm)] border border-[var(--border-2)] bg-[var(--surface-2)] px-3 py-3 text-base text-[var(--text-1)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:text-sm" /></label>
             {error && <p role="alert" className="text-xs text-[var(--red)] mb-3">{error}</p>}
-            <button type="button" onClick={submit} disabled={submitting || !reason}
-              className="w-full bg-[var(--red-fill)] hover:bg-[var(--red-fill)] disabled:opacity-40 text-[var(--on-status)] font-semibold py-2.5 rounded-xl transition-colors">
+            <Button type="button" variant="destructive" onClick={submit} disabled={submitting || !reason} className="w-full">
               {submitting ? 'Submitting…' : 'Submit Report'}
-            </button>
+            </Button>
           </>
         )}
-      </div>
-    </div>
+    </ModalSurface>
   )
 }

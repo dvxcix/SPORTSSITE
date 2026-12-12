@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { notify } from '@/lib/notify'
 import { UserPlus, UserCheck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface FollowButtonProps {
   currentUserId: string
@@ -54,7 +55,7 @@ export function FollowButton({ currentUserId, targetUserId, initialFollowing, co
 
   return (
     <span className="inline-flex flex-col items-end gap-1">
-    <button
+    <Button variant={following ? 'outline' : 'default'}
       type="button"
       onClick={toggle}
       disabled={loading}
@@ -63,7 +64,7 @@ export function FollowButton({ currentUserId, targetUserId, initialFollowing, co
       className={`ss-follow-button ${compact ? 'is-compact' : ''} ${following ? 'is-following' : 'is-follow'}`}
     >
       {loading ? 'Saving…' : following ? <><UserCheck size={14} /> Following</> : <><UserPlus size={14} /> Follow</>}
-    </button>
+    </Button>
     {failed && <span role="alert" className="text-[12px] font-bold text-[var(--red)]">Try again</span>}
     </span>
   )

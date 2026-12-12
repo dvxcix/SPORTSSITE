@@ -1,4 +1,6 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { isTrustedWhopUrl } from '@/lib/whopUrl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -44,7 +46,7 @@ export function CreatorAccessComplete({ productId, outcome = null }: { productId
   <h1 className="mt-4 text-2xl font-semibold">{result?.active ? 'Your access is ready' : incomplete ? outcome==='canceled'?'Checkout canceled':'Checkout wasn’t completed' : result?.status==='revoked'?'Community access paused': result && result.status !== 'pending' ? 'Access ended' : 'Checking your membership'}</h1>
   <p>{result?.active ? 'Your membership is linked to this SlipSurge account.' : incomplete ? 'Your membership has not been confirmed. Return to the offer to try again, or refresh access if you completed payment elsewhere.' : result?.status==='revoked'?'Contact SlipSurge support about community access. You can still manage billing through Whop.':result && result.status !== 'pending' ? 'Your membership is no longer active. You can still manage billing through Whop.' : 'Access opens after Whop confirms your membership. This can take a moment; you do not need to pay again.'}</p>
   {incomplete&&<Link className={styles.secondaryButton} href={'/creators/offers/'+productId}>Return to membership <ArrowRight size={15}/></Link>}
-  <div className={styles.launchActions} style={{ marginTop: 20 }}>{result?.active && result.destination ? <Link className={styles.primaryButton} href={result.destination}>Open {result.name || 'community'} <ArrowRight size={15}/></Link> : <button className={styles.secondaryButton} disabled={checking} onClick={() => void check()}><RefreshCw size={15}/> Refresh access</button>}{result && result.status !== 'pending' && <button className={styles.secondaryButton} disabled={managing} onClick={() => void manage()}>{managing ? 'Opening…' : 'Manage billing'}</button>}<Link href="/groups">My communities <ArrowRight size={15}/></Link></div>
+  <div className={styles.launchActions} style={{ marginTop: 20 }}>{result?.active && result.destination ? <Link className={styles.primaryButton} href={result.destination}>Open {result.name || 'community'} <ArrowRight size={15}/></Link> : <Pressable className={styles.secondaryButton} disabled={checking} onClick={() => void check()}><RefreshCw size={15}/> Refresh access</Pressable>}{result && result.status !== 'pending' && <Pressable className={styles.secondaryButton} disabled={managing} onClick={() => void manage()}>{managing ? 'Opening…' : 'Manage billing'}</Pressable>}<Link href="/groups">My communities <ArrowRight size={15}/></Link></div>
   {error && <p role="alert" className={styles.setupError}>{error}</p>}
  </section></div>
 }

@@ -1,4 +1,6 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { SPORTSBOOKS } from '@/lib/sportsbooks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
@@ -202,7 +204,7 @@ function GameSelector({ games, value, onChange }: { games: GameOption[]; value: 
 
   return (
     <div ref={ref} className={controls.selectWrap}>
-      <button
+      <Pressable
         type="button"
         onClick={() => setOpen(o => !o)}
         className={controls.selectButton}
@@ -221,10 +223,10 @@ function GameSelector({ games, value, onChange }: { games: GameOption[]; value: 
           <span>All Games</span>
         )}
         <ChevronDown size={14} style={{ marginLeft: 'auto', color: 'var(--text-3)' }} />
-      </button>
+      </Pressable>
       {open && (
         <div className={controls.menu} role="listbox">
-          <button
+          <Pressable
             type="button"
             onClick={() => { onChange('all'); setOpen(false) }}
             className={`${controls.menuItem} ${value === 'all' ? controls.menuItemActive : ''}`}
@@ -232,9 +234,9 @@ function GameSelector({ games, value, onChange }: { games: GameOption[]; value: 
             aria-selected={value === 'all'}
           >
             All Games
-          </button>
+          </Pressable>
           {games.map(g => (
-            <button
+            <Pressable
               type="button"
               key={g.gameKey}
               onClick={() => { onChange(g.gameKey); setOpen(false) }}
@@ -246,7 +248,7 @@ function GameSelector({ games, value, onChange }: { games: GameOption[]; value: 
               <span style={{ color: 'var(--text-3)', fontSize: 12, fontWeight: 700 }}>@</span>
               <TeamLogo logo={getTeamLogoUrl(g.homeAbbr)} name={g.homeAbbr} size={22} />
               <span style={{ marginLeft: 4, color: 'var(--text-2)', fontSize: 12, fontWeight: 700 }}>{timeStr(g.gameDate)}</span>
-            </button>
+            </Pressable>
           ))}
         </div>
       )}
@@ -429,7 +431,7 @@ export function ThePublicClient({ date }: { date: string }) {
 
       <div className={controls.scrollRail} aria-label="Choose a market">
         {CATEGORIES.map(c => (
-          <button
+          <Pressable
             type="button"
             key={c.key}
             onClick={() => setActiveCategory(c.key)}
@@ -437,13 +439,13 @@ export function ThePublicClient({ date }: { date: string }) {
             className={`${controls.pill} ${activeCategory === c.key ? controls.pillActive : ''}`}
           >
             {c.label}
-          </button>
+          </Pressable>
         ))}
       </div>
 
       <div className={controls.scrollRail} style={{ marginBottom: 12 }} aria-label="Sort public picks">
         {([['picks', 'Most picks'], ['increase', 'Biggest increase'], ['decrease', 'Biggest decrease']] as const).map(([value, label]) => (
-          <button key={value} type="button" className={`${controls.pill} ${sort === value ? controls.pillActive : ''}`} aria-pressed={sort === value} onClick={() => { setSort(value); updateParams({ sort: value }) }}>{label}</button>
+          <Pressable key={value} type="button" className={`${controls.pill} ${sort === value ? controls.pillActive : ''}`} aria-pressed={sort === value} onClick={() => { setSort(value); updateParams({ sort: value }) }}>{label}</Pressable>
         ))}
       </div>
 

@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useState, useRef, useCallback, type KeyboardEvent } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { TeamLogo } from '@/components/sports/PlayerAvatar'
@@ -155,7 +157,7 @@ export function SlateBreakdownClient({ date, embedded = false, selectedGameKey, 
     <div>
       {!embedded && (
         <div className={styles.gamePicker}>
-          <button
+          <Pressable
             type="button"
             className={styles.railArrow}
             onClick={() => scrollRail(-1)}
@@ -163,7 +165,7 @@ export function SlateBreakdownClient({ date, embedded = false, selectedGameKey, 
             aria-label="Show earlier games"
           >
             <ChevronLeft size={18} />
-          </button>
+          </Pressable>
           <div
             ref={railRef}
             className={`${controls.scrollRail} ${styles.gameRail}`}
@@ -176,7 +178,7 @@ export function SlateBreakdownClient({ date, embedded = false, selectedGameKey, 
             {games.map(g => {
               const isActive = g.gameKey === effectiveGameKey
               return (
-                <button
+                <Pressable
                   key={g.gameKey}
                   ref={node => {
                     if (node) gameButtonRefs.current.set(g.gameKey, node)
@@ -194,11 +196,11 @@ export function SlateBreakdownClient({ date, embedded = false, selectedGameKey, 
                   <span className={styles.matchupLabel}>{g.awayAbbr} @ {g.homeAbbr}</span>
                   {!g.homePitcher && !g.awayPitcher && <span className={styles.tbd}>(TBD)</span>}
                   {g.locked && <Lock size={11} color="var(--text-3)" />}
-                </button>
+                </Pressable>
               )
             })}
           </div>
-          <button
+          <Pressable
             type="button"
             className={styles.railArrow}
             onClick={() => scrollRail(1)}
@@ -206,7 +208,7 @@ export function SlateBreakdownClient({ date, embedded = false, selectedGameKey, 
             aria-label="Show later games"
           >
             <ChevronRight size={18} />
-          </button>
+          </Pressable>
         </div>
       )}
 

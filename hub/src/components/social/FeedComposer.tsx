@@ -22,6 +22,9 @@ import { MemberAvatar } from './MemberAvatar'
 import { SafeImage } from '@/components/ui/SafeImage'
 import Link from 'next/link'
 import { FloatingSurface } from '@/components/ui/FloatingSurface'
+import journey from './MemberJourney.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 const SPORTS = ['MLB', 'NFL', 'NBA', 'NHL', 'Soccer', 'MMA', 'CFB', 'CBB']
 const PickComposer = dynamic(() => import('./PickComposer').then(module => module.PickComposer), { loading: () => <div className="ss-pick-builder-loading" role="status">Opening pick builder…</div> })
@@ -102,7 +105,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
   }
 
   if (authLoading) return <div className="ss-composer-loading" role="status" aria-label="Preparing the composer" aria-busy="true"><span aria-hidden="true" /><div aria-hidden="true"><i /><i /><i /></div><p className="sr-only">Preparing the composer…</p></div>
-  if (authUnavailable || user && !profile) return <div className="ss-composer-account-error" role="status"><p>Your account could not be loaded.</p><button type="button" onClick={() => window.location.reload()}>Try again</button></div>
+  if (authUnavailable || user && !profile) return <div className="ss-composer-account-error" role="status"><p>Your account could not be loaded.</p><Pressable type="button" onClick={() => window.location.reload()}>Try again</Pressable></div>
   if (!user || !profile) {
     return (
       <div className="ss-feed-composer ss-feed-composer-signed-out">
@@ -210,7 +213,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
   const charLimit = 500
   const remaining = charLimit - content.length
   return (
-    <div className="ss-feed-composer">
+    <div className={`ss-feed-composer ${journey.composer}`}>
       <div className="ss-feed-composer-layout">
         <MemberAvatar src={profile.avatar_url} name={profile.display_name || profile.username || 'Member'} size={40} tone={memberTone(profile)}
           ringStyle={profile.avatar_ring_style} ringColor={profile.avatar_ring_color} />
@@ -229,9 +232,9 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
               { key: 'poll', label: 'Poll', icon: <BarChart2 size={13} /> },
               { key: 'research', label: 'Research', icon: <Microscope size={13} /> },
             ] as const).map(option => (
-              <button key={option.key} type="button" role="tab" id={`${modePanelId}-${option.key}`} aria-controls={modePanelId} aria-selected={composerMode === option.key} tabIndex={composerMode === option.key ? 0 : -1}
+              <Pressable key={option.key} type="button" role="tab" id={`${modePanelId}-${option.key}`} aria-controls={modePanelId} aria-selected={composerMode === option.key} tabIndex={composerMode === option.key ? 0 : -1}
                 className={composerMode === option.key ? 'is-active' : ''}
-                onClick={() => activateMode(option.key)}>{option.icon}<span>{option.label}</span></button>
+                onClick={() => activateMode(option.key)}>{option.icon}<span>{option.label}</span></Pressable>
             ))}
           </div>
           <div role="tabpanel" id={modePanelId} aria-labelledby={`${modePanelId}-${composerMode}`}>
@@ -256,24 +259,24 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
           {/* The structured pick flow owns its sport selector while open. */}
           {!showPickForm && (
             <div className="ss-composer-sport-wrap" ref={sportMenuRef}>
-              <button type="button" className="ss-composer-sport-trigger" aria-expanded={sportOpen} onClick={() => setSportOpen(value => !value)}>
+              <Pressable type="button" className="ss-composer-sport-trigger" aria-expanded={sportOpen} onClick={() => setSportOpen(value => !value)}>
                 {sportLogoUrl(sport) ? <SafeImage src={sportLogoUrl(sport)} alt="" /> : null}
                 <span>{sport}</span><ChevronDown size={12} />
-              </button>
+              </Pressable>
               <FloatingSurface open={sportOpen} anchorRef={sportMenuRef} onClose={() => setSportOpen(false)} className="ss-composer-sport-menu" width={240} mobileSheet role="menu" ariaLabel="Choose a sport">
                   {SPORTS.filter(option => mlbAccess || option !== 'MLB').map(option => {
                     const logo = sportLogoUrl(option)
-                    return <button key={option} type="button" role="menuitemradio" aria-checked={sport === option} onClick={() => { setSport(option); setSportOpen(false) }}>
+                    return <Pressable key={option} type="button" role="menuitemradio" aria-checked={sport === option} onClick={() => { setSport(option); setSportOpen(false) }}>
                       {logo ? <SafeImage src={logo} alt="" /> : <span className="ss-composer-sport-fallback">{option.slice(0, 1)}</span>}
                       <span>{option}</span>{sport === option ? <span className="ss-composer-sport-check">✓</span> : null}
-                    </button>
+                    </Pressable>
                   })}
               </FloatingSurface>
             </div>
           )}
 
               {groupAudience === 'members' ? <span className="ss-composer-visibility-trigger"><Users size={11}/> Members</span> : <div className="ss-composer-visibility" ref={visibilityMenuRef}>
-                <button
+                <Pressable
                   type="button"
                   onClick={() => setVisibilityOpen(v => !v)}
                   className="ss-composer-visibility-trigger"
@@ -282,13 +285,13 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
                   {visibility === 'public' ? <Globe size={11} /> : <Users size={11} />}
                   <span className="hidden sm:inline">{visibility === 'public' ? 'Public' : 'Followers'}</span>
                   <ChevronDown size={11} />
-                </button>
+                </Pressable>
                 <FloatingSurface open={visibilityOpen} anchorRef={visibilityMenuRef} onClose={() => setVisibilityOpen(false)} className="ss-composer-visibility-menu" width={180} role="menu" ariaLabel="Choose post audience">
                     {([
                       { key: 'public' as const, icon: <Globe size={12} />, label: 'Public', desc: 'Anyone can see this' },
                       { key: 'followers' as const, icon: <Users size={12} />, label: 'Followers', desc: 'Only your followers' },
                     ]).map(opt => (
-                      <button
+                      <Pressable
                         key={opt.key}
                         type="button"
                         role="menuitemradio"
@@ -298,7 +301,7 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
                       >
                         {opt.icon}
                         <span>{opt.label}</span>
-                      </button>
+                      </Pressable>
                     ))}
                 </FloatingSurface>
               </div>}
@@ -344,9 +347,9 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
             <div className="ss-composer-poll">
               <div className="ss-composer-poll-head">
                 <span><BarChart2 size={13}/> Poll</span>
-                <button type="button" onClick={() => activateMode('take')} aria-label="Close poll">
+                <Pressable type="button" onClick={() => activateMode('take')} aria-label="Close poll">
                   <X size={14} />
-                </button>
+                </Pressable>
               </div>
               <div className="ss-composer-poll-options">
                 {pollOptions.map((opt, i) => (
@@ -354,25 +357,25 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
                     <input value={opt} onChange={e => setPollOptions(opts => opts.map((o, j) => j === i ? e.target.value : o))}
                       aria-label={`Poll option ${i + 1}`} placeholder={`Option ${i + 1}`} className="ss-input" />
                     {pollOptions.length > 2 && (
-                      <button type="button" onClick={() => setPollOptions(opts => opts.filter((_, j) => j !== i))}
+                      <Pressable type="button" onClick={() => setPollOptions(opts => opts.filter((_, j) => j !== i))}
                         className="ss-composer-poll-remove" aria-label={`Remove option ${i + 1}`}>
                         <X size={14} />
-                      </button>
+                      </Pressable>
                     )}
                   </div>
                 ))}
                 {pollOptions.length < 4 && (
-                  <button type="button" onClick={() => setPollOptions(opts => [...opts, ''])}
+                  <Pressable type="button" onClick={() => setPollOptions(opts => [...opts, ''])}
                     className="ss-composer-poll-add">
                     <Plus size={12} /> Add option
-                  </button>
+                  </Pressable>
                 )}
                 <div className="ss-composer-poll-duration" role="group" aria-label="Poll duration">
                   <span>Duration</span>
                   {['1', '6', '24', '48', '72'].map(h => (
-                    <button key={h} type="button" aria-pressed={pollDuration === h} onClick={() => setPollDuration(h)}>
+                    <Pressable key={h} type="button" aria-pressed={pollDuration === h} onClick={() => setPollDuration(h)}>
                       {h}h
-                    </button>
+                    </Pressable>
                   ))}
                 </div>
               </div>
@@ -389,14 +392,14 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
               ) : (
                 <>
                   <SafeImage src={imageUrl} alt="" className="ss-composer-media-image" />
-                  <button
+                  <Pressable
                     type="button"
                     onClick={() => setImageUrl('')}
                     className="ss-composer-media-remove"
                     aria-label="Remove image"
                   >
                     <X size={12} />
-                  </button>
+                  </Pressable>
                 </>
               )}
             </div>
@@ -424,9 +427,9 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
               />
               <EmojiPicker onSelect={insertAtCursor} />
               <GifPicker onSelect={setImageUrl} />
-              <button type="button" className="ss-composer-spoiler" aria-label="Mark post as spoiler" title="Spoiler" data-active={isSpoiler} aria-pressed={isSpoiler} onClick={() => setIsSpoiler(value => !value)}>
+              <Pressable type="button" className="ss-composer-spoiler" aria-label="Mark post as spoiler" title="Spoiler" data-active={isSpoiler} aria-pressed={isSpoiler} onClick={() => setIsSpoiler(value => !value)}>
                 <EyeOff size={14}/><span>Spoiler</span>
-              </button>
+              </Pressable>
             </div>
             <div className="ss-feed-composer-submit">
               {content.length > 400 && (
@@ -438,9 +441,9 @@ export function FeedComposer({ onPost, groupId, groupAudience, pageId, preferred
                 const hasPayload = !!content.trim() || !!imageUrl || (showPickForm && legs.length > 0) || (showPollForm && !pollIncomplete)
                 const disabled = !hasPayload || posting || uploadingImage || pickIncomplete || pollIncomplete
                 const button = (
-                  <button type="button" onClick={handlePost} disabled={disabled} className="ss-composer-post-button">
+                  <Button type="button" onClick={handlePost} disabled={disabled} className="ss-composer-post-button">
                     {posting ? 'Posting…' : 'Post'}
-                  </button>
+                  </Button>
                 )
                 return pickIncomplete ? <Tooltip content="Finish selecting a player and market first">{button}</Tooltip> : button
               })()}
@@ -458,7 +461,7 @@ function ComposerBtn({ icon, label, active, activeColor, activeFg, onClick }: {
   activeColor?: string; activeFg?: string; onClick: () => void
 }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="ss-composer-tool" style={{
+    <Button type="button" variant="ghost" onClick={onClick} aria-label={label} className="ss-composer-tool" style={{
       background: active ? (activeColor ?? 'var(--surface-3)') : undefined,
       color: active ? (activeFg ?? 'var(--text-1)') : undefined,
     }}
@@ -468,6 +471,6 @@ function ComposerBtn({ icon, label, active, activeColor, activeFg, onClick }: {
       {/* Label text hides below sm — Pick/Poll/Photo with full text plus
           Public+Post didn't fit one row under ~360px. */}
       {label && <span className="hidden sm:inline">{label}</span>}
-    </button>
+    </Button>
   )
 }

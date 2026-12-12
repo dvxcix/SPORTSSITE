@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -34,34 +36,34 @@ export function CancelMembershipButton() {
         </p>
         {error && <p className="text-xs text-[var(--red)] mb-3">{error}</p>}
         <div className="flex gap-2">
-          <button
+          <WorkspaceButton variant="plain"
             type="button"
             onClick={handleConfirm}
             disabled={submitting}
             className="bg-[var(--red-fill)] hover:bg-[var(--red-fill)] disabled:opacity-60 text-[var(--on-status)] font-bold px-4 py-2 rounded-xl text-sm transition-colors"
           >
             {submitting ? 'Cancelling…' : 'Yes, cancel'}
-          </button>
-          <button
+          </WorkspaceButton>
+          <WorkspaceButton variant="plain"
             type="button"
             onClick={() => { setConfirming(false); setError(null) }}
             disabled={submitting}
             className="border border-[var(--border-2)] text-[var(--text-1)] hover:bg-[var(--surface-2)] disabled:opacity-60 font-bold px-4 py-2 rounded-xl text-sm transition-colors"
           >
             Never mind
-          </button>
+          </WorkspaceButton>
         </div>
       </div>
     )
   }
 
   return (
-    <button
+    <WorkspaceButton variant="plain"
       type="button"
       onClick={() => setConfirming(true)}
       className="border border-[var(--border-2)] text-[var(--text-1)] hover:bg-[var(--surface-2)] font-bold px-4 py-2 rounded-xl text-sm transition-colors"
     >
       Cancel subscription
-    </button>
+    </WorkspaceButton>
   )
 }

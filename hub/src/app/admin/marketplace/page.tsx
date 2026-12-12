@@ -1,3 +1,5 @@
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -97,9 +99,9 @@ export default async function AdminMarketplacePage() {
                       <form action={moderateMatrixListing}>
                         <input type="hidden" name="id" value={listing.id} />
                         <input type="hidden" name="status" value={listing.status === 'removed' ? 'published' : 'removed'} />
-                        <button type="submit" className={`rounded-lg px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${listing.status === 'removed' ? 'bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)]' : 'bg-[color-mix(in_srgb,var(--red)_10%,transparent)] text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_20%,transparent)]'}`}>
+                        <WorkspaceButton variant="plain" type="submit" className={`rounded-lg px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${listing.status === 'removed' ? 'bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)]' : 'bg-[color-mix(in_srgb,var(--red)_10%,transparent)] text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_20%,transparent)]'}`}>
                           {listing.status === 'removed' ? 'Restore' : 'Remove'}
-                        </button>
+                        </WorkspaceButton>
                       </form>
                     </td>
                   </tr>

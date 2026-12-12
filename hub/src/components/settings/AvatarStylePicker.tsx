@@ -1,5 +1,9 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
 import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { Check, Search, X } from 'lucide-react'
 import { MemberAvatar } from '@/components/social/MemberAvatar'
@@ -16,7 +20,7 @@ type Props = { value: MemberRingStyle; onChange: (value: MemberRingStyle) => voi
 export function AvatarStylePicker(props: Props) {
   const [open, setOpen] = useState(false)
   return <>
-    <button type="button" className="ss-avatar-style-change" onClick={() => setOpen(true)}>Change style</button>
+    <WorkspaceButton variant="plain" type="button" className="ss-avatar-style-change" onClick={() => setOpen(true)}>Change style</WorkspaceButton>
     {open && <StyleDialog {...props} onClose={() => setOpen(false)} />}
   </>
 }
@@ -45,18 +49,18 @@ function StyleDialog({ value, onChange, onClose, src, name, color }: Props & { o
   }
 
   return <ModalSurface open onClose={onClose} labelledBy={titleId} describedBy={descriptionId} backdropClassName="ss-avatar-picker-backdrop" panelClassName="ss-avatar-picker">
-    <header><h2 id={titleId}>Avatar style</h2><button type="button" className="ss-avatar-picker-close" aria-label="Close avatar styles" onClick={onClose}><X size={20} /></button></header>
+    <header><h2 id={titleId}>Avatar style</h2><WorkspaceButton variant="plain" type="button" className="ss-avatar-picker-close" aria-label="Close avatar styles" onClick={onClose}><X size={20} /></WorkspaceButton></header>
     <div className="ss-avatar-picker-body">
       <div className="ss-avatar-picker-library">
         <div className="ss-avatar-picker-tools">
-        <label className="ss-avatar-picker-search"><Search size={17} aria-hidden="true" /><input data-modal-autofocus aria-label="Find an avatar style" placeholder="Find a style…" value={query} onChange={event => setQuery(event.target.value)} /></label>
-        <div className="ss-avatar-picker-categories" aria-label="Style categories">{categories.map(item => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
+        <label className="ss-avatar-picker-search"><Search size={17} aria-hidden="true" /><SiteInput data-modal-autofocus aria-label="Find an avatar style" placeholder="Find a style…" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <div className="ss-avatar-picker-categories" aria-label="Style categories">{categories.map(item => <WorkspaceButton variant="plain" key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</WorkspaceButton>)}</div>
         </div>
         <div className="ss-avatar-picker-grid" role="radiogroup" aria-label="Avatar styles" onKeyDown={navigate}>
-          {filtered.map(option => <button key={option.value} type="button" role="radio" aria-label={option.name} aria-checked={draft === option.value} tabIndex={tabValue === option.value ? 0 : -1} className="ss-avatar-picker-option" onClick={() => setDraft(option.value)}>
+          {filtered.map(option => <WorkspaceButton variant="plain" key={option.value} type="button" role="radio" aria-label={option.name} aria-checked={draft === option.value} tabIndex={tabValue === option.value ? 0 : -1} className="ss-avatar-picker-option" onClick={() => setDraft(option.value)}>
             <MemberAvatar src={src} name={name} size={48} ringStyle={option.value} ringColor={color} still />
             {draft === option.value && <Check size={14} className="ss-avatar-picker-check" aria-hidden="true" />}<span>{option.name}</span>
-          </button>)}
+          </WorkspaceButton>)}
         </div>
         {!filtered.length && <p role="status">No styles match. Try another name or category.</p>}
       </div>
@@ -66,6 +70,6 @@ function StyleDialog({ value, onChange, onClose, src, name, color }: Props & { o
         <div className="ss-avatar-picker-sizes">{[44, 28].map(size => <MemberAvatar key={size} src={src} name={name} size={size} ringStyle={draft} ringColor={color} />)}</div>
       </aside>
     </div>
-    <footer><small id={descriptionId}>Choose a style, then save your profile.</small><div><button type="button" onClick={onClose}>Cancel</button><button type="button" onClick={() => { onChange(draft); onClose() }}>Use style</button></div></footer>
+    <footer><small id={descriptionId}>Choose a style, then save your profile.</small><div><WorkspaceButton variant="plain" type="button" onClick={onClose}>Cancel</WorkspaceButton><WorkspaceButton variant="plain" type="button" onClick={() => { onChange(draft); onClose() }}>Use style</WorkspaceButton></div></footer>
   </ModalSurface>
 }

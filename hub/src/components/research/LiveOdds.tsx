@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import styles from './LiveOdds.module.css';
+import { DigitSwap } from '@/components/motion/digit-swap';
 
 /** Animate a changed quote only. No requests, counters, or initial-load pulse. */
 export function LiveOdds({
@@ -63,7 +64,7 @@ export function LiveOdds({
       data-odds-value={value ?? ''}
     >
       {children ??
-        (value == null ? '—' : value > 0 ? '+' + value : String(value))}
+        (value == null ? '—' : <DigitSwap value={value > 0 ? '+' + value : String(value)}/>)}
     </span>
   );
 }

@@ -1,5 +1,9 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useEffect, useState } from 'react'
 import { CalendarDays, Check, Clapperboard, Copy, Download, Film, ImageIcon, LoaderCircle, Monitor, RotateCcw, Smartphone, Sparkles, Square, Target, Trash2, Video } from 'lucide-react'
 import { ContactFlightStage } from '@/components/contact/ContactFlightStage'
@@ -65,10 +69,10 @@ function ExportButton({ date, kind, format, aspect, primary = false, activeExpor
     ? kind === 'hr' ? 'bg-[var(--accent-fill)] text-[var(--accent-fg)] shadow-[0_0_24px_rgba(163,255,63,.18)] hover:bg-[var(--accent-fill)]' : 'bg-[var(--gold-fill)] text-[var(--accent-fg)] hover:bg-[var(--gold-fill)]'
     : kind === 'hr' ? 'border border-[rgba(var(--line-rgb),0.1)] bg-[rgba(var(--contrast-rgb),0.04)] text-[var(--text-1)] hover:bg-[rgba(var(--contrast-rgb),0.08)]' : 'border border-[color-mix(in_srgb,var(--gold)_25%,transparent)] bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] text-[var(--gold)] hover:bg-[color-mix(in_srgb,var(--gold)_15%,transparent)]'
   return <div className="flex flex-col items-stretch gap-1.5">
-    <button className={`${base} ${tone}`} type="button" disabled={Boolean(activeExport)} onClick={download}>
+    <WorkspaceButton variant="plain" className={`${base} ${tone}`} type="button" disabled={Boolean(activeExport)} onClick={download}>
       {isGenerating ? <LoaderCircle className="animate-spin" size={15}/> : <Icon size={15}/>}
       {isGenerating ? `Queueing ${format.toUpperCase()}…` : status === 'done' ? 'Queued' : status === 'error' ? 'Try again' : format === 'mp4' ? 'Social MP4' : 'GIF'}
-    </button>
+    </WorkspaceButton>
     {message ? <span className="max-w-52 text-[12px] font-semibold leading-4 text-[var(--red)]">{message}</span> : null}
   </div>
 }
@@ -86,13 +90,13 @@ function ExportQueue({ jobs, refresh }: { jobs: ExportJob[]; refresh: () => void
     refresh()
   }
   return <section className="rounded-3xl border border-[rgba(var(--line-rgb),0.1)] bg-[color-mix(in_srgb,var(--bg)_75%,transparent)] p-4 sm:p-5">
-    <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-[var(--text-1)]">Export queue</h2><p className="mt-1 text-[12px] text-[var(--text-3)]">Renders continue after refreshes and deployments. Downloads remain private for seven days.</p></div><button type="button" onClick={refresh} className="rounded-xl border border-[rgba(var(--line-rgb),0.1)] p-2 text-[var(--text-2)] hover:text-[var(--text-1)]" aria-label="Refresh export queue"><RotateCcw size={15}/></button></div>
+    <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-[var(--text-1)]">Export queue</h2><p className="mt-1 text-[12px] text-[var(--text-3)]">Renders continue after refreshes and deployments. Downloads remain private for seven days.</p></div><WorkspaceButton variant="plain" type="button" onClick={refresh} className="rounded-xl border border-[rgba(var(--line-rgb),0.1)] p-2 text-[var(--text-2)] hover:text-[var(--text-1)]" aria-label="Refresh export queue"><RotateCcw size={15}/></WorkspaceButton></div>
     <div className="space-y-2">{jobs.slice(0, 8).map(job => {
       const active = job.status === 'queued' || job.status === 'running' || job.status === 'retrying'
       return <article key={job.id} className="grid gap-3 rounded-2xl border border-[rgba(var(--line-rgb),0.07)] bg-[rgba(var(--contrast-rgb),0.025)] p-3 sm:grid-cols-[minmax(0,1fr)_130px_auto] sm:items-center">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><strong className="text-xs text-[var(--text-1)]">{job.kind === 'hr' ? 'Home Run Flight' : 'Near Home Run Flight'}</strong><span className="rounded-md bg-[rgba(var(--contrast-rgb),0.06)] px-2 py-1 font-mono text-[11px] font-semibold uppercase text-[var(--text-2)]">{job.format} · {job.aspect}</span><span className={`text-[12px] font-semibold uppercase ${job.status === 'completed' ? 'text-[var(--accent)]' : job.status === 'failed' ? 'text-[var(--red)]' : 'text-cyan-300'}`}>{job.status}</span></div><p className="mt-1 truncate text-[12px] text-[var(--text-3)]">{job.recap_date} · {job.error || job.stage}</p></div>
         <div><div className="mb-1 flex justify-between text-[11px] font-bold text-[var(--text-3)]"><span className="truncate">{job.stage}</span><span>{job.progress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-[rgba(var(--contrast-rgb),0.06)]"><div className={`h-full rounded-full transition-all ${job.status === 'failed' ? 'bg-[var(--red-fill)]' : 'bg-[var(--accent-fill)]'}`} style={{ width: `${job.progress}%` }}/></div></div>
-        <div className="flex justify-end gap-2">{job.status === 'completed' ? <button type="button" onClick={() => void act(job, 'download')} className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-fg)]"><Download size={13}/> Download</button> : null}{job.status === 'failed' ? <button type="button" onClick={() => void act(job, 'retry')} className="inline-flex items-center gap-1.5 rounded-xl border border-[color-mix(in_srgb,var(--gold)_25%,transparent)] px-3 py-2 text-[12px] font-semibold text-[var(--gold)]"><RotateCcw size={13}/> Retry</button> : null}{!active ? <button type="button" onClick={() => void act(job, 'delete')} className="rounded-xl border border-[rgba(var(--line-rgb),0.1)] p-2 text-[var(--text-3)] hover:text-[var(--red)]" aria-label="Delete export"><Trash2 size={13}/></button> : null}</div>
+        <div className="flex justify-end gap-2">{job.status === 'completed' ? <WorkspaceButton variant="plain" type="button" onClick={() => void act(job, 'download')} className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-fg)]"><Download size={13}/> Download</WorkspaceButton> : null}{job.status === 'failed' ? <WorkspaceButton variant="plain" type="button" onClick={() => void act(job, 'retry')} className="inline-flex items-center gap-1.5 rounded-xl border border-[color-mix(in_srgb,var(--gold)_25%,transparent)] px-3 py-2 text-[12px] font-semibold text-[var(--gold)]"><RotateCcw size={13}/> Retry</WorkspaceButton> : null}{!active ? <WorkspaceButton variant="plain" type="button" onClick={() => void act(job, 'delete')} className="rounded-xl border border-[rgba(var(--line-rgb),0.1)] p-2 text-[var(--text-3)] hover:text-[var(--red)]" aria-label="Delete export"><Trash2 size={13}/></WorkspaceButton> : null}</div>
       </article>
     })}</div>
   </section>
@@ -122,9 +126,9 @@ function CaptionButton({ date, kind, data }: { date: string; kind: 'hr' | 'near'
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1800)
   }
-  return <button type="button" onClick={copy} disabled={!events.length} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-xl border border-[rgba(var(--line-rgb),0.1)] bg-[rgba(var(--contrast-rgb),0.04)] px-4 py-2.5 text-xs font-semibold text-[var(--text-1)] transition hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:bg-[rgba(var(--contrast-rgb),0.08)] disabled:cursor-not-allowed disabled:opacity-40">
+  return <WorkspaceButton variant="plain" type="button" onClick={copy} disabled={!events.length} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-xl border border-[rgba(var(--line-rgb),0.1)] bg-[rgba(var(--contrast-rgb),0.04)] px-4 py-2.5 text-xs font-semibold text-[var(--text-1)] transition hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] hover:bg-[rgba(var(--contrast-rgb),0.08)] disabled:cursor-not-allowed disabled:opacity-40">
     {copied ? <Check size={15} className="text-[var(--accent)]"/> : <Copy size={15}/>} {copied ? 'Caption copied' : 'Copy caption'}
-  </button>
+  </WorkspaceButton>
 }
 
 export function ContactRecapStudio() {
@@ -161,7 +165,7 @@ export function ContactRecapStudio() {
     <section className="overflow-hidden rounded-[28px] border border-[color-mix(in_srgb,var(--accent)_20%,transparent)] bg-[var(--surface)] p-5 shadow-2xl sm:p-8">
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
         <div className="max-w-3xl"><p className="flex items-center gap-2 font-mono text-[12px] font-semibold uppercase tracking-[.2em] text-[var(--accent)]"><Clapperboard size={14}/> Publishing studio</p><h1 className="mt-3 text-3xl font-semibold tracking-[-.045em] text-[var(--text-1)] sm:text-5xl">Daily Contact Recap</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-2)]">Produce game-by-game home-run and near-home-run flight graphics from the same official event stream and park geometry used across SlipSurge.</p></div>
-        <label className="flex min-w-56 items-center gap-3 rounded-2xl border border-[rgba(var(--line-rgb),0.1)] bg-[var(--surface-2)] p-3 text-xs font-bold text-[var(--text-2)]"><CalendarDays size={17} className="text-[var(--accent)]"/><span>Date</span><input className="ml-auto bg-transparent font-mono text-[var(--text-1)] outline-none" type="date" value={date} max={todayEt()} onChange={event => { setLoading(true); setError(''); setDate(event.target.value) }}/></label>
+        <label className="flex min-w-56 items-center gap-3 rounded-2xl border border-[rgba(var(--line-rgb),0.1)] bg-[var(--surface-2)] p-3 text-xs font-bold text-[var(--text-2)]"><CalendarDays size={17} className="text-[var(--accent)]"/><span>Date</span><input className={workspaceFields.nativeField + " ss-native-field " + ("ml-auto bg-transparent font-mono text-[var(--text-1)] outline-none")} type="date" value={date} max={todayEt()} onChange={event => { setLoading(true); setError(''); setDate(event.target.value) }}/></label>
       </div>
     </section>
 
@@ -178,7 +182,7 @@ export function ContactRecapStudio() {
           ] as const).map(option => {
             const Icon = option.icon
             const active = aspect === option.value
-            return <button key={option.value} type="button" disabled={Boolean(activeExport)} aria-pressed={active} onClick={() => setAspect(option.value)} className={`flex min-w-24 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-left transition ${active ? 'bg-[var(--accent-fill)] text-[var(--accent-fg)] shadow-[0_0_24px_rgba(163,255,63,.2)]' : 'text-[var(--text-2)] hover:bg-[rgba(var(--contrast-rgb),0.06)] hover:text-[var(--text-1)]'}`}><Icon size={15}/><span><strong className="block text-[12px] font-semibold leading-3">{option.label}</strong><small className={`text-[11px] font-bold ${active ? 'text-black/60' : 'text-[var(--text-3)]'}`}>{option.ratio}</small></span></button>
+            return <WorkspaceButton variant="plain" key={option.value} type="button" disabled={Boolean(activeExport)} aria-pressed={active} onClick={() => setAspect(option.value)} className={`flex min-w-24 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-left transition ${active ? 'bg-[var(--accent-fill)] text-[var(--accent-fg)] shadow-[0_0_24px_rgba(163,255,63,.2)]' : 'text-[var(--text-2)] hover:bg-[rgba(var(--contrast-rgb),0.06)] hover:text-[var(--text-1)]'}`}><Icon size={15}/><span><strong className="block text-[12px] font-semibold leading-3">{option.label}</strong><small className={`text-[11px] font-bold ${active ? 'text-black/60' : 'text-[var(--text-3)]'}`}>{option.ratio}</small></span></WorkspaceButton>
           })}
         </div>
       </section>

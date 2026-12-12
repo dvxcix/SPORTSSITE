@@ -1,3 +1,9 @@
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -28,8 +34,8 @@ export default async function MlbArchivePage({ searchParams }: { searchParams: P
   return <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 text-[var(--text-1)] sm:px-6">
     <header><p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">Admin research</p><h1 className="mt-2 text-2xl font-semibold">MLB archive</h1><p className="mt-2 text-sm text-[var(--text-2)]">Browse saved pregame observations by date and game. No live imports are run here.</p></header>
     <form className="flex flex-wrap items-end gap-3" action="/admin/mlb-archive">
-      <label className="grid gap-1 text-xs font-semibold">Date<input type="date" name="date" defaultValue={date} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm" /></label>
-      <button className="rounded-md bg-[var(--accent-fill)] px-4 py-2 text-sm font-bold text-[var(--accent-fg)]" type="submit">View date</button>
+      <label className="grid gap-1 text-xs font-semibold">Date<input type="date" name="date" defaultValue={date} className={workspaceFields.nativeField + " ss-native-field " + ("rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm")} /></label>
+      <WorkspaceButton variant="plain" className="rounded-md bg-[var(--accent-fill)] px-4 py-2 text-sm font-bold text-[var(--accent-fg)]" type="submit">View date</WorkspaceButton>
     </form>
     {!games.length ? <p className="text-sm text-[var(--text-2)]">No saved game snapshots are available for this date.</p> : <>
       <nav aria-label="Saved games" className="flex flex-wrap gap-2">{games.map(game => <Link key={game.game_pk} href={`/admin/mlb-archive?date=${encodeURIComponent(date)}&game=${encodeURIComponent(game.game_pk)}`} aria-current={game.game_pk === selected?.game_pk ? 'page' : undefined} className="rounded-md border border-[var(--border)] px-3 py-2 text-sm">{game.away_abbr ?? 'Away'} @ {game.home_abbr ?? 'Home'} · {game.game_pk}</Link>)}</nav>
@@ -38,8 +44,8 @@ export default async function MlbArchivePage({ searchParams }: { searchParams: P
         {!frames.length ? <p className="text-sm text-[var(--text-2)]">No saved price observations are available before the cutoff.</p> : <>
           <form action="/admin/mlb-archive" className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="date" value={date}/><input type="hidden" name="game" value={selected?.game_pk}/>
-            <label className="grid gap-1 text-xs font-semibold">Captured observation<select name="frame" defaultValue={String(current?.id)} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">{frames.map(frame => <option key={frame.id} value={frame.id}>{frame.captured_at}</option>)}</select></label>
-            <button type="submit" className="rounded-md border border-[var(--border)] px-4 py-2 text-sm font-bold">View observation</button>
+            <label className="grid gap-1 text-xs font-semibold">Captured observation<SiteSelect name="frame" defaultValue={String(String(current?.id))} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm" options={[...(frames.map(frame => ({ value: String(frame.id), label: (String(frame.captured_at)).trim() })))]}/></label>
+            <WorkspaceButton variant="plain" type="submit" className="rounded-md border border-[var(--border)] px-4 py-2 text-sm font-bold">View observation</WorkspaceButton>
           </form>
           <p className="text-xs text-[var(--text-2)]">Showing the first saved observation and up to 30 latest observations. Values marked with a line key are lines, not odds.</p>
           {quotes.rows.length ? <div role="region" tabIndex={0} aria-label=" table, scroll for all columns" className="ss-table-region overflow-x-auto rounded-lg border border-[var(--border)]"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Player</th><th className="p-2">Market key</th><th className="p-2">Book</th><th className="p-2">Saved value</th></tr></thead><tbody>{quotes.rows.map((row, index) => <tr key={`${row.playerKey}:${row.market}:${row.book}:${index}`} className="border-t border-[var(--border)]"><td className="p-2">{row.player}</td><td className="p-2">{row.market}</td><td className="p-2">{row.book}</td><td className="p-2">{row.value}</td></tr>)}</tbody></table></div> : <p className="text-sm text-[var(--text-2)]">This saved observation has no displayable market values.</p>}

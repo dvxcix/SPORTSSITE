@@ -1,5 +1,9 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type WheelEvent } from 'react'
 import Image from 'next/image'
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Crosshair, Download, Flame, Layers3, Link2, LoaderCircle, RotateCcw, Share2, Sparkles, Target } from 'lucide-react'
@@ -254,7 +258,7 @@ export function SprayChartsExplorer({ initialDate, initialGamePk = 0, initialPla
     <header className={styles.hero}>
       <div className={styles.heroIcon}><Crosshair size={26}/></div>
       <div><p>ULTIMATE · STATCAST VISUAL LAB</p><h1>Spray Charts</h1><span>Replay every captured batted ball on the park where it happened.</span></div>
-      <label className={styles.date}><CalendarDays size={15}/><span>Date</span><input type="date" value={date} onChange={event => changeDate(event.target.value)} /></label>
+      <label className={styles.date}><CalendarDays size={15}/><span>Date</span><input className={workspaceFields.nativeField + " ss-native-field"} type="date" value={date} onChange={event => changeDate(event.target.value)} /></label>
     </header>
 
     {loading ? <div className={styles.state}><LoaderCircle className={styles.spinner} size={30}/><strong>Loading park geometry and contact</strong></div> : null}
@@ -267,9 +271,9 @@ export function SprayChartsExplorer({ initialDate, initialGamePk = 0, initialPla
             const away = getTeamLogoUrl(candidate.awayTeam)
             const home = getTeamLogoUrl(candidate.homeTeam)
             const count = data.contacts.filter(event => event.gamePk === candidate.gamePk).length
-            return <button key={candidate.gamePk} type="button" data-active={candidate.gamePk === gamePk} onClick={() => { setGamePk(candidate.gamePk); reset() }}>
+            return <Pressable key={candidate.gamePk} type="button" data-active={candidate.gamePk === gamePk} onClick={() => { setGamePk(candidate.gamePk); reset() }}>
               <em>Game {candidate.gameIndex + 1}</em><span>{away ? <Image src={away} alt={candidate.awayName} width={30} height={30}/> : null}<b>vs</b>{home ? <Image src={home} alt={candidate.homeName} width={30} height={30}/> : null}</span><small>{count} batted balls</small>
-            </button>
+            </Pressable>
           })}
         </section>
         <button className={styles.gameRailNav} data-side="right" type="button" aria-label="Show later games" disabled={!gameRailPosition.canGoForward} onClick={() => scrollGameRail(1)}><ChevronRight size={18}/></button>
@@ -279,32 +283,32 @@ export function SprayChartsExplorer({ initialDate, initialGamePk = 0, initialPla
         <div className={styles.controlHead}>
           <div><Target size={16}/><span>Player layers</span><small>{allPlayers ? `All ${players.length} captured batters` : `${playerIds.length} of ${players.length} selected`}</small></div>
           <div className={styles.controlActions}>
-            <button type="button" onClick={() => { setAllPlayers(true); setPlayerIds([]); setSelectedId('') }}>Select all</button>
-            <button type="button" onClick={() => { setAllPlayers(false); setPlayerIds([]); setSelectedId('') }}>Clear</button>
-            <button type="button" onClick={reset}><RotateCcw size={13}/> Reset</button>
+            <Pressable type="button" onClick={() => { setAllPlayers(true); setPlayerIds([]); setSelectedId('') }}>Select all</Pressable>
+            <Pressable type="button" onClick={() => { setAllPlayers(false); setPlayerIds([]); setSelectedId('') }}>Clear</Pressable>
+            <Pressable type="button" onClick={reset}><RotateCcw size={13}/> Reset</Pressable>
           </div>
         </div>
         <div className={styles.players}>
-          <button type="button" data-active={allPlayers} onClick={() => { setAllPlayers(true); setPlayerIds([]); setSelectedId('') }}><span className={styles.allPlayers}><Sparkles size={16}/></span><b>All players</b><small>{gameEvents.length} contact</small></button>
+          <Pressable type="button" data-active={allPlayers} onClick={() => { setAllPlayers(true); setPlayerIds([]); setSelectedId('') }}><span className={styles.allPlayers}><Sparkles size={16}/></span><b>All players</b><small>{gameEvents.length} contact</small></Pressable>
           {players.map(player => {
             const logo = getTeamLogoUrl(player.team)
             const count = gameEvents.filter(event => event.batterId === player.id).length
-            return <button type="button" key={player.id} data-active={!allPlayers && playerIds.includes(player.id)} aria-pressed={!allPlayers && playerIds.includes(player.id)} onClick={() => togglePlayer(player.id)}>
+            return <Pressable type="button" key={player.id} data-active={!allPlayers && playerIds.includes(player.id)} aria-pressed={!allPlayers && playerIds.includes(player.id)} onClick={() => togglePlayer(player.id)}>
               <span className={styles.avatar} style={{ '--team': getTeamColor(player.team) } as CSSProperties}><Image src={mlbHeadshot(player.id)} alt="" width={38} height={38}/>{logo ? <Image src={logo} alt="" width={15} height={15}/> : null}</span><b>{player.name}</b><small>{count} contact</small>
-            </button>
+            </Pressable>
           })}
         </div>
         <div className={styles.filterBar}>
-          <div className={styles.filters}>{(Object.keys(resultLabels) as ResultFilter[]).map(value => <button type="button" key={value} data-active={result === value} onClick={() => { setResult(value); setSelectedId('') }}>{resultLabels[value]}</button>)}</div>
+          <div className={styles.filters}>{(Object.keys(resultLabels) as ResultFilter[]).map(value => <Pressable type="button" key={value} data-active={result === value} onClick={() => { setResult(value); setSelectedId('') }}>{resultLabels[value]}</Pressable>)}</div>
           <div className={styles.viewToggle} aria-label="Chart style">
-            <button type="button" data-active={view === 'points'} onClick={() => setView('points')}><Crosshair size={13}/> Points</button>
-            <button type="button" data-active={view === 'heat'} onClick={() => setView('heat')}><Flame size={13}/> Heat</button>
+            <Pressable type="button" data-active={view === 'points'} onClick={() => setView('points')}><Crosshair size={13}/> Points</Pressable>
+            <Pressable type="button" data-active={view === 'heat'} onClick={() => setView('heat')}><Flame size={13}/> Heat</Pressable>
           </div>
         </div>
       </section>
 
       <section className={styles.chartCard}>
-        <header><div><p>{game?.parkTeamAbbr === 'MLB' ? 'NEUTRAL VENUE VIEW' : 'EXACT PARK VIEW'}</p><h2>{game?.venueName ?? 'MLB ballpark'}</h2><small className={styles.syncState}>{date === todayEt() && game && !isFinalStatus(game.status) ? 'Live refresh on' : 'Frozen view'}{lastUpdatedAt ? ` · updated ${new Date(lastUpdatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</small></div><div className={styles.shareActions}><button type="button" onClick={() => void copyLink()}>{copied ? <Check size={13}/> : <Link2 size={13}/>} {copied ? 'Copied' : 'Copy link'}</button><button type="button" onClick={() => void share()}><Share2 size={13}/> Share</button><button type="button" onClick={() => void downloadPng()}><Download size={13}/> PNG</button></div><div className={styles.stats}><span><b>{totals.contact}</b> BBE</span><span><b>{totals.hr}</b> HR</span><span><b>{totals.near}</b> near</span><span><b>{totals.contact ? Math.round(totals.hard / totals.contact * 100) : 0}%</b> hard hit</span></div></header>
+        <header><div><p>{game?.parkTeamAbbr === 'MLB' ? 'NEUTRAL VENUE VIEW' : 'EXACT PARK VIEW'}</p><h2>{game?.venueName ?? 'MLB ballpark'}</h2><small className={styles.syncState}>{date === todayEt() && game && !isFinalStatus(game.status) ? 'Live refresh on' : 'Frozen view'}{lastUpdatedAt ? ` · updated ${new Date(lastUpdatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</small></div><div className={styles.shareActions}><Pressable type="button" onClick={() => void copyLink()}>{copied ? <Check size={13}/> : <Link2 size={13}/>} {copied ? 'Copied' : 'Copy link'}</Pressable><Pressable type="button" onClick={() => void share()}><Share2 size={13}/> Share</Pressable><Pressable type="button" onClick={() => void downloadPng()}><Download size={13}/> PNG</Pressable></div><div className={styles.stats}><span><b>{totals.contact}</b> BBE</span><span><b>{totals.hr}</b> HR</span><span><b>{totals.near}</b> near</span><span><b>{totals.contact ? Math.round(totals.hard / totals.contact * 100) : 0}%</b> hard hit</span></div></header>
         <div className={styles.workspace}>
           <div className={styles.parkStage} ref={parkStageRef}>
             {parkLogo ? <Image className={styles.watermark} src={parkLogo} alt="" width={150} height={150}/> : null}

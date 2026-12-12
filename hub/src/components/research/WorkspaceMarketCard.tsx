@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useMemo, useState } from 'react'
 import { Activity, Gauge, LoaderCircle, Radar, Target, Wind, X } from 'lucide-react'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
@@ -165,7 +166,7 @@ export function WorkspaceMarketCard({ item, windowKey, onRemove }: { item: Works
   ]
 
   return <article className={styles.card}>
-    <button className={styles.remove} type="button" onClick={onRemove} aria-label={`Remove ${item.player_name}`}><X size={14}/></button>
+    <Pressable className={styles.remove} type="button" onClick={onRemove} aria-label={`Remove ${item.player_name}`}><X size={14}/></Pressable>
     <div className={styles.identity}>
       <PlayerAvatar sport={item.sport} headshot={item.headshot_url} teamAbbr={item.team} name={item.player_name} size={46}/>
       <span><strong>{item.player_name}</strong><small>{item.team ?? '—'} · {item.position ?? item.sport}</small><i>{item.prop_label}</i></span>

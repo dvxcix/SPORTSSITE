@@ -1,5 +1,7 @@
 "use client";
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -266,7 +268,7 @@ export function MatrixMarketplaceDetailClient({
           </section>
 
           <section className={styles.detailActions}>
-            <button onClick={addMatrix} disabled={importing || added}>
+            <Pressable onClick={addMatrix} disabled={importing || added}>
               {added ? (
                 <>
                   <Check size={16} /> Added to my Matrices
@@ -277,11 +279,11 @@ export function MatrixMarketplaceDetailClient({
                   {importing ? "Adding..." : "Add to my Matrices"}
                 </>
               )}
-            </button>
-            <button className={styles.detailCopyButton} onClick={copyCode}>
+            </Pressable>
+            <Pressable className={styles.detailCopyButton} onClick={copyCode}>
               {copied ? <Check size={15} /> : <Copy size={15} />}
               {copied ? "Code copied" : "Copy Element Code"}
-            </button>
+            </Pressable>
             {error && <p role="alert">{error}</p>}
           </section>
         </aside>

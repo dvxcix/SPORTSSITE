@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { X, Download, Link2, MessageSquare, Share, Check } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
 import { SafeImage } from '@/components/ui/SafeImage'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 // A real in-app share sheet instead of handing off to the OS's native
 // picker (which, on Windows/desktop, is a system dialog we have zero
@@ -113,7 +115,7 @@ export function ShareImageModal({ postId, onClose }: { postId: string; onClose: 
     >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div><h2 id="share-pick-title" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)', margin: 0 }}>Share pick</h2><p id="share-pick-description" className="sr-only">Download or share this pick card.</p></div>
-          <button type="button" data-modal-autofocus aria-label="Close share menu" onClick={onClose} style={{ background: 'var(--surface)', color: 'var(--text-2)', cursor: 'pointer', minWidth: 44, minHeight: 44, borderRadius: 8, border: '1px solid var(--border)', padding: 8 }}><X size={18} /></button>
+          <Pressable type="button" data-modal-autofocus aria-label="Close share menu" onClick={onClose} style={{ background: 'var(--surface)', color: 'var(--text-2)', cursor: 'pointer', minWidth: 44, minHeight: 44, borderRadius: 8, border: '1px solid var(--border)', padding: 8 }}><X size={18} /></Pressable>
         </div>
 
         <div style={{
@@ -163,7 +165,7 @@ function ShareOptionBtn({ icon, label, onClick, bg, fg, busy }: {
   icon: React.ReactNode; label: string; onClick: () => void; bg: string; fg: string; busy?: boolean
 }) {
   return (
-    <button
+    <Button type="button" variant="ghost" className="h-auto whitespace-normal border-0 shadow-none"
       onClick={onClick}
       disabled={busy}
       style={{
@@ -179,6 +181,6 @@ function ShareOptionBtn({ icon, label, onClick, bg, fg, busy }: {
         {icon}
       </span>
       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)' }}>{label}</span>
-    </button>
+    </Button>
   )
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Gauge, Maximize2, Pause, Play, RotateCcw } from 'lucide-react'
@@ -112,25 +114,25 @@ export function ContactFlightStage({ events, title, eyebrow, tone = 'home_run' }
       <div className={styles.metrics}><div className={styles.metric}><span>Exit velo</span><strong>{fmt(current.exitVelocity, ' mph')}</strong></div><div className={styles.metric}><span>Distance</span><strong>{fmt(current.distance, ' ft')}</strong></div><div className={styles.metric}><span>Launch</span><strong>{fmt(current.launchAngle, '°')}</strong></div></div>
     </div>
     <div className={styles.controls}>
-      <button className={styles.control} type="button" onClick={() => seek(currentIndex - 1)} aria-label="Previous event"><ChevronLeft size={16}/></button>
-      <button className={styles.control} type="button" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pause recap' : 'Play recap'}>{playing ? <Pause size={15}/> : <Play size={15}/>}</button>
-      <button className={styles.control} type="button" onClick={() => setReplay(value => value + 1)} aria-label="Replay event"><RotateCcw size={15}/></button>
-      <button className={`${styles.control} ${styles.speed}`} type="button" onClick={cycleSpeed} aria-label={`Playback speed ${speed} times`} title="Playback speed"><Gauge size={14}/><span>{speed}x</span></button>
+      <Pressable className={styles.control} type="button" onClick={() => seek(currentIndex - 1)} aria-label="Previous event"><ChevronLeft size={16}/></Pressable>
+      <Pressable className={styles.control} type="button" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pause recap' : 'Play recap'}>{playing ? <Pause size={15}/> : <Play size={15}/>}</Pressable>
+      <Pressable className={styles.control} type="button" onClick={() => setReplay(value => value + 1)} aria-label="Replay event"><RotateCcw size={15}/></Pressable>
+      <Pressable className={`${styles.control} ${styles.speed}`} type="button" onClick={cycleSpeed} aria-label={`Playback speed ${speed} times`} title="Playback speed"><Gauge size={14}/><span>{speed}x</span></Pressable>
       <div className={styles.progress}><span style={{ width: `${((currentIndex + 1) / events.length) * 100}%` }}/></div><span className={styles.counter}>{currentIndex + 1} / {events.length}</span>
-      <button className={styles.control} type="button" onClick={enterTheater} aria-label="Open theater mode" title="Theater mode"><Maximize2 size={15}/></button>
-      <button className={styles.control} type="button" onClick={() => seek(currentIndex + 1)} aria-label="Next event"><ChevronRight size={16}/></button>
+      <Pressable className={styles.control} type="button" onClick={enterTheater} aria-label="Open theater mode" title="Theater mode"><Maximize2 size={15}/></Pressable>
+      <Pressable className={styles.control} type="button" onClick={() => seek(currentIndex + 1)} aria-label="Next event"><ChevronRight size={16}/></Pressable>
     </div>
     <div className={styles.eventRail} aria-label="Contact replay timeline">{events.map((event, eventIndex) => {
       const logo = getTeamLogoUrl(event.batterTeam)
-      return <button type="button" data-active={eventIndex === currentIndex} key={event.id} onClick={() => seek(eventIndex)} aria-label={`Replay ${event.batterName}, ${eventName(event.result)}`}>
+      return <Pressable type="button" data-active={eventIndex === currentIndex} key={event.id} onClick={() => seek(eventIndex)} aria-label={`Replay ${event.batterName}, ${eventName(event.result)}`}>
         <span>{logo ? <Image src={logo} alt="" width={18} height={18}/> : eventIndex + 1}</span><b>{event.batterName}</b><small>{eventName(event.result)}</small>
-      </button>
+      </Pressable>
     })}</div>
     <div className={styles.gameRail}>{games.map(game => {
       const first = events.findIndex(event => event.gamePk === game.gamePk)
       const away = getTeamLogoUrl(game.awayTeam)
       const home = getTeamLogoUrl(game.homeTeam)
-      return <button type="button" className={styles.gameChip} data-active={current.gamePk === game.gamePk} key={game.gamePk} onClick={() => seek(first)}>{away ? <Image src={away} alt="" width={17} height={17}/> : null}<span>G{game.gameIndex + 1} · {game.awayTeam}/{game.homeTeam}</span>{home ? <Image src={home} alt="" width={17} height={17}/> : null}</button>
+      return <Pressable type="button" className={styles.gameChip} data-active={current.gamePk === game.gamePk} key={game.gamePk} onClick={() => seek(first)}>{away ? <Image src={away} alt="" width={17} height={17}/> : null}<span>G{game.gameIndex + 1} · {game.awayTeam}/{game.homeTeam}</span>{home ? <Image src={home} alt="" width={17} height={17}/> : null}</Pressable>
     })}</div>
   </section>
 }

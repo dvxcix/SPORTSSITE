@@ -2,7 +2,7 @@ import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense, type ReactNode } from 'react'
-import { ArrowRight, Check, ChevronDown } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { BookLogo } from '@/components/BookLogo'
 import { sportTeamBackground, sportTeamLogoUrl } from '@/lib/sportTeamArtwork'
 import { PREVIEW_CONFIG, type PreviewSport, type ResearchPreview } from '@/lib/publicResearchPreview'
@@ -10,6 +10,7 @@ import { ResearchShowcase } from './ResearchShowcase'
 import { PublicSiteHeader } from './PublicSiteHeader'
 import { PublicCommunities, PublicCommunitiesLoading } from './PublicCommunities'
 import { DiscoveryLink } from './DiscoveryLink'
+import { NumberedFaq } from './NumberedFaq'
 import styles from './LandingPage.module.css'
 
 const portraits = [
@@ -65,7 +66,7 @@ function PlayerCards() {
 
 export function LandingPage({ previews, showcase }: { previews?: Record<PreviewSport,ResearchPreview>; showcase?:ReactNode } = {}) {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-beui-block="features-alternating-rows">
       <PublicSiteHeader />
       <main id="main-content" tabIndex={-1}>
       <section id="research" className={styles.hero} aria-labelledby="landing-title">
@@ -87,7 +88,6 @@ export function LandingPage({ previews, showcase }: { previews?: Record<PreviewS
             <DiscoveryLink href="/preview/nba" destination="nba_preview"><span><strong>The Court</strong><span>NBA player trends, game logs and odds boards.</span></span><span>NBA <ArrowRight size={16} aria-hidden="true" /></span></DiscoveryLink>
             <DiscoveryLink href="/preview/nfl" destination="nfl_preview"><span><strong>The Sideline</strong><span>NFL usage, matchups and odds boards.</span></span><span>NFL <ArrowRight size={16} aria-hidden="true" /></span></DiscoveryLink>
           </div>
-          <p className={styles.note}>Check the board’s date and saved time as you research. Archived examples are labelled.</p>
         </div>
       </section>
 
@@ -151,11 +151,7 @@ export function LandingPage({ previews, showcase }: { previews?: Record<PreviewS
             <h2 id="faq-title">Common questions</h2>
             <Link href="/faq" className={styles.textLink}>Read the full FAQ <ArrowRight size={16} /></Link>
           </div>
-          <div className={styles.faqList}>
-            {faqs.map(({ q, a }) => (
-              <details key={q}><summary>{q}<ChevronDown size={16} /></summary><p>{a}</p></details>
-            ))}
-          </div>
+          <NumberedFaq items={faqs} />
         </div>
       </section>
 
@@ -171,8 +167,9 @@ export function LandingPage({ previews, showcase }: { previews?: Record<PreviewS
       </section>
 
       </main>
-      <footer className={styles.footer}>
-        <div className={styles.footerBrand}><Link href="/" aria-label="SlipSurge home"><SlipSurgeLogo width={120} decorative /></Link><span>© {new Date().getFullYear()} SlipSurge</span></div>
+      <footer className={styles.footer} data-beui-block="footer-wordmark">
+        <div className={styles.footerWordmark}><Link href="/" aria-label="SlipSurge home"><SlipSurgeLogo width={800} decorative /></Link></div>
+        <div className={styles.footerBrand}><span>© {new Date().getFullYear()} SlipSurge</span></div>
         <nav aria-label="Footer">
           <Link href="/about">About</Link>
           <Link href="/faq">FAQ</Link>

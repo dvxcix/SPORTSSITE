@@ -1,3 +1,9 @@
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { AdminUserRow, type AdminUserRecord } from '@/components/admin/AdminUserRow'
 import { TerminateMembershipTool } from '@/components/admin/TerminateMembershipTool'
@@ -57,10 +63,10 @@ export default async function AdminUsersPage({
       <AdminPageHeader title="Members" description="Find an account, check access and manage member support." icon={Users} actions={<Link className={styles.toolButton} href="/admin/users/deletions">Deletion requests</Link>} />
 
       <form action="/admin/users" method="get" aria-label="Find member accounts" className={styles.memberFilters}>
-        <label>Find an account<input name="q" defaultValue={q} placeholder="Name, username or email" type="search" /></label>
-        <label>Account type<select name="type" defaultValue={type ?? ''}>{[['', 'All accounts'], ['user', 'Members'], ['creator', 'Creators'], ['admin', 'Admins']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>Membership<select name="tier" defaultValue={tierFilter ?? ''}>{[['', 'All memberships'], ['free', 'Free'], ['basic', 'Basic'], ['advanced', 'Advanced'], ['ultimate', 'Ultimate']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <div><button type="submit" className={styles.toolButton}>Find members</button>{(q || type || tierFilter) && <Link href="/admin/users" className={styles.toolButton}>Reset</Link>}</div>
+        <label>Find an account<SiteInput name="q" defaultValue={q} placeholder="Name, username or email" type="search" /></label>
+        <label>Account type<SiteSelect name="type" defaultValue={String(type ?? '')} options={[...([['', 'All accounts'], ['user', 'Members'], ['creator', 'Creators'], ['admin', 'Admins']].map(([value, label]) => ({ value: String(value), label: (String(label)).trim() })))]}/></label>
+        <label>Membership<SiteSelect name="tier" defaultValue={String(tierFilter ?? '')} options={[...([['', 'All memberships'], ['free', 'Free'], ['basic', 'Basic'], ['advanced', 'Advanced'], ['ultimate', 'Ultimate']].map(([value, label]) => ({ value: String(value), label: (String(label)).trim() })))]}/></label>
+        <div><WorkspaceButton variant="plain" type="submit" className={styles.toolButton}>Find members</WorkspaceButton>{(q || type || tierFilter) && <Link href="/admin/users" className={styles.toolButton}>Reset</Link>}</div>
       </form>
       <div className={styles.resultSummary}><span>{memberError ? 'Member search unavailable' : `${users.length} ${users.length === 1 ? 'account' : 'accounts'} shown`}</span><span>{tierFilter ? 'Membership filter checks the 500 most recent accounts.' : 'Up to 50 accounts, newest first.'}</span></div>
       {memberError && <p role="alert" className={`${styles.notice} mb-4`}>Member accounts could not be loaded. Submit the search again to retry.</p>}

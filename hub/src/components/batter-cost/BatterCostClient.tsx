@@ -1,4 +1,7 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
+import controlStyles from './BatterCostControls.module.css'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Check, ExternalLink, SlidersHorizontal, TrendingDown, TrendingUp, X } from 'lucide-react'
@@ -144,7 +147,7 @@ function FilterGroup<T extends string>({ label, value, options, onChange }: {
       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em' }}>{label}</span>
       <div style={{ display: 'flex', gap: 4 }}>
         {options.map(o => (
-          <button
+          <Pressable className={controlStyles.filterChip}
             key={o.key}
             onClick={() => onChange(o.key)}
             style={{
@@ -155,7 +158,7 @@ function FilterGroup<T extends string>({ label, value, options, onChange }: {
             }}
           >
             {o.label}
-          </button>
+          </Pressable>
         ))}
       </div>
     </div>
@@ -453,10 +456,10 @@ export function BatterCostClient({ date, gameKey }: BatterCostClientProps) {
           <span>{activeFilterCount ? `${activeFilterCount} active` : 'All markets'}</span>
           <small>{sorted.length} batters</small>
         </div>
-        {filtersActive ? <button type="button" className="batter-cost-filter-clear" onClick={resetFilters}>Clear</button> : null}
-        <button type="button" className="batter-cost-filter-open" onClick={() => setFiltersOpen(true)}>
+        {filtersActive ? <Pressable type="button" className="batter-cost-filter-clear" onClick={resetFilters}>Clear</Pressable> : null}
+        <Pressable type="button" className="batter-cost-filter-open" onClick={() => setFiltersOpen(true)}>
           Filters {activeFilterCount ? <b>{activeFilterCount}</b> : null}
-        </button>
+        </Pressable>
       </div>
       <div className="batter-cost-filter-panel" style={{
         display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16,
@@ -465,12 +468,12 @@ export function BatterCostClient({ date, gameKey }: BatterCostClientProps) {
       }}>
         {renderFilterControls()}
         {filtersActive && (
-          <button
+          <Pressable
             onClick={resetFilters}
             style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer' }}
           >
             Clear filters
-          </button>
+          </Pressable>
         )}
       </div>
       <div className="batter-cost-table-scroll" role="region" aria-label="Batter markets, scroll for all columns" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 10 }}>
@@ -613,7 +616,7 @@ export function BatterCostClient({ date, gameKey }: BatterCostClientProps) {
                 <strong>{expandedPlayer.name}</strong>
                 <span>{expandedPlayer.position} · {expandedPlayer.team} vs. {expandedPlayer.opponentName || expandedPlayer.opponentTeam}</span>
               </div>
-              <button type="button" onClick={() => setExpandedPlayerKey(null)} aria-label="Close player details"><X size={17} /></button>
+              <Pressable type="button" onClick={() => setExpandedPlayerKey(null)} aria-label="Close player details"><X size={17} /></Pressable>
             </header>
             <div className="batter-cost-sheet-summary">
               <div><span>FHR vs. average</span><strong style={pctColor(expandedPlayer.fhr_pct, maxAbsFhrPct)}>{pctStr(expandedPlayer.fhr_pct)}</strong></div>
@@ -652,14 +655,14 @@ export function BatterCostClient({ date, gameKey }: BatterCostClientProps) {
                 <span>Board filters</span>
                 <strong>Refine market movement</strong>
               </div>
-              <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={17} /></button>
+              <Pressable type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters"><X size={17} /></Pressable>
             </header>
             <div className="batter-cost-filter-sheet-body">{renderFilterControls()}</div>
             <footer className="batter-cost-filter-sheet-footer">
-              <button type="button" className="batter-cost-filter-reset" onClick={resetFilters} disabled={!filtersActive}>Clear all</button>
-              <button type="button" className="batter-cost-filter-apply" onClick={() => setFiltersOpen(false)}>
+              <Pressable type="button" className="batter-cost-filter-reset" onClick={resetFilters} disabled={!filtersActive}>Clear all</Pressable>
+              <Pressable type="button" className="batter-cost-filter-apply" onClick={() => setFiltersOpen(false)}>
                 <Check size={15} /> Show {sorted.length} batters
-              </button>
+              </Pressable>
             </footer>
           </section>
         </div>

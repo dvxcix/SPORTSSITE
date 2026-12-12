@@ -1,5 +1,9 @@
 'use client'
 
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Pressable } from '@/components/ui/Pressable'
+
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import { useMemo, useRef, useState, type CSSProperties, type WheelEvent } from 'react'
 import {
@@ -372,7 +376,7 @@ function SortMenu({ value, view, onChange }: { value: Sort; view: View; onChange
     <div className={styles.sortPopover} role="listbox" aria-label="Sort Slate Edge">
       {options.map(option => {
         const Icon = option.Icon
-        return <button
+        return <Pressable
           type="button"
           role="option"
           aria-selected={option.value === value}
@@ -386,7 +390,7 @@ function SortMenu({ value, view, onChange }: { value: Sort; view: View; onChange
           <span><Icon size={15} /></span>
           <span><b>{option.label}</b><small>{option.detail}</small></span>
           {option.value === value ? <i>Active</i> : null}
-        </button>
+        </Pressable>
       })}
     </div>
   </details>
@@ -646,7 +650,7 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
           </div>
           <div className={styles.headerMeta}>
             <span className={styles.metaPill}>{confirmedGames}/{games.length} confirmed</span>
-            <button type="button" data-modal-autofocus className={styles.close} onClick={onClose} aria-label="Close Slate Edge"><X size={17} /></button>
+            <Pressable type="button" data-modal-autofocus className={styles.close} onClick={onClose} aria-label="Close Slate Edge"><X size={17} /></Pressable>
           </div>
         </header>
 
@@ -659,34 +663,34 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
                 ['market', 'Model vs Market', Activity],
                 ['signals', 'Signal Lab', Layers3],
               ] as const).map(([key, label, Icon]) => (
-                <button key={key} type="button" className={styles.tab} data-active={view === key} onClick={() => {
+                <Pressable key={key} type="button" className={styles.tab} data-active={view === key} onClick={() => {
                   setView(key)
                   if (key === 'signals') setSort('signals')
                   else if (sort === 'signals') setSort('edge')
-                }}><Icon size={13} />{label}</button>
+                }}><Icon size={13} />{label}</Pressable>
               ))}
             </nav>
             <div className={styles.windowToggle} role="group" aria-label="Slate Edge data window">
               <span>Window</span>
-              {WINDOWS.map(item => <button
+              {WINDOWS.map(item => <Pressable
                 type="button"
                 key={item.value}
                 aria-label={'Show ' + item.label + ' Slate Edge data'}
                 aria-pressed={dataWindow === item.value}
                 data-active={dataWindow === item.value}
                 onClick={() => onWindowChange(item.value)}
-              >{item.short}</button>)}
+              >{item.short}</Pressable>)}
             </div>
           </div>
           <div className={styles.filters}>
-            <label className={styles.search}><Search size={14} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search player, team, or game" aria-label="Search Slate Edge" /></label>
+            <label className={styles.search}><Search size={14} /><SiteInput value={query} onChange={event => setQuery(event.target.value)} placeholder="Search player, team, or game" aria-label="Search Slate Edge" /></label>
             <div className={styles.gameRailShell}>
-              <button type="button" className={styles.railArrow} onClick={() => scrollGames(-1)} aria-label="Earlier games"><ChevronLeft size={15} /></button>
+              <Pressable type="button" className={styles.railArrow} onClick={() => scrollGames(-1)} aria-label="Earlier games"><ChevronLeft size={15} /></Pressable>
               <div ref={gameRailRef} className={styles.gameRail} aria-label="Filter by game" onWheel={wheelGames}>
-                <button type="button" className={styles.gameChip} data-slate="true" data-active={game === 'all'} onClick={() => setGame('all')}><SlipSurgeMark size={16} />Full slate</button>
-                {games.map(item => <button key={item.gameKey} type="button" className={styles.gameChip} aria-label={item.awayAbbr + ' at ' + item.homeAbbr} data-active={game === item.gameKey} onClick={() => setGame(item.gameKey)}><GameMatchupMark away={item.awayAbbr} home={item.homeAbbr} /></button>)}
+                <Pressable type="button" className={styles.gameChip} data-slate="true" data-active={game === 'all'} onClick={() => setGame('all')}><SlipSurgeMark size={16} />Full slate</Pressable>
+                {games.map(item => <Pressable key={item.gameKey} type="button" className={styles.gameChip} aria-label={item.awayAbbr + ' at ' + item.homeAbbr} data-active={game === item.gameKey} onClick={() => setGame(item.gameKey)}><GameMatchupMark away={item.awayAbbr} home={item.homeAbbr} /></Pressable>)}
               </div>
-              <button type="button" className={styles.railArrow} onClick={() => scrollGames(1)} aria-label="Later games"><ChevronRight size={15} /></button>
+              <Pressable type="button" className={styles.railArrow} onClick={() => scrollGames(1)} aria-label="Later games"><ChevronRight size={15} /></Pressable>
             </div>
             <SortMenu value={sort} view={view} onChange={setSort} />
           </div>
@@ -710,7 +714,7 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
                   const hrMove = move(entry.hr, entry.hrOpen)
                   const edge = edgeRanks.get(entry)
                   return <tr key={`${entry.gameKey}:${entry.mlbId ?? entry.name}`} onClick={() => openPlayer(entry)}>
-                    <td className={styles.rank}><span className={styles.rankActions}><RankMark rank={index + 1} edge={edge?.score} marketScore={edge?.marketStructureScore} marketOverlay={edge?.marketOverlay} /><button type="button" className={styles.evidenceButton} onClick={event => { event.stopPropagation(); captureEvidence(entry, index + 1, edge) }} aria-label={`Share ${entry.name} Slate Edge evidence`}><Share2 size={12}/></button></span></td>
+                    <td className={styles.rank}><span className={styles.rankActions}><RankMark rank={index + 1} edge={edge?.score} marketScore={edge?.marketStructureScore} marketOverlay={edge?.marketOverlay} /><Pressable type="button" className={styles.evidenceButton} onClick={event => { event.stopPropagation(); captureEvidence(entry, index + 1, edge) }} aria-label={`Share ${entry.name} Slate Edge evidence`}><Share2 size={12}/></Pressable></span></td>
                     <td><PlayerIdentity entry={entry} leaderWindows={leaderWindowsFor(entry)} evidenceTags={evidenceTagsFor(entry)} /><MarketStructureTags edge={edge} /></td>
                     <td className={styles.baselineReadCell}><BaselineMarketRead entry={entry} /></td>
                     <td><span className={styles.matchup} aria-label={`${entry.awayAbbr} at ${entry.homeAbbr}`}><GameMatchupMark away={entry.awayAbbr} home={entry.homeAbbr} /></span></td>
@@ -736,7 +740,7 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
                   <span className={styles.mobileRankHead}>
                     <RankMark rank={index + 1} edge={edge?.score} marketScore={edge?.marketStructureScore} marketOverlay={edge?.marketOverlay} />
                     <PlayerIdentity entry={entry} size={38} leaderWindows={leaderWindowsFor(entry)} evidenceTags={evidenceTagsFor(entry)} />
-                    <button type="button" className={styles.evidenceButton} onClick={event => { event.stopPropagation(); captureEvidence(entry, index + 1, edge) }} aria-label={`Share ${entry.name} Slate Edge evidence`}><Share2 size={13}/></button>
+                    <Pressable type="button" className={styles.evidenceButton} onClick={event => { event.stopPropagation(); captureEvidence(entry, index + 1, edge) }} aria-label={`Share ${entry.name} Slate Edge evidence`}><Share2 size={13}/></Pressable>
                   </span>
                   <MarketStructureTags edge={edge} />
                   <BaselineMarketRead entry={entry} />
@@ -757,14 +761,14 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
             const players = filtered.filter(entry => entry.gameKey === gameEntry.gameKey).slice(0, 6)
             return <article className={styles.gameCard} key={gameEntry.gameKey}>
               <header className={styles.gameHead}><TeamLogo abbr={gameEntry.awayAbbr} /><strong>{gameEntry.awayAbbr} at {gameEntry.homeAbbr}</strong><TeamLogo abbr={gameEntry.homeAbbr} /><span>{gameEntry.lineupsConfirmed ? 'Confirmed' : 'Projected'}</span></header>
-              <div className={styles.gamePlayers}>{players.map((entry, index) => <button type="button" className={styles.gamePlayer} key={entry.gameKey + ':' + (entry.mlbId ?? entry.name)} onClick={() => openPlayer(entry)}><span className={styles.gamePlayerRank}>{index + 1}</span><BatterCharge momentum={entry.momentum} className={styles.batterCharge} /><Avatar entry={entry} size={36} /><span className={styles.gamePlayerName}><b>{entry.name}</b><small>{entry.position}{entry.battingOrder ? ' · Batting #' + entry.battingOrder : ''}</small><LeaderWindows windows={leaderWindowsFor(entry)} /><EvidenceTags tags={evidenceTagsFor(entry)} /></span>{edgeRanks.get(entry) && <EdgeMark value={edgeRanks.get(entry)!.score} compact />}<ScoreMark value={entry.score} compact /><MmMark entry={entry} compact /><MarketPair entry={entry} /></button>)}</div>
+              <div className={styles.gamePlayers}>{players.map((entry, index) => <Pressable type="button" className={styles.gamePlayer} key={entry.gameKey + ':' + (entry.mlbId ?? entry.name)} onClick={() => openPlayer(entry)}><span className={styles.gamePlayerRank}>{index + 1}</span><BatterCharge momentum={entry.momentum} className={styles.batterCharge} /><Avatar entry={entry} size={36} /><span className={styles.gamePlayerName}><b>{entry.name}</b><small>{entry.position}{entry.battingOrder ? ' · Batting #' + entry.battingOrder : ''}</small><LeaderWindows windows={leaderWindowsFor(entry)} /><EvidenceTags tags={evidenceTagsFor(entry)} /></span>{edgeRanks.get(entry) && <EdgeMark value={edgeRanks.get(entry)!.score} compact />}<ScoreMark value={entry.score} compact /><MmMark entry={entry} compact /><MarketPair entry={entry} /></Pressable>)}</div>
             </article>
           })}</div>}
 
           {view === 'market' && <div className={styles.split}>
             {[[modelAheadRows, 'Model ahead', 'Paper rank leads book rank'], [marketAheadRows, 'Market ahead', 'Book rank leads paper rank']] .map(([rows, label, note]) => <section className={styles.lane} key={String(label)}>
               <header className={styles.laneHead}><strong>{String(label)}</strong><span>{String(note)}</span></header>
-              {(rows as SlateEdgeEntry[]).slice(0, 18).map(entry => <button type="button" className={styles.mismatchRow} key={entry.gameKey + ':' + (entry.mlbId ?? entry.name)} onClick={() => openPlayer(entry)}><BatterCharge momentum={entry.momentum} className={styles.batterCharge} /><Avatar entry={entry} size={38} /><span className={styles.mismatchCopy}><strong>{entry.name}</strong><span className={styles.marketContext} aria-label={`${entry.awayAbbr} at ${entry.homeAbbr}`}><GameMatchupMark away={entry.awayAbbr} home={entry.homeAbbr} /> · {entry.publicPicks?.toLocaleString() ?? 0} picks</span><LeaderWindows windows={leaderWindowsFor(entry)} /><MarketPair entry={entry} /></span><span className={styles.mismatchMetrics}>{edgeRanks.get(entry) && <EdgeMark value={edgeRanks.get(entry)!.score} compact />}<ScoreMark value={entry.score} compact /><MmMark entry={entry} /></span></button>)}
+              {(rows as SlateEdgeEntry[]).slice(0, 18).map(entry => <Pressable type="button" className={styles.mismatchRow} key={entry.gameKey + ':' + (entry.mlbId ?? entry.name)} onClick={() => openPlayer(entry)}><BatterCharge momentum={entry.momentum} className={styles.batterCharge} /><Avatar entry={entry} size={38} /><span className={styles.mismatchCopy}><strong>{entry.name}</strong><span className={styles.marketContext} aria-label={`${entry.awayAbbr} at ${entry.homeAbbr}`}><GameMatchupMark away={entry.awayAbbr} home={entry.homeAbbr} /> · {entry.publicPicks?.toLocaleString() ?? 0} picks</span><LeaderWindows windows={leaderWindowsFor(entry)} /><MarketPair entry={entry} /></span><span className={styles.mismatchMetrics}>{edgeRanks.get(entry) && <EdgeMark value={edgeRanks.get(entry)!.score} compact />}<ScoreMark value={entry.score} compact /><MmMark entry={entry} /></span></Pressable>)}
               {(rows as SlateEdgeEntry[]).length === 0 && <div className={styles.empty}>No rank gaps in this view.</div>}
             </section>)}
           </div>}
@@ -774,11 +778,11 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
             <div className={styles.windowLeaderRail} aria-label="Signal leaders by data window">
               {WINDOWS.map(item => {
                 const windowLeader = windowSignalLeaders.find(leaderItem => leaderItem.window === item.value)?.entry
-                return <button type="button" key={item.value} data-active={dataWindow === item.value} onClick={() => onWindowChange(item.value)}>
+                return <Pressable type="button" key={item.value} data-active={dataWindow === item.value} onClick={() => onWindowChange(item.value)}>
                   <span>{item.short}</span>
                   {windowLeader ? <><Avatar entry={windowLeader} size={25} /><strong>{windowLeader.name}</strong></> : <strong>—</strong>}
                   {windowLeader && leaderWindowsFor(windowLeader).length === WINDOWS.length ? <em>4/4</em> : null}
-                </button>
+                </Pressable>
               })}
             </div>
             <div className={styles.signalGrid}>{signals.map(({ entry, chips }, index) => <article role="button" tabIndex={0} className={styles.signalCard} data-leading={chips[0]?.kind} data-podium={index < 3} key={entry.gameKey + ':' + (entry.mlbId ?? entry.name)} onClick={() => openPlayer(entry)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') openPlayer(entry) }}>
@@ -794,7 +798,7 @@ export function SlateEdgeOverlay({ open, date, entriesByWindow, dataWindow, init
                     <EvidenceTags tags={evidenceTagsFor(entry)} />
                   </span>
                 </div>
-                <div className={styles.signalScores}><button type="button" className={styles.evidenceButton} onClick={event => { event.stopPropagation(); captureEvidence(entry, index + 1, edgeRanks.get(entry)) }} aria-label={`Share ${entry.name} Slate Edge evidence`}><Share2 size={12}/></button>{edgeRanks.get(entry) && <EdgeMark value={edgeRanks.get(entry)!.score} compact />}<ScoreMark value={entry.score} compact /></div>
+                <div className={styles.signalScores}><Pressable type="button" className={styles.evidenceButton} onClick={event => { event.stopPropagation(); captureEvidence(entry, index + 1, edgeRanks.get(entry)) }} aria-label={`Share ${entry.name} Slate Edge evidence`}><Share2 size={12}/></Pressable>{edgeRanks.get(entry) && <EdgeMark value={edgeRanks.get(entry)!.score} compact />}<ScoreMark value={entry.score} compact /></div>
               </div>
               <MarketStructureTags edge={edgeRanks.get(entry)} />
               <BaselineMarketRead entry={entry} />

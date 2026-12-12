@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
 import { AccountMenu } from '@/components/layout/AccountMenu'
@@ -39,12 +41,12 @@ function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSea
     <>
         <div className={styles.sidebarHeader}>
           <Link href="/admin" aria-label="SlipSurge admin home" onClick={onClose}><span><SlipSurgeLogo width={136} decorative/><small>Administration</small></span></Link>
-          <button type="button" aria-label="Close admin navigation" onClick={onClose} className={styles.toolButton}>
+          <WorkspaceButton variant="plain" type="button" aria-label="Close admin navigation" onClick={onClose} className={styles.toolButton}>
             <X size={17} aria-hidden="true" />
-          </button>
+          </WorkspaceButton>
         </div>
 
-        {onSearch && <button type="button" className={styles.mobileSearch} onClick={() => { onClose(); onSearch() }}><Search size={17}/>Search admin tools</button>}
+        {onSearch && <WorkspaceButton variant="plain" type="button" className={styles.mobileSearch} onClick={() => { onClose(); onSearch() }}><Search size={17}/>Search admin tools</WorkspaceButton>}
 
         <nav className="flex-1 overflow-y-auto overscroll-contain px-3 py-3" aria-label="Admin tools">
           <div className="space-y-2.5">
@@ -53,7 +55,7 @@ function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSea
               const isOpen = expanded.includes(group.label)
               return (
                 <section key={group.label} aria-labelledby={`${id}-${group.label.replaceAll(' ', '-').toLowerCase()}`}>
-                  <button
+                  <WorkspaceButton variant="plain"
                     type="button"
                     id={`${id}-${group.label.replaceAll(' ', '-').toLowerCase()}`}
                     aria-expanded={isOpen}
@@ -68,7 +70,7 @@ function AdminNavigationBody({ onClose, onSearch }: { onClose: () => void; onSea
                       <span className="sr-only">{group.description}</span>
                     </span>
                     <ChevronDown size={14} aria-hidden="true" className={cn('shrink-0 transition-transform', !isOpen && '-rotate-90')} />
-                  </button>
+                  </WorkspaceButton>
 
                   {isOpen ? (
                     <div className="mt-1 space-y-1">

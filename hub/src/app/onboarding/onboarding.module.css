@@ -65,3 +65,52 @@
 }
 
 .page :global(.ss-onboarding-upload){display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px}
+
+/* Licensed beUI onboarding-steps composition, retaining SlipSurge's eight stages. */
+.page:global(.ss-onboarding-page){overflow:visible;padding:clamp(20px,4vw,48px);align-items:flex-start}
+.page :global(.ss-onboarding-card){width:min(100%,640px)}
+.page :global(.ss-onboarding-brand){display:flex;width:fit-content;min-height:44px;margin:0 auto 26px;align-items:center}
+.page :global(.ss-onboarding-progress){padding:20px 24px;margin-bottom:16px;border-radius:16px;background:var(--surface-2)}
+.page :global(.ss-onboarding-progress-copy){gap:4px 12px;margin-bottom:18px}
+.page :global(.ss-onboarding-progress-copy strong){font-size:15px;font-weight:600;letter-spacing:-.02em}
+.page :global(.ss-onboarding-progress-copy>span){margin-bottom:3px;color:var(--text-3);font-size:12px;font-weight:500}
+.page :global(.ss-onboarding-progress-dot){width:28px;height:28px;flex-basis:28px;font-size:12px;font-weight:550}
+.page :global(.ss-onboarding-progress-step[data-state=current] .ss-onboarding-progress-dot){color:var(--accent-fg);background:var(--accent-fill);box-shadow:none}
+.page :global(.ss-onboarding-progress-step[data-state=complete] .ss-onboarding-progress-dot){color:var(--text-1);background:var(--surface-3)}
+.page :global(.ss-onboarding-progress-line){height:1px;margin-inline:6px}
+.page :global(.ss-onboarding-stage){padding:32px;border-radius:20px}
+.page :global(.ss-onboarding-screen){gap:26px}
+.page :global(.ss-onboarding-heading h2),.page :global(.ss-onboarding-screen>div>h2){font-size:26px;letter-spacing:-.035em;font-weight:550}
+.page :global(.ss-onboarding-heading p),.page :global(.ss-onboarding-lead){color:var(--text-2);font-size:14px;line-height:1.75}
+.page :global(.ss-onboarding-screen>div>h1){font-size:34px;font-weight:550;letter-spacing:-.045em}
+.page :global(.ss-onboarding-benefits){gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.page :global(.ss-onboarding-benefit){padding:20px 10px;border:0;border-radius:0;background:transparent}
+.page :global(.ss-onboarding-benefit+.ss-onboarding-benefit){border-left:1px solid var(--border)}
+.page :global(.ss-onboarding-benefit svg){color:var(--accent)}
+.page :global(.ss-onboarding-sports){display:flex;flex-wrap:wrap;gap:8px}
+.page :global(.ss-onboarding-sports>button){min-height:44px;height:auto;gap:8px;padding:10px 12px;border:1px solid var(--border-2);border-radius:10px;color:var(--text-2);background:var(--surface-2);font-size:12px;font-weight:550;white-space:normal;text-align:left}
+.page :global(.ss-onboarding-sports>button.is-selected){border-color:color-mix(in srgb,var(--accent) 50%,var(--border));color:var(--text-1);background:var(--accent-dim)}
+.page :global(.ss-onboarding-sports>button img){object-fit:contain;flex-shrink:0}
+.page :global(.ss-onboarding-nav){gap:12px}
+.page :global(.ss-onboarding-nav>button),.page :global(.ss-onboarding-primary){min-height:48px;height:auto;border-radius:10px;font-size:13px;font-weight:600}
+.page :global(.ss-onboarding-primary){color:var(--accent-fg);background:var(--accent-fill)}
+.page :global(.ss-onboarding-nav>button:first-child){background:var(--surface);color:var(--text-2)}
+.page :global(.ss-onboarding-fields){gap:18px}
+.page :global(.ss-onboarding-fields label>span){margin-bottom:9px;font-weight:550}
+.page :global(.ss-onboarding-preferences){border-radius:14px;background:var(--surface-2)}
+.page :global(.ss-onboarding-preferences>div){padding:18px}
+.page :global(.ss-onboarding-preferences strong){font-size:13px;font-weight:550}
+.page :global(.ss-onboarding-preferences p){margin-top:5px;color:var(--text-2);font-size:12px;line-height:1.6}
+.page :global(.ss-onboarding-book-picker){padding:0 16px;border-radius:12px;background:var(--surface-2)}
+.page :global(.ss-onboarding-book-picker summary){min-height:48px;padding-block:14px;font-size:12px}
+.page :global(.ss-onboarding-book-picker[open]>div){margin-top:0;margin-bottom:16px}
+.page :global(.ss-onboarding-destination){grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.page :global(.ss-onboarding-destination>button){display:grid;min-height:88px;height:auto;justify-content:start;padding:14px;border:1px solid var(--border-2);border-radius:12px;white-space:normal}
+.page :global(.ss-onboarding-destination>button.is-selected){background:var(--accent-dim);border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
+.page :global(.ss-onboarding-destination small){font-weight:400;line-height:1.6}
+.page :global(.ss-onboarding-banner){height:150px;border-radius:0;white-space:normal}
+.page :global(.ss-onboarding-summary b){font-family:inherit;font-weight:600;letter-spacing:-.03em}
+.page :global(.ss-onboarding-summary>span){padding:16px 8px}
+.page :global(.ss-onboarding-stage button:focus-visible),.page :global(.ss-onboarding-brand:focus-visible),.page :global(summary:focus-visible){outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:680px){.page :global(.ss-onboarding-stage){padding:26px}.page :global(.ss-onboarding-destination){grid-template-columns:1fr}.page :global(.ss-onboarding-destination>button){min-height:72px}}
+@media(max-width:540px){.page:global(.ss-onboarding-page){padding:20px 14px calc(32px + env(safe-area-inset-bottom))}.page :global(.ss-onboarding-brand){margin-bottom:20px}.page :global(.ss-onboarding-progress){position:relative;top:auto;padding:18px;border-radius:14px}.page :global(.ss-onboarding-progress-dot){width:23px;height:23px;flex-basis:23px;font-size:11px}.page :global(.ss-onboarding-progress-line){margin-inline:3px}.page :global(.ss-onboarding-stage){padding:24px 18px;border-radius:16px}.page :global(.ss-onboarding-screen>div>h1){font-size:29px}.page :global(.ss-onboarding-heading h2){font-size:24px}.page :global(.ss-onboarding-benefit){padding:15px 6px}.page :global(.ss-onboarding-benefit+.ss-onboarding-benefit){border-left:0;border-top:1px solid var(--border)}.page :global(.ss-onboarding-nav){position:relative;bottom:auto;padding:0;border:0;background:transparent;backdrop-filter:none}.page :global(.ss-onboarding-preferences>div){padding:15px}}

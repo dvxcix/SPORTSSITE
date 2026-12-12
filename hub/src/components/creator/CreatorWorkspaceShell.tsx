@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
@@ -46,7 +48,7 @@ function Workspace({ children }: { children: React.ReactNode }) {
     <a className="ss-skip-link" href="#main-content">Skip to creator content</a>
     <aside className={styles.sidebar}>{navigation()}</aside>
     <div className={styles.workspaceMain}>
-      <header className={styles.topbar}><button className={styles.menuButton} type="button" aria-label="Open creator navigation" onClick={() => setOpen(true)}><Menu size={19}/></button><div className={styles.breadcrumb}><span>Studio</span><ChevronRight size={13}/><strong>{title}</strong></div><div className={styles.topbarActions}><ThemeToggle/>{profile?.username && <Link href={'/creators/' + profile.username}>View storefront <ArrowUpRight size={15}/></Link>}<div className={styles.mobileAccount}><AccountMenu compact/></div></div></header>
+      <header className={styles.topbar}><WorkspaceButton variant="plain" className={styles.menuButton} type="button" aria-label="Open creator navigation" onClick={() => setOpen(true)}><Menu size={19}/></WorkspaceButton><div className={styles.breadcrumb}><span>Studio</span><ChevronRight size={13}/><strong>{title}</strong></div><div className={styles.topbarActions}><ThemeToggle/>{profile?.username && <Link href={'/creators/' + profile.username}>View storefront <ArrowUpRight size={15}/></Link>}<div className={styles.mobileAccount}><AccountMenu compact/></div></div></header>
       <main id="main-content" tabIndex={-1} className={styles.content}>{children}</main>
     </div>
     {open && <CreatorDialog title="Creator Studio" onClose={() => setOpen(false)} narrow><div className={styles.mobileNavigation}>{navigation(true)}</div></CreatorDialog>}

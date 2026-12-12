@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { Tooltip } from '@/components/ui/tooltip-card'
 import { MarketMovement } from './ResearchMetrics'
 import { publicShareChange,type PublicShareKind,type PublicShareSeries } from '@/lib/publicPickShares'
@@ -22,12 +23,12 @@ export function PublicShareCell({series,kind,loading=false,label,showLabel=false
     {before&&<div><dt>First observation</dt><dd><time dateTime={before.at}>{full.format(new Date(before.at))} ET</time></dd></div>}
     {current&&<div><dt>Latest observation</dt><dd><time dateTime={current.at}>{full.format(new Date(current.at))} ET</time></dd></div>}
   </dl><span>Public activity is shared across books and rungs. It is not a sportsbook probability or money share.</span></>}} containerClassName={styles.wrap}>
-    <button type="button" className={styles.cell} data-direction={change==null?'unavailable':change>0?'gain':change<0?'loss':'flat'} aria-label={`${name}: first recorded ${percent(before?.value)}, latest ${percent(current?.value)}. View public observations`} onClick={event=>event.currentTarget.focus()}>
+    <Pressable type="button" className={styles.cell} data-direction={change==null?'unavailable':change>0?'gain':change<0?'loss':'flat'} aria-label={`${name}: first recorded ${percent(before?.value)}, latest ${percent(current?.value)}. View public observations`} onClick={event=>event.currentTarget.focus()}>
       {showLabel&&<span className={styles.label}>{name}</span>}
       <span className={styles.pair}><span>{percent(before?.value)}</span><span aria-hidden="true">→</span><b>{percent(current?.value)}</b></span>
       <MarketMovement value={change} metric="share" precision={2}/>
       {!compact&&coverageChanged&&<small>Category mix changed</small>}
       {!compact&&<small>{current?<time dateTime={current.at}>{clock.format(new Date(current.at))} ET</time>:loading?'Loading…':'Unavailable'}</small>}
-    </button>
+    </Pressable>
   </Tooltip>
 }

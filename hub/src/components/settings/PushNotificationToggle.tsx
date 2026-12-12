@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useState } from 'react'
 import { Bell, BellOff, BellRing } from 'lucide-react'
 import {
@@ -118,12 +120,12 @@ export function PushNotificationToggle() {
         {error && <p role="alert" className="mt-1 text-xs text-[var(--red)]">{error}</p>}
       </div>
       {status !== 'denied' && (
-        <button
+        <Pressable
           onClick={status === 'on' ? disable : enable}
           disabled={status === 'working'}
           className={status === 'on' ? 'ss-settings-secondary' : 'ss-settings-primary'}>
           {status === 'on' ? <><BellOff size={12} /> Disable</> : 'Enable'}
-        </button>
+        </Pressable>
       )}
     </div>
   )

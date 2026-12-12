@@ -1,5 +1,11 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Switch as Toggle } from '@/components/ui/Switch'
@@ -235,8 +241,8 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
         <p className="text-sm font-bold text-[var(--text-1)]">MLB slate command</p>
         <p className="text-xs text-[var(--text-2)]">Inspect the global command list, then remove only the MLB slate command. Two-factor verification is required.</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={inspectSlate} disabled={slateChecking} className="rounded-lg border border-[var(--border-2)] px-3 py-2 text-xs font-bold text-[var(--text-1)] disabled:opacity-50">{slateChecking ? 'Checking…' : 'Inspect command'}</button>
-          {slateCommand?.slateId && <button type="button" onClick={removeSlate} disabled={slateChecking} className="rounded-lg border border-[var(--gold)] px-3 py-2 text-xs font-bold text-[var(--gold)] disabled:opacity-50">Remove MLB slate</button>}
+          <WorkspaceButton variant="plain" type="button" onClick={inspectSlate} disabled={slateChecking} className="rounded-lg border border-[var(--border-2)] px-3 py-2 text-xs font-bold text-[var(--text-1)] disabled:opacity-50">{slateChecking ? 'Checking…' : 'Inspect command'}</WorkspaceButton>
+          {slateCommand?.slateId && <WorkspaceButton variant="plain" type="button" onClick={removeSlate} disabled={slateChecking} className="rounded-lg border border-[var(--gold)] px-3 py-2 text-xs font-bold text-[var(--gold)] disabled:opacity-50">Remove MLB slate</WorkspaceButton>}
         </div>
         {slateCommand && <p className="text-xs text-[var(--text-2)]">{slateCommand.slateId ? 'MLB slate is registered.' : 'MLB slate is not registered.'} {slateCommand.otherCount} other commands found.</p>}
         {slateMessage && <p role="status" className="text-xs text-[var(--text-2)]">{slateMessage}</p>}
@@ -261,7 +267,7 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Server (Guild) ID</label>
-          <input value={guildId} onChange={e => setGuildId(e.target.value)} placeholder="123456789012345678" className={inputClass} />
+          <SiteInput value={guildId} onChange={e => setGuildId(e.target.value)} placeholder="123456789012345678" className={inputClass} />
         </div>
       </div>
 
@@ -274,10 +280,10 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
             </div>
             <p className="mt-1 text-xs text-[var(--text-2)]">Live feed wakeups, durable recovery, branded media render and checked Discord delivery.</p>
           </div>
-          <button onClick={loadAlertHealth} disabled={loadingAlertHealth}
+          <Pressable onClick={loadAlertHealth} disabled={loadingAlertHealth}
             className="self-start rounded-lg border border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface)_80%,transparent)] px-3 py-2 text-xs font-bold text-[var(--text-1)] transition hover:border-[var(--border-2)] disabled:opacity-50">
             {loadingAlertHealth ? 'Checking...' : 'Refresh health'}
-          </button>
+          </Pressable>
         </div>
 
         <div className="space-y-5 p-5">
@@ -308,10 +314,10 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
                   {alertHealth?.channels.hr.configured ? 'Ready' : 'Missing'}
                 </span>
               </div>
-              <button onClick={() => sendAlertTest('hr')} disabled={testingAlert !== null || !alertHealth?.channels.hr.configured}
+              <Pressable onClick={() => sendAlertTest('hr')} disabled={testingAlert !== null || !alertHealth?.channels.hr.configured}
                 className="mt-4 w-full rounded-lg bg-[var(--accent-fill)] px-3 py-2.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-fill)] disabled:cursor-not-allowed disabled:opacity-35">
                 {testingAlert === 'hr' ? 'Rendering and sending...' : 'Send HR test'}
-              </button>
+              </Pressable>
             </div>
 
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
@@ -324,10 +330,10 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
                   {alertHealth?.channels.nearHr.configured ? 'Ready' : 'Missing'}
                 </span>
               </div>
-              <button onClick={() => sendAlertTest('near_hr')} disabled={testingAlert !== null || !alertHealth?.channels.nearHr.configured}
+              <Pressable onClick={() => sendAlertTest('near_hr')} disabled={testingAlert !== null || !alertHealth?.channels.nearHr.configured}
                 className="mt-4 w-full rounded-lg bg-[var(--gold-fill)] px-3 py-2.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--gold-fill)] disabled:cursor-not-allowed disabled:opacity-35">
                 {testingAlert === 'near_hr' ? 'Rendering and sending...' : 'Send near-HR test'}
-              </button>
+              </Pressable>
             </div>
           </div>
 
@@ -364,7 +370,7 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">
               {a.label} {!a.live && <span className="text-[var(--text-3)] font-normal">(mapping ready — wiring in a fast follow)</span>}
             </label>
-            <input
+            <SiteInput
               value={alertChannels[a.key] ?? ''}
               onChange={e => setAlertChannels(prev => ({ ...prev, [a.key]: e.target.value }))}
               placeholder="Channel ID"
@@ -379,7 +385,7 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
         {TIERS.map(t => (
           <div key={t.key}>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">{t.label} role</label>
-            <input
+            <SiteInput
               value={tierRoles[t.key] ?? ''}
               onChange={e => setTierRoles(prev => ({ ...prev, [t.key]: e.target.value }))}
               placeholder="Role ID"
@@ -390,22 +396,22 @@ export function DiscordBotManager({ initialConfig }: { initialConfig: DiscordCon
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
-        <button onClick={save} disabled={saving}
+        <Pressable onClick={save} disabled={saving}
           className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
           {saving ? 'Saving…' : saved ? 'Saved ✓' : 'Save Config'}
-        </button>
-        <button onClick={registerCommands} disabled={registering}
+        </Pressable>
+        <Pressable onClick={registerCommands} disabled={registering}
           className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] disabled:opacity-40 text-[var(--text-1)] font-bold px-5 py-2.5 rounded-xl text-sm transition-colors border border-[var(--border-2)]">
           {registering ? 'Registering…' : 'Register Slash Commands'}
-        </button>
+        </Pressable>
         {registerResult && <span className="text-xs text-[var(--text-2)]">{registerResult}</span>}
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
-        <button onClick={syncAllRoles} disabled={syncingRoles}
+        <Pressable onClick={syncAllRoles} disabled={syncingRoles}
           className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] disabled:opacity-40 text-[var(--text-1)] font-bold px-5 py-2.5 rounded-xl text-sm transition-colors border border-[var(--border-2)]">
           {syncingRoles ? 'Syncing…' : 'Sync All Member Roles'}
-        </button>
+        </Pressable>
         <span className="text-xs text-[var(--text-3)]">One-time (or run-whenever) backfill for members who linked Discord before role sync went live.</span>
         {syncRolesResult && <span className="text-xs text-[var(--text-2)]">{syncRolesResult}</span>}
       </div>

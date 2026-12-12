@@ -20,7 +20,7 @@ const stubs: Record<string, string> = {
   '@/lib/uploadMedia': 'export const uploadMedia=async(_file,_kind,owner)=>{globalThis.watchlistShareAuthFixture.expectedOwner=owner;return await globalThis.watchlistShareAuthFixture.upload}',
   '@/components/ui/ModalSurface': 'import React from "react"; export const ModalSurface=({children})=>React.createElement("div",null,children)',
   '@/components/ui/SafeImage': 'import React from "react"; export const SafeImage=(props)=>React.createElement("img",props)',
-  'lucide-react': 'export const X=()=>null, Download=()=>null, Copy=()=>null, Check=()=>null, Share=()=>null, Send=()=>null',
+  'lucide-react': 'export const X=()=>null, Download=()=>null, Copy=()=>null, Check=()=>null, Share=()=>null, Send=()=>null, Loader2=()=>null',
 }
 const bundle = await build({
   stdin: { contents: 'export {ShareWatchlistModal} from "./src/components/dugout/ShareWatchlistModal"', resolveDir: resolve('.'), loader: 'tsx' },
@@ -154,6 +154,7 @@ test('account switch hides the previous preview and prevents a delayed post', as
 
 test('server rejects an upload if the authenticated account changed', async () => {
   const routeStubs: Record<string, string> = {
+    'server-only': 'export {}',
     'next/server': 'export const NextResponse={json:(data,init)=>Response.json(data,init)}',
     'sharp': 'export default ()=>{throw new Error("unexpected image processing")}',
     '@/lib/supabase/server': 'export const createClient=async()=>({auth:{getUser:async()=>({data:{user:{id:"account-b"}}})}})',

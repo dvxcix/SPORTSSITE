@@ -1,4 +1,7 @@
 'use client'
+
+import journey from '@/components/social/MemberJourney.module.css'
+import { Pressable } from '@/components/ui/Pressable'
 import { sportTeamLogoUrl } from '@/lib/sportTeamArtwork'
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -33,7 +36,7 @@ function WatchlistRow({ item, wl, selectMode, selected, onToggleSelect, onPostSi
       background: selected ? 'var(--accent-dim)' : 'transparent',
     }}>
       {selectMode && item.status === 'pending' && (
-        <label className="ss-watchlist-select"><input
+        <label className="ss-watchlist-select" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',minWidth:44,minHeight:44,flexShrink:0}}><input
           type="checkbox"
           aria-label={`Select ${item.player_name}: ${item.prop_label}`}
           checked={selected}
@@ -83,7 +86,7 @@ function WatchlistRow({ item, wl, selectMode, selected, onToggleSelect, onPostSi
       {!selectMode && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
           {item.status === 'pending' && (
-            <button
+            <Pressable
               onClick={() => onPostSingle(item)}
               style={{
                 fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 8, minHeight: 44, minWidth: 54,
@@ -91,9 +94,9 @@ function WatchlistRow({ item, wl, selectMode, selected, onToggleSelect, onPostSi
               }}
             >
               Post
-            </button>
+            </Pressable>
           )}
-          <button
+          <Pressable
             aria-label={`Remove ${item.player_name}: ${item.prop_label}`}
             disabled={removing}
             onClick={async () => { setRemoving(true); try { await wl.remove(item.id) } finally { setRemoving(false) } }}
@@ -103,7 +106,7 @@ function WatchlistRow({ item, wl, selectMode, selected, onToggleSelect, onPostSi
             }}
           >
             <Trash2 size={15} aria-hidden="true" />
-          </button>
+          </Pressable>
         </div>
       )}
     </div>
@@ -178,7 +181,7 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
         .wl-fab { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 50; }
         @media (max-width: 767px), (max-width: 1024px) and (any-pointer: coarse) { .wl-fab { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
       `}</style>
-      <button
+      <Pressable
         ref={fab.ref}
         className="wl-fab"
         title="Drag to move"
@@ -201,14 +204,14 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
             background: 'rgba(var(--contrast-rgb),0.25)', borderRadius: 999, padding: '1px 7px', fontSize: 12,
           }}>{pendingItems.length}</span>
         )}
-      </button>
+      </Pressable>
 
       <ModalSurface
         open={open && !modalLegs && !sharing}
         onClose={() => setOpen(false)}
         labelledBy="watchlist-panel-title"
         backdropStyle={{ position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 'var(--layer-modal)', display: 'flex', justifyContent: 'flex-end', backdropFilter: 'blur(6px)' }}
-        panelClassName="ss-saved-research-drawer"
+        panelClassName={`ss-saved-research-drawer ${journey.saved}`}
         panelStyle={{
           width: 'min(420px, 100vw)', height: '100%', background: 'var(--bg)',
           borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column',
@@ -219,18 +222,18 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
             <div className="ss-saved-research-header" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 16px', borderBottom: pendingItems.length > 0 ? 'none' : '1px solid var(--border)' }}>
               <h2 id="watchlist-panel-title" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 18, fontWeight: 600, color: 'var(--text-1)' }}><Star size={18} aria-hidden="true" />Watchlist</h2>
               <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{pendingItems.length} pending</span>
-              <button type="button" data-modal-autofocus aria-label="Close watchlist" onClick={() => setOpen(false)} style={{ marginLeft: 'auto', minWidth: 44, minHeight: 44, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: 18, cursor: 'pointer' }}><X size={20} aria-hidden="true"/></button>
+              <Pressable type="button" data-modal-autofocus aria-label="Close watchlist" onClick={() => setOpen(false)} style={{ marginLeft: 'auto', minWidth: 44, minHeight: 44, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: 18, cursor: 'pointer' }}><X size={20} aria-hidden="true"/></Pressable>
             </div>
             {postedId && <div role="status" aria-atomic="true" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '0 12px 12px', padding: '8px 10px', border: '1px solid var(--border-2)', borderRadius: 9, background: 'var(--accent-dim)' }}>
               <CheckCircle2 size={17} color="var(--accent)" aria-hidden="true"/>
               <strong style={{ fontSize: 12, color: 'var(--text-1)' }}>Pick posted</strong>
-              <Link href={`/posts/${encodeURIComponent(postedId)}`} onClick={() => setOpen(false)} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 36, marginLeft: 'auto', color: 'var(--accent)', fontSize: 12, fontWeight: 700 }}>View pick</Link>
-              <button type="button" aria-label="Dismiss posting confirmation" onClick={() => setPostedId(null)} style={{ display: 'grid', placeItems: 'center', minWidth: 36, minHeight: 36, border: 0, background: 'none', color: 'var(--text-3)', cursor: 'pointer' }}><X size={14}/></button>
+              <Link href={`/posts/${encodeURIComponent(postedId)}`} onClick={() => setOpen(false)} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, marginLeft: 'auto', color: 'var(--accent)', fontSize: 12, fontWeight: 700 }}>View pick</Link>
+              <Pressable type="button" aria-label="Dismiss posting confirmation" onClick={() => setPostedId(null)} style={{ display: 'grid', placeItems: 'center', minWidth: 44, minHeight: 44, border: 0, background: 'none', color: 'var(--text-3)', cursor: 'pointer' }}><X size={14}/></Pressable>
             </div>}
             {pendingItems.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 16px 12px', borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
                 {!selectMode && (
-                  <button
+                  <Pressable
                     onClick={() => setSharing(true)}
                     style={{
                       display: 'flex', alignItems: 'center', gap: 5,
@@ -239,10 +242,10 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
                     }}
                   >
                     <Share2 size={12} /> Share
-                  </button>
+                  </Pressable>
                 )}
                 {pendingItems.length >= 2 && (
-                  <button
+                  <Pressable
                     onClick={() => selectMode ? exitSelectMode() : setSelectMode(true)}
                     style={{
                       fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6,
@@ -252,10 +255,10 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
                     }}
                   >
                     {selectMode ? 'Cancel' : 'Build Parlay'}
-                  </button>
+                  </Pressable>
                 )}
                 {selectMode && (
-                  <button
+                  <Pressable
                     onClick={toggleSelectAll}
                     style={{
                       fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6,
@@ -263,29 +266,29 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
                     }}
                   >
                     {allSelected ? 'Deselect All' : 'Select All'}
-                  </button>
+                  </Pressable>
                 )}
                 {!selectMode && (
                   confirmingClearAll ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
                       <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Remove all {pendingItems.length}?</span>
-                      <button
+                      <Pressable
                         disabled={clearingAll}
                         onClick={clearAll}
                         style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6, background: 'var(--red-fill)', color: 'var(--on-status)', border: 'none', cursor: clearingAll ? 'default' : 'pointer', opacity: clearingAll ? 0.6 : 1 }}
                       >
                         {clearingAll ? 'Clearing…' : 'Yes, clear all'}
-                      </button>
-                      <button
+                      </Pressable>
+                      <Pressable
                         disabled={clearingAll}
                         onClick={() => setConfirmingClearAll(false)}
                         style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6, background: 'var(--surface-2)', color: 'var(--text-2)', border: '1px solid var(--border-2)', cursor: 'pointer' }}
                       >
                         Cancel
-                      </button>
+                      </Pressable>
                     </div>
                   ) : (
-                    <button
+                    <Pressable
                       onClick={() => setConfirmingClearAll(true)}
                       style={{
                         marginLeft: 'auto', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6,
@@ -293,7 +296,7 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
                       }}
                     >
                       Clear All
-                    </button>
+                    </Pressable>
                   )
                 )}
               </div>
@@ -327,7 +330,7 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
                     {selectedItems.length} leg{selectedItems.length > 1 ? 's' : ''} selected{selectedItems.length === 1 ? ' — pick at least one more' : ''}
                   </p>
                 )}
-                <button
+                <Pressable
                   disabled={booksMismatch || selectedItems.length < 2}
                   onClick={() => startPost(selectedItems)}
                   style={{
@@ -338,7 +341,7 @@ export function WatchlistButton({ initialOpen = false }: { initialOpen?: boolean
                   }}
                 >
                   Build {selectedItems.length}-Leg Parlay
-                </button>
+                </Pressable>
               </div>
             )}
       </ModalSurface>

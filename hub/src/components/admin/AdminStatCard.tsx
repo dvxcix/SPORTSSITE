@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { DigitSwap } from '@/components/motion/digit-swap'
 
 type AdminStatCardProps = {
   label: string
@@ -17,7 +18,7 @@ export function AdminStatCard({ label, value, icon: Icon, tone = 'info', detail 
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-[var(--text-2)]">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[var(--text-primary)] sm:mt-3 sm:text-3xl">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[var(--text-primary)] sm:mt-3 sm:text-3xl"><DigitSwap value={typeof value === 'number' ? value.toLocaleString() : value}/></p>
           {detail && <p className="mt-1 text-xs text-[var(--text-secondary)]">{detail}</p>}
         </div>
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10" style={{ background, color }}>

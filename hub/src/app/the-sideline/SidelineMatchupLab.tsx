@@ -1,5 +1,6 @@
 'use client'
 
+import { SelectField } from '@/components/ui/SelectField'
 import { useMemo, useState, type CSSProperties } from 'react'
 import type { SidelineLens, SidelinePlayer, SidelineWindow } from './types'
 import type { SidelineOddsBoard } from '@/lib/nflOddsTypes'
@@ -70,7 +71,7 @@ export function SidelineMatchupLab({ lens, board: initialBoard, gameId }: { lens
   return <div className={styles.root} data-nfl-tool="matchup">
     {board.availabilityStale ? <p role="status">Checking current player availability. Player rankings and prices are paused until verified.</p> : null}
     <header><h1>Matchup Lab</h1></header>
-    <section className={styles.controls} aria-label="Matchup filters"><label>Player<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Player, team or position" /></label><label>Window<select value={window} onChange={event => setWindow(event.target.value as SidelineWindow)}><option value="season">Season</option>{[1, 3, 5, 10].map(n => <option key={n} value={`l${n}`}>Last {n}</option>)}</select></label><span>{players.length} players</span></section>
+    <section className={styles.controls} aria-label="Matchup filters"><label>Player<input data-ss-research-field="" value={search} onChange={event => setSearch(event.target.value)} placeholder="Player, team or position" /></label><label>Window<SelectField value={window} onChange={event => setWindow(event.target.value as SidelineWindow)}><option value="season">Season</option>{[1, 3, 5, 10].map(n => <option key={n} value={`l${n}`}>Last {n}</option>)}</SelectField></label><span>{players.length} players</span></section>
     <ResearchSectionNav label="Matchup research categories" value={view} items={Object.keys(views).map(name=>({value:name,label:name}))} onChange={setView}/>
     <section className={styles.cards} aria-label="Team tendencies and opponent allowances">{sample.teams.map(profile => <article className={styles.card} data-tone="cyan" key={profile.team.abbr} style={{ '--team-color': profile.team.color } as CSSProperties}>
       <div className={styles.cardHead}><NflTeamLogo abbr={profile.team.abbr} logoUrl={profile.team.logo} size={28}/><strong>{profile.team.name}</strong><span className={styles.bookCount}>{profile.plays.toLocaleString()} plays</span></div>

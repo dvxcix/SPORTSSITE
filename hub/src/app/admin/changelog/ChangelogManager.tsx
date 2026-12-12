@@ -1,5 +1,13 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useId, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -110,9 +118,9 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
   return (
     <div className="space-y-6">
       {!draft && (
-        <button onClick={startNew} className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
+        <Pressable onClick={startNew} className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
           + New Entry
-        </button>
+        </Pressable>
       )}
 
       {draft && (
@@ -140,7 +148,7 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
 
           <div>
             <label htmlFor={`${fieldId}-title`} className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Title</label>
-            <input id={`${fieldId}-title`} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Custom Matrix Columns"
+            <SiteInput id={`${fieldId}-title`} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Custom Matrix Columns"
               className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
           </div>
 
@@ -148,14 +156,14 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
             <label htmlFor={`${fieldId}-description`} className="block text-xs font-bold text-[var(--text-2)] mb-1.5">What changed</label>
             <textarea id={`${fieldId}-description`} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} rows={3}
               placeholder="What shipped, in plain terms a member would recognize."
-              className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] resize-none" />
+              className={workspaceFields.textarea + " ss-textarea " + ("w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] resize-none")} />
           </div>
 
           <div>
             <label htmlFor={`${fieldId}-instructions`} className="block text-xs font-bold text-[var(--text-2)] mb-1.5">How to use it (optional)</label>
             <textarea id={`${fieldId}-instructions`} value={draft.how_to_use} onChange={e => setDraft({ ...draft, how_to_use: e.target.value })} rows={3}
               placeholder="Step-by-step, if it's not obvious from the description alone."
-              className="w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] resize-none" />
+              className={workspaceFields.textarea + " ss-textarea " + ("w-full bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)] resize-none")} />
           </div>
 
           <div>
@@ -164,14 +172,14 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
               {draft.screenshot_urls.map(url => (
                 <div key={url} className="relative">
                   <SafeImage src={changelogStillUrl(url)} alt="" className="w-20 h-20 object-cover rounded-lg border border-[var(--border-2)]" />
-                  <button type="button" onClick={() => removeScreenshot(url)} aria-label="Remove screenshot" className="absolute -top-1.5 -right-1.5 bg-[var(--surface)] border border-[var(--border-2)] rounded-full p-0.5 text-[var(--text-2)] hover:text-[var(--text-1)]">
+                  <WorkspaceButton variant="plain" type="button" onClick={() => removeScreenshot(url)} aria-label="Remove screenshot" className="absolute -top-1.5 -right-1.5 bg-[var(--surface)] border border-[var(--border-2)] rounded-full p-0.5 text-[var(--text-2)] hover:text-[var(--text-1)]">
                     <X size={10} />
-                  </button>
+                  </WorkspaceButton>
                 </div>
               ))}
             </div>
             <input id={`${fieldId}-screenshots`} type="file" accept="image/*" multiple disabled={uploading} onChange={e => handleFiles(e.target.files)}
-              className="text-xs text-[var(--text-2)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[var(--surface-2)] file:text-[var(--text-2)] file:text-xs" />
+              className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[var(--surface-2)] file:text-[var(--text-2)] file:text-xs")} />
             {uploading && <p className="text-xs text-[var(--text-3)] mt-1">Uploading…</p>}
           </div>
 
@@ -184,7 +192,7 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
               ] as const).map(([value, label, detail]) => {
                 const selected = draft.audience_tier === value
                 return (
-                  <button
+                  <WorkspaceButton variant="plain"
                     key={value}
                     type="button"
                     aria-pressed={selected}
@@ -193,7 +201,7 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
                   >
                     <span className={`block text-xs font-semibold ${selected ? 'text-[var(--green)]' : 'text-[var(--text-1)]'}`}>{label}</span>
                     <span className="mt-0.5 block text-[12px] leading-4 text-[var(--text-3)]">{detail}</span>
-                  </button>
+                  </WorkspaceButton>
                 )
               })}
             </div>
@@ -202,12 +210,12 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
           <Toggle checked={draft.is_active} onChange={v => setDraft({ ...draft, is_active: v })} label="Active" />
 
           <div className="flex gap-2">
-            <button onClick={save} disabled={saving} className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
+            <Pressable onClick={save} disabled={saving} className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
               {saving ? 'Saving…' : 'Save Entry'}
-            </button>
-            <button onClick={() => setDraft(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors">
+            </Pressable>
+            <Pressable onClick={() => setDraft(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors">
               Cancel
-            </button>
+            </Pressable>
           </div>
           </div>
         </>
@@ -238,8 +246,8 @@ export function ChangelogManager({ initialEntries }: { initialEntries: Changelog
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <Toggle checked={entry.is_active} disabled={pendingEntries.includes(entry.id)} onChange={() => toggleActive(entry)} ariaLabel={`${entry.title} active`} />
-              <button onClick={() => startEdit(entry)} className="text-xs font-bold text-[var(--text-2)] hover:text-[var(--text-1)]">Edit</button>
-              <button onClick={() => remove(entry)} className="text-xs font-bold text-[var(--red)] hover:text-[var(--red)]">Delete</button>
+              <Pressable onClick={() => startEdit(entry)} className="text-xs font-bold text-[var(--text-2)] hover:text-[var(--text-1)]">Edit</Pressable>
+              <Pressable onClick={() => remove(entry)} className="text-xs font-bold text-[var(--red)] hover:text-[var(--red)]">Delete</Pressable>
             </div>
           </div>
         ))}

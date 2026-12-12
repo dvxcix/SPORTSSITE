@@ -1,4 +1,7 @@
+'use client'
+
 import * as React from 'react'
+import { Button as MotionButton, type ButtonProps as MotionButtonProps } from '@/components/motion/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
@@ -30,7 +33,14 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, ...props }, ref) => (
-    <button className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
+    <MotionButton
+      {...props as MotionButtonProps}
+      ref={ref}
+      variant={variant === 'default' || variant === 'destructive' ? 'primary' : variant ?? 'primary'}
+      size={size === 'default' || !size ? 'md' : size}
+      type={props.type ?? 'submit'}
+      className={cn(buttonVariants({ variant, size, className }), 'ss-button')}
+    />
   )
 )
 Button.displayName = 'Button'

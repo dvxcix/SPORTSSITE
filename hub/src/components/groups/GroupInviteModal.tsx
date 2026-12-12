@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { notify } from '@/lib/notify'
@@ -90,17 +92,17 @@ export function GroupInviteModal({ groupId, groupSlug, groupName, currentUserId 
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}
+      <Pressable type="button" onClick={() => setOpen(true)}
         className="ss-community-invite-trigger">
         <UserPlus size={13} /> Invite
-      </button>
+      </Pressable>
 
       {open && (
         <Modal onClose={() => setOpen(false)} label={`Invite to ${groupName}`} maxWidth={410}>
           <div className="ss-community-invite">
             <div className="ss-community-invite-head">
               <div><span>Community invite</span><h3 id="group-invite-title">Invite to {groupName}</h3></div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close invite dialog"><X size={16} /></button>
+              <Pressable type="button" onClick={() => setOpen(false)} aria-label="Close invite dialog"><X size={16} /></Pressable>
             </div>
             <div className="ss-community-invite-search">
               <input
@@ -112,10 +114,10 @@ export function GroupInviteModal({ groupId, groupSlug, groupName, currentUserId 
                 maxLength={40}
                 className="ss-input"
               />
-              <button type="button" onClick={() => void search()} disabled={searching}
+              <Pressable type="button" onClick={() => void search()} disabled={searching}
                 >
                 Search
-              </button>
+              </Pressable>
             </div>
             {error && <p className="ss-community-invite-error" role="alert">{error}</p>}
             <div className="ss-community-invite-results">
@@ -126,10 +128,10 @@ export function GroupInviteModal({ groupId, groupSlug, groupName, currentUserId 
                     <p>{u.display_name || u.username}</p>
                     <span>@{u.username}</span>
                   </div>
-                  <button type="button" onClick={() => invite(u)} disabled={invited.has(u.id) || invitingId === u.id}
+                  <Pressable type="button" onClick={() => invite(u)} disabled={invited.has(u.id) || invitingId === u.id}
                     >
                     {invited.has(u.id) ? 'Invited' : invitingId === u.id ? 'Sending…' : 'Invite'}
-                  </button>
+                  </Pressable>
                 </div>
               ))}
               {q && !searching && results.length === 0 && (

@@ -1,5 +1,11 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
 import { useMemo, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -32,8 +38,8 @@ export function CreatorProfileEditor({ onSaved, onBusy }: { onSaved: () => void;
     finally{working(false)}
   }
   return <form className={styles.builder} onSubmit={save}><fieldset className={styles.offerFields} disabled={busy||!profile}>
-    <div className={styles.profileCover}><SafeImage src={form.banner_url} alt=""/><label className={styles.uploadCover}><Upload size={15}/>Change cover<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file,'banner');event.target.value=''}}/></label></div>
-    <div className={styles.profilePhoto}><div><SafeImage src={form.avatar_url} alt="Profile picture preview" fallback={(form.display_name||profile?.username||'?')[0]}/></div><label className={styles.secondaryButton}><Upload size={15}/>Change photo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file,'avatar');event.target.value=''}}/></label></div>
-    <label><span>Display name</span><input required maxLength={80} value={form.display_name} onChange={event=>setForm({...form,display_name:event.target.value})}/></label><label><span>About your work</span><textarea maxLength={500} value={form.bio} onChange={event=>setForm({...form,bio:event.target.value})} placeholder="Introduce yourself and what you share with your community."/></label><p className={styles.setupNote}>This is your public SlipSurge profile. Your avatar effects and account settings stay in your profile settings.</p>
-    </fieldset>{error&&<p role="alert" className={styles.setupError}>{error}</p>}<button disabled={busy||!profile} className={styles.primaryButton}>{busy&&<Loader2 size={16} className="animate-spin"/>}{busy?'Saving…':'Save profile'}</button></form>
+    <div className={styles.profileCover}><SafeImage src={form.banner_url} alt=""/><label className={styles.uploadCover}><Upload size={15}/>Change cover<input className={workspaceFields.file + " ss-native-file"} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file,'banner');event.target.value=''}}/></label></div>
+    <div className={styles.profilePhoto}><div><SafeImage src={form.avatar_url} alt="Profile picture preview" fallback={(form.display_name||profile?.username||'?')[0]}/></div><label className={styles.secondaryButton}><Upload size={15}/>Change photo<input className={workspaceFields.file + " ss-native-file"} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={event=>{const file=event.target.files?.[0];if(file)void upload(file,'avatar');event.target.value=''}}/></label></div>
+    <label><span>Display name</span><SiteInput required maxLength={80} value={form.display_name} onChange={event=>setForm({...form,display_name:event.target.value})}/></label><label><span>About your work</span><textarea className={workspaceFields.textarea + " ss-textarea"} maxLength={500} value={form.bio} onChange={event=>setForm({...form,bio:event.target.value})} placeholder="Introduce yourself and what you share with your community."/></label><p className={styles.setupNote}>This is your public SlipSurge profile. Your avatar effects and account settings stay in your profile settings.</p>
+    </fieldset>{error&&<p role="alert" className={styles.setupError}>{error}</p>}<Pressable disabled={busy||!profile} className={styles.primaryButton}>{busy&&<Loader2 size={16} className="animate-spin"/>}{busy?'Saving…':'Save profile'}</Pressable></form>
 }

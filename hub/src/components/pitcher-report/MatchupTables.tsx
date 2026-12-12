@@ -1,4 +1,6 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { Fragment, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { getTeamLogoUrl } from '@slipsurge/core/mlbTeamColors'
@@ -425,12 +427,12 @@ export function BatterVsPitchTable({ batters, getRow, pitcherId, pitcherHand, sp
                   <td style={{ padding: '5px 8px' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4 }}>
                       <Tooltip content={isExpanded ? 'Hide Statcast/HR odds' : 'Show Statcast/bat-tracking + HR odds'}>
-                        <button
+                        <Pressable
                           onClick={() => setExpandedId(isExpanded ? null : batter.mlb_id)}
                           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 20, flexShrink: 0, border: 'none', background: 'none', color: isExpanded ? 'var(--accent)' : 'var(--text-3)', cursor: 'pointer', fontSize: 11, padding: 0 }}
                         >
                           {isExpanded ? '▾' : '▸'}
-                        </button>
+                        </Pressable>
                       </Tooltip>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

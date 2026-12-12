@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
 
 export function GroupInviteResponse({ inviteId, invitedByUsername }: {
   inviteId: string; invitedByUsername?: string
@@ -53,14 +54,14 @@ export function GroupInviteResponse({ inviteId, invitedByUsername }: {
           {invitedByUsername ? `@${invitedByUsername} invited you` : "You've been invited"} to join this community.
         </p>
         <div className="flex gap-2 shrink-0">
-          <button type="button" onClick={decline} disabled={loading}
+          <Button type="button" variant="outline" onClick={decline} disabled={loading}
             className="min-h-11 text-sm font-semibold border border-[var(--border-2)] text-[var(--text-2)] hover:text-[var(--text-1)] px-4 py-2 rounded-lg transition-colors disabled:opacity-40">
             Decline
-          </button>
-          <button type="button" onClick={accept} disabled={loading}
+          </Button>
+          <Button type="button" onClick={accept} disabled={loading}
             className="min-h-11 text-sm font-semibold bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] text-[var(--accent-fg)] px-4 py-2 rounded-lg transition-colors disabled:opacity-40">
             {loading?'Saving…':'Accept invitation'}
-          </button>
+          </Button>
         </div>
       </div>
       {error && <p className="text-xs text-[var(--red)] mt-2" role="alert">{error}</p>}

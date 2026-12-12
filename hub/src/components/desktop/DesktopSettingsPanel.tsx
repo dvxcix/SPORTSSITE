@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useDesktopPlatform } from '@/lib/useDesktopPlatform'
 import { DESKTOP_NOTIFICATIONS_KEY, sendDesktopNotification } from '@/lib/desktopNotifications'
 import { BellRing, MonitorCog, PlayCircle, Radio } from 'lucide-react'
@@ -31,8 +32,8 @@ export function DesktopSettingsPanel() {
         <i>Native</i>
       </div>
       <div className="ss-desktop-settings-actions">
-        <button onClick={testAlerts}><BellRing size={16} /><span><strong>Desktop alerts</strong><small>{status || 'Enable and send a test notification'}</small></span></button>
-        <button onClick={replayTour}><PlayCircle size={16} /><span><strong>Replay feature guide</strong><small>See the desktop introduction again</small></span></button>
+        <Pressable onClick={testAlerts}><BellRing size={16} /><span><strong>Desktop alerts</strong><small>{status || 'Enable and send a test notification'}</small></span></Pressable>
+        <Pressable onClick={replayTour}><PlayCircle size={16} /><span><strong>Replay feature guide</strong><small>See the desktop introduction again</small></span></Pressable>
         <Link href="/channels"><Radio size={16} /><span><strong>SlipSurge Live</strong><small>Open the community workspace</small></span></Link>
       </div>
     </section>

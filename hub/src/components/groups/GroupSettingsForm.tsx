@@ -1,5 +1,9 @@
 'use client'
 
+import journey from '@/components/social/MemberJourney.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -91,7 +95,7 @@ export function GroupSettingsForm({ group, showDangerZone = true }: { group: Edi
   const inputClass = 'ss-flow-input'
 
   return (
-    <form className="ss-flow-form" onSubmit={save}>
+    <form className={`ss-flow-form ${journey.groupForm}`} onSubmit={save}>
       {error && <div role="alert" className="bg-[color-mix(in_srgb,var(--red)_10%,transparent)] border border-[color-mix(in_srgb,var(--red)_20%,transparent)] rounded-xl px-4 py-3 text-sm text-[var(--red)]">{error}</div>}
 
       <section className="ss-flow-card">
@@ -114,7 +118,7 @@ export function GroupSettingsForm({ group, showDangerZone = true }: { group: Edi
             {SPORTS.filter(s => showMlb || s !== 'MLB').map(s => {
               const logo = sportLogoUrl(s)
               return (
-                <button key={s} type="button" aria-pressed={form.sport === s || (s === 'General' && !form.sport)} onClick={() => setForm(f => ({ ...f, sport: s === 'General' ? '' : s }))}
+                <Pressable key={s} type="button" aria-pressed={form.sport === s || (s === 'General' && !form.sport)} onClick={() => setForm(f => ({ ...f, sport: s === 'General' ? '' : s }))}
                   className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition-all ${
                     (form.sport === s || (s === 'General' && !form.sport))
                       ? 'border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)] text-[var(--green)]'
@@ -122,7 +126,7 @@ export function GroupSettingsForm({ group, showDangerZone = true }: { group: Edi
                   }`}>
                   {logo && <Image src={logo} alt="" width={14} height={14} />}
                   {s}
-                </button>
+                </Pressable>
               )
             })}
           </div>
@@ -152,25 +156,25 @@ export function GroupSettingsForm({ group, showDangerZone = true }: { group: Edi
         </div>
       </section>
 
-      <button type="submit" disabled={saving || form.name.trim().length < 2}
+      <Button type="submit" disabled={saving || form.name.trim().length < 2}
         className="ss-flow-submit">
         {saved ? <><Check size={15} /> Saved</> : saving ? <><Loader2 size={16} className="animate-spin" /> Saving…</> : <><Save size={16} /> Save changes</>}
-      </button>
+      </Button>
 
       {showDangerZone&&<section className="ss-danger-card">
         <h3 className="font-bold text-[var(--red)] mb-2">Danger Zone</h3>
         <p className="text-xs text-[var(--text-3)] mb-3">Permanently delete this group and all its posts. This cannot be undone.</p>
         {confirmingDelete ? (
           <div className="flex items-center gap-2">
-            <button type="button" onClick={deleteGroup} disabled={deleting} className="bg-[var(--red-fill)] hover:bg-[var(--red-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
+            <Button type="button" variant="destructive" onClick={deleteGroup} disabled={deleting}>
               {deleting ? 'Deleting…' : 'Yes, delete this group'}
-            </button>
-            <button type="button" onClick={() => setConfirmingDelete(false)} className="text-[var(--text-2)] hover:text-[var(--text-1)] font-bold px-4 py-2 rounded-xl text-sm transition-colors">Cancel</button>
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmingDelete(true)} className="border border-[color-mix(in_srgb,var(--red)_50%,transparent)] text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)] font-bold px-4 py-2 rounded-xl text-sm transition-colors">
+          <Button type="button" variant="outline" onClick={() => setConfirmingDelete(true)} className="text-[var(--red)]">
             <Trash2 size={14} /> Delete group
-          </button>
+          </Button>
         )}
       </section>}
     </form>

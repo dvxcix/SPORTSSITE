@@ -1,5 +1,8 @@
 'use client'
 
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useMemo, useState } from 'react'
 import { ChevronDown, Loader2, Plus, Save, Shield, Trash2, UserRoundCog } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -150,8 +153,8 @@ export function GroupRoleManager({ groupId, initialRoles, initialAssignments, in
     {(notice || error) && <p className={error ? styles.error : styles.notice} role={error ? 'alert' : undefined}>{error || notice}</p>}
     <div className={styles.workspace}>
       <aside className={styles.roleRail}>
-        <button className={styles.newRole} type="button" onClick={createRole} disabled={busy === 'create'}>{busy === 'create' ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} New role</button>
-        {roles.map(role => <button type="button" key={role.id} aria-current={selected?.id === role.id} onClick={() => setSelectedId(role.id)}><i style={{ background: role.color }} /><span>{role.name}</span>{role.is_default && <small>Default</small>}</button>)}
+        <Pressable className={styles.newRole} type="button" onClick={createRole} disabled={busy === 'create'}>{busy === 'create' ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} New role</Pressable>
+        {roles.map(role => <Pressable type="button" key={role.id} aria-current={selected?.id === role.id} onClick={() => setSelectedId(role.id)}><i style={{ background: role.color }} /><span>{role.name}</span>{role.is_default && <small>Default</small>}</Pressable>)}
       </aside>
       {selected && <div className={styles.editor}>
         <div className={styles.roleIdentity}>
@@ -175,11 +178,14 @@ export function GroupRoleManager({ groupId, initialRoles, initialAssignments, in
             <div className={styles.overrideHead}><span>Channel</span><span>View</span><span>Send</span><span>Moderate</span></div>
             {channels.map(channel => {
               const override = overrides.find(item => item.channel_id === channel.id && item.role_id === selected.id)
-              return <div className={styles.overrideRow} key={channel.id}><strong>{channel.icon || '#'} {channel.name}</strong>{(['can_view', 'can_send', 'can_manage_messages'] as const).map(key => <select key={key} aria-label={`${channel.name} ${key}`} value={override?.[key] === true ? 'allow' : override?.[key] === false ? 'deny' : 'inherit'} disabled={busy === `override:${channel.id}:${key}`} onChange={event => setOverride(channel.id, key, event.target.value === 'inherit' ? null : event.target.value === 'allow')}><option value="inherit">Inherit</option><option value="allow">Allow</option><option value="deny">Deny</option></select>)}</div>
+              return <div className={styles.overrideRow} key={channel.id}><strong>{channel.icon || '#'} {channel.name}</strong>{(['can_view', 'can_send', 'can_manage_messages'] as const).map(key => {
+                const label = key === 'can_view' ? 'View' : key === 'can_send' ? 'Send' : 'Moderate'
+                return <label key={key}><span>{label}</span><SiteSelect aria-label={`${channel.name} ${label.toLowerCase()} permission`} value={override?.[key] === true ? 'allow' : override?.[key] === false ? 'deny' : 'inherit'} disabled={busy === `override:${channel.id}:${key}`} onValueChange={value => setOverride(channel.id, key, value === 'inherit' ? null : value === 'allow')} options={[{value:'inherit',label:'Inherit'},{value:'allow',label:'Allow'},{value:'deny',label:'Deny'}]} /></label>
+              })}</div>
             })}
           </div>
         </details>
-        <footer>{!selected.is_default && <button type="button" className={styles.delete} onClick={deleteRole} disabled={busy.startsWith('delete:')}><Trash2 size={14} /> Delete role</button>}<span /><button type="button" className={styles.save} onClick={saveRole} disabled={!selected.name.trim() || busy.startsWith('save:')}>{busy.startsWith('save:') ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save role</button></footer>
+        <footer>{!selected.is_default && <Pressable type="button" className={styles.delete} onClick={deleteRole} disabled={busy.startsWith('delete:')}><Trash2 size={14} /> Delete role</Pressable>}<span /><Pressable type="button" className={styles.save} onClick={saveRole} disabled={!selected.name.trim() || busy.startsWith('save:')}>{busy.startsWith('save:') ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save role</Pressable></footer>
       </div>}
     </div>
   </section>

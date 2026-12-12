@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
@@ -36,7 +37,7 @@ export function MobileResearchPicker({ path, sport, nflAccess, nbaAccess = false
   const href = (value: string) => researchNavigationHref(value, path, search, nbaAccess)
   return <dialog ref={dialog} className={styles.sheet} aria-labelledby="research-picker-title" onCancel={onClose} onClose={onClose} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div className={styles.content}>
-      <header className={styles.header}><h2 id="research-picker-title">Research</h2><button type="button" onClick={onClose} aria-label="Close research menu"><X size={20} aria-hidden="true" /></button></header>
+      <header className={styles.header}><h2 id="research-picker-title">Research</h2><Pressable type="button" onClick={onClose} aria-label="Close research menu"><X size={20} aria-hidden="true" /></Pressable></header>
       <ResearchSportSwitcher sport={selected} onChange={onSport} nflAccess={nflAccess} nbaAccess={nbaAccess} mlbAccess={mlbAccess} />
       <nav className={styles.sections} aria-label={selected.toUpperCase() + ' quick tools'}>
         {sections.map((section,index) => <section key={section.label + index} className={styles.toolSection}>

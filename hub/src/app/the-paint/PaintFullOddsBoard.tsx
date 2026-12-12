@@ -1,4 +1,5 @@
 'use client'
+import { SelectField } from '@/components/ui/SelectField'
 import { LiveOdds } from '@/components/research/LiveOdds'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 import { watchBookUpdates } from '@/lib/watchBookUpdates'
@@ -166,19 +167,19 @@ export function PaintFullOddsBoard({finalOutcomes,date,games,phaseCheck=null,onR
     <h3 className="sr-only">Odds Board</h3>
     <div className={styles.controlPanel}>
     <div className={`${styles.controls} ${styles.primaryControls}`}>
-      <label><span className={styles.controlLabel}>Market</span><select aria-label="Odds board market" value={market} onChange={event=>{setMarket(event.target.value as PaintMarket);setTarget('all')}}>{PAINT_MARKETS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
+      <label><span className={styles.controlLabel}>Market</span><SelectField aria-label="Odds board market" value={market} onChange={event=>{setMarket(event.target.value as PaintMarket);setTarget('all')}}>{PAINT_MARKETS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</SelectField></label>
       <div className={styles.control}><span>Sportsbook</span><div className={styles.bookSelect}><PaintBookSelect label="Odds board sportsbook" value={actualBook} onChange={setBook} books={books.length?books:[actualBook]} allowAll={false}/><span>{bookName(actualBook)}</span></div></div>
-      <label><span className={styles.controlLabel}>Sort</span><select aria-label="Sort odds board" value={sort} onChange={event=>setSort(event.target.value as OddsResearchSort)}><option value="name">Player A–Z</option><option value="lengthened">Most lengthened</option><option value="shortened">Most shortened</option><PublicShareSortOptions/></select></label>
-      <label><span className={styles.controlLabel}>Player</span><input aria-label="Find player on odds board" placeholder="Player or team" value={query} onChange={event=>setQuery(event.target.value)}/></label>
+      <label><span className={styles.controlLabel}>Sort</span><SelectField aria-label="Sort odds board" value={sort} onChange={event=>setSort(event.target.value as OddsResearchSort)}><option value="name">Player A–Z</option><option value="lengthened">Most lengthened</option><option value="shortened">Most shortened</option><PublicShareSortOptions/></SelectField></label>
+      <label><span className={styles.controlLabel}>Player</span><input data-ss-research-field="" aria-label="Find player on odds board" placeholder="Player or team" value={query} onChange={event=>setQuery(event.target.value)}/></label>
     </div>
     <details className={styles.options}>
       <summary>Filters{filterCount>0&&<span> · {filterCount} active</span>}</summary>
       <div className={styles.controls}>
-      <label>{binary?'Outcome':'Market format'}<select aria-label="Odds board market format" value={format} onChange={event=>{setFormat(event.target.value as OddsFormat);setTarget('all')}}>{binary?<><option value="over">Yes</option><option value="under">No</option></>:<><option value="auto">Book’s markets</option><option value="milestone">Milestones · N+</option><option value="over">Over lines</option><option value="under">Under lines</option></>}</select></label>
-      <label>Game<select aria-label="Odds board game" value={game} onChange={event=>setGame(event.target.value)}><option value="all">All games</option>{(slate?.games??games).map(item=><option key={item.id} value={item.id}>{item.visitor_team.abbreviation} @ {item.home_team.abbreviation}</option>)}</select></label>
-      <label>Team<select aria-label="Odds board team" value={team} onChange={event=>setTeam(event.target.value)}><option value="all">All teams</option>{teams.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}</select></label>
-      <label>Compare<select aria-label="Compare odds to" value={comparison} onChange={event=>setComparison(event.target.value as Comparison)}><option value="opening">{mode==='live'?'First seen':'Opening'}</option><option value="previous">Earlier</option></select></label>
-      <label>Sort line<select aria-label="Sort by milestone" value={target} onChange={event=>setTarget(event.target.value)}><option value="all">All lines</option>{target!=='all'&&!columns.includes(Number(target))&&<option value={target}>{lineLabel(Number(target))} · not posted</option>}{columns.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</select></label>
+      <label>{binary?'Outcome':'Market format'}<SelectField aria-label="Odds board market format" value={format} onChange={event=>{setFormat(event.target.value as OddsFormat);setTarget('all')}}>{binary?<><option value="over">Yes</option><option value="under">No</option></>:<><option value="auto">Book’s markets</option><option value="milestone">Milestones · N+</option><option value="over">Over lines</option><option value="under">Under lines</option></>}</SelectField></label>
+      <label>Game<SelectField aria-label="Odds board game" value={game} onChange={event=>setGame(event.target.value)}><option value="all">All games</option>{(slate?.games??games).map(item=><option key={item.id} value={item.id}>{item.visitor_team.abbreviation} @ {item.home_team.abbreviation}</option>)}</SelectField></label>
+      <label>Team<SelectField aria-label="Odds board team" value={team} onChange={event=>setTeam(event.target.value)}><option value="all">All teams</option>{teams.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}</SelectField></label>
+      <label>Compare<SelectField aria-label="Compare odds to" value={comparison} onChange={event=>setComparison(event.target.value as Comparison)}><option value="opening">{mode==='live'?'First seen':'Opening'}</option><option value="previous">Earlier</option></SelectField></label>
+      <label>Sort line<SelectField aria-label="Sort by milestone" value={target} onChange={event=>setTarget(event.target.value)}><option value="all">All lines</option>{target!=='all'&&!columns.includes(Number(target))&&<option value={target}>{lineLabel(Number(target))} · not posted</option>}{columns.map(line=><option key={line} value={line}>{lineLabel(line)}</option>)}</SelectField></label>
       <OddsResearchFilters value={shareFilters} onChange={setShareFilters}/>
       </div>
     </details>

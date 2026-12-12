@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import Image from 'next/image'
 import { nflHasCurrentMarket, nflMarketExclusion } from '@/lib/nflAvailability'
 import { useNflResearchBoard } from './useNflResearchBoard'
@@ -64,7 +66,7 @@ function HitCell({ value }: { value: HitSummary }) {
 }
 
 function SortButton({ label, active, direction, onClick }: { label: string; active: boolean; direction: SortDirection; onClick: () => void }) {
-  return <button type="button" className={styles.sortButton} aria-label={label} data-active={active} onClick={onClick}>{label==='Public Picks'?<PicksMark/>:label}<ArrowUpDown size={12} aria-hidden />{active && <span>{direction === 'desc' ? '↓' : '↑'}</span>}</button>
+  return <Pressable type="button" className={styles.sortButton} aria-label={label} data-active={active} onClick={onClick}>{label==='Public Picks'?<PicksMark/>:label}<ArrowUpDown size={12} aria-hidden />{active && <span>{direction === 'desc' ? '↓' : '↑'}</span>}</Pressable>
 }
 
 function TeamBadge({ team }: { team: Team | undefined }) {
@@ -182,9 +184,9 @@ export function SidelineCheatsheets({ lens, board: initialBoard, gameId, sampleL
     </header>
     <ResearchSectionNav label="Cheatsheet views" value={view} items={VIEW_META.map(([key,label,Icon])=>({value:key,label,icon:<Icon size={15}/>}))} onChange={key=>{setView(key);setDirection('desc');setSort(key==='explosives'?'x-total':key==='defense'?'d-edge':key==='gaps'?'g-edge':'edge')}}/>
     <section className={styles.controls} aria-label="Cheatsheet controls">
-      {view !== 'gaps' && view !== 'defense' && <label className={styles.searchControl}><span>Find Player</span><div className={styles.searchBox}><Search size={15} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search player, team, role" /></div></label>}
-      <label><span>Team</span><select value={team} onChange={event => setTeam(event.target.value)}><option value="all">Both Teams</option>{teams.map(item => <option key={item.abbr} value={item.abbr}>{item.name}</option>)}</select></label>
-      {(view === 'edge' || view === 'hits') && <><label><span>Market</span><select value={prop} onChange={event => { setProp(event.target.value); setSort('edge') }}>{props.map(key => <option value={key} key={key}>{PROP_LABELS[key] ?? titleCase(key)}</option>)}</select></label><label><span>Sportsbook</span><div className={styles.bookSelect}><BookLogo vendor={vendor} size={20} /><select value={vendor} onChange={event => setVendor(event.target.value)}>{vendors.map(value => <option key={value} value={value}>{bookName(value)}</option>)}</select></div></label></>}
+      {view !== 'gaps' && view !== 'defense' && <label className={styles.searchControl}><span>Find Player</span><div className={styles.searchBox}><Search size={15} /><input data-ss-research-field="" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search player, team, role" /></div></label>}
+      <label><span>Team</span><SelectField value={team} onChange={event => setTeam(event.target.value)}><option value="all">Both Teams</option>{teams.map(item => <option key={item.abbr} value={item.abbr}>{item.name}</option>)}</SelectField></label>
+      {(view === 'edge' || view === 'hits') && <><label><span>Market</span><SelectField value={prop} onChange={event => { setProp(event.target.value); setSort('edge') }}>{props.map(key => <option value={key} key={key}>{PROP_LABELS[key] ?? titleCase(key)}</option>)}</SelectField></label><label><span>Sportsbook</span><div className={styles.bookSelect}><BookLogo vendor={vendor} size={20} /><SelectField value={vendor} onChange={event => setVendor(event.target.value)}>{vendors.map(value => <option key={value} value={value}>{bookName(value)}</option>)}</SelectField></div></label></>}
     </section>
     {((view === 'explosives' && !explosiveRows.length) || (view === 'gaps' && !gapRows.length) || (view === 'defense' && !dvpRows.length)) && <p className={styles.empty} role="status">No results for this selection.</p>}
     {(view === 'edge' || view === 'hits') && <section className={styles.summaryGrid}>
@@ -212,7 +214,7 @@ export function SidelineCheatsheets({ lens, board: initialBoard, gameId, sampleL
       return <tr key={stats.id}><td><div className={styles.rowIdentity}><span className={styles.rank}>{index + 1}</span><PlayerIdentity player={market} team={teams.find(item => item.abbr === stats.team)} /></div></td><td><b>{stats.games}</b></td>{values.map((value, index) => { const perGame = value / Math.max(1, stats.games); return <td key={index}><span className={styles.explosiveCell} style={{ '--heat': perGame / explosiveMax } as CSSProperties}><b>{value}</b><small>{perGame.toFixed(2)}/G</small></span></td> })}</tr>
     })}</tbody></table></div>}
 
-    {view === 'gaps' && <><div className={styles.metricToggle} aria-label="Run gap sorting">{[['g-edge', 'Matchup Edge'], ['g-success', 'Success Rate'], ['g-explosive', 'Explosive Rate'], ['g-volume', 'Attempts']].map(([key, label]) => <button type="button" key={key} aria-pressed={sort === key} onClick={() => changeSort(key)}>{label}{sort === key ? direction === 'desc' ? ' ↓' : ' ↑' : ''}</button>)}</div><div className={styles.cards}>{gapRows.map((row, index) => {
+    {view === 'gaps' && <><div className={styles.metricToggle} aria-label="Run gap sorting">{[['g-edge', 'Matchup Edge'], ['g-success', 'Success Rate'], ['g-explosive', 'Explosive Rate'], ['g-volume', 'Attempts']].map(([key, label]) => <Pressable type="button" key={key} aria-pressed={sort === key} onClick={() => changeSort(key)}>{label}{sort === key ? direction === 'desc' ? ' ↓' : ' ↑' : ''}</Pressable>)}</div><div className={styles.cards}>{gapRows.map((row, index) => {
       const currentTeam = teams.find(item => item.abbr === row.team)
       return <article key={`${row.team}:${row.gap}`} data-edge={tone(row.edge)} style={{ '--team': currentTeam?.color ?? '#61dafb' } as CSSProperties}>
         <header><TeamBadge team={currentTeam} /><div className={styles.gapTitle}><span>{titleCase(row.gap)} Runs</span><strong>{row.edge > 0 ? '+' : ''}{row.edge.toFixed(1)} Edge</strong></div><span className={styles.cardRank} aria-label={`Rank ${index + 1}`}>{index + 1}</span></header>

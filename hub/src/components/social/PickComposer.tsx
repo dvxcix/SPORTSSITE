@@ -2,11 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Plus, ScanLine, Search, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus, ScanLine, Search, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
 import { BookLogo, bookName } from '@/components/BookLogo'
 import { SafeImage } from '@/components/ui/SafeImage'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 import { getTeamLogoUrl } from '@slipsurge/core/mlbTeamColors'
 import { mlbHeadshot } from '@slipsurge/core/mlb-api'
 import { PROP_META } from '@/lib/watchlist'
@@ -211,14 +215,14 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose
           <strong>Pick builder</strong>
           {legs.length > 1 && <span className={styles.eyebrow}>{legs.length}-leg parlay</span>}
         </div>
-        <div className={styles.headerActions}>{allowImport&&<button type="button" className={styles.importButton} onClick={()=>setImportOpen(true)} disabled={loading||legs.length>=30}><ScanLine size={17} aria-hidden="true"/>Import screenshot</button>}<button type="button" onClick={onClose} className={styles.iconButton} aria-label="Close pick builder"><X size={16} /></button></div>
+        <div className={styles.headerActions}>{allowImport&&<Pressable type="button" className={styles.importButton} onClick={()=>setImportOpen(true)} disabled={loading||legs.length>=30}><ScanLine size={17} aria-hidden="true"/>Import screenshot</Pressable>}<Pressable type="button" onClick={onClose} className={styles.iconButton} aria-label="Close pick builder"><X size={16} /></Pressable></div>
       </header>
 
       <div className={styles.sportTabs} aria-label="Sport">
         {([...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'] as Sport[]).map(item => (
-          <button key={item} type="button" data-active={sport === item} aria-pressed={sport === item} disabled={!!lockedSport && lockedSport !== item} onClick={() => chooseSport(item)}>
+          <Pressable key={item} type="button" data-active={sport === item} aria-pressed={sport === item} disabled={!!lockedSport && lockedSport !== item} onClick={() => chooseSport(item)}>
             <SafeImage src={sportLogoUrl(item)} alt="" className={styles.sportLogo} /> {item}
-          </button>
+          </Pressable>
         ))}
       </div>
 
@@ -226,24 +230,17 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose
         {legs.map((leg, index) => <article className={styles.leg} key={`${leg.player_name}:${leg.prop_key}:${index}`}>
           <span className={styles.legIndex}>{index + 1}</span>
           <BookLogo vendor={leg.book ?? ''} size={17} />
-          <div><strong>{leg.player_name}</strong><small>{leg.line}</small>{onUpdateLeg&&(()=>{const scoped=games.map(game=>({...game,players:game.players.map(player=>playerMarkets?.game===game.gameKey&&playerMarkets.player===(player.player_id??`mlb:${player.mlb_id}`)?{...player,markets:playerMarkets.markets}:player)})),neighbors=pickMilestoneNeighbors(leg,scoped,legs.filter((_,i)=>i!==index));return(neighbors.lower||neighbors.higher)&&<span className={styles.rungControls}><button type="button" disabled={!neighbors.lower} onClick={()=>neighbors.lower&&onUpdateLeg(index,neighbors.lower)} aria-label={`Lower milestone for ${leg.player_name}`}><ChevronLeft size={15} aria-hidden="true"/>{neighbors.lower?`${neighbors.lower.numeric_line}+`:'Lower'}</button><button type="button" disabled={!neighbors.higher} onClick={()=>neighbors.higher&&onUpdateLeg(index,neighbors.higher)} aria-label={`Higher milestone for ${leg.player_name}`}>{neighbors.higher?`${neighbors.higher.numeric_line}+`:'Higher'}<ChevronRight size={15} aria-hidden="true"/></button></span>})()}</div>
+          <div><strong>{leg.player_name}</strong><small>{leg.line}</small>{onUpdateLeg&&(()=>{const scoped=games.map(game=>({...game,players:game.players.map(player=>playerMarkets?.game===game.gameKey&&playerMarkets.player===(player.player_id??`mlb:${player.mlb_id}`)?{...player,markets:playerMarkets.markets}:player)})),neighbors=pickMilestoneNeighbors(leg,scoped,legs.filter((_,i)=>i!==index));return(neighbors.lower||neighbors.higher)&&<span className={styles.rungControls}><Pressable type="button" disabled={!neighbors.lower} onClick={()=>neighbors.lower&&onUpdateLeg(index,neighbors.lower)} aria-label={`Lower milestone for ${leg.player_name}`}><ChevronLeft size={15} aria-hidden="true"/>{neighbors.lower?`${neighbors.lower.numeric_line}+`:'Lower'}</Pressable><Pressable type="button" disabled={!neighbors.higher} onClick={()=>neighbors.higher&&onUpdateLeg(index,neighbors.higher)} aria-label={`Higher milestone for ${leg.player_name}`}>{neighbors.higher?`${neighbors.higher.numeric_line}+`:'Higher'}<ChevronRight size={15} aria-hidden="true"/></Pressable></span>})()}</div>
           <b>{leg.odds != null && leg.odds > 0 ? `+${leg.odds}` : leg.odds}</b>
-          <button type="button" onClick={() => onRemoveLeg(index)} aria-label={`Remove ${leg.player_name}`}><X size={13} /></button>
+          <Pressable type="button" onClick={() => onRemoveLeg(index)} aria-label={`Remove ${leg.player_name}`}><X size={13} /></Pressable>
         </article>)}
       </div>}
 
       <div className={styles.steps}>
         <label className={styles.field}>
           <span>Game <small>{gameDate}</small></span>
-          <div className={styles.selectWrap}>
-            <select value={gameKey} onChange={event => chooseGame(event.target.value)} disabled={loading || !games.length}>
-              <option value="">{loading ? 'Loading schedule…' : games.length ? 'Choose a matchup' : 'No available games'}</option>
-              {games.map(item => <option key={item.gameKey} value={item.gameKey} disabled={item.status !== 'Preview'}>
-                {item.awayAbbr} @ {item.homeAbbr}{item.gameTime ? ` · ${item.gameTime}` : ''}{item.status !== 'Preview' ? ' · Started' : ''}
-              </option>)}
-            </select>
-            <ChevronDown size={15} />
-          </div>
+          <SiteSelect aria-label="Game" value={gameKey} onValueChange={chooseGame} disabled={loading || !games.length}
+            options={[{ value: '', label: loading ? 'Loading schedule…' : games.length ? 'Choose a matchup' : 'No available games' }, ...games.map(item => ({ value: item.gameKey, disabled: item.status !== 'Preview', label: `${item.awayAbbr} @ ${item.homeAbbr}${item.gameTime ? ` · ${item.gameTime}` : ''}${item.status !== 'Preview' ? ' · Started' : ''}` }))]} />
         </label>
 
         {game && <div className={styles.matchupCard}>
@@ -257,23 +254,22 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose
             <PlayerAvatar playerId={player.player_id} headshot={player.headshot_url} sport={sport} teamLogo={sportTeamLogoUrl(sport, player.team) ?? player.team_logo_url} teamAbbr={player.team} name={player.name} size={34} />
             <div><strong>{player.name}</strong><small>{player.team} · {player.position}</small></div>
             <Check size={15} />
-            <button type="button" onClick={() => setPlayerId('')} aria-label="Change player"><X size={14} /></button>
+            <Pressable type="button" onClick={() => setPlayerId('')} aria-label="Change player"><X size={14} /></Pressable>
           </div> : <div className={styles.playerSearch}>
-            <Search size={16} />
-            <input value={playerQuery} onChange={event => { setPlayerQuery(event.target.value); setPlayerOpen(true) }} onFocus={() => setPlayerOpen(true)} placeholder="Search this matchup" />
+            <SiteInput aria-label="Search players in this matchup" value={playerQuery} onChange={event => { setPlayerQuery(event.target.value); setPlayerOpen(true) }} onFocus={() => setPlayerOpen(true)} placeholder="Search this matchup" leftIcon={<Search size={16} aria-hidden="true" />} />
             {playerOpen && <div className={styles.playerMenu}>
-              {filteredPlayers.length ? filteredPlayers.map(item => <button type="button" key={item.player_id ?? item.mlb_id} onClick={() => choosePlayer(item)}>
+              {filteredPlayers.length ? filteredPlayers.map(item => <Pressable type="button" key={item.player_id ?? item.mlb_id} onClick={() => choosePlayer(item)}>
                 <PlayerAvatar playerId={item.player_id} headshot={item.headshot_url} sport={sport} teamLogo={sportTeamLogoUrl(sport, item.team) ?? item.team_logo_url} teamAbbr={item.team} name={item.name} size={30} />
                 <span><strong>{item.name}</strong><small>{item.team} · {item.position}</small></span>
-              </button>) : <p>No matching players</p>}
+              </Pressable>) : <p>No matching players</p>}
             </div>}
           </div>}
         </div>}
 
         {player && <div className={styles.marketGrid}>
-          <label className={styles.field}><span>Market</span><div className={styles.selectWrap}><select value={marketId} onChange={event => chooseMarket(event.target.value)}><option value="">Choose a market</option>{player.markets.map(item => <option key={selectionKey(item)} value={selectionKey(item)}>{item.label}{item.line == null ? '' : ` · ${item.line}`}</option>)}</select><ChevronDown size={15} /></div></label>
-          {market && sides.length > 1 && <label className={styles.field}><span>Side</span><div className={styles.selectWrap}><select value={side} onChange={event => chooseSide(event.target.value as Offer['side'])}>{sides.map(item => <option value={item} key={item}>{item === 'over' ? 'Over' : item === 'under' ? 'Under' : 'To happen'}</option>)}</select><ChevronDown size={15} /></div></label>}
-          {market && <label className={styles.field}><span>Sportsbook</span><div className={styles.selectWrap}><select value={book} onChange={event => setBook(event.target.value)} disabled={!offers.length}><option value="">{offers.length ? 'Choose a book' : `Not available${lockedBook ? ` on ${lockedBook}` : ''}`}</option>{offers.map(offer => <option key={offer.vendor} value={offer.vendor}>{bookName(offer.vendor)} · {offer.odds > 0 ? '+' : ''}{offer.odds}</option>)}</select><ChevronDown size={15} /></div></label>}
+          <label className={styles.field}><span>Market</span><SiteSelect aria-label="Market" value={marketId} onValueChange={chooseMarket} options={[{ value: '', label: 'Choose a market' }, ...player.markets.map(item => ({ value: selectionKey(item), label: `${item.label}${item.line == null ? '' : ` · ${item.line}`}` }))]} /></label>
+          {market && sides.length > 1 && <label className={styles.field}><span>Side</span><SiteSelect aria-label="Side" value={side} onValueChange={value => chooseSide(value as Offer['side'])} options={sides.map(item => ({ value: item, label: item === 'over' ? 'Over' : item === 'under' ? 'Under' : 'To happen' }))} /></label>}
+          {market && <label className={styles.field}><span>Sportsbook</span><SiteSelect aria-label="Sportsbook" value={book} onValueChange={setBook} disabled={!offers.length} options={[{ value: '', label: offers.length ? 'Choose a book' : `Not available${lockedBook ? ` on ${lockedBook}` : ''}` }, ...offers.map(offer => ({ value: offer.vendor, label: `${bookName(offer.vendor)} · ${offer.odds > 0 ? '+' : ''}${offer.odds}` }))]} /></label>}
         </div>}
       </div>
 
@@ -281,7 +277,7 @@ export function PickComposer({ legs, onAddLeg, onRemoveLeg, onUpdateLeg, onClose
       {market && selectedOffer && <footer className={styles.summary}>
         <div><BookLogo vendor={selectedOffer.vendor} size={20} /><span><strong>{player?.name}</strong><small>{labelFor(market, side)}</small></span></div>
         <b>{selectedOffer.odds > 0 ? '+' : ''}{selectedOffer.odds}</b>
-        <button type="button" onClick={addLeg}><Plus size={15} /> Add leg</button>
+        <Button type="button" onClick={addLeg}><Plus size={15} /> Add leg</Button>
       </footer>}
       {importOpen&&<PickScreenshotImport sport={sport} games={games} existing={legs} mlbAccess={mlbAccess} onSportChange={chooseSport} onAdd={(picks,catalog)=>{setGames(catalog);picks.forEach(onAddLeg);setImportOpen(false)}} onClose={()=>setImportOpen(false)}/>}
     </section>

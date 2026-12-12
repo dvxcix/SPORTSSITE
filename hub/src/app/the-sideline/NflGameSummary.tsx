@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Banknote, ChevronLeft, ChevronRight, Info, Table2 } from 'lucide-react'
@@ -77,10 +79,10 @@ export function NflGameSummary({ game, board, preferredBooks = [], at = null, lo
   return <section className={styles.summary} aria-label="Game markets and public activity">
     <header className={styles.toolbar}>
       <div className={styles.matchup}>{game.away.logo && <Image src={game.away.logo} alt={`${game.away.name} logo`} width={25} height={25} unoptimized/>}<strong>{game.away.abbr}<span>at</span>{game.home.abbr}</strong>{game.home.logo && <Image src={game.home.logo} alt={`${game.home.name} logo`} width={25} height={25} unoptimized/>}</div>
-      <div className={styles.arrows}><button type="button" aria-label="Previous game market" aria-controls={id} disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></button><button type="button" aria-label="Next game market" aria-controls={id} disabled={edges.end} onClick={() => move(1)}><ChevronRight size={17}/></button></div>
+      <div className={styles.arrows}><Pressable type="button" aria-label="Previous game market" aria-controls={id} disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></Pressable><Pressable type="button" aria-label="Next game market" aria-controls={id} disabled={edges.end} onClick={() => move(1)}><ChevronRight size={17}/></Pressable></div>
       <div className={styles.actions}>
-        {selectedBook && <label className={styles.book}><BookLogo vendor={selectedBook} size={22}/><select aria-label="Game market sportsbook" value={selectedBook} onChange={event => setBook(event.target.value)}>{books.map(vendor => <option value={vendor} key={vendor}>{bookName(vendor)}</option>)}</select></label>}
-        <button type="button" aria-expanded={compare} aria-controls={id + '-books'} onClick={() => setCompare(value => !value)}><Table2 size={16}/><span>Compare books</span></button>
+        {selectedBook && <label className={styles.book}><BookLogo vendor={selectedBook} size={22}/><SelectField aria-label="Game market sportsbook" value={selectedBook} onChange={event => setBook(event.target.value)}>{books.map(vendor => <option value={vendor} key={vendor}>{bookName(vendor)}</option>)}</SelectField></label>}
+        <Pressable type="button" aria-expanded={compare} aria-controls={id + '-books'} onClick={() => setCompare(value => !value)}><Table2 size={16}/><span>Compare books</span></Pressable>
       </div>
     </header>
     <div className={styles.rail} id={id} ref={rail} role="region" aria-label="Moneyline, spread and total" tabIndex={0} onKeyDown={event => { if (event.target === event.currentTarget && ['ArrowLeft', 'ArrowRight'].includes(event.key)) { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1) } }}>
@@ -90,7 +92,7 @@ export function NflGameSummary({ game, board, preferredBooks = [], at = null, lo
     </div>
     <footer className={styles.footer}>
       <div className={styles.publicMeta}>{overview ? <><PickCount value={overview.totalBets}/>{overview.totalHandleDollars != null && <span title="Total recorded public wagers"><Banknote size={15}/>{dollars.format(overview.totalHandleDollars)}</span>}<time dateTime={overview.observedAt}>Pregame public · {captured.format(new Date(overview.observedAt))} ET</time></> : <span role="status">{error ? 'Public activity could not refresh' : state?.key !== key ? 'Loading public activity…' : 'Public splits not captured'}</span>}
-      {error && <button type="button" onClick={() => setRetry(value => value + 1)}>{overview ? 'Last loaded · Retry' : 'Retry'}</button>}
+      {error && <Pressable type="button" onClick={() => setRetry(value => value + 1)}>{overview ? 'Last loaded · Retry' : 'Retry'}</Pressable>}
       {!quote && <span>{loadingPrices ? 'Loading captured prices…' : 'Game prices unavailable'}</span>}</div>
       <details className={styles.guide}><summary aria-label="About game markets and public activity"><Info size={16}/></summary><div><p>Prices: {quote ? bookName(quote.vendor) : 'unavailable'}{quote?.updatedAt ? ` · ${captured.format(new Date(quote.updatedAt))} ET` : ''}. Opening prices belong to the same sportsbook.</p><p>Bets and money are separate public observations, not this book’s own wagers. Shares are saved before kickoff. A dash means unavailable.</p></div></details>
     </footer>

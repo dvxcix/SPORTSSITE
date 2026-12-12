@@ -1,12 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Button } from '@/components/ui/button'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { MailCheck, UserRoundX } from 'lucide-react'
 import { sportLogoUrl } from '@/lib/sportLogos'
 import Image from 'next/image'
+import { DiscordLogo } from '@/components/brand/DiscordLogo'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { AuthAlert, AuthBrand, AuthDivider, AuthExperience, AuthField, AuthHeading, AuthSubmit, ProviderButton, authExperienceStyles as auth } from '@/components/auth/AuthExperience'
 import { normalizeRegistrationEmail, registrationErrorMessage } from '@/lib/authRegistration'
@@ -15,6 +19,7 @@ import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
 const SPORTS = [...(!MLB_HIBERNATING ? ['MLB'] : []), 'NFL', 'NBA', 'NHL', 'MMA', 'Soccer', 'Tennis', 'Golf']
 
 export default function RegisterPage() {
+  const reduce = useReducedMotion()
   const [step, setStep] = useState<'account' | 'profile'>('account')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -195,11 +200,11 @@ export default function RegisterPage() {
         {step === 'account' && (
           <>
             <ProviderButton provider="whop" onClick={handleWhop}>
-              <Image src="https://whop.com/apple-icon.png" alt="" width={18} height={18} style={{ borderRadius: 4 }} />
+              <span className={auth.whopMark} aria-hidden="true"><Image src="/brands/whop-logo.svg" alt="" width={92} height={21} /></span>
               Continue with Whop
             </ProviderButton>
             <ProviderButton provider="discord" onClick={handleDiscord}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text-1)"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.26.08.08 0 0 0-.08-.04c-1.7.29-3.36.8-4.89 1.52a.07.07 0 0 0-.03.03C.53 8.7-.32 12.9.1 17.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1 0-.13c.13-.09.25-.19.37-.28a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.19.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.78 1.37 1.23 2a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-4.83-.83-9-3.5-12.66a.06.06 0 0 0-.03-.03ZM8.02 14.5c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg>
+              <DiscordLogo size={18} />
               Continue with Discord
             </ProviderButton>
             <ProviderButton provider="x" onClick={handleX}>
@@ -210,23 +215,23 @@ export default function RegisterPage() {
           </>
         )}
 
-        <form onSubmit={handleRegister} className={auth.form}>
+        <motion.form key={step} onSubmit={handleRegister} className={auth.form} initial={reduce ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : { duration: .28, ease: [.16, 1, .3, 1] }}>
           {step === 'account' ? (
             <>
               <AuthField label="Email">
-                <input type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} autoComplete="email" className="ss-input" />
+                <SiteInput type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} autoComplete="email" className="ss-input" />
               </AuthField>
               <AuthField label="Password">
-                <input type="password" placeholder="Min 8 characters" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} maxLength={128} autoComplete="new-password" className="ss-input" />
+                <SiteInput type="password" placeholder="Min 8 characters" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} maxLength={128} autoComplete="new-password" className="ss-input" />
               </AuthField>
             </>
           ) : (
             <>
               <AuthField label="Username">
-                <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))} required minLength={2} maxLength={30} autoCapitalize="none" spellCheck={false} autoComplete="username" className="ss-input" />
+                <SiteInput type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))} required minLength={2} maxLength={30} autoCapitalize="none" spellCheck={false} autoComplete="username" className="ss-input" />
               </AuthField>
               <AuthField label="Display name">
-                <input type="text" placeholder="Your name" value={displayName} onChange={e => setDisplayName(e.target.value)} maxLength={60} autoComplete="name" className="ss-input" />
+                <SiteInput type="text" placeholder="Your name" value={displayName} onChange={e => setDisplayName(e.target.value)} maxLength={60} autoComplete="name" className="ss-input" />
               </AuthField>
 
               <div className={auth.sportFieldset}>
@@ -235,10 +240,10 @@ export default function RegisterPage() {
                   {SPORTS.map(s => {
                     const logo = sportLogoUrl(s)
                     return (
-                      <button key={s} type="button" aria-pressed={sports.includes(s)} onClick={() => toggleSport(s)}>
+                      <Button variant="ghost" key={s} type="button" aria-pressed={sports.includes(s)} onClick={() => toggleSport(s)}>
                         {logo && <SafeImage src={logo} alt="" className={auth.sportLogo} />}
                         {s}
-                      </button>
+                      </Button>
                     )
                   })}
                 </div>
@@ -252,8 +257,8 @@ export default function RegisterPage() {
 
           {error && <AuthAlert>{error}</AuthAlert>}
 
-          <AuthSubmit disabled={loading}>{step === 'account' ? 'Continue →' : loading ? 'Creating account…' : 'Create account'}</AuthSubmit>
-        </form>
+          <AuthSubmit disabled={loading} loading={loading}>{step === 'account' ? 'Continue →' : loading ? 'Creating account…' : 'Create account'}</AuthSubmit>
+        </motion.form>
 
         <p className={auth.switchPrompt}>
           Already have an account?{' '}

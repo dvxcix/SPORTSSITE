@@ -5,6 +5,9 @@ import { Check, Search, ShieldCheck, UserMinus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { MemberAvatar, type MemberRingStyle } from '@/components/social/MemberAvatar'
 import styles from './GroupMemberManager.module.css'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Button } from '@/components/ui/button'
 
 export type GroupRole = 'owner' | 'admin' | 'moderator' | 'analyst' | 'subscriber' | 'member'
 export type GroupMemberManagerMember = { user_id: string; role: GroupRole; user: { username: string; display_name?: string | null; avatar_url?: string | null; avatar_ring_style?: MemberRingStyle | null; avatar_ring_color?: string | null; is_verified?: boolean | null } | null }
@@ -42,16 +45,14 @@ export function GroupMemberManager({ groupId, initialMembers, canChangeSystemRol
 
   return <section className={styles.panel}>
     <header><div><span><ShieldCheck size={14}/> ACCESS</span><h2>Members and roles</h2></div><b>{members.length}</b></header>
-    <div className={styles.search}><Search size={15}/><input aria-label="Find a group member" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a member" /></div>
+    <SiteInput aria-label="Find a group member" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a member" leftIcon={<Search size={16} aria-hidden="true" />} />
     <div className={styles.list}>
       {filtered.map(member => <article key={member.user_id}>
         <MemberAvatar src={member.user?.avatar_url} ringStyle={member.user?.avatar_ring_style} ringColor={member.user?.avatar_ring_color} name={member.user?.display_name || member.user?.username || 'Member'} size={38}/>
         <div className={styles.identity}><strong>{member.user?.display_name || member.user?.username || 'Member'}</strong><small>@{member.user?.username || 'member'}</small></div>
         {member.role === 'owner' ? <span className={styles.owner}><Check size={12}/> Owner</span> : <>
-          {canChangeSystemRoles ? <select value={member.role} disabled={busy === member.user_id} onChange={event => setRole(member, event.target.value as Exclude<Role, 'owner'>)} aria-label={`Role for ${member.user?.username}`}>
-            {ROLES.map(role => <option value={role.id} key={role.id}>{role.label}</option>)}
-          </select> : <span className="flex min-h-8 items-center rounded-lg border border-[rgba(var(--line-rgb),0.1)] px-2 text-[11px] font-extrabold capitalize text-[var(--text-3)]">{member.role}</span>}
-          <button type="button" disabled={busy === member.user_id} onClick={() => remove(member)} aria-label={`Remove ${member.user?.username}`}><UserMinus size={15}/></button>
+          {canChangeSystemRoles ? <SiteSelect value={member.role} disabled={busy === member.user_id} onValueChange={value => setRole(member, value as Exclude<Role, 'owner'>)} aria-label={`Role for ${member.user?.username}`} options={ROLES.map(role => ({ value: role.id, label: role.label }))} /> : <span className="flex min-h-8 items-center rounded-lg border border-[rgba(var(--line-rgb),0.1)] px-2 text-[11px] font-extrabold capitalize text-[var(--text-3)]">{member.role}</span>}
+          <Button type="button" variant="ghost" size="icon" className={styles.removeButton} disabled={busy === member.user_id} onClick={() => remove(member)} aria-label={`Remove ${member.user?.username}`}><UserMinus size={15}/></Button>
         </>}
       </article>)}
       {!filtered.length && <p className={styles.empty}>No members match that search.</p>}

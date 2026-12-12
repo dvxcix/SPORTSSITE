@@ -20,7 +20,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
     <PageState
       kind="error"
       title="This page hit a snag"
-      message="Your account and data are safe. Try loading this page again."
+      message="Try loading this page again."
       actionLabel="Try again"
       onAction={reset}
     />

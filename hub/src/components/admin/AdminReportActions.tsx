@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
@@ -35,14 +37,14 @@ export function AdminReportActions({ reportId, currentStatus }: { reportId: stri
 
   return (
     <div className="flex gap-2 shrink-0">
-      <button onClick={() => update('dismissed')} disabled={loading}
+      <Pressable onClick={() => update('dismissed')} disabled={loading}
         className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:text-[var(--text-1)] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40">
         Dismiss
-      </button>
-      <button onClick={() => update('actioned')} disabled={loading}
+      </Pressable>
+      <Pressable onClick={() => update('actioned')} disabled={loading}
         className="text-xs font-bold border border-[color-mix(in_srgb,var(--red)_50%,transparent)] text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40">
         Action
-      </button>
+      </Pressable>
     </div>
   )
 }

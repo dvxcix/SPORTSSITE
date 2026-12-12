@@ -11,7 +11,7 @@ import { type PitcherPitchRow } from '@slipsurge/core/batterStatsEngine'
 export type { PitcherPitchRow }
 
 const dateInputStyle: React.CSSProperties = {
-  fontSize: 12, fontWeight: 700, padding: '4px 8px', borderRadius: 6,
+  fontSize: 14, fontWeight: 550, minHeight:44, maxWidth:'100%', padding: '8px 10px', borderRadius: 8,
   border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text-1)',
 }
 
@@ -92,9 +92,9 @@ export function PitchZoneHeatmap({ rows, myName, todayOpponent }: { rows: Pitche
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 12, color: 'var(--text-3)' }}>Date range:</span>
-        <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={dateInputStyle} />
+        <input type="date" aria-label="Pitch zone start date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={dateInputStyle} />
         <span style={{ color: 'var(--text-3)', fontSize: 12 }}>–</span>
-        <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={dateInputStyle} />
+        <input type="date" aria-label="Pitch zone end date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={dateInputStyle} />
         {(dateFrom || dateTo) && <ToggleBtn active={false} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear</ToggleBtn>}
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>

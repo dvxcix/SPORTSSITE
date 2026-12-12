@@ -1,3 +1,11 @@
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
 import { createClient } from '@/lib/supabase/server'
 import { EmojiText } from '@/components/social/EmojiText'
 import { AdminPostActions } from '@/components/admin/AdminPostActions'
@@ -69,33 +77,27 @@ export default async function AdminPostsPage({
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">Search</label>
           <Search size={14} className="absolute left-3 top-1/2 mt-1 -translate-y-1/2 text-[var(--text-3)]" />
-          <input name="q" defaultValue={q} placeholder="Author or content…"
+          <SiteInput name="q" defaultValue={q} placeholder="Author or content…"
             className="w-full bg-[var(--surface)] border border-[var(--border)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">From</label>
           <input type="date" name="from" defaultValue={from}
-            className="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
+            className={workspaceFields.nativeField + " ss-native-field " + ("bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]")} />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">To</label>
           <input type="date" name="to" defaultValue={to}
-            className="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
+            className={workspaceFields.nativeField + " ss-native-field " + ("bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]")} />
         </div>
         <div>
           <label className="block text-[12px] font-bold text-[var(--text-3)] uppercase tracking-wider mb-1">Sort</label>
-          <select name="sort" defaultValue={sort}
-            className="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="most_liked">Most liked</option>
-            <option value="most_commented">Most commented</option>
-          </select>
+          <SiteSelect name="sort" defaultValue={String(sort)} className="bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" options={[{ value: String("newest"), label: ("Newest first").trim() }, { value: String("oldest"), label: ("Oldest first").trim() }, { value: String("most_liked"), label: ("Most liked").trim() }, { value: String("most_commented"), label: ("Most commented").trim() }]}/>
         </div>
         {type && <input type="hidden" name="type" value={type} />}
-        <button type="submit" className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-sm font-bold px-4 py-2 rounded-xl transition-colors">
+        <WorkspaceButton variant="plain" type="submit" className="bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--text-1)] text-sm font-bold px-4 py-2 rounded-xl transition-colors">
           Apply
-        </button>
+        </WorkspaceButton>
         {(q || from || to || type || sort !== 'newest') && (
           <Link href="/admin/content/posts" className="text-xs font-bold text-[var(--text-3)] hover:text-[var(--text-1)] px-2 py-2">Clear</Link>
         )}

@@ -11,6 +11,9 @@ import { MemberAvatar } from './MemberAvatar'
 import type { MemberRingStyle } from '@/lib/avatarStyles'
 import { EmojiText } from '@/components/social/EmojiText'
 import styles from './NotificationsList.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/motion/tabs'
 
 export const NOTIF_ICONS: Record<string, LucideIcon> = {
   reaction: Heart,
@@ -129,22 +132,23 @@ export function NotificationsList({ userId, initialNotifications }: { userId: st
   }
 
   return (
-    <div className="ss-activity-center">
+    <Tabs value={filter} onValueChange={value => setFilter(value as typeof filter)} className={`ss-activity-center ${styles.center}`}>
       <div className="ss-activity-toolbar">
-        <div className="ss-activity-tabs" role="tablist" aria-label="Filter notifications">
+        <TabsList className="ss-activity-tabs" aria-label="Filter notifications">
           {(['all', 'unread', 'mentions'] as const).map(option => (
-            <button type="button" role="tab" aria-selected={filter === option} data-active={filter === option ? 'true' : 'false'} key={option} onClick={() => setFilter(option)}>
+            <TabsTrigger value={option} data-active={filter === option ? 'true' : 'false'} key={option}>
               {option === 'all' ? 'All' : option === 'unread' ? 'Unread' : 'Mentions'}
               {option === 'unread' && unreadCount ? <span>{unreadCount > 99 ? '99+' : unreadCount}</span> : null}
-            </button>
+            </TabsTrigger>
           ))}
-        </div>
+        </TabsList>
         <div className="ss-activity-actions">
-          <button type="button" onClick={markAllRead} disabled={!unreadCount}><CheckCheck size={14} /> <span>Mark read</span></button>
-          <button type="button" onClick={clearAll} disabled={clearing} className="danger"><Trash2 size={13} /> <span>{clearing ? 'Clearing…' : 'Clear'}</span></button>
+          <Button type="button" variant="ghost" onClick={markAllRead} disabled={!unreadCount}><CheckCheck size={14} /> <span>Mark read</span></Button>
+          <Button type="button" variant="ghost" onClick={clearAll} disabled={clearing} className="danger"><Trash2 size={13} /> <span>{clearing ? 'Clearing…' : 'Clear'}</span></Button>
         </div>
       </div>
 
+      <TabsContent value={filter}>
       {filteredNotifications.length === 0 ? (
         <div className="ss-activity-filter-empty"><CheckCheck size={22} /><strong>No {filter} activity</strong><span>You&apos;re caught up here.</span></div>
       ) : <div className="ss-activity-groups">
@@ -152,7 +156,7 @@ export function NotificationsList({ userId, initialNotifications }: { userId: st
           <div key={label}>
             <div className="ss-activity-date-row">
               <p className="ss-activity-date">{label}</p>
-              {entries.flat().some(notification => !notification.read) && <button type="button" className="ss-touch-control" onClick={() => markRead(entries.flat().map(notification => notification.id))}>Mark section read</button>}
+              {entries.flat().some(notification => !notification.read) && <Pressable type="button" className="ss-touch-control" onClick={() => markRead(entries.flat().map(notification => notification.id))}>Mark section read</Pressable>}
             </div>
             <div className="ss-activity-rows">
               {entries.map(entry => Array.isArray(entry)
@@ -163,7 +167,8 @@ export function NotificationsList({ userId, initialNotifications }: { userId: st
           </div>
         ))}
       </div>}
-    </div>
+      </TabsContent>
+    </Tabs>
   )
 }
 
@@ -245,7 +250,7 @@ function NotificationRow({ n, nowMs, onRead, onDelete }: { n: NotifRow; nowMs: n
         </p>
         <time>{timeAgo(n.created_at, nowMs)}</time>
       </div>
-      {!n.read && <div className={styles.unreadDot} />}
+      {!n.read && <span className={styles.unreadDot}><span className="sr-only">Unread</span></span>}
     </>
   )
 
@@ -262,14 +267,14 @@ function NotificationRow({ n, nowMs, onRead, onDelete }: { n: NotifRow; nowMs: n
         <div className={styles.rowContent}>{inner}</div>
       )}
       {(
-        <button
+        <Button variant="ghost" size="icon"
           type="button"
           className="ss-activity-dismiss"
           onClick={onDelete}
           aria-label="Dismiss notification"
           >
           <X size={13} />
-        </button>
+        </Button>
       )}
     </div>
   )
@@ -307,7 +312,7 @@ function GroupedFollowRow({ items, nowMs, onRead, onDelete }: { items: NotifRow[
         </p>
         <time>{timeAgo(latest.created_at, nowMs)}</time>
       </div>
-      {anyUnread && <div className={styles.unreadDot} />}
+      {anyUnread && <span className={styles.unreadDot}><span className="sr-only">Unread</span></span>}
     </>
   )
 
@@ -324,14 +329,14 @@ function GroupedFollowRow({ items, nowMs, onRead, onDelete }: { items: NotifRow[
         <div className={styles.rowContent}>{inner}</div>
       )}
       {(
-        <button
+        <Button variant="ghost" size="icon"
           type="button"
           className="ss-activity-dismiss"
           onClick={onDelete}
           aria-label="Dismiss notifications"
           >
           <X size={13} />
-        </button>
+        </Button>
       )}
     </div>
   )

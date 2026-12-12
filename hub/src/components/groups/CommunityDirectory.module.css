@@ -3,3 +3,11 @@
 .card .title{margin:0;color:var(--text-1);font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.4;overflow-wrap:anywhere}.title a:hover{color:var(--accent)}
 .directory{row-gap:12px}.results{display:flex;min-height:24px;align-items:center;justify-content:space-between;gap:12px;color:var(--text-3);font-size:12px}
 .results p{margin:0;font-variant-numeric:tabular-nums}.results button{min-height:44px;padding:8px 10px;border-radius:8px;color:var(--text-2);font-weight:550;cursor:pointer}.results button:hover{background:var(--surface-2);color:var(--text-1)}
+.searchControl { min-width: 180px; flex: 1 1 220px; }
+.filterControl { min-width: 140px; flex: 0 1 160px; }
+.card { border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.actions > a { border-radius: var(--radius-sm); }
+@media (max-width: 650px) {
+  .searchControl { flex-basis: 100%; }
+  .filterControl { min-width: 0; flex: 1 1 130px; }
+}

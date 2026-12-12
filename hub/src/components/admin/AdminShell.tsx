@@ -1,5 +1,9 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -44,22 +48,20 @@ export function AdminShell({ email, children }: { email: string; children: React
       <AdminSidebar key={group.label} open={navOpen} onClose={closeNav} onSearch={() => setCommandOpen(true)} />
       <div className={styles.body}>
         <header className={styles.toolbar}>
-          <button type="button" aria-label="Open admin navigation" aria-expanded={navOpen} onClick={() => setNavOpen(true)} className={`${styles.toolButton} ${styles.navTrigger}`}>
+          <WorkspaceButton variant="plain" type="button" aria-label="Open admin navigation" aria-expanded={navOpen} onClick={() => setNavOpen(true)} className={`${styles.toolButton} ${styles.navTrigger}`}>
             <Menu size={18} aria-hidden="true" />
-          </button>
+          </WorkspaceButton>
           <label className={styles.location}>
             <span>{group.label}</span>
             <span className="sr-only">Admin workspace section</span>
-            <select aria-label="Admin workspace section" value={route?.href ?? '/admin'} onChange={event => router.push(event.target.value)}>
-              {group.links.map(link => <option key={link.href} value={link.href}>{link.label}</option>)}
-            </select>
+            <SiteSelect aria-label="Admin workspace section" value={String(route?.href ?? '/admin')} onValueChange={nextValue => router.push(nextValue)} options={[...(group.links.map(link => ({ value: String(link.href), label: (String(link.label)).trim() })))]}/>
           </label>
-          <button type="button" onClick={() => setCommandOpen(true)} className={`${styles.toolButton} ${styles.search}`}>
+          <WorkspaceButton variant="plain" type="button" onClick={() => setCommandOpen(true)} className={`${styles.toolButton} ${styles.search}`}>
             <Search size={15} aria-hidden="true" /><span>Search admin tools</span><kbd>Ctrl K</kbd>
-          </button>
-          <button type="button" aria-label="Search admin tools" onClick={() => setCommandOpen(true)} className={`${styles.toolButton} ${styles.searchIcon}`}>
+          </WorkspaceButton>
+          <WorkspaceButton variant="plain" type="button" aria-label="Search admin tools" onClick={() => setCommandOpen(true)} className={`${styles.toolButton} ${styles.searchIcon}`}>
             <Search size={18} aria-hidden="true" />
-          </button>
+          </WorkspaceButton>
           <span className="sr-only">Administrator: {email}</span>
           <div className={styles.appearance}><ThemeToggle /></div>
           <Link href="/feed" aria-label="Return to SlipSurge" className={`${styles.toolButton} ${styles.siteReturn}`}><ExternalLink size={17} aria-hidden="true" /></Link>

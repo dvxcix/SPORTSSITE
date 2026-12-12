@@ -23,10 +23,10 @@ export function AuthShell({
       <p className={styles.asideCopy}>Return to your live boards, communities, saved research, and picks without losing your place.</p>
     </>}>
       <div className={`ss-auth-panel-content${compact ? ' is-compact' : ''}`}>
-        <header className="ss-auth-heading">
-          {eyebrow && <p>{eyebrow}</p>}
+        <header className={styles.heading}>
+          {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
           <h1>{title}</h1>
-          {description && <span>{description}</span>}
+          {description && <p>{description}</p>}
         </header>
         {children}
       </div>

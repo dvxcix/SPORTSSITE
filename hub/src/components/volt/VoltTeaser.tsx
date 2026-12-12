@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { FloatingSurface } from '@/components/ui/FloatingSurface'
@@ -32,12 +33,12 @@ function VoltTeaserContent({ path, onActivate }: { path: string; onActivate?: ()
   }, [open, close])
 
   return <>
-    <button ref={anchor} type="button" className={styles.trigger} aria-label="VOLT — Sparks coming soon" aria-expanded={open} aria-describedby={open ? description : undefined}
+    <Pressable ref={anchor} type="button" className={styles.trigger} aria-label="VOLT — Sparks coming soon" aria-expanded={open} aria-describedby={open ? description : undefined}
       onPointerEnter={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') reveal() }} onPointerLeave={leave}
       onFocus={reveal} onBlur={close}
       onClick={() => { onActivate?.(); cancelClose(); pinned.current = !pinned.current; setOpen(pinned.current) }}>
       <span className={styles.float}><VoltCharacter jersey={path.startsWith('/the-paint') || path.startsWith('/nba') ? 'nba' : 'nfl'} /></span>
-    </button>
+    </Pressable>
     <FloatingSurface open={open} anchorRef={anchor} onClose={close} role="tooltip" ariaLabel="About VOLT and Sparks" className={styles.tooltip} width={214} align="end" side="top" gap={8} onPointerEnter={reveal} onPointerLeave={leave}>
       <div id={description}><strong>VOLT <span>Sparks</span></strong><p>COMING SOON</p></div>
     </FloatingSurface>

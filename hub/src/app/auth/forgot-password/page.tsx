@@ -1,10 +1,12 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { SiteInput } from '@/components/ui/SiteInput'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { CheckCircle2 } from 'lucide-react'
 import { AuthShell } from '@/components/auth/AuthShell'
+import { AuthSubmit } from '@/components/auth/AuthExperience'
 
 export default function ForgotPasswordPage() {
   const supabase = useMemo(() => createClient(), [])
@@ -44,16 +46,15 @@ export default function ForgotPasswordPage() {
             {error && <div role="alert" className="ss-auth-alert">{error}</div>}
             <div>
               <label htmlFor="recovery-email">Email address</label>
-              <input id="recovery-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
+              <SiteInput id="recovery-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
                 maxLength={254}
                 className="ss-input" />
             </div>
-            <button type="submit" disabled={loading || !email.trim()}
-              className="ss-auth-submit">
+            <AuthSubmit disabled={loading || !email.trim()} loading={loading}>
               {loading ? 'Sending…' : 'Send reset link'}
-            </button>
+            </AuthSubmit>
             <Link href="/auth/login" className="ss-auth-muted-link text-center">
               Back to sign in
             </Link>

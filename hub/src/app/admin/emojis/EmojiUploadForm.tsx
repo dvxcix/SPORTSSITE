@@ -1,5 +1,15 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -137,22 +147,22 @@ export function EmojiUploadForm({ userId, initialEmojis, initialCategories }: {
             <div key={c.id} className="flex items-center gap-1.5 bg-[var(--surface-2)] rounded-full pl-3 pr-1 py-1">
               <span className="text-xs font-bold text-[var(--text-1)]">{c.name}</span>
               <span className="text-[12px] text-[var(--text-3)]">{emojis.filter(e => e.category_id === c.id).length}</span>
-              <button type="button" onClick={() => removeCategory(c.id)} aria-label={`Delete ${c.name} emoji category`} className="text-[var(--text-3)] hover:text-[var(--red)] p-1">
+              <WorkspaceButton variant="plain" type="button" onClick={() => removeCategory(c.id)} aria-label={`Delete ${c.name} emoji category`} className="text-[var(--text-3)] hover:text-[var(--red)] p-1">
                 <Trash2 size={11} />
-              </button>
+              </WorkspaceButton>
             </div>
           ))}
           {categories.length === 0 && <p className="text-xs text-[var(--text-3)]">No categories yet — add one below.</p>}
         </div>
         <div className="flex gap-2">
-          <input aria-label="New emoji category name" value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)}
+          <SiteInput aria-label="New emoji category name" value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addCategory()}
             placeholder="New category name (e.g. MLB, NBA)…"
             className="min-w-0 flex-1 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
-          <button type="button" onClick={addCategory} disabled={addingCategory || !newCategoryName.trim()}
+          <WorkspaceButton variant="plain" type="button" onClick={addCategory} disabled={addingCategory || !newCategoryName.trim()}
             className="flex shrink-0 items-center gap-1 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] disabled:opacity-40 text-[var(--text-1)] text-xs font-bold px-3 rounded-lg transition-colors">
             <Plus size={13} /> Add
-          </button>
+          </WorkspaceButton>
         </div>
       </div>
 
@@ -163,7 +173,7 @@ export function EmojiUploadForm({ userId, initialEmojis, initialCategories }: {
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Code</label>
             <div className="flex items-center gap-1">
               <span className="text-[var(--text-3)] text-sm">:</span>
-              <input aria-label="Emoji shortcode" value={code} onChange={e => setCode(e.target.value.toLowerCase())}
+              <SiteInput aria-label="Emoji shortcode" value={code} onChange={e => setCode(e.target.value.toLowerCase())}
                 placeholder="ath"
                 className="w-28 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
               <span className="text-[var(--text-3)] text-sm">:</span>
@@ -171,21 +181,17 @@ export function EmojiUploadForm({ userId, initialEmojis, initialCategories }: {
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Category</label>
-            <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
-              className="bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]">
-              <option value="">Uncategorized</option>
-              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <SiteSelect value={String(categoryId)} onValueChange={nextValue => setCategoryId(nextValue)} className="bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" options={[{ value: String(""), label: ("Uncategorized").trim() }, ...(categories.map(c => ({ value: String(c.id), label: (String(c.name)).trim() })))]}/>
           </div>
           <div>
             <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Image</label>
             <input aria-label="Emoji image" type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
-              className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+              className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
           </div>
-          <button type="button" onClick={upload} disabled={uploading || !code.trim() || !file}
+          <WorkspaceButton variant="plain" type="button" onClick={upload} disabled={uploading || !code.trim() || !file}
             className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
             {uploading ? 'Uploading…' : 'Add Emoji'}
-          </button>
+          </WorkspaceButton>
         </div>
       </div>
 
@@ -211,12 +217,12 @@ export function EmojiUploadForm({ userId, initialEmojis, initialCategories }: {
                     <div key={e.id} className="flex items-center gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-3 py-2">
                       <SafeImage src={e.image_url} alt={e.code} className="w-8 h-8 object-contain rounded shrink-0" />
                       <span className="text-sm text-[var(--text-2)] font-mono truncate flex-1">:{e.code}:</span>
-                      <button type="button" onClick={() => setEditingId(e.id)} className="text-[var(--text-3)] hover:text-[var(--text-1)] shrink-0" aria-label={`Edit ${e.code} emoji`}>
+                      <WorkspaceButton variant="plain" type="button" onClick={() => setEditingId(e.id)} className="text-[var(--text-3)] hover:text-[var(--text-1)] shrink-0" aria-label={`Edit ${e.code} emoji`}>
                         <Pencil size={13} />
-                      </button>
-                      <button type="button" onClick={() => remove(e.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label={`Delete ${e.code} emoji`}>
+                      </WorkspaceButton>
+                      <WorkspaceButton variant="plain" type="button" onClick={() => remove(e.id)} className="text-[var(--text-3)] hover:text-[var(--red)] shrink-0" aria-label={`Delete ${e.code} emoji`}>
                         <Trash2 size={14} />
-                      </button>
+                      </WorkspaceButton>
                     </div>
                   )
                 ))}
@@ -263,33 +269,29 @@ function EmojiEditRow({ emoji, categories, onSave, onCancel }: {
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Code</label>
           <div className="flex items-center gap-1">
             <span className="text-[var(--text-3)] text-sm">:</span>
-            <input value={code} onChange={e => setCode(e.target.value.toLowerCase())}
+            <SiteInput value={code} onChange={e => setCode(e.target.value.toLowerCase())}
               className="w-28 bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" />
             <span className="text-[var(--text-3)] text-sm">:</span>
           </div>
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Category</label>
-          <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
-            className="bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]">
-            <option value="">Uncategorized</option>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <SiteSelect value={String(categoryId)} onValueChange={nextValue => setCategoryId(nextValue)} className="bg-[var(--surface-2)] border border-[var(--border-2)] rounded-lg px-3 py-2 text-sm text-[var(--text-1)] outline-none focus:border-[color-mix(in_srgb,var(--green)_50%,transparent)]" options={[{ value: String(""), label: ("Uncategorized").trim() }, ...(categories.map(c => ({ value: String(c.id), label: (String(c.name)).trim() })))]}/>
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Replace image (optional)</label>
           <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)}
-            className="text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]" />
+            className={workspaceFields.file + " ss-native-file " + ("text-xs text-[var(--text-2)] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[var(--surface-2)] file:text-[var(--text-1)] hover:file:bg-[var(--surface-3)]")} />
         </div>
       </div>
       <div className="flex gap-2">
-        <button onClick={save} disabled={saving || !code.trim()}
+        <Pressable onClick={save} disabled={saving || !code.trim()}
           className="bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-4 py-2 rounded-xl text-sm transition-colors">
           {saving ? 'Saving…' : 'Save'}
-        </button>
-        <button onClick={onCancel} className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-4 py-2 rounded-xl transition-colors">
+        </Pressable>
+        <Pressable onClick={onCancel} className="text-xs font-bold border border-[var(--border-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)] px-4 py-2 rounded-xl transition-colors">
           Cancel
-        </button>
+        </Pressable>
       </div>
     </div>
   )

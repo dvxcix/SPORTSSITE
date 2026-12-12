@@ -127,7 +127,7 @@
   aspect-ratio: .79;
   border-radius: 13px;
   background: var(--surface-2);
-  box-shadow: 0 20px 28px #0009, 4px 5px 0 #101013, 5px 6px 0 var(--text-3);
+  box-shadow: 0 20px 36px rgba(0,0,0,.24), 0 3px 8px rgba(0,0,0,.16);
 }
 
 .nbaCard {
@@ -157,7 +157,7 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(0deg, var(--surface) 0%, var(--surface) 18%, var(--surface) 43%, transparent 59%);
+  background: linear-gradient(0deg, rgba(0,0,0,.92), rgba(0,0,0,.7) 22%, transparent 60%);
   content: '';
   pointer-events: none;
 }
@@ -199,12 +199,12 @@
 }
 
 .nflCard .portrait { left: -6%; width: 122%; }
-.cardInfo { bottom: 12px; font-size: clamp(12px, 1.4vw, 18px); font-weight: 650; }
+.cardInfo { bottom: 12px; color:#fff; font-size: clamp(12px, 1.4vw, 18px); font-weight: 650; }
 .cardInfo > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
 .nflCard .cardInfo { text-align: right; }
 .nflCard .cardInfo > div { flex-direction: column; align-items: flex-end; gap: 2px; }
 .cardInfo strong { font-size: clamp(26px, 4vw, 54px); font-weight: 650; line-height: 1; letter-spacing: -.055em; }
-.cardInfo > div span { color: var(--text-1); font-size: clamp(12px, 1.02vw, 13px); font-weight: 500; }
+.cardInfo > div span { color: rgba(255,255,255,.82); font-size: clamp(12px, 1.02vw, 13px); font-weight: 500; }
 
 .section {
   padding-block: 64px;
@@ -551,3 +551,13 @@
 @keyframes preview-change { from { opacity: .65; } to { opacity: 1; } }
 
 .footerBrand { display:grid; gap:8px; flex:0 0 auto; }
+.footerWordmark{width:100%;padding-block:26px 36px;margin-top:12px;border-bottom:1px solid var(--landing-rule)}
+.footerWordmark>a{display:block;width:min(100%,800px);min-height:0;margin-inline:auto}
+.footerWordmark :global([data-brand-logo]){width:100%!important;height:auto!important;aspect-ratio:870/256}
+.primaryButton,.secondaryButton{min-height:48px;border-radius:10px;padding-inline:20px;font-size:13px;font-weight:600}
+.plans{border-radius:20px;background:var(--surface)}
+.plan{padding:32px}
+.plan+.plan{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 5%,transparent),transparent 65%),var(--surface)}
+.finalCta{padding:40px;border-radius:20px;background:var(--surface-2)}
+@media(max-width:700px){.plan{padding:24px}.finalCta{padding:28px}.footerWordmark{padding-block:18px 26px}.plans{border-radius:16px}}
+@media(max-width:480px){.finalCta{padding:24px}.finalCta .actions{width:100%}.finalCta .actions>a{width:100%}.footer{gap:16px;padding-bottom:24px}.footerWordmark{margin-top:0}.footer nav{gap:4px 18px}}

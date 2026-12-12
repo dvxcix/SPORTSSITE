@@ -1,4 +1,6 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import styles from './CreatorStudio.module.css'
@@ -21,7 +23,7 @@ export function CreatorPlatformPanel() {
  useEffect(() => { let active = true; void fetch('/api/admin/creator-commerce', { cache: 'no-store' }).then(async response => { const data = await response.json(); if (active) { if (response.ok) setHealth(data); else setMessage(data.error) } }).catch(() => { if (active) setMessage('Connection could not be checked.') }); return () => { active = false } }, [])
  return <details className={styles.analyticsDisclosure}><summary>Platform connection · admin</summary><div className={styles.panel}>
   <p className={styles.setupNote}>{health ? `Whop account: ${health.accountMatches ? 'Connected' : 'Mismatch'} · Payment status access: ${health.canReadCapabilities ? 'Available' : 'Permission needed'} · Creator events: ${health.deliveryReady ? 'Connected' : 'Setup needed'}` : 'Checking Whop platform connection…'}</p>
-  <div className={styles.launchActions}><button className={styles.secondaryButton} disabled={busy} onClick={() => void check()}>{busy ? <Loader2 className="animate-spin" size={15}/> : <RefreshCw size={15}/>} Check connection</button><button className={styles.secondaryButton} disabled={busy} onClick={() => void check('POST')}>{health?.deliveryReady ? 'Test creator events' : 'Connect creator events'}</button></div>
+  <div className={styles.launchActions}><Pressable className={styles.secondaryButton} disabled={busy} onClick={() => void check()}>{busy ? <Loader2 className="animate-spin" size={15}/> : <RefreshCw size={15}/>} Check connection</Pressable><Pressable className={styles.secondaryButton} disabled={busy} onClick={() => void check('POST')}>{health?.deliveryReady ? 'Test creator events' : 'Connect creator events'}</Pressable></div>
   {message && <p role="status" className={styles.setupNote}>{message}</p>}
  </div></details>
 }

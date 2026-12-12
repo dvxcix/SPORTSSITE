@@ -22,6 +22,9 @@ import { loadDmHistory } from '@/lib/conversationHistory'
 import { useMessageDraft } from '@/components/chat/useMessageDraft'
 import { useMessageRecovery } from '@/components/chat/useMessageRecovery'
 import { UnsentDrafts } from '@/components/chat/UnsentDrafts'
+import journey from '@/components/social/MemberJourney.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 interface DMRoomProps {
   partner: { id: string; username: string; display_name?: string; avatar_url?: string; avatar_ring_style?: import('@/lib/avatarStyles').MemberRingStyle; avatar_ring_color?: string; is_verified?: boolean }
@@ -278,7 +281,7 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
   }
 
   return (
-    <div className="ss-dm-room">
+    <div className={`ss-dm-room ${journey.conversation}`}>
       {/* Header */}
       <div className="ss-dm-header">
         <Link href="/messages" className="ss-dm-back" aria-label="Back to messages">
@@ -292,7 +295,7 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
           </div>
         </Link>
         <span className="ss-dm-private"><LockKeyhole size={11} /> Private</span>
-        <button type="button" className="ss-dm-header-action" onClick={() => setToolMode(current => current ? null : 'search')} aria-label="Conversation tools" aria-expanded={Boolean(toolMode)}><Search size={15} /></button>
+        <Pressable type="button" className="ss-dm-header-action" onClick={() => setToolMode(current => current ? null : 'search')} aria-label="Conversation tools" aria-expanded={Boolean(toolMode)}><Search size={15} /></Pressable>
         <BlockUserButton
           currentUserId={currentUserId}
           targetUserId={partner.id}
@@ -301,7 +304,7 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
           variant="button"
         />
       </div>
-      {connectionError && <p role="status" className="ss-chat-connection-status">Connection interrupted. <button type="button" onClick={() => void recover()}>Reconnect</button></p>}
+      {connectionError && <p role="status" className="ss-chat-connection-status">Connection interrupted. <Pressable type="button" onClick={() => void recover()}>Reconnect</Pressable></p>}
       {error && <p className="ss-dm-error" role="alert">{error}</p>}
 
       {/* Messages */}
@@ -316,11 +319,11 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
                 <MemberAvatar src={partner.avatar_url} name={partner.display_name || partner.username} size={28} ringStyle={partner.avatar_ring_style} ringColor={partner.avatar_ring_color} />
               )}
               <div className="ss-dm-bubble-wrap">
-                {replyTarget && <button type="button" className="ss-dm-reply-context" onClick={() => scrollMessagePane(scrollRef.current, document.getElementById(`message-${replyTarget.id}`), 'smooth')}><Reply size={10}/><span>{replyTarget.sender_id === currentUserId ? 'You' : partner.display_name || partner.username}</span><p><EmojiText text={replyTarget.content || ''} /></p></button>}
+                {replyTarget && <Pressable type="button" className="ss-dm-reply-context" onClick={() => scrollMessagePane(scrollRef.current, document.getElementById(`message-${replyTarget.id}`), 'smooth')}><Reply size={10}/><span>{replyTarget.sender_id === currentUserId ? 'You' : partner.display_name || partner.username}</span><p><EmojiText text={replyTarget.content || ''} /></p></Pressable>}
                 {m.forwarded_from_id ? <span className="ss-dm-forwarded"><Forward size={10}/> Forwarded</span> : null}<div className={`ss-dm-bubble ${m.is_deleted ? 'is-deleted' : ''}`}>{m.is_deleted ? 'Message deleted' : <><LinkifiedText text={m.content || ''} />{m.edited_at ? <small className="ss-chat-edited">edited</small> : null}</>}</div>
                 {!m.is_deleted && m.media_urls?.[0] && <ChatAttachment src={m.media_urls[0]} alt="Message attachment" className="ss-dm-media"/>}
                 <MessageReactionBar reactions={reactions[m.id]} disabled={m.is_deleted} showPicker={false} onToggle={emoji => void toggleReaction(m.id, emoji)}/>
-                <div className="ss-dm-message-meta"><time>{new Date(m.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time>{isMe && partnerLastReadAt && new Date(partnerLastReadAt) >= new Date(m.created_at) ? <span className="ss-dm-seen">Seen</span> : null}{!m.is_deleted ? <><button type="button" onClick={() => { setEditingMessage(null); setReplyingTo(m); textInputRef.current?.focus() }} disabled={sending} aria-label="Reply to message"><Reply size={11}/> Reply</button><details className="ss-dm-message-actions"><summary aria-label="More message actions"><Ellipsis size={16}/></summary><div><EmojiPicker onSelect={emoji => void toggleReaction(m.id, emoji)}/><button type="button" onClick={() => void togglePin(m.id)} aria-pressed={pinnedMessageIds.has(m.id)} aria-label={pinnedMessageIds.has(m.id) ? 'Unpin message' : 'Pin message'}><Pin size={13}/> {pinnedMessageIds.has(m.id) ? 'Pinned' : 'Pin'}</button><Link href={`/messages/new?forward=${m.id}`} aria-label="Forward message"><Forward size={13}/> Forward</Link>{isMe ? <><button type="button" onClick={() => beginEdit(m)} disabled={sending} aria-label="Edit message"><Pencil size={13}/> Edit</button><button type="button" className="is-danger" disabled={sending} onClick={() => void deleteMessage(m)} aria-label="Delete message"><Trash2 size={13}/> Delete</button></> : null}</div></details></> : null}</div>
+                <div className="ss-dm-message-meta"><time>{new Date(m.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time>{isMe && partnerLastReadAt && new Date(partnerLastReadAt) >= new Date(m.created_at) ? <span className="ss-dm-seen">Seen</span> : null}{!m.is_deleted ? <><Pressable type="button" onClick={() => { setEditingMessage(null); setReplyingTo(m); textInputRef.current?.focus() }} disabled={sending} aria-label="Reply to message"><Reply size={11}/> Reply</Pressable><details className="ss-dm-message-actions"><summary aria-label="More message actions"><Ellipsis size={16}/></summary><div><EmojiPicker onSelect={emoji => void toggleReaction(m.id, emoji)}/><Pressable type="button" onClick={() => void togglePin(m.id)} aria-pressed={pinnedMessageIds.has(m.id)} aria-label={pinnedMessageIds.has(m.id) ? 'Unpin message' : 'Pin message'}><Pin size={13}/> {pinnedMessageIds.has(m.id) ? 'Pinned' : 'Pin'}</Pressable><Link href={`/messages/new?forward=${m.id}`} aria-label="Forward message"><Forward size={13}/> Forward</Link>{isMe ? <><Pressable type="button" onClick={() => beginEdit(m)} disabled={sending} aria-label="Edit message"><Pencil size={13}/> Edit</Pressable><Pressable type="button" className="is-danger" disabled={sending} onClick={() => void deleteMessage(m)} aria-label="Delete message"><Trash2 size={13}/> Delete</Pressable></> : null}</div></details></> : null}</div>
               </div>
             </div>
           )
@@ -329,13 +332,13 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
       </div>
       {typingUsers.length > 0 && <div className="ss-chat-typing" role="status"><i/><i/><i/><span>{partner.display_name || partner.username} is typing</span></div>}
 
-      {!atBottom && <button type="button" className="ss-dm-new" onClick={jumpToLatest}><ArrowDown size={14}/>{unseenCount ? `${unseenCount} new` : 'Latest'}</button>}
+      {!atBottom && <Pressable type="button" className="ss-dm-new" onClick={jumpToLatest}><ArrowDown size={14}/>{unseenCount ? `${unseenCount} new` : 'Latest'}</Pressable>}
 
       {/* Input */}
       <div className="ss-dm-composer">
         <UnsentDrafts drafts={unsent} disabled={text.length >= 999} onInsert={insertUnsent}/>
-        {editingMessage ? <div className="ss-dm-replying is-editing"><Pencil size={12}/><div><span>Editing message</span><p>Save changes with Enter</p></div><button type="button" onClick={() => { setEditingMessage(null); setText('') }} disabled={sending} aria-label="Cancel edit"><X size={14}/></button></div> : replyingTo ? <div className="ss-dm-replying"><Reply size={12}/><div><span>Replying to {replyingTo.sender_id === currentUserId ? 'yourself' : partner.display_name || partner.username}</span><p><EmojiText text={replyingTo.content || ''} /></p></div><button type="button" onClick={() => setReplyingTo(null)} disabled={sending} aria-label="Cancel reply"><X size={14}/></button></div> : null}
-        {imageUrl && <div className="ss-chat-media-preview"><ChatAttachment src={imageUrl} alt="Upload preview"/><button type="button" onClick={() => setImageUrl('')} disabled={sending} aria-label="Remove image"><X size={13}/></button></div>}
+        {editingMessage ? <div className="ss-dm-replying is-editing"><Pencil size={12}/><div><span>Editing message</span><p>Save changes with Enter</p></div><Pressable type="button" onClick={() => { setEditingMessage(null); setText('') }} disabled={sending} aria-label="Cancel edit"><X size={14}/></Pressable></div> : replyingTo ? <div className="ss-dm-replying"><Reply size={12}/><div><span>Replying to {replyingTo.sender_id === currentUserId ? 'yourself' : partner.display_name || partner.username}</span><p><EmojiText text={replyingTo.content || ''} /></p></div><Pressable type="button" onClick={() => setReplyingTo(null)} disabled={sending} aria-label="Cancel reply"><X size={14}/></Pressable></div> : null}
+        {imageUrl && <div className="ss-chat-media-preview"><ChatAttachment src={imageUrl} alt="Upload preview"/><Pressable type="button" onClick={() => setImageUrl('')} disabled={sending} aria-label="Remove image"><X size={13}/></Pressable></div>}
         <div className="ss-dm-composer-row">
           <textarea
             ref={textInputRef}
@@ -349,13 +352,13 @@ export function DMRoom({ partner, currentUserId, initialMessages, initialPinnedM
             aria-label={`Message ${partner.display_name || partner.username}`}
           />
           <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.target.value = '' }}/>
-          <button type="button" className="ss-chat-attach" onClick={() => imageInputRef.current?.click()} disabled={sending || uploadingImage} aria-label="Attach image"><ImageIcon size={16}/></button>
+          <Button type="button" variant="ghost" size="icon" className="ss-chat-attach" onClick={() => imageInputRef.current?.click()} disabled={sending || uploadingImage} aria-label="Attach image"><ImageIcon size={16}/></Button>
           <EmojiPicker onSelect={insertAtCursor} />
           <GifPicker uploadKind="messages" disabled={sending || uploadingImage} onSelect={url => { if (!sendLock.current) setImageUrl(url) }}/>
-          <button type="button" onClick={send} disabled={(!text.trim() && !imageUrl) || sending || uploadingImage}
+          <Button type="button" size="icon" onClick={send} disabled={(!text.trim() && !imageUrl) || sending || uploadingImage}
             className="ss-dm-send" aria-label="Send message">
             <Send size={16} />
-          </button>
+          </Button>
         </div>
       </div>
       {toolMode && <DMConversationTools mode={toolMode} messages={messages} pinnedMessageIds={pinnedMessageIds} onModeChange={setToolMode} onClose={() => setToolMode(null)} onJump={jumpToMessage} />}

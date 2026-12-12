@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ClipboardList, Grid3X3, Star, type LucideIcon } from 'lucide-react'
 import { useWatchlist } from '@/context/WatchlistContext'
@@ -15,9 +16,9 @@ function SavedAction({ label, text, event, icon: Icon }: { label: string; text: 
   const leave = () => { cancel(); if (document.activeElement !== anchor.current) timer.current = setTimeout(() => setHint(false), 140) }
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   return <>
-    <button ref={anchor} type="button" aria-label={label} aria-haspopup="dialog" aria-describedby={hint ? description : undefined}
+    <Pressable ref={anchor} type="button" aria-label={label} aria-haspopup="dialog" aria-describedby={hint ? description : undefined}
       onPointerEnter={e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') reveal() }} onPointerLeave={leave} onFocus={reveal} onBlur={close}
-      onClick={() => { close(); window.dispatchEvent(new Event(event)) }}><Icon size={17} aria-hidden="true" /><span>{text}</span></button>
+      onClick={() => { close(); window.dispatchEvent(new Event(event)) }}><Icon size={17} aria-hidden="true" /><span>{text}</span></Pressable>
     <FloatingSurface open={hint} anchorRef={anchor} onClose={close} role="tooltip" ariaLabel={text} className={styles.hint} width={112} onPointerEnter={reveal} onPointerLeave={leave}><span id={description}>{text}</span></FloatingSurface>
   </>
 }

@@ -2,6 +2,7 @@
 .teams { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .teams > button { min-width: 0; }
 .teams > button > span { overflow-wrap: anywhere; }
+.picker button { min-width: 44px; min-height: 44px; }
 @container (min-width: 360px) {
   .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

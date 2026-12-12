@@ -2,6 +2,9 @@
 
 import { useEffect } from 'react'
 import { PageState } from './PageState'
+import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
+import { LoaderCircle } from 'lucide-react'
+import styles from './DataRouteState.module.css'
 
 export function DataRouteError({ error, reset, label = 'page' }: { error: Error & { digest?: string }; reset: () => void; label?: string }) {
   useEffect(() => {
@@ -12,7 +15,7 @@ export function DataRouteError({ error, reset, label = 'page' }: { error: Error 
     <PageState
       kind="error"
       title={`${label[0].toUpperCase()}${label.slice(1)} unavailable`}
-      message="We could not load this view. Your account and saved data are safe."
+      message="We could not load this view. Try the request again."
       actionLabel="Try again"
       onAction={reset}
     />
@@ -21,17 +24,10 @@ export function DataRouteError({ error, reset, label = 'page' }: { error: Error 
 
 export function DataRouteLoading({ label = 'data' }: { label?: string }) {
   return (
-    <div className="ss-route-loading" role="status" aria-live="polite" aria-busy="true" aria-label={`Loading ${label}`}>
-      <h1 className="sr-only">Loading {label}</h1>
-      <div className="ss-route-loading-hero">
-        <span className="ss-route-loading-icon" />
-        <div><span /><span /></div>
-      </div>
-      <div className="ss-route-loading-toolbar">{[0, 1, 2, 3].map(item => <span key={item} />)}</div>
-      <div className="ss-route-loading-grid">
-        {[0, 1, 2].map(item => <section key={item}><span /><span /><span /><span /></section>)}
-      </div>
-      <p>Loading {label}…</p>
-    </div>
+    <section className={`ss-route-loading ${styles.loading}`} role="status" aria-live="polite" aria-busy="true" aria-label={`Loading ${label}`}>
+      <div className={styles.header}><SlipSurgeLogo width={144} decorative /><LoaderCircle size={19} className={styles.spinner} aria-hidden="true"/></div>
+      <h1>Loading {label}…</h1>
+      <div className={styles.skeleton} aria-hidden="true"><div className={styles.toolbar}><span/><span/><span/></div>{[0,1,2,3].map(row=><div className={styles.row} key={row}><i/><span/><b/></div>)}</div>
+    </section>
   )
 }

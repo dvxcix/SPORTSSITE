@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import * as DropdownMenu from '@/components/ui/AnimatedDropdown'
 import Link from 'next/link'
 import { Check, ChevronDown } from 'lucide-react'
 import { BookLogo, bookName } from '@/components/BookLogo'

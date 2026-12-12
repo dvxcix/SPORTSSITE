@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { SlipSurgeLogo } from '@/components/brand/SlipSurgeLogo'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
@@ -182,7 +183,7 @@ export function DesktopExperience() {
               role="dialog"
               aria-labelledby="desktop-tour-title"
             >
-              <button type="button" className="ss-desktop-tour-close" onClick={finishTour} aria-label="Close desktop guide"><X size={17} /></button>
+              <Pressable type="button" className="ss-desktop-tour-close" onClick={finishTour} aria-label="Close desktop guide"><X size={17} /></Pressable>
               <div className="ss-desktop-tour-brand">
                 <div>
                   <SlipSurgeLogo variant="symbol" width={44} decorative />
@@ -208,12 +209,12 @@ export function DesktopExperience() {
               </div>
 
               <div className="ss-desktop-tour-actions">
-                <button type="button" onClick={turnOnNotifications} disabled={notificationState === 'working' || notificationState === 'on'}>
+                <Pressable type="button" onClick={turnOnNotifications} disabled={notificationState === 'working' || notificationState === 'on'}>
                   <BellRing size={15} />
                   {notificationState === 'on' ? 'Notifications enabled' : notificationState === 'working' ? 'Requesting...' : notificationState === 'denied' ? 'Try desktop alerts again' : 'Enable desktop alerts'}
-                </button>
+                </Pressable>
                 <Link href="/pricing" onClick={finishTour}><Zap size={15} /> Explore plans</Link>
-                <button type="button" className="ss-desktop-tour-primary" onClick={finishTour}>Enter SlipSurge <ChevronRight size={16} /></button>
+                <Pressable type="button" className="ss-desktop-tour-primary" onClick={finishTour}>Enter SlipSurge <ChevronRight size={16} /></Pressable>
               </div>
               {notificationError && <p className="ss-desktop-notification-error" role="alert">{notificationError}</p>}
             </motion.section>

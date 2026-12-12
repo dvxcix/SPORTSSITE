@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { Banknote, ChevronRight } from 'lucide-react'
@@ -46,9 +48,9 @@ function PlayerCard({ player, sport, market, href, onClose, onAsk, busy }: { pla
     <div className={styles.pickHeadline}><PickCount value={player.picks?.current.count} observed/><span aria-label="Pick count change since open">{picksChange == null ? '—' : `${picksChange > 0 ? '+' : ''}${picksChange.toLocaleString()}`}</span></div>
     <div className={styles.playerShares}><PublicShareCell series={player.shares} kind="team" showLabel compact/><PublicShareCell series={player.shares} kind="category" showLabel compact/></div>
     {player.quotes.length ? <div className={styles.quoteList}>{player.quotes.slice(0, more ? 32 : 2).map((quote, i) => <CapturedQuote key={`${quote.book}:${quote.type}:${quote.line}:${i}`} quote={quote} identity={player.id} market={market}/>)}</div> : <p className={styles.quiet}>No prices available.</p>}
-    {player.quotes.length > 2 && <button className={styles.inlineAction} onClick={() => setMore(value => !value)} aria-expanded={more}>{more ? 'Fewer prices' : 'More prices'}</button>}
+    {player.quotes.length > 2 && <Pressable className={styles.inlineAction} onClick={() => setMore(value => !value)} aria-expanded={more}>{more ? 'Fewer prices' : 'More prices'}</Pressable>}
     {player.otherMarkets.length > 0 && <details className={styles.otherMarkets}><summary>Other markets</summary><div className={styles.marketTable} role="region" aria-label={`${player.name} other market picks`} tabIndex={0}><table><caption className={styles.srOnly}>Market picks and team/category share changes since open</caption><thead><tr><th>Market</th><th>Picks</th><th>Team Δ</th><th>Category Δ</th></tr></thead><tbody>{player.otherMarkets.map(row => <tr key={row.market}><th scope="row">{marketName(row.market)}</th><td><PickCount value={row.current.count}/></td><td><MarketMovement value={row.activity ? publicMarketActivityChange(row.activity, 'opening', 'team') : null} metric="share" precision={2}/></td><td><MarketMovement value={row.activity ? publicMarketActivityChange(row.activity, 'opening', 'category') : null} metric="share" precision={2}/></td></tr>)}</tbody></table></div></details>}
-    <button className={styles.inlineAction} disabled={busy} onClick={() => { const scope = new URLSearchParams(href.split('?')[1] ?? ''); onAsk(`For ${player.name}, game ${scope.get('game')} on ${scope.get('date')} and market ${market}, compare opening to latest team/category shares, other categories and odds movement. Identify confirmed teammates who crossed ahead.`) }}>Analyze <ChevronRight size={14}/></button>
+    <Pressable className={styles.inlineAction} disabled={busy} onClick={() => { const scope = new URLSearchParams(href.split('?')[1] ?? ''); onAsk(`For ${player.name}, game ${scope.get('game')} on ${scope.get('date')} and market ${market}, compare opening to latest team/category shares, other categories and odds movement. Identify confirmed teammates who crossed ahead.`) }}>Analyze <ChevronRight size={14}/></Pressable>
     </div>
   </section>
 }
@@ -60,7 +62,7 @@ function GameCard({ artifact }: { artifact: Extract<VoltArtifact, { kind: 'nba-g
   const away = nba ? artifact.game.visitor_team.abbreviation : artifact.game.away.abbr, home = nba ? artifact.game.home_team.abbreviation : artifact.game.home.abbr
   const css = nba ? nbaStyles : nflStyles
   return <div className={`${css.summary} ${styles.embeddedGame}`} data-density="compact" aria-label={`${away} at ${home} captured game markets`}>
-    <div className={styles.cardControls}><div role="group" aria-label="Captured game market">{(['moneyline', 'spread', 'total'] as const).map(key => <button key={key} aria-pressed={key === market} onClick={() => setMarket(key)}>{marketName(key)}</button>)}</div>{books.length > 0 && <label><BookLogo vendor={selected} size={20}/><select aria-label="Captured game sportsbook" value={selected} onChange={event => setBook(event.target.value)}>{books.map(key => <option value={key} key={key}>{bookName(key)}</option>)}</select></label>}</div>
+    <div className={styles.cardControls}><div role="group" aria-label="Captured game market">{(['moneyline', 'spread', 'total'] as const).map(key => <Pressable key={key} aria-pressed={key === market} onClick={() => setMarket(key)}>{marketName(key)}</Pressable>)}</div>{books.length > 0 && <label><BookLogo vendor={selected} size={20}/><SelectField aria-label="Captured game sportsbook" value={selected} onChange={event => setBook(event.target.value)}>{books.map(key => <option value={key} key={key}>{bookName(key)}</option>)}</SelectField></label>}</div>
     {artifact.kind === 'nba-game' ? <PaintGameMarketCard game={artifact.game} quote={artifact.quotes.find(q => q.vendor === selected)} overview={artifact.overview} market={market}/> : <NflGameMarketCard game={artifact.game} quote={artifact.quotes.find(q => q.vendor === selected)} overview={artifact.overview} market={market}/>}
     {overview && <div className={styles.cardReceipt}><PickCount value={overview.totalBets}/>{overview.totalHandleDollars != null && <span><Banknote size={14}/>{overview.totalHandleDollars.toLocaleString('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 })}</span>}</div>}
   </div>

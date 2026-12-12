@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
@@ -75,7 +77,7 @@ function GameSelector({ games, value, onChange }: { games: SynergyGame[]; value:
 
   return (
     <div ref={ref} className={controls.selectWrap}>
-      <button
+      <Pressable
         type="button"
         onClick={() => setOpen(o => !o)}
         className={controls.selectButton}
@@ -85,10 +87,10 @@ function GameSelector({ games, value, onChange }: { games: SynergyGame[]; value:
       >
         {selected ? <GameStatusChip game={selected} /> : <span>All Games</span>}
         <ChevronDown size={14} style={{ marginLeft: 'auto', color: 'var(--text-3)' }} />
-      </button>
+      </Pressable>
       {open && (
         <div className={controls.menu} role="listbox">
-          <button
+          <Pressable
             type="button"
             onClick={() => { onChange('all'); setOpen(false) }}
             className={`${controls.menuItem} ${value === 'all' ? controls.menuItemActive : ''}`}
@@ -96,9 +98,9 @@ function GameSelector({ games, value, onChange }: { games: SynergyGame[]; value:
             aria-selected={value === 'all'}
           >
             All Games
-          </button>
+          </Pressable>
           {games.map(g => (
-            <button
+            <Pressable
               type="button"
               key={g.gameKey}
               onClick={() => { onChange(g.gameKey); setOpen(false) }}
@@ -107,7 +109,7 @@ function GameSelector({ games, value, onChange }: { games: SynergyGame[]; value:
               aria-selected={value === g.gameKey}
             >
               <GameStatusChip game={g} />
-            </button>
+            </Pressable>
           ))}
         </div>
       )}
@@ -186,7 +188,7 @@ export function SynergyClient() {
         <div className={controls.scrollRail} aria-label="Sort matchups">
           <span className={controls.label}>Sort by</span>
           {SORT_OPTIONS.map(opt => (
-            <button
+            <Pressable
               type="button"
               key={opt.key}
               onClick={() => setSortMode(opt.key)}
@@ -194,7 +196,7 @@ export function SynergyClient() {
               className={`${controls.pill} ${sortMode === opt.key ? controls.pillActive : ''}`}
             >
               {opt.label}
-            </button>
+            </Pressable>
           ))}
         </div>
         <span className={controls.count}>{sorted.length} matchups</span>

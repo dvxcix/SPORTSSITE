@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useState } from 'react'
 import { remainingPercent, type VoltMemberUsage as Usage, type VoltOffer } from '@/lib/volt/member'
 import styles from './member.module.css'
@@ -16,8 +17,8 @@ export function VoltMemberUsage({ usage, onBuy, buying = false }: { usage: Usage
     </div>
     <div className={styles.balance}><span>Extra credits</span><strong>{usage.extra.toLocaleString()}</strong></div>
     {!!usage.pending && <div className={styles.balance}><span>Reserved usage</span><strong>{usage.pending.toLocaleString()}</strong></div>}
-    <div className={styles.tabs} role="tablist" aria-label="Add VOLT usage">{(['monthly', 'topup'] as const).map(value => <button key={value} role="tab" aria-selected={kind === value} onClick={() => setKind(value)}>{value === 'monthly' ? 'Monthly plans' : 'Top-ups'}</button>)}</div>
-    <div className={styles.offers} role="tabpanel" aria-label={kind === 'monthly' ? 'Monthly plans' : 'Top-ups'}>{usage.offers.filter(o => o.kind === kind).map(offer => <div className={styles.offer} key={offer.key}><div><strong>{offer.name}</strong><span>{kind === 'monthly' ? `${offer.credits.toLocaleString()} credits / month` : 'One-time top-up'}</span>{offer.discount && <small>{offer.discount}% less than top-ups</small>}</div><div><b>${(offer.priceCents / 100).toFixed(0)}{kind === 'monthly' && <small>/mo</small>}</b><button disabled={!usage.checkoutEnabled || buying} onClick={() => onBuy(offer)}>{buying ? 'Opening…' : kind === 'monthly' ? 'Choose plan' : 'Add usage'}</button></div></div>)}</div>
+    <div className={styles.tabs} role="tablist" aria-label="Add VOLT usage">{(['monthly', 'topup'] as const).map(value => <Pressable key={value} role="tab" aria-selected={kind === value} onClick={() => setKind(value)}>{value === 'monthly' ? 'Monthly plans' : 'Top-ups'}</Pressable>)}</div>
+    <div className={styles.offers} role="tabpanel" aria-label={kind === 'monthly' ? 'Monthly plans' : 'Top-ups'}>{usage.offers.filter(o => o.kind === kind).map(offer => <div className={styles.offer} key={offer.key}><div><strong>{offer.name}</strong><span>{kind === 'monthly' ? `${offer.credits.toLocaleString()} credits / month` : 'One-time top-up'}</span>{offer.discount && <small>{offer.discount}% less than top-ups</small>}</div><div><b>${(offer.priceCents / 100).toFixed(0)}{kind === 'monthly' && <small>/mo</small>}</b><Pressable disabled={!usage.checkoutEnabled || buying} onClick={() => onBuy(offer)}>{buying ? 'Opening…' : kind === 'monthly' ? 'Choose plan' : 'Add usage'}</Pressable></div></div>)}</div>
     <p className={styles.shared}>One balance for all your Sparks.</p>
   </section>
 }

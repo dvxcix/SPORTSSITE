@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { CalendarDays, Check, ChevronDown, FlaskConical, Menu, X } from 'lucide-react'
@@ -124,12 +125,12 @@ export function ResearchHubClient({ initialDate, initialGameKey }: {
       <section className={styles.contextBar} aria-label="Research context">
         <DateButtonNavigator date={date} today={new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })} onChange={selectDate} label="Choose research date" />
         {selectedGame && (
-          <button className={styles.mobileGameTrigger} type="button" onClick={() => setGamePickerOpen(true)} aria-haspopup="dialog">
+          <Pressable className={styles.mobileGameTrigger} type="button" onClick={() => setGamePickerOpen(true)} aria-haspopup="dialog">
             <Menu size={15} />
             <span><small>SELECTED GAME</small><b><GameIdentity game={selectedGame} /></b></span>
             <em>{formatGameTime(selectedGame)}</em>
             <ChevronDown size={15} />
-          </button>
+          </Pressable>
         )}
       </section>
 
@@ -145,11 +146,11 @@ export function ResearchHubClient({ initialDate, initialGameKey }: {
             <header><span>SLATE</span><b>{games.length} games</b></header>
             <div>{games.map(game => {
               const active = game.gameKey === selectedGame.gameKey
-              return <button key={game.gameKey} type="button" data-active={active} onClick={() => selectGame(game.gameKey)} aria-pressed={active}>
+              return <Pressable key={game.gameKey} type="button" data-active={active} onClick={() => selectGame(game.gameKey)} aria-pressed={active}>
                 <span className={styles.gameLogos}><GameIdentity game={game} compact /></span>
                 <span className={styles.gameNames}><strong>{game.awayAbbr} at {game.homeAbbr}</strong><small>{formatGameTime(game)}</small></span>
                 <i>{game.homeLineupConfirmed && game.awayLineupConfirmed ? 'CONF' : 'PROJ'}</i>
-              </button>
+              </Pressable>
             })}</div>
           </aside>
           <section className={styles.mainWorkspace}>
@@ -161,12 +162,12 @@ export function ResearchHubClient({ initialDate, initialGameKey }: {
       {gamePickerOpen && (
         <div className={styles.pickerBackdrop} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setGamePickerOpen(false) }}>
           <section className={styles.pickerSheet} role="dialog" aria-modal="true" aria-labelledby="research-game-picker-title">
-            <header><div><small>SLATE CONTEXT</small><h2 id="research-game-picker-title">Choose a game</h2></div><button type="button" onClick={() => setGamePickerOpen(false)} aria-label="Close game picker"><X size={18} /></button></header>
-            <div>{(games ?? []).map(game => <button key={game.gameKey} type="button" data-active={game.gameKey === selectedGameKey} onClick={() => selectGame(game.gameKey)}>
+            <header><div><small>SLATE CONTEXT</small><h2 id="research-game-picker-title">Choose a game</h2></div><Pressable type="button" onClick={() => setGamePickerOpen(false)} aria-label="Close game picker"><X size={18} /></Pressable></header>
+            <div>{(games ?? []).map(game => <Pressable key={game.gameKey} type="button" data-active={game.gameKey === selectedGameKey} onClick={() => selectGame(game.gameKey)}>
               <span><GameIdentity game={game} /></span>
               <em><strong>{formatGameTime(game)}</strong><small>{game.homeLineupConfirmed && game.awayLineupConfirmed ? 'Confirmed' : 'Projected'}</small></em>
               {game.gameKey === selectedGameKey && <Check size={16} />}
-            </button>)}</div>
+            </Pressable>)}</div>
           </section>
         </div>
       )}

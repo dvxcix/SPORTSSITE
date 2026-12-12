@@ -8,6 +8,9 @@ import { Upload, Type } from 'lucide-react'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { useAuth } from '@/context/AuthContext'
 import { MLB_HIBERNATING } from '@/lib/mlbOffseason'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 const STORY_BACKGROUNDS = [
   { value: '#111111', label: 'Charcoal' },
@@ -86,20 +89,18 @@ export function CreateStoryForm({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       <label className="block text-xs font-bold text-[var(--text-2)]">Sport
-        <select aria-label="Story sport" value={sport} onChange={event => setSport(event.target.value)} className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-1)]">
-          <option value="">All sports</option>{[...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'].map(league => <option key={league} value={league}>{league}</option>)}
-        </select>
+        <SiteSelect aria-label="Story sport" value={sport} onValueChange={setSport} className="mt-2" options={[{ value: '', label: 'All sports' }, ...[...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'].map(league => ({ value: league, label: league }))]} />
       </label>
       {/* Toggle */}
       <div className="flex gap-2 p-1 bg-[var(--surface)] border border-[var(--border)] rounded-xl">
-        <button type="button" aria-pressed={type === 'text'} onClick={() => setType('text')}
+        <Button type="button" variant="ghost" aria-pressed={type === 'text'} onClick={() => setType('text')}
           className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${type === 'text' ? 'bg-[var(--surface-2)] text-[var(--text-1)]' : 'text-[var(--text-3)]'}`}>
           <Type size={14} /> Text
-        </button>
-        <button type="button" aria-pressed={type === 'image'} onClick={() => setType('image')}
+        </Button>
+        <Button type="button" variant="ghost" aria-pressed={type === 'image'} onClick={() => setType('image')}
           className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${type === 'image' ? 'bg-[var(--surface-2)] text-[var(--text-1)]' : 'text-[var(--text-3)]'}`}>
           <Upload size={14} /> Photo
-        </button>
+        </Button>
       </div>
 
       {/* Preview */}
@@ -120,7 +121,7 @@ export function CreateStoryForm({ userId }: { userId: string }) {
             <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Background Color</label>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Story background">
               {STORY_BACKGROUNDS.map(color => (
-                <button type="button" key={color.value} aria-label={`${color.label} background`} aria-pressed={bg === color.value} onClick={() => setBg(color.value)} style={{ background: color.value }}
+                <Pressable type="button" key={color.value} aria-label={`${color.label} background`} aria-pressed={bg === color.value} onClick={() => setBg(color.value)} style={{ background: color.value }}
                   className={`w-11 h-11 rounded-full border-2 transition-all ${bg === color.value ? 'border-[var(--border-3)]' : 'border-transparent'}`} />
               ))}
             </div>
@@ -134,11 +135,11 @@ export function CreateStoryForm({ userId }: { userId: string }) {
         </label>
       )}
 
-      {error && <p className="text-sm text-[var(--red)]">{error}</p>}
-      <button onClick={post} disabled={submitting || (type === 'text' ? !text.trim() : !file)}
+      {error && <p role="alert" className="text-sm text-[var(--red)]">{error}</p>}
+      <Button type="button" onClick={post} disabled={submitting || (type === 'text' ? !text.trim() : !file)}
         className="w-full bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold py-3 rounded-xl transition-colors">
         {submitting ? 'Posting…' : 'Share Story'}
-      </button>
+      </Button>
     </div>
   )
 }

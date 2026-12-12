@@ -14,6 +14,8 @@ const service = { rpc: () => ({ abortSignal: async () => { state.calls++; return
 const userClient = { auth: { getUser: async () => ({ data: { user: { id: 'viewer' } }, error: null }) } }
 Object.assign(globalThis, { leaderboardPrivacyFixture: { state, ranked, service, userClient } })
 const stubs: Record<string, string> = {
+  // Next enforces this marker at build time; keep the real server module in the unit bundle.
+  'server-only': 'export {}',
   'next/cache': 'export const unstable_cache=()=>async()=>({ranked:globalThis.leaderboardPrivacyFixture.ranked,allSports:["NFL"]})',
   '@/lib/supabase/server': 'export const createClient=async()=>globalThis.leaderboardPrivacyFixture.userClient',
   '@/lib/supabase/admin': 'export const createAdminClient=()=>globalThis.leaderboardPrivacyFixture.service',

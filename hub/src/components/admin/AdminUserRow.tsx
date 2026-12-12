@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import Image from 'next/image'
 import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
@@ -62,7 +64,7 @@ export function AdminUserRow({ user: u, displayTier, subLabel, emailVerified }: 
     <>
       <tr className="hover:bg-[color-mix(in_srgb,var(--surface-2)_40%,transparent)] transition-colors">
         <td className="px-4 py-3">
-          <button type="button" onClick={() => setOpen(v => !v)} className="flex items-center gap-2 text-left" aria-label={`Show details for ${u.display_name || u.username}`} aria-expanded={open}>
+          <WorkspaceButton variant="plain" type="button" onClick={() => setOpen(v => !v)} className="flex items-center gap-2 text-left" aria-label={`Show details for ${u.display_name || u.username}`} aria-expanded={open}>
             {open ? <ChevronDown size={14} className="text-[var(--text-3)] shrink-0" /> : <ChevronRight size={14} className="text-[var(--text-3)] shrink-0" />}
             <div className="w-8 h-8 rounded-full bg-[var(--surface-3)] flex items-center justify-center text-xs font-semibold text-[var(--text-1)] overflow-hidden shrink-0">
               {u.avatar_url ? <Image unoptimized src={u.avatar_url} alt="" width={32} height={32} className="h-full w-full object-cover" /> : (u.display_name || u.username)[0].toUpperCase()}
@@ -74,7 +76,7 @@ export function AdminUserRow({ user: u, displayTier, subLabel, emailVerified }: 
               </div>
               <p className="text-xs text-[var(--text-3)]">{u.email}</p>
             </div>
-          </button>
+          </WorkspaceButton>
         </td>
         <td className="px-4 py-3">
           <span className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${
@@ -102,7 +104,7 @@ export function AdminUserRow({ user: u, displayTier, subLabel, emailVerified }: 
         <td className="px-4 py-3 text-[var(--text-2)]">{u.follower_count ?? 0}</td>
         <td className="px-4 py-3 text-xs text-[var(--text-3)]">{new Date(u.created_at).toLocaleDateString('en-US', {timeZone:'UTC'})}</td>
         <td className="px-4 py-3">
-          <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={`Manage ${u.display_name || u.username}`} className="ss-admin-manage-user">Manage {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</button>
+          <WorkspaceButton variant="plain" type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={`Manage ${u.display_name || u.username}`} className="ss-admin-manage-user">Manage {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</WorkspaceButton>
         </td>
       </tr>
       {open && (

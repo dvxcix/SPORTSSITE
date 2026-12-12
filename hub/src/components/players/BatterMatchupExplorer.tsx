@@ -19,7 +19,7 @@ const RECENCY_OPTIONS = [
 ] as const
 
 const dateInputStyle: React.CSSProperties = {
-  fontSize: 12, fontWeight: 700, padding: '4px 8px', borderRadius: 6,
+  fontSize: 14, fontWeight: 550, minHeight:44, maxWidth:'100%', padding: '8px 10px', borderRadius: 8,
   border: '1px solid var(--border)', background: 'var(--surface-2)', color: 'var(--text-1)',
 }
 
@@ -132,9 +132,9 @@ export function BatterMatchupExplorer({ rows, myName, todayOpponent }: { rows: B
           <ToggleBtn key={o.key} active={!usingCustomRange && recency === o.key} onClick={() => { setRecency(o.key); setDateFrom(''); setDateTo('') }}>{o.label}</ToggleBtn>
         ))}
         <span style={{ fontSize: 12, color: 'var(--text-3)', marginLeft: 6 }}>or custom range:</span>
-        <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={dateInputStyle} />
+        <input type="date" aria-label="Batter matchup start date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={dateInputStyle} />
         <span style={{ color: 'var(--text-3)', fontSize: 12 }}>–</span>
-        <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={dateInputStyle} />
+        <input type="date" aria-label="Batter matchup end date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={dateInputStyle} />
         {usingCustomRange && <ToggleBtn active={false} onClick={() => { setDateFrom(''); setDateTo('') }}>Clear</ToggleBtn>}
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>

@@ -1,5 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
+import journey from './MemberJourney.module.css'
+
 import { useCallback, useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { X, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
@@ -77,11 +81,11 @@ export function StoriesViewer({ stories, initialIndex, onClose }: StoriesViewerP
   if (!story) return null
 
   return (
-    <ModalSurface open onClose={onClose} backdropClassName="ss-story-viewer" backdropStyle={{ display: 'grid' }} panelClassName="ss-story-stage" label={`${story.author.display_name || story.author.username}'s story`}>
+    <ModalSurface open onClose={onClose} backdropClassName="ss-story-viewer" backdropStyle={{ display: 'grid' }} panelClassName={`ss-story-stage ${journey.stories}`} label={`${story.author.display_name || story.author.username}'s story`}>
       <div className="ss-story-content" onTouchStart={event => setTouchX(event.touches[0]?.clientX ?? null)} onTouchEnd={event => { if (touchX === null) return; const delta = (event.changedTouches[0]?.clientX ?? touchX) - touchX; if (Math.abs(delta) > 48) move(delta < 0 ? 1 : -1); setTouchX(null) }}>
         <div className="ss-story-progress">
           {stories.map((_, i) => (
-            <button type="button" key={i} onClick={() => setCurrent(i)} aria-label={`Open story ${i + 1}`}><span style={{ width: i < current ? '100%' : i === current ? `${progress}%` : '0%' }} /></button>
+            <Pressable type="button" key={i} onClick={() => setCurrent(i)} aria-label={`Open story ${i + 1}`}><span style={{ width: i < current ? '100%' : i === current ? `${progress}%` : '0%' }} /></Pressable>
           ))}
         </div>
 
@@ -93,8 +97,8 @@ export function StoriesViewer({ stories, initialIndex, onClose }: StoriesViewerP
               {new Date(story.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
             </span>
           </Link>
-          <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play story' : 'Pause story'}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
-          <button type="button" data-modal-autofocus onClick={onClose} aria-label="Close stories"><X size={20} /></button>
+          <Button type="button" variant="ghost" size="icon" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play story' : 'Pause story'}>{paused ? <Play size={18}/> : <Pause size={18}/>}</Button>
+          <Button type="button" variant="ghost" size="icon" data-modal-autofocus onClick={onClose} aria-label="Close stories"><X size={20} /></Button>
         </header>
 
         {story.story_type === 'text' || !story.media_url
@@ -104,17 +108,17 @@ export function StoriesViewer({ stories, initialIndex, onClose }: StoriesViewerP
           : <SafeImage key={`${story.id}-${retry}`} src={story.media_url} alt="" className="ss-story-media" onFailure={() => setFailedMedia(story.id)} />
         }
         {story.media_url && story.story_type !== 'text' && story.content && <p className="ss-story-caption">{story.content}</p>}
-        {failedMedia === story.id && <div className="ss-story-error" role="status"><p>This {isStoryVideo(story.media_url ?? '') ? 'video' : 'photo'} couldn’t load.</p><button type="button" onClick={() => { setFailedMedia(null); setRetry(value => value + 1) }}>Retry {isStoryVideo(story.media_url ?? '') ? 'video' : 'photo'}</button></div>}
+        {failedMedia === story.id && <div className="ss-story-error" role="status"><p>This {isStoryVideo(story.media_url ?? '') ? 'video' : 'photo'} couldn’t load.</p><Pressable type="button" onClick={() => { setFailedMedia(null); setRetry(value => value + 1) }}>Retry {isStoryVideo(story.media_url ?? '') ? 'video' : 'photo'}</Pressable></div>}
 
         {current > 0 && (
-          <button type="button" onClick={() => move(-1)} className="ss-story-arrow is-left" aria-label="Previous story">
+          <Pressable type="button" onClick={() => move(-1)} className="ss-story-arrow is-left" aria-label="Previous story">
             <ChevronLeft size={22} />
-          </button>
+          </Pressable>
         )}
         {current < stories.length - 1 && (
-          <button type="button" onClick={() => move(1)} className="ss-story-arrow is-right" aria-label="Next story">
+          <Pressable type="button" onClick={() => move(1)} className="ss-story-arrow is-right" aria-label="Next story">
             <ChevronRight size={22} />
-          </button>
+          </Pressable>
         )}
       </div>
     </ModalSurface>

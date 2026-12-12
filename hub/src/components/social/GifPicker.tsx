@@ -5,6 +5,9 @@ import { ImagePlus, Link2, Loader2, Search, Sparkles, Upload, X } from 'lucide-r
 import { uploadMedia } from '@/lib/uploadMedia'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { FloatingSurface } from '@/components/ui/FloatingSurface'
+import { Button } from '@/components/ui/button'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Pressable } from '@/components/ui/Pressable'
 
 const RECENTS_KEY = 'slipsurge:recent-gifs'
 const DISCOVERY = ['Trending', 'Sports', 'Winner', 'Hype', 'Reaction', 'Pain']
@@ -103,24 +106,24 @@ export function GifPicker({ onSelect, uploadKind = 'posts', disabled = false }: 
   }
 
   return <div ref={rootRef} className="ss-gif-picker">
-    <button type="button" className="ss-gif-trigger" disabled={disabled} onClick={() => setOpen(value => !value)} aria-label="Browse GIFs" aria-expanded={open}>GIF</button>
+    <Button type="button" variant="ghost" size="icon" className="ss-gif-trigger" disabled={disabled} onClick={() => setOpen(value => !value)} aria-label="Browse GIFs" aria-expanded={open}>GIF</Button>
     <FloatingSurface open={open && !disabled} anchorRef={rootRef} onClose={() => setOpen(false)} className="ss-gif-panel" width={390} mobileSheet ariaLabel="Choose a GIF">
-      <header><span><Sparkles size={15}/><strong>Choose a GIF</strong></span><button type="button" onClick={() => setOpen(false)} aria-label="Close GIF picker"><X size={16}/></button></header>
-      <label className="ss-gif-search"><Search size={15}/><input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search thousands of GIFs" aria-label="Search GIFs"/>{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear GIF search"><X size={13}/></button>}</label>
-      {!query && <div className="ss-gif-discovery" aria-label="GIF categories">{DISCOVERY.map(item => <button type="button" key={item} onClick={() => setQuery(item === 'Trending' ? '' : item)}>{item}</button>)}</div>}
+      <header><span><Sparkles size={15}/><strong>Choose a GIF</strong></span><Button type="button" variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close GIF picker"><X size={16}/></Button></header>
+      <SiteInput autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search GIFs" aria-label="Search GIFs" leftIcon={<Search size={16} aria-hidden="true" />} rightIcon={query ? <Button type="button" variant="ghost" size="icon" onClick={() => setQuery('')} aria-label="Clear GIF search"><X size={16} aria-hidden="true" /></Button> : undefined} />
+      {!query && <div className="ss-gif-discovery" aria-label="GIF categories">{DISCOVERY.map(item => <Pressable type="button" key={item} onClick={() => setQuery(item === 'Trending' ? '' : item)}>{item}</Pressable>)}</div>}
       <div className="ss-gif-results" aria-live="polite">
-        {!query && recents.length > 0 && <section className="ss-gif-recents"><span>Recent</span><div>{recents.map(item => <button type="button" key={item} onClick={() => choose(item)}><SafeImage src={item} alt="Recent GIF"/></button>)}</div></section>}
+        {!query && recents.length > 0 && <section className="ss-gif-recents"><span>Recent</span><div>{recents.map(item => <Pressable type="button" key={item} onClick={() => choose(item)}><SafeImage src={item} alt="Recent GIF"/></Pressable>)}</div></section>}
         {loading && results.length === 0 ? <div className="ss-gif-state"><Loader2 size={22} className="animate-spin"/><span>Finding GIFs…</span></div> : null}
-        {!loading && error && results.length === 0 ? <div className="ss-gif-state is-error"><span>{error}</span><button type="button" onClick={() => setRetryNonce(value => value + 1)}>Try again</button></div> : null}
+        {!loading && error && results.length === 0 ? <div className="ss-gif-state is-error"><span>{error}</span><Pressable type="button" onClick={() => setRetryNonce(value => value + 1)}>Try again</Pressable></div> : null}
         {!loading && !error && results.length === 0 ? <div className="ss-gif-state"><Search size={22}/><span>No GIFs found</span></div> : null}
-        {results.length > 0 && <div className="ss-gif-grid">{results.map(result => <button type="button" key={result.id} onClick={() => choose(result.url, result)} title={result.title} aria-label={`Choose ${result.title}`}><SafeImage src={result.previewUrl} alt=""/></button>)}</div>}
-        {next && results.length > 0 ? <button type="button" className="ss-gif-more" onClick={() => void loadMore()} disabled={loading}>{loading ? <Loader2 size={14} className="animate-spin"/> : null}{loading ? 'Loading…' : 'Load more'}</button> : null}
+        {results.length > 0 && <div className="ss-gif-grid">{results.map(result => <Pressable type="button" key={result.id} onClick={() => choose(result.url, result)} title={result.title} aria-label={`Choose ${result.title}`}><SafeImage src={result.previewUrl} alt=""/></Pressable>)}</div>}
+        {next && results.length > 0 ? <Button type="button" variant="outline" className="ss-gif-more" onClick={() => void loadMore()} disabled={loading}>{loading ? <Loader2 size={14} className="animate-spin"/> : null}{loading ? 'Loading…' : 'Load more'}</Button> : null}
       </div>
-      <footer><span>Powered by Tenor</span><button type="button" onClick={() => setToolsOpen(value => !value)} aria-expanded={toolsOpen}><Upload size={13}/> Your GIF</button></footer>
+      <footer><span>Powered by Tenor</span><Button type="button" variant="ghost" onClick={() => setToolsOpen(value => !value)} aria-expanded={toolsOpen}><Upload size={13}/> Your GIF</Button></footer>
       {toolsOpen && <div className="ss-gif-tools">
-        <button type="button" className="ss-gif-upload" onClick={() => inputRef.current?.click()} disabled={uploading}>{uploading ? <Loader2 size={15} className="animate-spin"/> : <ImagePlus size={15}/>}<span>{uploading ? 'Uploading…' : 'Upload GIF'}</span></button>
+        <Button type="button" variant="outline" className="ss-gif-upload" onClick={() => inputRef.current?.click()} disabled={uploading}>{uploading ? <Loader2 size={15} className="animate-spin"/> : <ImagePlus size={15}/>}<span>{uploading ? 'Uploading…' : 'Upload GIF'}</span></Button>
         <input ref={inputRef} type="file" accept="image/gif" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = '' }}/>
-        <div className="ss-gif-url"><Link2 size={13}/><input value={url} onChange={event => { setUrl(event.target.value); if (error) setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addUrl() } }} placeholder="Paste GIF link" aria-label="GIF link"/><button type="button" onClick={addUrl}>Add</button></div>
+        <div className="ss-gif-url"><SiteInput value={url} onChange={event => { setUrl(event.target.value); if (error) setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addUrl() } }} placeholder="Paste GIF link" aria-label="GIF link" leftIcon={<Link2 size={16} aria-hidden="true" />} classNames={{ root: 'min-w-0 flex-1' }} /><Button type="button" variant="outline" onClick={addUrl}>Add</Button></div>
       </div>}
     </FloatingSurface>
   </div>

@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useRef, useState } from 'react'
 import { PostCardClient } from '@/components/social/PostCardClient'
 import { useRouter } from 'next/navigation'
@@ -23,5 +24,5 @@ export function GroupPostFeed({groupId,picks,initialPosts,initialCursor,initialH
   }catch(cause){if(!controller.signal.aborted)setError(cause instanceof Error?cause.message:'Could not load more posts.')}
   finally{if(pending.current===controller){pending.current=null;setBusy(false)}}
  }
- return <div>{posts.map((post,index)=>post.author?<PostCardClient key={post.id} post={{...post,author:post.author}} index={index}/>:null)}{!posts.length&&!hasMore&&<p role="status" className="px-5 py-10 text-center text-sm text-[var(--text-2)]">{picks?'No picks posted yet.':'No posts yet. Start the conversation.'}</p>}{hasMore&&<div className="p-4 text-center"><button type="button" disabled={busy} onClick={load} className="min-h-11 rounded-lg border border-[var(--border)] px-5 text-sm font-semibold text-[var(--text-1)]">{busy?'Loading…':picks?'More picks':'More posts'}</button></div>}{error&&<p role="alert" className="px-5 py-3 text-sm text-[var(--red)]">{error}</p>}</div>
+ return <div>{posts.map((post,index)=>post.author?<PostCardClient key={post.id} post={{...post,author:post.author}} index={index}/>:null)}{!posts.length&&!hasMore&&<p role="status" className="px-5 py-10 text-center text-sm text-[var(--text-2)]">{picks?'No picks posted yet.':'No posts yet. Start the conversation.'}</p>}{hasMore&&<div className="p-4 text-center"><Pressable type="button" disabled={busy} onClick={load} className="min-h-11 rounded-lg border border-[var(--border)] px-5 text-sm font-semibold text-[var(--text-1)]">{busy?'Loading…':picks?'More picks':'More posts'}</Pressable></div>}{error&&<p role="alert" className="px-5 py-3 text-sm text-[var(--red)]">{error}</p>}</div>
 }

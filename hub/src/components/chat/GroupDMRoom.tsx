@@ -1,6 +1,9 @@
 "use client";
 
 import { scrollMessagePane } from "@/lib/messageScroll";
+import journey from '@/components/social/MemberJourney.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChatAttachment } from './ChatAttachment'
@@ -495,7 +498,7 @@ export function GroupDMRoom({
   }
 
   return (
-    <div className="ss-dm-room ss-group-dm-room">
+    <div className={`ss-dm-room ss-group-dm-room ${journey.conversation}`}>
       <header className="ss-dm-header">
         <Link
           href="/messages"
@@ -526,7 +529,7 @@ export function GroupDMRoom({
           <Users size={11} />
           Group
         </span>
-        <button
+        <Pressable
           type="button"
           className="ss-dm-header-action"
           onClick={() => setShowMembers((value) => !value)}
@@ -534,17 +537,17 @@ export function GroupDMRoom({
           aria-expanded={showMembers}
         >
           <Settings2 size={16} />
-        </button>
+        </Pressable>
       </header>
       {showMembers && (
         <section className="ss-group-member-panel" aria-label="Conversation members">
           <header>
             <div><strong>Members</strong><span>{memberList.length} of 20</span></div>
-            <button type="button" onClick={() => void toggleMute()}>
+            <Pressable type="button" onClick={() => void toggleMute()}>
               {currentMember?.muted ? <Volume2 size={13}/> : <VolumeX size={13}/>}
               {currentMember?.muted ? 'Unmute' : 'Mute'}
-            </button>
-            {!isOwner && <button type="button" className="is-danger" onClick={() => void leaveConversation()}>Leave</button>}
+            </Pressable>
+            {!isOwner && <Pressable type="button" className="is-danger" onClick={() => void leaveConversation()}>Leave</Pressable>}
           </header>
           {isOwner && memberList.length < 20 && (
             <div className="ss-group-member-search">
@@ -553,21 +556,21 @@ export function GroupDMRoom({
             </div>
           )}
           {memberResults.length > 0 && <div className="ss-group-member-results">
-            {memberResults.map((user) => <button type="button" key={user.id} onClick={() => void manageMember(user, 'add')}>
+            {memberResults.map((user) => <Pressable type="button" key={user.id} onClick={() => void manageMember(user, 'add')}>
               <MemberAvatar src={user.avatar_url} name={user.display_name || user.username} size={28} ringStyle={user.avatar_ring_style} ringColor={user.avatar_ring_color}/>
               <span><strong>{user.display_name || user.username}</strong><small>@{user.username}</small></span><UserPlus size={14}/>
-            </button>)}
+            </Pressable>)}
           </div>}
           <div className="ss-group-member-list">
             {memberList.map((member) => <div key={member.user_id}>
               <MemberAvatar src={member.user?.avatar_url} name={member.user?.display_name || member.user?.username || 'Member'} size={30} ringStyle={member.user?.avatar_ring_style} ringColor={member.user?.avatar_ring_color}/>
               <span><strong>{member.user?.display_name || member.user?.username || 'Member'}</strong><small>{member.role}</small></span>
-              {isOwner && member.role !== 'owner' && <button type="button" onClick={() => member.user && void manageMember(member.user, 'remove')} aria-label={'Remove ' + (member.user?.display_name || member.user?.username || 'member')}><UserMinus size={14}/></button>}
+              {isOwner && member.role !== 'owner' && <Pressable type="button" onClick={() => member.user && void manageMember(member.user, 'remove')} aria-label={'Remove ' + (member.user?.display_name || member.user?.username || 'member')}><UserMinus size={14}/></Pressable>}
             </div>)}
           </div>
         </section>
       )}
-      {connectionError && <p role="status" className="ss-chat-connection-status">Connection interrupted. <button type="button" onClick={() => void recover()}>Reconnect</button></p>}
+      {connectionError && <p role="status" className="ss-chat-connection-status">Connection interrupted. <Pressable type="button" onClick={() => void recover()}>Reconnect</Pressable></p>}
       {error && (
         <p className="ss-dm-error" role="alert">
           {error}
@@ -605,7 +608,7 @@ export function GroupDMRoom({
                   <span className="ss-group-message-author">{name}</span>
                 )}
                 {reply && (
-                  <button
+                  <Pressable
                     type="button"
                     className="ss-dm-reply-context"
                     onClick={() =>
@@ -614,7 +617,7 @@ export function GroupDMRoom({
                   >
                     <Reply size={10} />
                     <p><EmojiText text={reply.content || ""} /></p>
-                  </button>
+                  </Pressable>
                 )}
                 <div
                   className={`ss-dm-bubble ${message.is_deleted ? "is-deleted" : ""}`}
@@ -642,7 +645,7 @@ export function GroupDMRoom({
                     {['🔥', '👍', '❤️', '😂'].map((emoji) => {
                       const matching = reactions.filter((reaction) => reaction.message_id === message.id && reaction.emoji === emoji)
                       const active = matching.some((reaction) => reaction.user_id === currentUserId)
-                      return <button
+                      return <Pressable
                         type="button"
                         key={emoji}
                         data-active={active}
@@ -652,7 +655,7 @@ export function GroupDMRoom({
                         onClick={() => void toggleReaction(message.id, emoji)}
                       >
                         {emoji}{matching.length > 0 && <span>{matching.length}</span>}
-                      </button>
+                      </Pressable>
                     })}
                   </div>
                 )}
@@ -665,7 +668,7 @@ export function GroupDMRoom({
                   </time>
                   {!message.is_deleted && (
                     <>
-                      <button
+                      <Pressable
                         type="button"
                         disabled={sending}
                         onClick={() => {
@@ -676,10 +679,10 @@ export function GroupDMRoom({
                       >
                         <Reply size={10} />
                         Reply
-                      </button>
+                      </Pressable>
                       {mine && (
                         <>
-                          <button
+                          <Pressable
                             type="button"
                             disabled={sending}
                             onClick={() => {
@@ -691,8 +694,8 @@ export function GroupDMRoom({
                           >
                             <Pencil size={10} />
                             Edit
-                          </button>
-                          <button
+                          </Pressable>
+                          <Pressable
                             type="button"
                             className="is-danger"
                             disabled={sending}
@@ -700,7 +703,7 @@ export function GroupDMRoom({
                           >
                             <Trash2 size={10} />
                             Delete
-                          </button>
+                          </Pressable>
                         </>
                       )}
                     </>
@@ -720,7 +723,7 @@ export function GroupDMRoom({
             <div>
               <span>Editing message</span>
             </div>
-            <button
+            <Pressable
               type="button"
               onClick={() => {
                 setEditing(null);
@@ -729,7 +732,7 @@ export function GroupDMRoom({
               disabled={sending} aria-label="Cancel edit"
             >
               <X size={14} />
-            </button>
+            </Pressable>
           </div>
         ) : replyingTo ? (
           <div className="ss-dm-replying">
@@ -738,25 +741,25 @@ export function GroupDMRoom({
               <span>Replying to message</span>
               <p><EmojiText text={replyingTo.content || ""} /></p>
             </div>
-            <button
+            <Pressable
               type="button"
               onClick={() => setReplyingTo(null)}
               disabled={sending} aria-label="Cancel reply"
             >
               <X size={14} />
-            </button>
+            </Pressable>
           </div>
         ) : null}
         {mediaUrl && (
           <div className="ss-chat-media-preview">
             <ChatAttachment src={mediaUrl} alt="Upload preview" />
-            <button
+            <Pressable
               type="button"
               onClick={() => setMediaUrl("")}
               disabled={sending} aria-label="Remove image"
             >
               <X size={13} />
-            </button>
+            </Pressable>
           </div>
         )}
         <div className="ss-dm-composer-row">
@@ -787,7 +790,7 @@ export function GroupDMRoom({
               event.target.value = "";
             }}
           />
-          <button
+          <Button variant="ghost" size="icon"
             type="button"
             className="ss-chat-attach"
             onClick={() => fileRef.current?.click()}
@@ -795,10 +798,10 @@ export function GroupDMRoom({
             aria-label="Attach image"
           >
             <ImageIcon size={16} />
-          </button>
+          </Button>
           <EmojiPicker onSelect={insertAtCursor} />
           <GifPicker uploadKind="messages" disabled={sending || uploading} onSelect={url => { if (!sendLock.current) setMediaUrl(url) }} />
-          <button
+          <Button size="icon"
             type="button"
             className="ss-dm-send"
             onClick={() => void send()}
@@ -810,7 +813,7 @@ export function GroupDMRoom({
             ) : (
               <Send size={16} />
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

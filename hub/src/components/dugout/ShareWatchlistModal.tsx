@@ -10,6 +10,8 @@ import { SafeImage } from '@/components/ui/SafeImage'
 import { WATCHLIST_SHARE_PAGE_SIZE, watchlistSharePage } from '@/lib/watchlistSharePages'
 import { useAuth } from '@/context/AuthContext'
 import styles from './ShareWatchlistModal.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 // Sibling to ShareImageModal.tsx (posts), adapted for a feature with no
 // public URL to unfurl: a Watchlist is a private, live snapshot of the
@@ -25,7 +27,7 @@ export function ShareWatchlistModal(props: ShareWatchlistProps) {
   const [openedFor] = useState(() => user?.id ?? null)
   if (!openedFor || loading || authUnavailable || user?.id !== openedFor) {
     return <ModalSurface open onClose={props.onClose} labelledBy="watchlist-share-title" backdropClassName={styles.backdrop} panelClassName={styles.panel}>
-      <div className={styles.header}><h2 id="watchlist-share-title">Share watchlist</h2><button type="button" data-modal-autofocus onClick={props.onClose} className={styles.close} aria-label="Close share watchlist"><X size={18} /></button></div>
+      <div className={styles.header}><h2 id="watchlist-share-title">Share watchlist</h2><Pressable type="button" data-modal-autofocus onClick={props.onClose} className={styles.close} aria-label="Close share watchlist"><X size={18} /></Pressable></div>
       <p role="status">Your account changed or could not be verified. Close and reopen your watchlist to share.</p>
     </ModalSurface>
   }
@@ -177,18 +179,18 @@ function ShareWatchlistContent({ onClose, sport, itemIds, ownerId }: ShareWatchl
           <h2 id="watchlist-share-title">Share watchlist</h2>
           <p id="watchlist-share-description">Share your saved picks.</p>
         </div>
-        <button type="button" data-modal-autofocus onClick={onClose} className={styles.close} aria-label="Close share watchlist"><X size={18} /></button>
+        <Pressable type="button" data-modal-autofocus onClick={onClose} className={styles.close} aria-label="Close share watchlist"><X size={18} /></Pressable>
       </div>
 
       {pageCount > 1 && <nav className={styles.pagination} aria-label="Watchlist image pages">
-        <button type="button" disabled={page === 0 || !!busy} onClick={() => { setPage(page - 1); setImage(null); setImageError(null); setError('') }}>Previous</button>
+        <Pressable type="button" disabled={page === 0 || !!busy} onClick={() => { setPage(page - 1); setImage(null); setImageError(null); setError('') }}>Previous</Pressable>
         <span aria-live="polite">Page {page + 1} of {pageCount} · {pageIds.length} selections</span>
-        <button type="button" disabled={page + 1 === pageCount || !!busy} onClick={() => { setPage(page + 1); setImage(null); setImageError(null); setError('') }}>Next</button>
+        <Pressable type="button" disabled={page + 1 === pageCount || !!busy} onClick={() => { setPage(page + 1); setImage(null); setImageError(null); setError('') }}>Next</Pressable>
       </nav>}
       {pageCount > 1 && <p className={styles.pageNote}>Share or download each page separately.</p>}
       <div className={styles.preview} aria-busy={!currentImage && !currentError}>
         {!currentImage && !currentError && <div className={styles.previewState} role="status">Generating preview…</div>}
-        {currentError ? <div className={styles.previewState}><span>Couldn&apos;t generate your watchlist image.</span><button type="button" onClick={() => { setImage(null); setImageError(null); setRetry(value => value + 1) }}>Try again</button></div> : currentImage && <SafeImage src={currentImage.url} alt={`Watchlist share preview, page ${page + 1} of ${pageCount}`} loading="eager" onError={() => setImageError(imgUrl)} className={styles.previewImage} />}
+        {currentError ? <div className={styles.previewState}><span>Couldn&apos;t generate your watchlist image.</span><Pressable type="button" onClick={() => { setImage(null); setImageError(null); setRetry(value => value + 1) }}>Try again</Pressable></div> : currentImage && <SafeImage src={currentImage.url} alt={`Watchlist share preview, page ${page + 1} of ${pageCount}`} loading="eager" onError={() => setImageError(imgUrl)} className={styles.previewImage} />}
       </div>
 
       {error && <p role="alert" className={styles.error}>{error}</p>}
@@ -206,7 +208,7 @@ function ShareOptionBtn({ icon, label, onClick, busy, disabled, tone = 'default'
   icon: React.ReactNode; label: string; onClick: () => void; busy?: boolean; disabled?: boolean; tone?: 'default' | 'primary' | 'success'
 }) {
   return (
-    <button type="button"
+    <Button type="button" variant="outline"
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy}
@@ -215,6 +217,6 @@ function ShareOptionBtn({ icon, label, onClick, busy, disabled, tone = 'default'
     >
       <span>{icon}</span>
       <b>{busy ? 'Working…' : label}</b>
-    </button>
+    </Button>
   )
 }

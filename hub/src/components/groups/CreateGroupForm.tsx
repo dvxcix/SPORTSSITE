@@ -1,5 +1,10 @@
 'use client'
 
+import journey from '@/components/social/MemberJourney.module.css'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -100,7 +105,7 @@ export function CreateGroupForm({ products = [], selectedProductId, onCreated, o
   }
 
   return (
-    <form className="ss-flow-form" onSubmit={create}>
+    <form className={`ss-flow-form ${journey.groupForm}`} onSubmit={create}>
       {error && <div role="alert" className="bg-[color-mix(in_srgb,var(--red)_10%,transparent)] border border-[color-mix(in_srgb,var(--red)_20%,transparent)] rounded-xl px-4 py-3 text-sm text-[var(--red)]">{error}</div>}
       {createdSlug && <Link href={`/groups/${createdSlug}?setup=community`} className="ss-flow-back">Open your group <ArrowRight size={15}/></Link>}
 
@@ -116,7 +121,7 @@ export function CreateGroupForm({ products = [], selectedProductId, onCreated, o
               {avatarPreview ? <Image src={avatarPreview} alt="Group avatar preview" fill unoptimized className="object-cover" /> : <><span>{form.emoji}</span><Camera size={14} className="absolute bottom-1 right-1 rounded-full bg-[var(--overlay)] p-0.5 text-[var(--text-1)]" /></>}
               <input className="sr-only" type="file" accept="image/*" onChange={event => setAvatarFile(event.target.files?.[0] ?? null)} />
             </label>
-            {(avatarFile || bannerFile) && <button type="button" aria-label="Clear selected group images" onClick={() => { setAvatarFile(null); setBannerFile(null) }} className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--overlay)] text-[var(--text-1)]"><X size={14} /></button>}
+            {(avatarFile || bannerFile) && <Pressable type="button" aria-label="Clear selected group images" onClick={() => { setAvatarFile(null); setBannerFile(null) }} className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-[var(--overlay)] text-[var(--text-1)]"><X size={14} /></Pressable>}
             <div className="h-8" />
           </div>
         </div>
@@ -136,12 +141,12 @@ export function CreateGroupForm({ products = [], selectedProductId, onCreated, o
           <label>Icon</label>
           <div className="flex flex-wrap gap-1.5">
             {EMOJIS.map(e => (
-              <button key={e} type="button" onClick={() => setForm(f => ({ ...f, emoji: e }))}
+              <Pressable key={e} type="button" onClick={() => setForm(f => ({ ...f, emoji: e }))}
                 className={`w-9 h-9 flex items-center justify-center rounded-lg text-lg border transition-all ${
                   form.emoji === e ? 'border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)]' : 'border-[var(--border-2)] hover:border-[var(--border-2)]'
                 }`}>
                 {e}
-              </button>
+              </Pressable>
             ))}
           </div>
         </div>
@@ -151,7 +156,7 @@ export function CreateGroupForm({ products = [], selectedProductId, onCreated, o
             {SPORTS.filter(s => showMlb || s !== 'MLB').map(s => {
               const logo = sportLogoUrl(s)
               return (
-                <button key={s} type="button" onClick={() => setForm(f => ({ ...f, sport: s === 'General' ? '' : s }))}
+                <Pressable key={s} type="button" onClick={() => setForm(f => ({ ...f, sport: s === 'General' ? '' : s }))}
                   className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border transition-all ${
                     (form.sport === s || (s === 'General' && !form.sport))
                       ? 'border-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)] text-[var(--green)]'
@@ -159,17 +164,14 @@ export function CreateGroupForm({ products = [], selectedProductId, onCreated, o
                   }`}>
                   {logo && <Image src={logo} alt="" width={14} height={14} />}
                   {s}
-                </button>
+                </Pressable>
               )
             })}
           </div>
         </div>
         {products.length > 0 && <div>
           <label>Member access</label>
-          <select aria-label="Group member access" value={creatorProductId} onChange={event => setCreatorProductId(event.target.value)} className="ss-flow-input">
-            <option value="">Free group</option>
-            {products.map(product => <option key={product.id} value={product.id}>{product.title} · {product.currency.toUpperCase()} {Number(product.price).toFixed(2)}</option>)}
-          </select>
+          <SiteSelect aria-label="Group member access" value={creatorProductId} onValueChange={setCreatorProductId} options={[{ value: '', label: 'Free group' }, ...products.map(product => ({ value: product.id, label: `${product.title} · ${product.currency.toUpperCase()} ${Number(product.price).toFixed(2)}` }))]} />
           <p className="text-xs text-[var(--text-3)] mt-1.5">Paid access stays separate from your free community. After creating this group, publish its offer in Creator Studio.</p>
         </div>}
         {!creatorProductId && <div className="flex items-center justify-between">
@@ -182,10 +184,10 @@ export function CreateGroupForm({ products = [], selectedProductId, onCreated, o
       </section>
 
       <Link href="/creators/studio" className="ss-flow-back">Creator Studio <ArrowRight size={15}/></Link>
-      <button type="submit" disabled={submitting || Boolean(createdSlug) || form.name.trim().length < 2}
+      <Button type="submit" disabled={submitting || Boolean(createdSlug) || form.name.trim().length < 2}
         className="ss-flow-submit">
         {submitting ? <><Loader2 size={16} className="animate-spin" /> Creating…</> : <>Create group <ArrowRight size={16} /></>}
-      </button>
+      </Button>
     </form>
   )
 }

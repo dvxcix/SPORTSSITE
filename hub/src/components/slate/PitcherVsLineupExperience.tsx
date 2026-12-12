@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import Link from 'next/link'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Activity, BarChart3, Crosshair, Layers3, RotateCcw, SlidersHorizontal } from 'lucide-react'
@@ -317,7 +319,7 @@ export function PitcherVsLineup({
         <header className={styles.sectionHeader}>
           <div><Activity size={16} /><span><small>STARTER SAMPLE</small><strong>Pitch profile and results allowed</strong></span></div>
           <nav className={styles.windowControl} aria-label="Pitcher sample window">
-            {PITCHER_RECENCY.map(option => <button key={option.key} type="button" data-active={pitcherRecency === option.key} onClick={() => setPitcherRecency(option.key)}>{option.label}</button>)}
+            {PITCHER_RECENCY.map(option => <Pressable key={option.key} type="button" data-active={pitcherRecency === option.key} onClick={() => setPitcherRecency(option.key)}>{option.label}</Pressable>)}
           </nav>
         </header>
 
@@ -327,7 +329,7 @@ export function PitcherVsLineup({
 
         <div className={styles.subsectionHeader}>
           <div><Layers3 size={15} /><span><strong>Pitch mix</strong><small>Select one or more pitches to filter every batter below.</small></span></div>
-          {pinnedPitches.size > 0 && <button type="button" onClick={() => setPinnedPitches(new Set())}><RotateCcw size={13} /> Reset {mixLabel(pinnedPitches)}</button>}
+          {pinnedPitches.size > 0 && <Pressable type="button" onClick={() => setPinnedPitches(new Set())}><RotateCcw size={13} /> Reset {mixLabel(pinnedPitches)}</Pressable>}
         </div>
         <div className={styles.heatLegend} aria-label="Heatmap legend">
           <b>Relative heat</b><span><i data-tone="strong" />Strong</span><span><i data-tone="neutral" />Neutral</span><span><i data-tone="weak" />Weak</span>
@@ -360,7 +362,7 @@ export function PitcherVsLineup({
           <div><Crosshair size={15} /><span><strong>Zone matchup</strong><small>{selectedBatter ? `${selectedBatter.player.name}'s response against this pitcher and active mix.` : `Pitcher command beside the full ${opposingTeamAbbr} lineup response. Select a batter below to isolate them.`}</small></span></div>
           <div className={styles.metricControl}>
             <span>Color by</span>
-            {ZONE_METRICS.map(metric => <button key={metric.key} type="button" data-active={zoneMetric === metric.key} onClick={() => setZoneMetric(metric.key)}>{metric.label}</button>)}
+            {ZONE_METRICS.map(metric => <Pressable key={metric.key} type="button" data-active={zoneMetric === metric.key} onClick={() => setZoneMetric(metric.key)}>{metric.label}</Pressable>)}
           </div>
         </div>
         <div className={styles.zoneComparison}>
@@ -376,7 +378,7 @@ export function PitcherVsLineup({
                   : <TeamLogo logo={getTeamLogoUrl(opposingTeamAbbr)} name={opposingTeamName} size={34} />}
                 <span><small>{selectedBatter ? 'BATTER RESPONSE' : 'LINEUP RESPONSE'}</small><strong>{selectedBatter ? `${selectedBatter.player.name} vs ${pitcher.name}` : `${opposingTeamAbbr} vs ${pitcher.name}`}</strong></span>
               </div>
-              {selectedBatter && <button className={styles.zoneReset} type="button" onClick={() => updateExpandedBatter(null)}><RotateCcw size={12} /> Team view</button>}
+              {selectedBatter && <Pressable className={styles.zoneReset} type="button" onClick={() => updateExpandedBatter(null)}><RotateCcw size={12} /> Team view</Pressable>}
             </header>
             <div className={styles.zoneContent}><ZoneGrid rows={responseRows} metric={zoneMetric} dir={zoneMetricConfig.dir === 'hi' ? 'lo' : 'hi'} cellSize={58} /><ChaseZoneStats rows={responseRows} /></div>
           </article>
@@ -398,7 +400,7 @@ export function PitcherVsLineup({
         <div className={styles.scopeBar}>
           <div><SlidersHorizontal size={13} /> Batter sample</div>
           <nav aria-label="Batter sample window">
-            {BATTER_SCOPES.map(option => <button key={option.key} type="button" data-active={batterScope === option.key} onClick={() => setBatterScope(option.key)}>{option.label}</button>)}
+            {BATTER_SCOPES.map(option => <Pressable key={option.key} type="button" data-active={batterScope === option.key} onClick={() => setBatterScope(option.key)}>{option.label}</Pressable>)}
           </nav>
         </div>
         <div className={styles.heatLegend}>

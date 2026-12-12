@@ -1,4 +1,10 @@
 'use client'
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
 import { useState } from 'react'
 
 type WinnerRef = { name: string; team: string }
@@ -22,7 +28,7 @@ function GameRow({ g }: { g: GameResult }) {
   const hasFalsePositive = falsePositives.length > 0
   return (
     <div className="border border-[var(--border)] rounded-lg overflow-hidden">
-      <button
+      <Pressable
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--surface-2)_50%,transparent)] transition-colors"
       >
@@ -43,7 +49,7 @@ function GameRow({ g }: { g: GameResult }) {
           </>
         )}
         <span className="text-[var(--text-3)] text-xs">{open ? '▾' : '▸'}</span>
-      </button>
+      </Pressable>
       {open && g.lineupsConfirmed && (
         <div className="px-3 pb-3 pt-1 border-t border-[var(--border)] space-y-2 text-[12px]">
           <div>
@@ -107,25 +113,25 @@ export function MatrixBacktestForm() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Element Code</label>
-          <input type="text" value={elementCode} onChange={e => setElementCode(e.target.value)} placeholder="EL-XXXX-XXXX" className={inputClass + ' uppercase'} />
+          <SiteInput type="text" value={elementCode} onChange={e => setElementCode(e.target.value)} placeholder="EL-XXXX-XXXX" className={inputClass + ' uppercase'} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Start Date</label>
-          <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className={inputClass} />
+          <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">End Date (max 14 days)</label>
-          <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className={inputClass} />
+          <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
         </div>
       </div>
 
-      <button
+      <Pressable
         onClick={submit}
         disabled={submitting || !elementCode.trim() || !startDate || !endDate}
         className="w-full flex items-center justify-center gap-2 font-semibold py-3 rounded-xl transition-all bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] text-[var(--accent-fg)] disabled:opacity-40"
       >
         {submitting ? 'Running backtest… (can take a minute per date)' : 'Run Backtest'}
-      </button>
+      </Pressable>
 
       {result && (
         <div className="space-y-4">

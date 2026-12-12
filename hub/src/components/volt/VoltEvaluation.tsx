@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useRef, useState } from 'react'
 import { VOLT_EVAL_CASES, VOLT_EVAL_MODES, type VoltEvalMode } from '@/lib/volt/evaluationConfig'
 import styles from './pilot.module.css'
@@ -27,9 +28,9 @@ export function VoltEvaluation({ sparkId, onSettled }: { sparkId: string; onSett
   }
   return <section className={styles.evaluation} aria-label="Private cost evaluation">
     <h3>Private evaluation</h3>
-    <button className={styles.secondary} disabled={running} onClick={() => void run()}>Run cost and quality comparison</button>
-    <button className={styles.inlineAction} disabled={running} onClick={() => void run(true)}>Run detailed NFL comparison</button>
-    {running && <button className={styles.inlineAction} onClick={() => abort.current?.abort()}>Stop evaluation</button>}
+    <Pressable className={styles.secondary} disabled={running} onClick={() => void run()}>Run cost and quality comparison</Pressable>
+    <Pressable className={styles.inlineAction} disabled={running} onClick={() => void run(true)}>Run detailed NFL comparison</Pressable>
+    {running && <Pressable className={styles.inlineAction} onClick={() => abort.current?.abort()}>Stop evaluation</Pressable>}
     {results.length > 0 && <><div className={styles.marketTable}><table><caption className={styles.srOnly}>Measured evaluation results</caption><thead><tr><th>Mode</th><th>Pass</th><th>Cost</th></tr></thead><tbody>{VOLT_EVAL_MODES.map(mode => {
       const rows = results.filter(r => r.mode === mode); if (!rows.length) return null
       return <tr key={mode}><th>{labels[mode]}</th><td>{rows.filter(r => r.grade.passed).length}/{rows.length}</td><td>${rows.reduce((n, r) => n + r.meter.cost_usd, 0).toFixed(4)}</td></tr>

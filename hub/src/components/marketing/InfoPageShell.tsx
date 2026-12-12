@@ -4,11 +4,11 @@ import styles from './InfoPageShell.module.css'
 
 export function InfoPageShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-beui-block="legal-page">
       <div className={styles.main}>
         <Link href="/" className={styles.back}><ArrowLeft size={14} aria-hidden="true" /> Home</Link>
         <header className={styles.hero}><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</header>
-        <div className={styles.content}>{children}</div>
+        <article className={styles.content}>{children}</article>
       </div>
     </div>
   )

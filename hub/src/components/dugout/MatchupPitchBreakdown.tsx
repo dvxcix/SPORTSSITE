@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { Fragment, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Pin, PinOff } from 'lucide-react'
@@ -568,13 +570,13 @@ export function MatchupPitchBreakdown({
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.04em' }}>OPPOSING HAND</span>
         {HAND_FILTERS_PITCHER_SIDE.map(o => <ToggleBtn key={o.key} active={batterHandFilter === o.key} onClick={() => setBatterHandFilter(o.key)}>{o.label}</ToggleBtn>)}
         {pinnedPitchTypes.length > 0 && (
-          <button
+          <Pressable
             type="button"
             onClick={() => setPinnedPitchTypes([])}
             style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 8px', borderRadius: 7, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-2)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
           >
             <PinOff size={11} /> Clear {pinnedPitchTypes.length} spray pin{pinnedPitchTypes.length === 1 ? '' : 's'}
-          </button>
+          </Pressable>
         )}
       </div>
       {batterScope === 'vsTeam' && (
@@ -636,7 +638,7 @@ export function MatchupPitchBreakdown({
                     style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer', background: isOpen ? 'var(--accent-dim)' : undefined }}
                   >
                     <td style={{ padding: '6px 8px', fontWeight: 700, color: isOpen ? 'var(--accent)' : 'var(--text-1)', whiteSpace: 'nowrap' }}>
-                      <button
+                      <Pressable
                         type="button"
                         title={`${pinnedPitchTypes.includes(r.pitchType) ? 'Remove' : 'Pin'} ${pitchLabel(r.pitchType)} on the spray chart`}
                         aria-label={`${pinnedPitchTypes.includes(r.pitchType) ? 'Remove' : 'Pin'} ${pitchLabel(r.pitchType)} on the spray chart`}
@@ -649,7 +651,7 @@ export function MatchupPitchBreakdown({
                         style={{ display: 'inline-grid', placeItems: 'center', width: 22, height: 22, marginRight: 4, padding: 0, color: pinnedPitchTypes.includes(r.pitchType) ? 'var(--accent)' : 'var(--text-3)', border: `1px solid ${pinnedPitchTypes.includes(r.pitchType) ? 'var(--accent)' : 'var(--border)'}`, borderRadius: 6, background: pinnedPitchTypes.includes(r.pitchType) ? 'var(--accent-dim)' : 'transparent', cursor: 'pointer', verticalAlign: 'middle' }}
                       >
                         <Pin size={11} fill={pinnedPitchTypes.includes(r.pitchType) ? 'currentColor' : 'none'} />
-                      </button>
+                      </Pressable>
                       <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: pitchColor(r.pitchType), marginRight: 6, verticalAlign: 'middle' }} />
                       {pitchLabel(r.pitchType)}
                       <span style={{ marginLeft: 4, fontSize: 11, color: 'var(--text-3)' }}>{isOpen ? '▲' : '▾'}</span>

@@ -28,6 +28,7 @@ import type { CSSProperties } from 'react'
 import { sportTeamColors } from '@/lib/sportTeamArtwork'
 import { sportLogoUrl } from '@/lib/sportLogos'
 import { memberTone } from '@/lib/memberIdentity'
+import journey from '@/components/social/MemberJourney.module.css'
 import { ResearchSavedActions } from '@/components/research/ResearchSavedActions'
 import { getFavoriteCatalog } from '@/lib/favoriteCatalog'
 import { MLB_FAVORITE_TEAMS, resolveFavoriteTeam } from '@/lib/sportFavorites'
@@ -178,7 +179,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   }).find(Boolean)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 pb-28 pt-3 sm:px-5 sm:pt-5">
+    <div className={`mx-auto w-full max-w-5xl px-3 pb-28 pt-3 sm:px-5 sm:pt-5 ${journey.profile}`}>
       <div className="ss-member-profile overflow-hidden rounded-xl border border-[rgba(var(--line-rgb),0.09)] bg-[var(--surface)]">
       {/* Banner */}
       <div className={`ss-member-cover ${profile.banner_url ? 'has-image' : ''}`} style={favoriteBrand ? { '--atmosphere-primary': favoriteBrand[0], '--atmosphere-secondary': favoriteBrand[1] } as CSSProperties : undefined}>

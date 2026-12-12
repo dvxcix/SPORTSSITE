@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AtSign, Search } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -121,7 +123,7 @@ export const MentionInput = forwardRef<HTMLTextAreaElement, MentionInputProps>(f
       <div className="ss-mention-menu-head"><AtSign size={13} /><span>Tag someone</span><small>{mention?.query ? `Searching "${mention.query}"` : 'People on SlipSurge'}</small></div>
       {loading && results.length === 0 ? <div className="ss-mention-empty"><Search size={14} /> Finding people...</div>
         : results.length === 0 ? <div className="ss-mention-empty">No matching accounts</div>
-        : results.map((person, index) => <button
+        : results.map((person, index) => <Pressable
           id={`${listboxId}-${index}`} key={person.id} type="button" role="option" aria-selected={index === activeIndex}
           className={`ss-mention-option${index === activeIndex ? ' is-active' : ''}`}
           onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActiveIndex(index)} onClick={() => selectUser(person)}
@@ -129,7 +131,7 @@ export const MentionInput = forwardRef<HTMLTextAreaElement, MentionInputProps>(f
           <MemberAvatar src={person.avatar_url} name={person.display_name || person.username} size={34} ringStyle={person.avatar_ring_style ?? undefined} ringColor={person.avatar_ring_color ?? undefined} />
           <span className="ss-mention-identity"><span className="ss-mention-name">{person.display_name || person.username}{person.is_verified ? <i aria-label="Verified">&#10003;</i> : null}<UserBadges userId={person.id} size={15} maxVisible={3} /></span><small>@{person.username}</small></span>
           <AtSign className="ss-mention-action" size={16} />
-        </button>)}
+        </Pressable>)}
       <div className="ss-mention-menu-foot"><span>Arrow keys Navigate</span><span>Enter Select</span><span>Esc Close</span></div>
     </div>}
   </div>

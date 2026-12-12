@@ -31,6 +31,8 @@ const admin = { from: (table: string) => query(table, true), rpc: () => ({ abort
 const anon = { from: (table: string) => query(table, false) }
 Object.assign(globalThis, { leaderboardPublicFixture: { admin, anon, observed } })
 const stubs: Record<string, string> = {
+  // Next enforces this marker at build time; keep the real server module in the unit bundle.
+  'server-only': 'export {}',
   'next/cache': 'export const unstable_cache=(f)=>f',
   '@supabase/supabase-js': 'export const createClient=()=>globalThis.leaderboardPublicFixture.anon',
   '@/lib/supabase/admin': 'export const createAdminClient=()=>globalThis.leaderboardPublicFixture.admin',

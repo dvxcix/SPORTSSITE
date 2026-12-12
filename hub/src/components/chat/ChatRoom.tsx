@@ -23,6 +23,9 @@ import { useMessageInteractionState } from '@/components/chat/useMessageInteract
 import { useMessageDraft } from '@/components/chat/useMessageDraft'
 import { useMessageRecovery } from '@/components/chat/useMessageRecovery'
 import { UnsentDrafts } from '@/components/chat/UnsentDrafts'
+import journey from '@/components/social/MemberJourney.module.css'
+import { Button } from '@/components/ui/button'
+import { Pressable } from '@/components/ui/Pressable'
 
 interface ChatRoomProps {
   channelId: string
@@ -243,8 +246,8 @@ export function ChatRoom({ channelId, channelSlug, channelName, initialMessages,
     }
   }
 
-  return <div className="ss-chat-room">
-    {connectionError && <p role="status" className="ss-chat-connection-status">Connection interrupted. <button type="button" onClick={() => void recover()}>Reconnect</button></p>}
+  return <div className={`ss-chat-room ${journey.channel}`}>
+    {connectionError && <p role="status" className="ss-chat-connection-status">Connection interrupted. <Pressable type="button" onClick={() => void recover()}>Reconnect</Pressable></p>}
     <div ref={scrollRef} onScroll={handleScroll} className="ss-chat-messages">
       {!messages.length && <div className="ss-chat-empty"><span>#</span><strong>{channelName}</strong><p>Start the conversation.</p></div>}
       {messages.map((message, index) => {
@@ -261,14 +264,14 @@ export function ChatRoom({ channelId, channelSlug, channelName, initialMessages,
           ) : <time>{stamp}</time>}
           <div className="ss-chat-message-body">
             {startsGroup && <header>{message.sender?.username ? <Link href={`/profile/${message.sender.username}`}>{name}</Link> : <strong>{name}</strong>}{message.sender?.is_verified && <span className="ss-chat-verified">✓</span>}<time>{stamp}</time></header>}
-            {replyTarget && <button type="button" className="ss-chat-reply-context" onClick={() => scrollMessagePane(scrollRef.current, document.getElementById(`message-${replyTarget.id}`), 'smooth')}><Reply size={11}/><span>{replyTarget.sender?.display_name || replyTarget.sender?.username || 'Member'}</span><p><EmojiText text={replyTarget.content || ''} /></p></button>}
+            {replyTarget && <Pressable type="button" className="ss-chat-reply-context" onClick={() => scrollMessagePane(scrollRef.current, document.getElementById(`message-${replyTarget.id}`), 'smooth')}><Reply size={11}/><span>{replyTarget.sender?.display_name || replyTarget.sender?.username || 'Member'}</span><p><EmojiText text={replyTarget.content || ''} /></p></Pressable>}
             {message.is_deleted ? <p className="ss-chat-deleted">Message deleted</p> : message.pick_data ? <div className="ss-chat-pick"><div><TrendingUp size={10}/> PICK</div><strong>{message.pick_data.team}</strong><span>{message.pick_data.line} · {message.pick_data.odds}</span></div> : <p><LinkifiedText text={message.content || ''} />{message.edited_at ? <small className="ss-chat-edited">edited</small> : null}</p>}
             {!message.is_deleted && message.media_urls?.[0] && <ChatAttachment src={message.media_urls[0]} alt="Message attachment" className="ss-chat-media"/>}
             <MessageReactionBar reactions={reactions[message.id]} disabled={!currentUserId || message.is_deleted} onToggle={emoji => void toggleReaction(message.id, emoji)}/>
             {!message.is_deleted ? <div className="ss-chat-message-actions">
-              {!readOnly ? <button type="button" className="ss-chat-inline-action" onClick={() => { setEditingMessage(null); setReplyingTo(message); inputRef.current?.focus() }} aria-label={`Reply to ${name}`}><Reply size={12}/> Reply</button> : null}
-              {!readOnly && message.sender_id === currentUserId ? <button type="button" className="ss-chat-inline-action" onClick={() => beginEdit(message)} disabled={sending} aria-label="Edit message"><Pencil size={11}/> Edit</button> : null}
-              {(message.sender_id === currentUserId || canModerate) ? <button type="button" className="ss-chat-inline-action is-danger" onClick={() => void deleteMessage(message)} aria-label={message.sender_id === currentUserId ? 'Delete message' : 'Remove message'}><Trash2 size={11}/> {message.sender_id === currentUserId ? 'Delete' : 'Remove'}</button> : null}
+              {!readOnly ? <Pressable type="button" className="ss-chat-inline-action" onClick={() => { setEditingMessage(null); setReplyingTo(message); inputRef.current?.focus() }} aria-label={`Reply to ${name}`}><Reply size={12}/> Reply</Pressable> : null}
+              {!readOnly && message.sender_id === currentUserId ? <Pressable type="button" className="ss-chat-inline-action" onClick={() => beginEdit(message)} disabled={sending} aria-label="Edit message"><Pencil size={11}/> Edit</Pressable> : null}
+              {(message.sender_id === currentUserId || canModerate) ? <Pressable type="button" className="ss-chat-inline-action is-danger" onClick={() => void deleteMessage(message)} aria-label={message.sender_id === currentUserId ? 'Delete message' : 'Remove message'}><Trash2 size={11}/> {message.sender_id === currentUserId ? 'Delete' : 'Remove'}</Pressable> : null}
             </div> : null}
           </div>
         </article>
@@ -276,20 +279,20 @@ export function ChatRoom({ channelId, channelSlug, channelName, initialMessages,
       <div ref={bottomRef}/>
     </div>
     {typingUsers.length > 0 && <div className="ss-chat-typing" role="status"><i/><i/><i/><span>{typingUsers.length > 1 ? `${typingUsers.length} members are typing` : 'Someone is typing'}</span></div>}
-    {!atBottom && <button type="button" className="ss-chat-new" onClick={jumpToLatest}><ArrowDown size={14}/>{unseenCount ? `${unseenCount} new` : 'Latest'}</button>}
+    {!atBottom && <Pressable type="button" className="ss-chat-new" onClick={jumpToLatest}><ArrowDown size={14}/>{unseenCount ? `${unseenCount} new` : 'Latest'}</Pressable>}
     <div className="ss-chat-composer-wrap">
-      {editingMessage ? <div className="ss-chat-replying is-editing"><Pencil size={12}/><div><span>Editing message</span><p>Save changes with Enter</p></div><button type="button" onClick={() => { setEditingMessage(null); setInput('') }} disabled={sending} aria-label="Cancel edit"><X size={14}/></button></div> : replyingTo ? <div className="ss-chat-replying"><Reply size={12}/><div><span>Replying to {replyingTo.sender?.display_name || replyingTo.sender?.username || 'member'}</span><p><EmojiText text={replyingTo.content || ''} /></p></div><button type="button" onClick={() => setReplyingTo(null)} disabled={sending} aria-label="Cancel reply"><X size={14}/></button></div> : null}
-      {imageUrl && <div className="ss-chat-media-preview"><ChatAttachment src={imageUrl} alt="Upload preview"/><button type="button" onClick={() => setImageUrl('')} disabled={sending} aria-label="Remove image"><X size={13}/></button></div>}
+      {editingMessage ? <div className="ss-chat-replying is-editing"><Pencil size={12}/><div><span>Editing message</span><p>Save changes with Enter</p></div><Pressable type="button" onClick={() => { setEditingMessage(null); setInput('') }} disabled={sending} aria-label="Cancel edit"><X size={14}/></Pressable></div> : replyingTo ? <div className="ss-chat-replying"><Reply size={12}/><div><span>Replying to {replyingTo.sender?.display_name || replyingTo.sender?.username || 'member'}</span><p><EmojiText text={replyingTo.content || ''} /></p></div><Pressable type="button" onClick={() => setReplyingTo(null)} disabled={sending} aria-label="Cancel reply"><X size={14}/></Pressable></div> : null}
+      {imageUrl && <div className="ss-chat-media-preview"><ChatAttachment src={imageUrl} alt="Upload preview"/><Pressable type="button" onClick={() => setImageUrl('')} disabled={sending} aria-label="Remove image"><X size={13}/></Pressable></div>}
       <UnsentDrafts drafts={unsent} disabled={input.length >= 999} onInsert={insertUnsent}/>
       {readOnly ? <p className="ss-chat-signin">Only community staff can post in this channel.</p> : !currentUserId ? <p className="ss-chat-signin"><Link href="/auth/login">Sign in</Link> to join the conversation</p> : <form onSubmit={sendMessage} className="ss-chat-composer">
         <MentionInput ref={inputRef} value={input} onValueChange={value => { setInput(value); notifyTyping(); if (sendError) setSendError('') }} currentUserId={currentUserId} onKeyDown={event => {
           if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit() }
         }} aria-label={editingMessage ? 'Edit message' : `Message #${channelName}`} placeholder={editingMessage ? 'Edit message' : `Message #${channelName}`} maxLength={1000} rows={1}/>
         <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void uploadImage(file); event.target.value = '' }}/>
-        <button type="button" className="ss-chat-attach" onClick={() => imageInputRef.current?.click()} disabled={sending || uploadingImage} aria-label="Attach image"><ImageIcon size={16}/></button>
+        <Button type="button" variant="ghost" size="icon" className="ss-chat-attach" onClick={() => imageInputRef.current?.click()} disabled={sending || uploadingImage} aria-label="Attach image"><ImageIcon size={16}/></Button>
         <EmojiPicker onSelect={insertAtCursor}/>
         <GifPicker uploadKind="messages" disabled={sending || uploadingImage} onSelect={url => { if (!sendLock.current) setImageUrl(url) }}/>
-        <button type="submit" disabled={(!input.trim() && !imageUrl) || sending || uploadingImage} aria-label="Send message"><Send size={16}/></button>
+        <Button type="submit" size="icon" disabled={(!input.trim() && !imageUrl) || sending || uploadingImage} aria-label="Send message"><Send size={16}/></Button>
       </form>}
       {sendError && <p role="alert" className="ss-chat-send-error">{sendError}</p>}
     </div>

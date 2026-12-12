@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Check, ChevronRight, CircleDot,
@@ -393,7 +395,7 @@ export function ResearchGameWorkspace({ date, game }: { date: string; game: Toda
         </div>
         <nav className={styles.windowControl} aria-label="Rolling mechanics and MM window">
           <small>SHARED WINDOW</small>
-          <div>{WINDOWS.map(value => <button key={value} type="button" data-active={window === value} onClick={() => setWindow(value)}>L{value}</button>)}</div>
+          <div>{WINDOWS.map(value => <Pressable key={value} type="button" data-active={window === value} onClick={() => setWindow(value)}>L{value}</Pressable>)}</div>
         </nav>
       </section>
 
@@ -424,11 +426,11 @@ export function ResearchGameWorkspace({ date, game }: { date: string; game: Toda
           <div><Dna /><span><small>02 · COMPLETE PLAYER FIELD</small><h2>Mechanics, market structure and public positioning</h2><p>Confirmed starters stay primary. Projected and odds-backed candidates remain scored and clearly labeled.</p></span></div>
         </header>
         <div className={styles.boardTools}>
-          <label><Search /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search any candidate" /></label>
-          <div><Filter />{(['all', game.awayAbbr, game.homeAbbr] as const).map(value => <button key={value} type="button" data-active={teamFilter === value} onClick={() => setTeamFilter(value)}>{value === 'all' ? 'Both teams' : value}</button>)}{lineupsConfirmed && <button type="button" data-active={showCandidates} onClick={() => setShowCandidates(value => !value)}>{showCandidates ? 'All scored' : 'Starters only'}</button>}</div>
-          <label><SlidersHorizontal /><select value={sort} onChange={event => setSort(event.target.value as SortKey)}><option value="mechanics">Mechanics index</option><option value="shape">HR contact shape</option><option value="trajectory">Trajectory</option><option value="plane">Plane match</option><option value="mm">MM, lowest first</option><option value="fhr">FHR movement</option><option value="hr">HR movement</option><option value="picks">Public HR picks</option></select></label>
+          <label><Search /><input data-ss-research-field="" aria-label="Search candidates" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search any candidate" /></label>
+          <div><Filter />{(['all', game.awayAbbr, game.homeAbbr] as const).map(value => <Pressable key={value} type="button" data-active={teamFilter === value} onClick={() => setTeamFilter(value)}>{value === 'all' ? 'Both teams' : value}</Pressable>)}{lineupsConfirmed && <Pressable type="button" data-active={showCandidates} onClick={() => setShowCandidates(value => !value)}>{showCandidates ? 'All scored' : 'Starters only'}</Pressable>}</div>
+          <label><SlidersHorizontal /><SelectField aria-label="Sort candidates" value={sort} onChange={event => setSort(event.target.value as SortKey)}><option value="mechanics">Mechanics index</option><option value="shape">HR contact shape</option><option value="trajectory">Trajectory</option><option value="plane">Plane match</option><option value="mm">MM, lowest first</option><option value="fhr">FHR movement</option><option value="hr">HR movement</option><option value="picks">Public HR picks</option></SelectField></label>
         </div>
-        <div className={styles.boardLegend}><span data-tone="shorter"><i />Shorter / conviction</span><span data-tone="longer"><i />Longer</span><span><b>MM</b> book rank minus paper rank</span><small>Percentages are the exact Dugout current-price vs player-average calculations.</small></div>
+        <div className={styles.boardLegend}><span data-tone="shorter"><i />Shortened</span><span data-tone="longer"><i />Lengthened</span></div>
         <div className={styles.playerTableShell}>
           <div className={styles.playerHeader}><span>PLAYER</span><span>SCORE</span><span>PLANE / TRAJ</span><span>FHR</span><span>HR</span><span>FHR%</span><span>HR%</span><span>MM</span><span>BOOK / PAPER</span><span>PUBLIC HR</span><span /></div>
           {visiblePlayers.map(player => <PlayerSignalRow key={player.playerId} player={player} active={selected?.playerId === player.playerId} fhrDeltaPool={fhrAverageDeltaPool} hrDeltaPool={hrAverageDeltaPool} fhrMovementPool={fhrMovementPool} hrMovementPool={hrMovementPool} onSelect={() => setSelectedId(player.playerId)} />)}
@@ -466,7 +468,7 @@ function MechanicsLeaderDeck({ players, planeLeaderId, trajectoryLeaderId, selec
         const reason = player.reasons.find(item => /plane|lift|air contact|damage/i.test(item))
           ?? `Overall mechanics ${player.scores.overall} · trend ${player.scores.trend}`
         return (
-          <button
+          <Pressable
             key={player.playerId}
             type="button"
             className={styles.shapeCard}
@@ -495,7 +497,7 @@ function MechanicsLeaderDeck({ players, planeLeaderId, trajectoryLeaderId, selec
               <span><small>EV</small><b>{metric(player.metrics.exitVelocity)}</b></span>
             </span>
             <span className={styles.shapeReason}>{reason}</span>
-          </button>
+          </Pressable>
         )
       })}
     </div>
@@ -512,7 +514,7 @@ function PlayerSignalRow({ player, active, fhrDeltaPool, hrDeltaPool, fhrMovemen
   onSelect: () => void
 }) {
   return (
-    <button className={styles.playerRow} data-active={active} type="button" onClick={onSelect}>
+    <Pressable className={styles.playerRow} data-active={active} type="button" onClick={onSelect}>
       <span className={styles.playerCell}><em>{player.battingOrder <= 9 ? player.battingOrder : '—'}</em><PlayerAvatar headshot={mlbHeadshot(player.playerId)} teamLogo={getTeamLogoUrl(player.team)} teamAbbr={player.team} name={player.playerName} size={34} /><span><strong>{player.playerName}</strong><small>{player.team} · {player.position} · <b data-status={player.lineupStatus}>{player.lineupStatus}</b></small></span></span>
       <span className={styles.scoreCell}><MechanicsScoreRing score={player.scores.overall} label="SlipSurge Score" size="small" /><small>#{player.rank}</small></span>
       <span className={styles.shapeCell}><span><small>PLANE</small><b>{player.scores.planeMatch}</b></span><i /><span><small>TRAJ</small><b>{player.scores.trajectory}</b></span></span>
@@ -524,7 +526,7 @@ function PlayerSignalRow({ player, active, fhrDeltaPool, hrDeltaPool, fhrMovemen
       <span className={styles.rankCell}><b>{player.bookRank ?? '—'}</b><i>/</i><b>{player.paperRank ?? '—'}</b></span>
       <span className={styles.picksCell}>{player.hrPicks.toLocaleString()}<small>picks</small></span>
       <ChevronRight />
-    </button>
+    </Pressable>
   )
 }
 

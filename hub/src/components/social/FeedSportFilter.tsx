@@ -1,17 +1,17 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import styles from './FeedSportFilter.module.css'
 
 /** One sport control; the timeline tabs keep their existing filter and sport. */
 export function FeedSportFilter({ sport, filter, mlbAccess }: { sport?: string; filter: string; mlbAccess: boolean }) {
   const router = useRouter()
-  return <label className="ss-feed-sport-select"><span className="sr-only">Feed sport</span>
-    <select value={sport ?? 'All'} aria-label="Feed sport" onChange={event => {
+  return <div className={`ss-feed-sport-select ${styles.filter}`}>
+    <SiteSelect value={sport ?? 'All'} aria-label="Feed sport" onValueChange={value => {
       const query = new URLSearchParams({ filter })
-      if (event.target.value !== 'All') query.set('sport', event.target.value)
+      if (value !== 'All') query.set('sport', value)
       router.push(`/feed?${query}`)
-    }}>
-      {['All', ...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'].map(league => <option key={league} value={league}>{league === 'All' ? 'All sports' : league}</option>)}
-    </select>
-  </label>
+    }} options={['All', ...(mlbAccess ? ['MLB'] : []), 'NFL', 'NBA'].map(league => ({ value: league, label: league === 'All' ? 'All sports' : league }))} />
+  </div>
 }

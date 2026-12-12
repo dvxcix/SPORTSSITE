@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useEffect, useState } from 'react'
 import { Heart, Loader2 } from 'lucide-react'
 import { favoritePlayerKey, resolveFavoriteTeam, type FavoritePlayer } from '@/lib/sportFavorites'
@@ -28,5 +30,5 @@ export function FavoriteEntityButton({ team, player, label }: { team?: string; p
       setSelected(team ? !selected : data.players.some((item: FavoritePlayer) => favoritePlayerKey(item) === playerKey))
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Favorites could not be saved.') } finally { setLoading(false) }
   }
-  return <div><button type="button" disabled={loading} aria-pressed={selected} aria-label={`${selected ? 'Remove' : 'Add'} ${label} ${selected ? 'from' : 'to'} favorites`} onClick={toggle} className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs font-bold transition disabled:opacity-50 ${selected ? 'border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]' : 'border-[rgba(var(--line-rgb),0.15)] bg-[rgba(var(--contrast-rgb),0.05)] text-[var(--text-2)] hover:bg-[rgba(var(--contrast-rgb),0.1)]'}`}>{loading ? <Loader2 size={15} className="animate-spin"/> : <Heart size={15} fill={selected ? 'currentColor' : 'none'}/>} {selected ? 'Favorited' : 'Favorite'}</button>{error && <p role="alert" className="mt-2 max-w-xs text-xs text-[var(--text-2)]">{error}</p>}</div>
+  return <div><Pressable type="button" disabled={loading} aria-pressed={selected} aria-label={`${selected ? 'Remove' : 'Add'} ${label} ${selected ? 'from' : 'to'} favorites`} onClick={toggle} className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-xs font-bold transition disabled:opacity-50 ${selected ? 'border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]' : 'border-[rgba(var(--line-rgb),0.15)] bg-[rgba(var(--contrast-rgb),0.05)] text-[var(--text-2)] hover:bg-[rgba(var(--contrast-rgb),0.1)]'}`}>{loading ? <Loader2 size={15} className="animate-spin"/> : <Heart size={15} fill={selected ? 'currentColor' : 'none'}/>} {selected ? 'Favorited' : 'Favorite'}</Pressable>{error && <p role="alert" className="mt-2 max-w-xs text-xs text-[var(--text-2)]">{error}</p>}</div>
 }

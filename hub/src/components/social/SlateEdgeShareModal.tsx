@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+import { SelectField } from '@/components/ui/SelectField'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BookmarkPlus, LoaderCircle, Send, X } from 'lucide-react'
@@ -75,12 +77,12 @@ export function SlateEdgeShareModal({ evidence, onClose }: { evidence: SlateEdge
   }
 
   return <ModalSurface open onClose={onClose} labelledBy="slate-share-title" backdropClassName={styles.backdrop} panelClassName={styles.panel}>
-    <header><span><small>Structured evidence</small><h2 id="slate-share-title">Share what you saw</h2></span><button type="button" onClick={onClose} aria-label="Close"><X size={17}/></button></header>
+    <header><span><small>Structured evidence</small><h2 id="slate-share-title">Share what you saw</h2></span><Pressable type="button" onClick={onClose} aria-label="Close"><X size={17}/></Pressable></header>
     <SlateEdgeEvidenceCard evidence={evidence} interactive={false}/>
     <label className={styles.note}><span>Add context <small>optional</small></span><textarea value={note} onChange={event => setNote(event.target.value)} maxLength={500} placeholder="What stood out in this read?"/></label>
     <div className={styles.destinations}>
-      <section><span><Send size={15}/><b>Post to Feed</b></span><p>Followers see this exact captured read and can open its live board context.</p><button type="button" onClick={() => void postToFeed()} disabled={!!busy}>{busy === 'feed' ? <LoaderCircle className={styles.spin} size={15}/> : <Send size={15}/>}Post evidence</button></section>
-      <section><span><BookmarkPlus size={15}/><b>Research Workspace</b></span><p>Keep the snapshot beside your notes and comparisons.</p>{workspaces.length ? <><select value={workspaceId} onChange={event => setWorkspaceId(event.target.value)} aria-label="Research workspace"><option value="">Choose workspace</option>{workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}</select><button type="button" onClick={() => void saveToWorkspace()} disabled={!!busy || !workspaceId}>{busy === 'workspace' ? <LoaderCircle className={styles.spin} size={15}/> : <BookmarkPlus size={15}/>}Save read</button></> : <button type="button" className={styles.createWorkspace} onClick={() => router.push('/workspace')}>Create a workspace</button>}</section>
+      <section><span><Send size={15}/><b>Post to Feed</b></span><p>Followers see this exact captured read and can open its live board context.</p><Pressable type="button" onClick={() => void postToFeed()} disabled={!!busy}>{busy === 'feed' ? <LoaderCircle className={styles.spin} size={15}/> : <Send size={15}/>}Post evidence</Pressable></section>
+      <section><span><BookmarkPlus size={15}/><b>Research Workspace</b></span><p>Keep the snapshot beside your notes and comparisons.</p>{workspaces.length ? <><SelectField value={workspaceId} onChange={event => setWorkspaceId(event.target.value)} aria-label="Research workspace"><option value="">Choose workspace</option>{workspaces.map(workspace => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}</SelectField><Pressable type="button" onClick={() => void saveToWorkspace()} disabled={!!busy || !workspaceId}>{busy === 'workspace' ? <LoaderCircle className={styles.spin} size={15}/> : <BookmarkPlus size={15}/>}Save read</Pressable></> : <Pressable type="button" className={styles.createWorkspace} onClick={() => router.push('/workspace')}>Create a workspace</Pressable>}</section>
     </div>
     {message && <p className={styles.message} role="status">{message}</p>}
   </ModalSurface>

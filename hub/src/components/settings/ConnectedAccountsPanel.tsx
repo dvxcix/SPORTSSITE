@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AtSign, BadgeCheck, Check, ExternalLink, Loader2, Link2, Unlink, X } from 'lucide-react'
@@ -165,7 +167,7 @@ export function ConnectedAccountsPanel({
         <div className={`ss-connection-alert ${message.tone}`} role={message.tone === 'error' ? 'alert' : 'status'}>
           {message.tone === 'success' ? <Check size={16} /> : <X size={16} />}
           <span>{message.text}</span>
-          <button type="button" onClick={() => setMessage(null)} aria-label="Dismiss message"><X size={14} /></button>
+          <WorkspaceButton variant="plain" type="button" onClick={() => setMessage(null)} aria-label="Dismiss message"><X size={14} /></WorkspaceButton>
         </div>
       )}
 
@@ -197,22 +199,22 @@ export function ConnectedAccountsPanel({
               </div>
               <div className="ss-connection-actions">
                 {!connected ? (
-                  <button type="button" className="ss-connection-connect" onClick={() => connect(provider.id)} disabled={busy !== null}>
+                  <WorkspaceButton variant="plain" type="button" className="ss-connection-connect" onClick={() => connect(provider.id)} disabled={busy !== null}>
                     {isBusy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
                     {isBusy ? 'Opening…' : provider.connectLabel}
-                  </button>
+                  </WorkspaceButton>
                 ) : isConfirming ? (
                   <div className="ss-connection-confirm">
-                    <button type="button" className="ss-settings-secondary" onClick={() => setConfirming(null)} disabled={isBusy}>Keep</button>
-                    <button type="button" className="ss-connection-danger" onClick={() => disconnect(provider.id)} disabled={isBusy}>
+                    <WorkspaceButton variant="plain" type="button" className="ss-settings-secondary" onClick={() => setConfirming(null)} disabled={isBusy}>Keep</WorkspaceButton>
+                    <WorkspaceButton variant="plain" type="button" className="ss-connection-danger" onClick={() => disconnect(provider.id)} disabled={isBusy}>
                       {isBusy ? <Loader2 size={14} className="animate-spin" /> : <Unlink size={14} />}
                       Disconnect
-                    </button>
+                    </WorkspaceButton>
                   </div>
                 ) : (
-                  <button type="button" className="ss-settings-secondary" onClick={() => setConfirming(provider.id)} disabled={busy !== null}>
+                  <WorkspaceButton variant="plain" type="button" className="ss-settings-secondary" onClick={() => setConfirming(provider.id)} disabled={busy !== null}>
                     <Unlink size={14} /> Disconnect
-                  </button>
+                  </WorkspaceButton>
                 )}
               </div>
             </article>

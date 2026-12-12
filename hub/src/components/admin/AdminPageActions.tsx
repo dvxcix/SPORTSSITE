@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { CheckCircle, Trash2 } from 'lucide-react'
 import { useFeedback } from '@/components/ui/FeedbackProvider'
+import { AdminActionMenu } from './AdminActionMenu'
 
 export function AdminPageActions({ pageId, isVerified }: { pageId: string; isVerified: boolean }) {
   const supabase = createClient()
@@ -29,16 +30,8 @@ export function AdminPageActions({ pageId, isVerified }: { pageId: string; isVer
     router.refresh()
   }
 
-  return (
-    <div className="flex gap-1">
-      <button type="button" onClick={verify} disabled={loading} aria-label={isVerified ? 'Remove page verification' : 'Verify page'} aria-pressed={isVerified}
-        className={`p-1.5 rounded-lg transition-colors ${isVerified ? 'text-[var(--green)] bg-[color-mix(in_srgb,var(--green)_10%,transparent)]' : 'text-[var(--text-3)] hover:text-[var(--green)] hover:bg-[color-mix(in_srgb,var(--green)_10%,transparent)]'}`}>
-        <CheckCircle size={13} />
-      </button>
-      <button type="button" onClick={del} disabled={loading} aria-label="Delete page"
-        className="p-1.5 text-[var(--text-3)] hover:text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)] rounded-lg transition-colors">
-        <Trash2 size={13} />
-      </button>
-    </div>
-  )
+  return <AdminActionMenu label="Page actions" disabled={loading} actions={[
+    { label: isVerified ? 'Remove page verification' : 'Verify page', icon: <CheckCircle size={15} aria-hidden="true"/>, onSelect: verify },
+    { label: 'Delete page', icon: <Trash2 size={15} aria-hidden="true"/>, onSelect: del, destructive: true },
+  ]}/>
 }

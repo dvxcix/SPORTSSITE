@@ -1,4 +1,6 @@
 'use client'
+
+import { Pressable } from '@/components/ui/Pressable'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { getTeamLogoUrl, getTeamColor, getTeamSecondaryColor, isDarkTeamLogo, LOGO_WHITE_FILTER } from '@slipsurge/core/mlbTeamColors'
@@ -222,7 +224,7 @@ function ParkHrModal({ game, onClose }: { game: WeatherGame; onClose: () => void
               <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{game.park.city}</div>
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, cursor: 'pointer', padding: 4 }}>✕</button>
+          <Pressable onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, cursor: 'pointer', padding: 4 }}>✕</Pressable>
         </div>
 
         <div style={{ padding: 16 }}>
@@ -333,7 +335,7 @@ function GameCard({ game }: { game: WeatherGame }) {
       onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-2)' }}
       onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--border)' }}>
       {/* header — click to see who on both rosters has gone deep at this park */}
-      <button
+      <Pressable
         onClick={() => setShowParkHr(true)}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px',
@@ -357,7 +359,7 @@ function GameCard({ game }: { game: WeatherGame }) {
           <div style={{ fontSize: 13, color: 'var(--text-1)' }}>{game.park.name}</div>
           <div style={{ fontSize: 12, color: 'var(--text-3)', fontFamily: 'monospace' }}>{gameTime}</div>
         </div>
-      </button>
+      </Pressable>
 
       {showParkHr && <ParkHrModal game={game} onClose={() => setShowParkHr(false)} />}
 
@@ -368,7 +370,7 @@ function GameCard({ game }: { game: WeatherGame }) {
           const d = hr.windDirDeg != null ? windRelativeToField(hr.windDirDeg, game.park.orientationDeg) : 0
           const heat = hrWindColor(hr.windDirDeg, hr.windMph, game.park.orientationDeg)
           return (
-            <button
+            <Pressable
               key={hr.label}
               onClick={() => setIdx(i)}
               style={{
@@ -385,7 +387,7 @@ function GameCard({ game }: { game: WeatherGame }) {
                 </svg>
               )}
               <span style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'monospace' }}>{hr.windMph != null ? hr.windMph.toFixed(1) : '—'}</span>
-            </button>
+            </Pressable>
           )
         })}
       </div>

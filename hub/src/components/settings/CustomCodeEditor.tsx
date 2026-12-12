@@ -1,5 +1,9 @@
 'use client'
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Check } from 'lucide-react'
@@ -30,20 +34,20 @@ export function CustomCodeEditor({ initial }: { initial: Record<string, string> 
     <div className="space-y-6">
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Custom CSS</label>
-        <textarea value={css} onChange={e => setCss(e.target.value)} rows={8} placeholder="/* your custom CSS */" className={taClass} />
+        <textarea aria-label="Custom CSS" value={css} onChange={e => setCss(e.target.value)} rows={8} placeholder="/* your custom CSS */" className={workspaceFields.textarea + " ss-textarea " + (taClass)} />
       </div>
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Custom JavaScript</label>
-        <textarea value={js} onChange={e => setJs(e.target.value)} rows={8} placeholder="// your custom JS" className={taClass} />
+        <textarea aria-label="Custom JavaScript" value={js} onChange={e => setJs(e.target.value)} rows={8} placeholder="// your custom JS" className={workspaceFields.textarea + " ss-textarea " + (taClass)} />
       </div>
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-2">Custom &lt;head&gt; HTML</label>
-        <textarea value={headHtml} onChange={e => setHeadHtml(e.target.value)} rows={5} placeholder="<!-- meta tags, scripts, etc. -->" className={taClass} />
+        <textarea aria-label="Custom <head> HTML" value={headHtml} onChange={e => setHeadHtml(e.target.value)} rows={5} placeholder="<!-- meta tags, scripts, etc. -->" className={workspaceFields.textarea + " ss-textarea " + (taClass)} />
       </div>
-      <button onClick={save} disabled={saving}
+      <Pressable onClick={save} disabled={saving}
         className="flex items-center gap-2 bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] disabled:opacity-40 text-[var(--accent-fg)] font-semibold px-6 py-2.5 rounded-xl text-sm transition-colors">
         {saved ? <><Check size={13} /> Saved!</> : saving ? 'Saving…' : 'Save Code'}
-      </button>
+      </Pressable>
     </div>
   )
 }

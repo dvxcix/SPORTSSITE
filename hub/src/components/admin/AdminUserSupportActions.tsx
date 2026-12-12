@@ -1,5 +1,9 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
 import { useState } from 'react'
 
 // Lets a support rep fix an in-progress-chat user's account issue in one
@@ -36,45 +40,45 @@ export function AdminUserSupportActions({ userId, emailVerified }: { userId: str
     <div>
       <p className="text-[var(--text-3)] font-bold uppercase tracking-wider text-[12px] mb-2">Support Actions</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button
+        <Pressable
           onClick={() => call('sendPasswordReset')}
           disabled={loading !== null}
           className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors disabled:opacity-50"
         >
           {loading === 'sendPasswordReset' ? 'Sending…' : 'Send Password Reset'}
-        </button>
+        </Pressable>
         {!emailVerified && (
-          <button
+          <Pressable
             onClick={() => call('resendVerification')}
             disabled={loading !== null}
             className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors disabled:opacity-50"
           >
             {loading === 'resendVerification' ? 'Sending…' : 'Resend Verification'}
-          </button>
+          </Pressable>
         )}
-        <button
+        <Pressable
           onClick={() => call('reconcileMembership')}
           disabled={loading !== null}
           title="Re-checks this user's real Whop membership state and corrects their tier if it's out of sync — e.g. a purchase that never reflected, or a tier wrongly reset by an unrelated failed/abandoned signup on the same Whop account."
           className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors disabled:opacity-50"
         >
           {loading === 'reconcileMembership' ? 'Reconciling…' : 'Reconcile Membership'}
-        </button>
+        </Pressable>
         <div className="flex items-center gap-1.5">
-          <input
+          <SiteInput
             type="email"
             value={newEmail}
             onChange={e => setNewEmail(e.target.value)}
             placeholder="new@email.com"
             className="text-[12px] px-2 py-1 rounded-lg bg-[var(--surface)] text-[var(--text-1)] border border-[var(--border-2)] outline-none w-40"
           />
-          <button
+          <Pressable
             onClick={() => newEmail && call('changeEmail', newEmail)}
             disabled={loading !== null || !newEmail}
             className="text-[12px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] text-[var(--text-2)] hover:text-[var(--text-1)] transition-colors disabled:opacity-50"
           >
             {loading === 'changeEmail' ? 'Sending…' : 'Send Change-Email Link'}
-          </button>
+          </Pressable>
         </div>
       </div>
       {status && (

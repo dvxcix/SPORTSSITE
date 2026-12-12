@@ -2,6 +2,8 @@
 
 import { useId, useState } from 'react'
 import styles from './ResearchLineChart.module.css'
+import { motion, useReducedMotion } from 'motion/react'
+import { EASE_OUT } from '@/lib/ease'
 
 export type ResearchPoint = { label:string; value:number|null; x?:number }
 
@@ -14,6 +16,7 @@ export function ResearchLineChart({ points, label, formatValue = value=>value.to
   const [touch,setTouch] = useState<number|null>(null)
   const [tabStop,setTabStop] = useState(0)
   const readoutId = useId()
+  const reduce = useReducedMotion()
   const known = points.flatMap((point,index)=>point.value!=null&&Number.isFinite(point.value)?[{...point,value:point.value,index}]:[])
   if (!known.length) return <p className={styles.empty} role="status">No observations available.</p>
   const minimum = Math.min(...known.map(point=>point.value)), maximum = Math.max(...known.map(point=>point.value))
@@ -42,7 +45,7 @@ export function ResearchLineChart({ points, label, formatValue = value=>value.to
         }
         setHover(null);setFocus(null);setTouch(nearest.index);setTabStop(nearest.index)
       }}>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className={styles.grid} d="M0 5H100 M0 50H100 M0 95H100"/><path className={styles.line} d={path}/></svg>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path className={styles.grid} d="M0 5H100 M0 50H100 M0 95H100"/><motion.path className={styles.line} d={path} initial={false} animate={{ pathLength:1, opacity:1 }} transition={reduce?{duration:0}:{duration:.3,ease:EASE_OUT}}/></svg>
         {known.map(point=><button key={point.index} type="button" data-line-point data-active={active===point.index||undefined} className={styles.point} style={{left:`${positions[point.index].x}%`,top:`${positions[point.index].y}%`}} tabIndex={point.index===focusable?0:-1} aria-label={`${point.label}: ${formatValue(point.value)}`} onPointerEnter={()=>setHover(point.index)} onFocus={()=>{setTouch(null);setFocus(point.index);setTabStop(point.index)}} onBlur={()=>setFocus(null)} onClick={()=>setHover(point.index)} onKeyDown={event=>{
           if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return
           event.preventDefault()
@@ -55,7 +58,7 @@ export function ResearchLineChart({ points, label, formatValue = value=>value.to
     </div>
     <div className={styles.dates} aria-hidden="true"><span>{points[0]?.label}</span><span>{points.at(-1)?.label}</span></div>
     {known.length>1&&<div className={styles.scrubber}>
-      <input type="range" aria-label={`Observation in ${label}`} aria-describedby={readoutId}
+      <input data-ss-research-field="" type="range" aria-label={`Observation in ${label}`} aria-describedby={readoutId}
         min={0} max={known.length-1} step={1}
         value={Math.max(0,known.findIndex(point=>point.index===(active??focusable)))}
         aria-valuetext={selected?`${selected.label} · ${formatValue(selected.value)}`:undefined}

@@ -1,4 +1,10 @@
 'use client'
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
 import { useState, useEffect, useRef } from 'react'
 import { getTeamLogoUrl } from '@slipsurge/core/mlbTeamColors'
 import { SafeImage } from '@/components/ui/SafeImage'
@@ -44,7 +50,7 @@ function GamePicker({ games, loading, error, value, onChange }: {
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <WorkspaceButton variant="plain"
         type="button"
         onClick={() => !disabled && setOpen(v => !v)}
         disabled={disabled}
@@ -63,12 +69,12 @@ function GamePicker({ games, loading, error, value, onChange }: {
           </span>
         )}
         <span className="ml-auto text-[var(--text-3)] text-xs">▾</span>
-      </button>
+      </WorkspaceButton>
 
       {open && !disabled && (
         <div className="absolute z-10 mt-1 w-full max-h-72 overflow-y-auto bg-[var(--surface-2)] border border-[var(--border-2)] rounded-xl shadow-xl py-1">
           {games.map(g => (
-            <button
+            <WorkspaceButton variant="plain"
               key={g.gameKey}
               type="button"
               onClick={() => { onChange(g.gameKey); setOpen(false) }}
@@ -79,7 +85,7 @@ function GamePicker({ games, loading, error, value, onChange }: {
               <TeamLogoImg abbr={g.homeAbbr} />
               <span className="ml-1">{g.awayTeam} @ {g.homeTeam}</span>
               {g.gameNum > 1 && <span className="ml-auto text-[12px] font-bold text-[var(--gold)]">GAME {g.gameNum}</span>}
-            </button>
+            </WorkspaceButton>
           ))}
         </div>
       )}
@@ -172,7 +178,7 @@ export function MgmImportForm() {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Game Date</label>
-          <input type="date" value={gameDate} onChange={e => setGameDate(e.target.value)} className={inputClass} />
+          <input type="date" value={gameDate} onChange={e => setGameDate(e.target.value)} className={workspaceFields.nativeField + " ss-native-field " + (inputClass)} />
         </div>
         <div>
           <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Game</label>
@@ -188,28 +194,28 @@ export function MgmImportForm() {
       )}
 
       <label className={`flex items-center gap-2 text-xs cursor-pointer select-none rounded-xl border px-4 py-2.5 transition-all ${isOpening ? 'border-[color-mix(in_srgb,var(--gold)_50%,transparent)] bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] text-[var(--gold)]' : 'border-[var(--border-2)] bg-[color-mix(in_srgb,var(--surface-2)_50%,transparent)] text-[var(--text-2)]'}`}>
-        <input type="checkbox" checked={isOpening} onChange={e => setIsOpening(e.target.checked)} className="accent-amber-500" />
+        <input type="checkbox" checked={isOpening} onChange={e => setIsOpening(e.target.checked)} className={workspaceFields.nativeChoice + " ss-native-choice " + ("accent-amber-500")} />
         📸 This is the opening/early paste for this game. Check this on your first paste of the day; leave unchecked for later updates.
       </label>
 
       <div>
         <label className="block text-xs font-bold text-[var(--text-2)] mb-1.5">Pasted JSON from scraper (one scrape, or the whole window.__mgmAllScrapes array)</label>
-        <textarea
+        <textarea aria-label="Pasted JSON from scraper (one scrape, or the whole window.__mgmAllScrapes array)"
           value={json}
           onChange={e => setJson(e.target.value)}
           rows={10}
           placeholder='{"sportsbook":"BetMGM","market":"Batter home runs","threshold":"1+","outcomes":[...]} or [ {...}, {...} ]'
-          className={inputClass + ' font-mono text-xs resize-y'}
+          className={workspaceFields.textarea + " ss-textarea " + (inputClass + ' font-mono text-xs resize-y')}
         />
       </div>
 
-      <button
+      <Pressable
         onClick={submit}
         disabled={submitting || !json.trim() || !gameDate || !selectedGame}
         className="w-full flex items-center justify-center gap-2 font-semibold py-3 rounded-xl transition-all bg-[var(--accent-fill)] hover:bg-[var(--accent-fill)] text-[var(--accent-fg)] disabled:opacity-40"
       >
         {submitting ? 'Importing…' : !selectedGame ? 'Select a game first' : 'Import HR Odds'}
-      </button>
+      </Pressable>
     </div>
   )
 }

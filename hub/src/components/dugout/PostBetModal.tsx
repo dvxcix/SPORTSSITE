@@ -8,6 +8,9 @@ import { combineOdds, calcPayout, formatOdds, fmtUsd } from '@slipsurge/core/par
 import { type WatchlistItem } from '@/lib/watchlist'
 import { useWatchlist } from '@/context/WatchlistContext'
 import { ModalSurface } from '@/components/ui/ModalSurface'
+import { SiteSelect } from '@/components/ui/SiteSelect'
+import { SiteInput } from '@/components/ui/SiteInput'
+import { Button } from '@/components/ui/button'
 
 // Posts one or more watchlist legs as a bet — a straight bet for one leg, a
 // parlay for 2+. Every leg must share a book by the time this opens (the
@@ -48,7 +51,7 @@ export function PostBetModal({ legs, onClose, onPosted }: { legs: WatchlistItem[
     <ModalSurface open onClose={() => { if (!submitting.current) onClose() }} labelledBy="post-bet-title" backdropStyle={{ background: 'var(--overlay)', zIndex: 1500, alignItems: 'center', justifyContent: 'center', padding: 16 }} panelClassName="ss-post-bet-dialog" panelStyle={{ width: 'min(420px, 100%)', maxHeight: '85dvh', overflowY: 'auto', background: 'var(--surface)', border: '1px solid var(--border-2)', borderRadius: 14, padding: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <span id="post-bet-title" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{isParlay ? `${legs.length}-Leg Parlay` : 'Post Pick'}</span>
-          <button type="button" disabled={posting} onClick={() => { if (!submitting.current) onClose() }} aria-label="Close post pick dialog" style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: posting ? 'default' : 'pointer' }}><X size={16} /></button>
+          <Button type="button" variant="ghost" size="icon" disabled={posting} onClick={() => { if (!submitting.current) onClose() }} aria-label="Close post pick dialog"><X size={18} aria-hidden="true" /></Button>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
@@ -73,12 +76,12 @@ export function PostBetModal({ legs, onClose, onPosted }: { legs: WatchlistItem[
         <label htmlFor="post-bet-wager" style={{ fontSize: 12, color: 'var(--text-3)', fontWeight: 700 }}>Wager (optional)</label>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4, marginBottom: 10 }}>
           <span style={{ fontSize: 14, color: 'var(--text-3)' }}>$</span>
-          <input
+          <SiteInput
             id="post-bet-wager"
             type="number" min="0" step="1" value={wager}
             onChange={e => setWager(e.target.value)}
             placeholder="0.00"
-            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border-2)', borderRadius: 8, padding: '8px 10px', color: 'var(--text-1)', fontSize: 14, outline: 'none' }}
+            classNames={{ root: 'min-w-0 flex-1', input: 'text-base sm:text-sm' }}
           />
         </div>
 
@@ -92,24 +95,20 @@ export function PostBetModal({ legs, onClose, onPosted }: { legs: WatchlistItem[
         {nbaOnly && (
           <div style={{ marginBottom: 12 }}>
             <label htmlFor="post-bet-audience" style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', fontWeight: 700, marginBottom: 4 }}>Audience</label>
-            <select id="post-bet-audience" value={visibility} disabled={posting} onChange={event => setVisibility(event.target.value as typeof visibility)} style={{ width: '100%', minHeight: 44, background: 'var(--surface)', border: '1px solid var(--border-2)', borderRadius: 8, padding: '8px 10px', color: 'var(--text-1)', fontSize: 14 }}>
-              <option value="private">Only me</option>
-              <option value="followers">Followers</option>
-              <option value="public">Everyone</option>
-            </select>
+            <SiteSelect id="post-bet-audience" aria-label="Audience" value={visibility} disabled={posting} onValueChange={value => setVisibility(value as typeof visibility)} options={[{ value: 'private', label: 'Only me' }, { value: 'followers', label: 'Followers' }, { value: 'public', label: 'Everyone' }]} />
             {visibility === 'private' && <p style={{ fontSize: 12, color: 'var(--text-3)', margin: '6px 0 0' }}>Only-me picks stay private and are excluded from public records.</p>}
           </div>
         )}
         {error && <p role="alert" style={{ fontSize: 12, color: 'var(--red)', marginBottom: 10 }}>{error}</p>}
 
-        <button
+        <Button
           type="button"
           onClick={submit}
           disabled={posting || combined == null}
           style={{ width: '100%', padding: '10px', borderRadius: 8, border: 'none', background: 'var(--accent-fill)', color: 'var(--accent-fg)', fontWeight: 700, fontSize: 13, cursor: posting ? 'default' : 'pointer', opacity: posting || combined == null ? 0.7 : 1 }}
         >
           {posting ? 'Posting…' : isParlay ? 'Post Parlay' : 'Post Pick'}
-        </button>
+        </Button>
     </ModalSurface>
   )
 }

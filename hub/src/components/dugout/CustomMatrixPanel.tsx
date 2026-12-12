@@ -1,4 +1,12 @@
 'use client'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { SelectField } from '@/components/ui/SelectField'
+
+import { Pressable } from '@/components/ui/Pressable'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Reorder, useDragControls, type DragControls } from 'motion/react'
@@ -352,15 +360,15 @@ export function RatioMovementFields({ operator, value, onPatch }: {
   }
   return (
     <>
-      <select aria-label="Displayed ratio movement" className="ss-input" value={mode} onChange={e => applyMode(e.target.value as RatioMovementMode)} style={{ fontSize: 12, padding: '5px 6px', width: 156 }}>
+      <SelectField aria-label="Displayed ratio movement" className="ss-input" value={mode} onChange={e => applyMode(e.target.value as RatioMovementMode)} style={{ fontSize: 12, padding: '5px 6px', width: 156 }}>
         <option value="down_at_least">Moved down by at least</option>
         <option value="down_exactly">Moved down exactly</option>
         <option value="up_at_least">Moved up by at least</option>
         <option value="up_exactly">Moved up exactly</option>
         <option value="flat">No displayed change</option>
-      </select>
+      </SelectField>
       {mode !== 'flat' && (
-        <input
+        <SiteInput
           aria-label="Displayed ratio movement amount"
           className="ss-input" type="number" min={0} step={0.01} placeholder="0.01"
           value={value == null ? '' : amount}
@@ -415,7 +423,7 @@ export function MmTrendFields({ baseWindow, compareWindows, direction, amount, m
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, width: '100%', paddingTop: 4, borderTop: '1px solid var(--border)' }}>
       <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em' }}>FROM</span>
-      <select
+      <SelectField
         aria-label="Market movement base window"
         className="ss-input" value={base}
         onChange={e => {
@@ -425,20 +433,20 @@ export function MmTrendFields({ baseWindow, compareWindows, direction, amount, m
         style={{ fontSize: 12, padding: '5px 6px', width: 66 }}
       >
         {MM_WINDOWS.map(w => <option key={w.key} value={w.key}>{w.label}</option>)}
-      </select>
+      </SelectField>
 
-      <select
+      <SelectField
         aria-label="Market movement direction"
         className="ss-input" value={direction ?? 'decreased'}
         onChange={e => onPatch({ mm_direction: e.target.value as MmTrendDirection })}
         style={{ fontSize: 12, padding: '5px 6px', width: 160 }}
       >
         {(Object.keys(MM_DIRECTION_LABEL) as MmTrendDirection[]).map(d => <option key={d} value={d}>{MM_DIRECTION_LABEL[d]}</option>)}
-      </select>
+      </SelectField>
 
       {needsAmount && (
         <>
-          <select
+          <SelectField
             aria-label="Market movement amount mode"
             className="ss-input" value={amountMode ?? 'at_least'}
             onChange={e => onPatch({ mm_amount_mode: e.target.value as 'at_least' | 'exactly' })}
@@ -447,8 +455,8 @@ export function MmTrendFields({ baseWindow, compareWindows, direction, amount, m
           >
             <option value="at_least">At least</option>
             <option value="exactly">Exactly</option>
-          </select>
-          <input
+          </SelectField>
+          <SiteInput
             aria-label="Market movement amount"
             className="ss-input" type="number" min={0} placeholder="any amount"
             title={amountMode === 'exactly' ? 'Exact rank move required — leave blank for any move at all in this direction' : 'Minimum move required — leave blank for any move at all in this direction'}
@@ -464,7 +472,7 @@ export function MmTrendFields({ baseWindow, compareWindows, direction, amount, m
         {MM_WINDOWS.filter(w => w.key !== base).map(w => {
           const on = compare.includes(w.key)
           return (
-            <button
+            <Pressable
               type="button"
               aria-label={`${on ? 'Remove' : 'Add'} ${w.label} comparison window`}
               aria-pressed={on}
@@ -478,13 +486,13 @@ export function MmTrendFields({ baseWindow, compareWindows, direction, amount, m
               }}
             >
               {w.label}
-            </button>
+            </Pressable>
           )
         })}
       </div>
 
       {compare.length > 1 && (
-        <select
+        <SelectField
           aria-label="Market movement window match mode"
           className="ss-input" value={matchMode ?? 'any'}
           onChange={e => onPatch({ mm_match_mode: e.target.value as 'any' | 'all' })}
@@ -493,7 +501,7 @@ export function MmTrendFields({ baseWindow, compareWindows, direction, amount, m
         >
           <option value="any">True in any checked window</option>
           <option value="all">True in every checked window</option>
-        </select>
+        </SelectField>
       )}
     </div>
   )
@@ -516,7 +524,7 @@ export function MmMoveWindowPicker({ baseWindow, compareWindows, onPatch }: {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, width: '100%', paddingTop: 4, borderTop: '1px solid var(--border)' }}>
       <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em' }}>MOVEMENT FROM</span>
-      <select
+      <SelectField
         aria-label="Movement base window"
         className="ss-input" value={base}
         onChange={e => {
@@ -526,13 +534,13 @@ export function MmMoveWindowPicker({ baseWindow, compareWindows, onPatch }: {
         style={{ fontSize: 12, padding: '5px 6px', width: 66 }}
       >
         {MM_WINDOWS.map(w => <option key={w.key} value={w.key}>{w.label}</option>)}
-      </select>
+      </SelectField>
       <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-3)', letterSpacing: '0.03em' }}>VS</span>
       <div style={{ display: 'flex', gap: 3 }}>
         {MM_WINDOWS.filter(w => w.key !== base).map(w => {
           const on = compare.includes(w.key)
           return (
-            <button
+            <Pressable
               type="button"
               aria-label={`${on ? 'Remove' : 'Add'} ${w.label} movement window`}
               aria-pressed={on}
@@ -546,7 +554,7 @@ export function MmMoveWindowPicker({ baseWindow, compareWindows, onPatch }: {
               }}
             >
               {w.label}
-            </button>
+            </Pressable>
           )
         })}
       </div>
@@ -624,7 +632,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
         <GripVertical size={14} />
       </div>
 
-      <select
+      <SelectField
         aria-label="Matrix condition category"
         className="ss-input" value={factor.category}
         onChange={e => {
@@ -639,9 +647,9 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
         style={{ fontSize: 12, padding: '5px 6px', width: 110 }}
       >
         {ALL_CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-      </select>
+      </SelectField>
 
-      <select
+      <SelectField
         aria-label="Matrix condition field"
         className="ss-input" value={factor.field_key}
         onChange={e => {
@@ -666,7 +674,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
         style={{ fontSize: 12, padding: '5px 6px', minWidth: 150, flex: '1 1 150px' }}
       >
         {fields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
-      </select>
+      </SelectField>
 
       {factor.field_key === 'mm_move' && (
         <MmMoveWindowPicker
@@ -676,7 +684,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
       )}
 
       {isBoolean ? (
-        <select
+        <SelectField
           aria-label="Boolean condition value"
           className="ss-input" value={factor.value === 0 ? '0' : '1'}
           onChange={e => onChange({ ...factor, operator: 'eq', value: Number(e.target.value) })}
@@ -684,7 +692,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
         >
           <option value="1">Yes</option>
           <option value="0">No</option>
-        </select>
+        </SelectField>
       ) : isRatioMovement ? (
         <RatioMovementFields
           operator={factor.operator} value={factor.value}
@@ -692,7 +700,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
         />
       ) : (
         <>
-          <select
+          <SelectField
             aria-label="Matrix condition operator"
             className="ss-input" value={factor.operator}
             onChange={e => {
@@ -741,7 +749,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
                 <option value="zero">{OPERATOR_LABEL.zero}</option>
               </>
             )}
-          </select>
+          </SelectField>
 
           {factor.operator === 'mm_trend' && (
             <MmTrendFields
@@ -754,7 +762,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
 
           {factor.operator === 'tied' ? (
             <>
-              <select
+              <SelectField
                 aria-label="Tie scope"
                 className="ss-input" value={factor.tie_scope ?? 'team'}
                 onChange={e => onChange({ ...factor, tie_scope: e.target.value as MatrixFactor['tie_scope'] })}
@@ -762,8 +770,8 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
               >
                 <option value="team">Same team</option>
                 <option value="game">Either team</option>
-              </select>
-              <select
+              </SelectField>
+              <SelectField
                 aria-label="Tied group direction"
                 className="ss-input" value={factor.tie_direction ?? 'all'}
                 onChange={e => onChange({ ...factor, tie_direction: e.target.value === 'all' ? null : e.target.value as MatrixFactor['tie_direction'] })}
@@ -773,10 +781,10 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
                 <option value="all">Keep every tied group</option>
                 <option value="highest">Keep the highest-tied group</option>
                 <option value="lowest">Keep the lowest-tied group</option>
-              </select>
+              </SelectField>
             </>
           ) : !hidesValue && (
-            <input
+            <SiteInput
               aria-label="Matrix condition value"
               className="ss-input" type="number" placeholder={isBooksField ? 'books missing' : 'value'}
               value={factor.value ?? ''}
@@ -788,7 +796,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
       )}
 
       {needsRecency && (
-        <select
+        <SelectField
           aria-label="Matrix stat window"
           className="ss-input" value={factor.recency ?? 'season'}
           onChange={e => {
@@ -830,12 +838,12 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
           {recencyOptionsFor(factor.category, factor.field_key).map(r => (
             <option key={r} value={r}>{recencyLabel(factor.category, r)}</option>
           ))}
-        </select>
+        </SelectField>
       )}
 
-      <button type="button" onClick={onRemove} aria-label="Remove matrix condition" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 4 }}>
+      <Pressable type="button" onClick={onRemove} aria-label="Remove matrix condition" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 4 }}>
         <X size={14} />
-      </button>
+      </Pressable>
 
       {/* FHR/Anytime HR are the only two Factor fields with real prices from
           more than one book — everything else in this app is FanDuel-only.
@@ -848,7 +856,7 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
             const selected = factor.books?.length ? factor.books : ['fanduel']
             const on = selected.includes(b.key)
             return (
-              <button
+              <Pressable
                 type="button"
                 aria-label={`${on ? 'Remove' : 'Add'} ${b.label} sportsbook`}
                 aria-pressed={on}
@@ -865,10 +873,10 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
                 }}
               >
                 <BookLogo vendor={b.key} size={14} />
-              </button>
+              </Pressable>
             )
           })}
-          <select
+          <SelectField
             aria-label="Sportsbook match requirement"
             className="ss-input" value={factor.books_min_count == null ? 'all' : 'atLeast'}
             onChange={e => onChange({ ...factor, books_min_count: e.target.value === 'atLeast' ? (factor.books?.length ?? 1) : null })}
@@ -876,9 +884,9 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
           >
             <option value="all">True for every book picked</option>
             <option value="atLeast">True for at least N picked</option>
-          </select>
+          </SelectField>
           {factor.books_min_count != null && (
-            <input
+            <SiteInput
               aria-label="Minimum matching sportsbooks"
               className="ss-input" type="number" min={1} max={(factor.books?.length ?? 1) || 1}
               value={factor.books_min_count}
@@ -907,13 +915,13 @@ function FactorRow({ factor, onChange, onRemove, dragControls }: { factor: Matri
               onRemove={() => onChange({ ...factor, tiebreakers: factor.tiebreakers.filter((_, j) => j !== i) })}
             />
           ))}
-          <button
+          <Pressable
             type="button"
             onClick={() => onChange({ ...factor, tiebreakers: [...factor.tiebreakers, newTiebreaker()] })}
             style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: '2px 0', alignSelf: 'flex-start' }}
           >
             + Add {factor.tiebreakers.length ? 'fallback tiebreaker' : 'tiebreaker'}
-          </button>
+          </Pressable>
         </div>
       )}
     </div>
@@ -946,7 +954,7 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
 
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-      <select
+      <SelectField
         aria-label="Tiebreaker category"
         className="ss-input" value={tb.category}
         onChange={e => {
@@ -960,9 +968,9 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
         style={{ fontSize: 12, padding: '4px 5px', width: 100 }}
       >
         {ALL_CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-      </select>
+      </SelectField>
 
-      <select
+      <SelectField
         aria-label="Tiebreaker field"
         className="ss-input" value={tb.field_key}
         onChange={e => {
@@ -975,7 +983,7 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
         style={{ fontSize: 12, padding: '4px 5px', minWidth: 130, flex: '1 1 130px' }}
       >
         {fields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}
-      </select>
+      </SelectField>
 
       {tb.field_key === 'mm_move' && (
         <MmMoveWindowPicker
@@ -985,7 +993,7 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
       )}
 
       {needsRecency && (
-        <select
+        <SelectField
           aria-label="Tiebreaker stat window"
           className="ss-input" value={tb.recency ?? 'season'}
           onChange={e => onChange({ ...tb, recency: e.target.value as MatrixTiebreaker['recency'] })}
@@ -997,7 +1005,7 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
           {recencyOptionsFor(tb.category, tb.field_key).map(r => (
             <option key={r} value={r}>{recencyLabel(tb.category, r)}</option>
           ))}
-        </select>
+        </SelectField>
       )}
 
       {multiBook && (
@@ -1005,7 +1013,7 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
           {multiBook.map(b => {
             const on = (tb.book ?? 'fanduel') === b.key
             return (
-              <button
+              <Pressable
                 type="button"
                 aria-label={`Use ${b.label} sportsbook for tiebreaker`}
                 aria-pressed={on}
@@ -1018,13 +1026,13 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
                 }}
               >
                 <BookLogo vendor={b.key} size={12} />
-              </button>
+              </Pressable>
             )
           })}
         </div>
       )}
 
-      <select
+      <SelectField
         aria-label="Tiebreaker direction"
         className="ss-input" value={tb.direction}
         onChange={e => onChange({ ...tb, direction: e.target.value as MatrixTiebreaker['direction'] })}
@@ -1034,14 +1042,14 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
         <option value="lowest">Lowest</option>
         <option value="closest_zero">Closest to 0</option>
         <option value="farthest_zero">Farthest from 0</option>
-      </select>
+      </SelectField>
 
       {tb.direction === 'closest_zero' && (
         <label
           title="Off (default): a literal 0 never wins — right for a field like DIV where 0 usually means no line/no data. On: 0 competes and can win — right for a field like MM where 0 is a real 'no movement' reading."
           style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--text-3)', whiteSpace: 'nowrap', cursor: 'pointer' }}
         >
-          <input
+          <input className={workspaceFields.nativeChoice + " ss-native-choice"}
             type="checkbox" checked={tb.zero_eligible === true}
             onChange={e => onChange({ ...tb, zero_eligible: e.target.checked })}
           />
@@ -1049,7 +1057,7 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
         </label>
       )}
 
-      <input
+      <SiteInput
         aria-label="Tiebreaker tolerance"
         type="number" min={0} step={0.01} className="ss-input"
         placeholder="± tolerance"
@@ -1059,9 +1067,9 @@ function TiebreakerRow({ tb, onChange, onRemove }: { tb: MatrixTiebreaker; onCha
         style={{ fontSize: 12, padding: '4px 5px', width: 80 }}
       />
 
-      <button type="button" onClick={onRemove} aria-label="Remove tie-breaker" style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 2 }}>
+      <Pressable type="button" onClick={onRemove} aria-label="Remove tie-breaker" style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 2 }}>
         <X size={12} />
-      </button>
+      </Pressable>
     </div>
   )
 }
@@ -1190,13 +1198,13 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
         >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <span id="matrix-editor-title" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>{initial ? 'Edit Matrix' : 'New Matrix'}</span>
-          <button aria-label="Close Matrix editor" onClick={onClose} type="button" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, cursor: 'pointer' }}>×</button>
+          <Pressable aria-label="Close Matrix editor" onClick={onClose} type="button" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, cursor: 'pointer' }}>×</Pressable>
         </div>
 
         {!initial && (
           <div style={{ display: 'flex', gap: 6, marginBottom: 14, padding: 3, background: 'var(--surface-2)', borderRadius: 9 }}>
             {(['classic', 'pipeline'] as const).map(t => (
-              <button
+              <Pressable
                 type="button"
                 key={t} onClick={() => setMatrixType(t)}
                 style={{
@@ -1212,20 +1220,20 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
                 <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
                   {t === 'classic' ? 'All Elements must match' : 'A step-by-step narrowing chain'}
                 </span>
-              </button>
+              </Pressable>
             ))}
           </div>
         )}
 
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          <input
+          <SiteInput
             aria-label="Matrix name"
             className="ss-input" placeholder="Matrix name" value={name} onChange={e => setName(e.target.value)}
             style={{ flex: 1, fontSize: 13, padding: '8px 10px' }}
           />
           <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
             {SWATCHES.map(c => (
-              <button
+              <Pressable
                 type="button"
                 aria-label={`Use matrix color ${c}`}
                 aria-pressed={color === c}
@@ -1243,10 +1251,10 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, fontSize: 12, color: 'var(--text-2)' }}>
               Compare players on
-              <select aria-label="Pipeline comparison scope" className="ss-input" value={pipelineScope} onChange={e => setPipelineScope(e.target.value as 'team' | 'game')} style={{ fontSize: 12, padding: '5px 6px' }}>
+              <SelectField aria-label="Pipeline comparison scope" className="ss-input" value={pipelineScope} onChange={e => setPipelineScope(e.target.value as 'team' | 'game')} style={{ fontSize: 12, padding: '5px 6px' }}>
                 <option value="team">the same team</option>
                 <option value="game">either team</option>
-              </select>
+              </SelectField>
             </div>
 
             <div style={{ marginBottom: 14 }}>
@@ -1261,12 +1269,12 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, fontSize: 12, color: 'var(--text-2)' }}>
               Highlight when a batter meets
-              <select aria-label="Matrix match mode" className="ss-input" value={matchMode} onChange={e => setMatchMode(e.target.value as 'all' | 'any')} style={{ fontSize: 12, padding: '5px 6px' }}>
+              <SelectField aria-label="Matrix match mode" className="ss-input" value={matchMode} onChange={e => setMatchMode(e.target.value as 'all' | 'any')} style={{ fontSize: 12, padding: '5px 6px' }}>
                 <option value="all">every Element</option>
                 <option value="any">at least</option>
-              </select>
+              </SelectField>
               {matchMode === 'any' && (
-                <input
+                <SiteInput
                   aria-label="Minimum matching elements"
                   className="ss-input" type="number" min={1} max={factors.length || 1} value={matchAnyCount}
                   onChange={e => setMatchAnyCount(Math.max(1, Number(e.target.value) || 1))}
@@ -1278,7 +1286,7 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
 
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-1)' }}>Elements ({factors.length})</span>
-              <button
+              <Pressable
                 type="button"
                 onClick={() => setFactors([...factors, newFactor()])}
                 style={{
@@ -1287,7 +1295,7 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
                 }}
               >
                 <Plus size={12} /> Add Factor
-              </button>
+              </Pressable>
             </div>
 
             <Reorder.Group
@@ -1308,10 +1316,10 @@ function MatrixEditor({ initial, onClose, onSaved }: { initial: MatrixDef | null
         {error && <div style={{ fontSize: 12, color: 'var(--red)', marginBottom: 10 }}>{error}</div>}
 
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={onClose} className="ss-btn-ghost" style={{ flex: 1, padding: '9px 0', fontSize: 12 }}>Cancel</button>
-          <button type="button" onClick={save} disabled={saving} className="ss-btn-accent" style={{ flex: 1, padding: '9px 0', fontSize: 12, opacity: saving ? 0.6 : 1 }}>
+          <Pressable type="button" onClick={onClose} className="ss-btn-ghost" style={{ flex: 1, padding: '9px 0', fontSize: 12 }}>Cancel</Pressable>
+          <Pressable type="button" onClick={save} disabled={saving} className="ss-btn-accent" style={{ flex: 1, padding: '9px 0', fontSize: 12, opacity: saving ? 0.6 : 1 }}>
             {saving ? 'Saving…' : 'Save Matrix'}
-          </button>
+          </Pressable>
         </div>
         </div>
       </div>
@@ -1361,7 +1369,7 @@ function MatrixCard({ matrix, onEdit, onDeleted, onToggled, onShare }: { matrix:
           </span>
         )}
         <span style={{ flex: 1, minWidth: 4 }} />
-        <button
+        <Pressable
           type="button" onClick={toggle} disabled={toggling} aria-pressed={matrix.enabled} aria-label={`${matrix.enabled ? 'Disable' : 'Enable'} ${matrix.name}`} title={matrix.enabled ? 'On — showing on the board. Click to turn off.' : 'Off — saved but not shown. Click to turn on.'}
           style={{
             position: 'relative', width: 30, height: 17, borderRadius: 9, flexShrink: 0, cursor: toggling ? 'default' : 'pointer',
@@ -1373,9 +1381,9 @@ function MatrixCard({ matrix, onEdit, onDeleted, onToggled, onShare }: { matrix:
             position: 'absolute', top: 2, left: matrix.enabled ? 15 : 2, width: 13, height: 13, borderRadius: '50%',
             background: 'var(--surface-2)', transition: 'left 0.15s',
           }} />
-        </button>
-        <button type="button" onClick={onEdit} aria-label={`Edit ${matrix.name}`} style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 4 }}><Pencil size={13} /></button>
-        <button type="button" onClick={del} aria-label={`Delete ${matrix.name}`} style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 4 }}><Trash2 size={13} /></button>
+        </Pressable>
+        <Pressable type="button" onClick={onEdit} aria-label={`Edit ${matrix.name}`} style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 4 }}><Pencil size={13} /></Pressable>
+        <Pressable type="button" onClick={del} aria-label={`Delete ${matrix.name}`} style={{ background: 'none', border: 'none', color: 'var(--text-3)', cursor: 'pointer', padding: 4 }}><Trash2 size={13} /></Pressable>
       </div>
       <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}>
         {matrix.matrix_type === 'pipeline'
@@ -1388,12 +1396,12 @@ function MatrixCard({ matrix, onEdit, onDeleted, onToggled, onShare }: { matrix:
         <span style={{ fontSize: 12, fontFamily: "'SF Mono',monospace", color: 'var(--text-2)', background: 'var(--surface-2)', padding: '3px 7px', borderRadius: 5, letterSpacing: '0.03em' }}>
           {matrix.element_code}
         </span>
-        <button type="button" onClick={copyCode} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, color: copied ? 'var(--accent)' : 'var(--text-3)', background: 'none', border: 'none', cursor: 'pointer' }}>
+        <Pressable type="button" onClick={copyCode} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, color: copied ? 'var(--accent)' : 'var(--text-3)', background: 'none', border: 'none', cursor: 'pointer' }}>
           {copied ? <Check size={11} /> : <Copy size={11} />} {copied ? 'Copied' : 'Copy'}
-        </button>
-        <button type="button" onClick={onShare} style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-dim)', border: '1px solid color-mix(in srgb, var(--accent) 25%, transparent)', borderRadius: 6, cursor: 'pointer', padding: '4px 7px' }}>
+        </Pressable>
+        <Pressable type="button" onClick={onShare} style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-dim)', border: '1px solid color-mix(in srgb, var(--accent) 25%, transparent)', borderRadius: 6, cursor: 'pointer', padding: '4px 7px' }}>
           <Share2 size={11} /> Share
-        </button>
+        </Pressable>
       </div>
     </div>
   )
@@ -1505,11 +1513,11 @@ export function MatrixButton() {
                 <Grid3x3 size={16} /> Custom Matrix
               </span>
               <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{matrices.length}/10</span>
-              <button type="button" data-modal-autofocus aria-label="Close custom matrix" onClick={() => setOpen(false)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, cursor: 'pointer' }}>×</button>
+              <Pressable type="button" data-modal-autofocus aria-label="Close custom matrix" onClick={() => setOpen(false)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 18, cursor: 'pointer' }}>×</Pressable>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px' }}>
-              <button
+              <Pressable
                 type="button"
                 onClick={() => setEditing(null)}
                 disabled={matrices.length >= 10}
@@ -1522,7 +1530,7 @@ export function MatrixButton() {
                 }}
               >
                 <Plus size={14} /> New Matrix
-              </button>
+              </Pressable>
 
               {loading ? (
                 <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-3)', fontSize: 12 }}>Loading…</div>
@@ -1544,20 +1552,20 @@ export function MatrixButton() {
               )}
 
               <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-                <button type="button" onClick={() => router.push('/marketplace')} className="ss-btn-ghost" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, padding: '8px 12px', marginBottom: 12, color: 'var(--accent)' }}>
+                <Pressable type="button" onClick={() => router.push('/marketplace')} className="ss-btn-ghost" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, padding: '8px 12px', marginBottom: 12, color: 'var(--accent)' }}>
                   <ShoppingBag size={13} /> Browse Matrix Marketplace
-                </button>
+                </Pressable>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-2)', marginBottom: 6 }}>Import a shared Element Code</div>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <input
+                  <SiteInput
                     aria-label="Shared Element Code"
                     className="ss-input" placeholder="EL-XXXX-XXXX" value={importCode}
                     onChange={e => setImportCode(e.target.value.toUpperCase())}
                     style={{ flex: 1, fontSize: 12, padding: '7px 8px', fontFamily: "'SF Mono',monospace" }}
                   />
-                  <button type="button" onClick={doImport} disabled={importing || matrices.length >= 10} className="ss-btn-ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
+                  <Pressable type="button" onClick={doImport} disabled={importing || matrices.length >= 10} className="ss-btn-ghost" style={{ fontSize: 12, padding: '7px 12px' }}>
                     {importing ? '…' : 'Import'}
-                  </button>
+                  </Pressable>
                 </div>
                 {importError && <div role="alert" style={{ fontSize: 12, color: 'var(--red)', marginTop: 6 }}>{importError}</div>}
               </div>

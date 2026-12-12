@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 
 import { useEffect, useState } from 'react'
@@ -56,7 +57,7 @@ export function PaintLineupTeam({ board, team, lineup, loading, failed, retry }:
         const fullName = `${entry.firstName} ${entry.lastName}`
         return <li key={entry.id}><Link className={detail.starterLink} href={nbaModeHref(`/nba/players/${entry.id}?game=${board.game.id}`, mode)} aria-label={`${fullName}, ${entry.position ?? 'game position unavailable'}, ${label.toLowerCase()}`} title={`${fullName} · ${entry.position ?? 'Game position unavailable'}`}><PlayerAvatar player={player}/><b className={detail.slot} aria-label="Game position">{entry.position ?? '—'}</b><span className={detail.starterName}>{entry.firstName.charAt(0)}. {entry.lastName}</span></Link></li>
       })}</ul>
-      {failed && <button type="button" className={detail.lineupRetry} onClick={retry}>Last saved lineup · Retry</button>}
-    </> : <span className={detail.lineupEmpty} role="status">{loading ? 'Loading lineup…' : failed ? 'Lineup unavailable' : open ? 'Lineup pending' : mode === 'pregame' ? 'No pre-tip lineup recorded' : 'Actual starters not reported'}{failed && <button type="button" onClick={retry}>Retry</button>}</span>}
+      {failed && <Pressable type="button" className={detail.lineupRetry} onClick={retry}>Last saved lineup · Retry</Pressable>}
+    </> : <span className={detail.lineupEmpty} role="status">{loading ? 'Loading lineup…' : failed ? 'Lineup unavailable' : open ? 'Lineup pending' : mode === 'pregame' ? 'No pre-tip lineup recorded' : 'Actual starters not reported'}{failed && <Pressable type="button" onClick={retry}>Retry</Pressable>}</span>}
   </footer>
 }

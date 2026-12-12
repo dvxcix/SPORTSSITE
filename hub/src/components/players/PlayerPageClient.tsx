@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { Pressable } from '@/components/ui/Pressable'
 import { PlayerAvatar } from '@/components/sports/PlayerAvatar'
 import { PageState } from '@/components/layout/PageState'
 import { mlbHeadshot, mlbTeamLogo, pitchColor, pitchLabel } from '@slipsurge/core/mlb-api'
@@ -169,32 +170,34 @@ function DimCell({ dimKey, value }: { dimKey: string; value: string }) {
 
 export function ToggleBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
+    <Pressable
       onClick={onClick}
+      aria-pressed={active}
       style={{
-        fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6, cursor: 'pointer',
+        fontSize: 12, fontWeight: 550, minHeight:44, minWidth:44, padding: '8px 12px', borderRadius: 8, cursor: 'pointer',
         border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
         background: active ? 'var(--accent-dim)' : 'var(--surface-2)',
         color: active ? 'var(--accent)' : 'var(--text-3)',
       }}
     >
       {children}
-    </button>
+    </Pressable>
   )
 }
 export function DimChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
-    <button
+    <Pressable
       onClick={onClick}
+      aria-pressed={active}
       style={{
-        fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 20, cursor: 'pointer',
+        fontSize: 12, fontWeight: 550, minHeight:44, minWidth:44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
         border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
         background: active ? 'var(--accent-dim)' : 'transparent',
         color: active ? 'var(--accent)' : 'var(--text-3)',
       }}
     >
       {label}
-    </button>
+    </Pressable>
   )
 }
 

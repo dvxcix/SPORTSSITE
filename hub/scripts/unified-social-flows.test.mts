@@ -109,7 +109,7 @@ test('community roots do not repeat primary navigation and nested pages return t
     try{assert.equal(ui.host.querySelector('a')?.getAttribute('href')??null,href)}finally{await ui.close()}
   }
   state.path='/groups';const ui=await mount(h(compiled.exports.CommunityMore,{}))
-  try{await ui.click('More community options');const links=[...ui.host.querySelectorAll('a')].map(link=>link.getAttribute('href'));for(const href of ['/messages','/channels','/bookmarks','/notifications','/forum','/pages','/events','/blog'])assert.ok(links.includes(href),href)}finally{await ui.close()}
+  try{await ui.click('More community options');const links=[...ui.host.querySelectorAll('a')].map(link=>link.getAttribute('href'));for(const href of ['/messages','/channels','/bookmarks','/notifications'])assert.ok(links.includes(href),href);for(const href of ['/forum','/pages','/events','/blog'])assert.ok(!links.includes(href),`retired destination remains absent: ${href}`)}finally{await ui.close()}
 })
 
 test('anonymous feed, profile and group previews never advertise protected pagination',async()=>{

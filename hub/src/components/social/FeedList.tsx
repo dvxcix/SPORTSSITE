@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
@@ -115,7 +117,7 @@ export function FeedList({ filter, sport, initialPosts, initialCursor, initialHa
           <span><i /><b /><b /></span>
         </div>
       )}
-      {loadError && <p role="status" className="ss-feed-end">Couldn&apos;t load more posts. <button type="button" onClick={loadMore} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[var(--accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">Try again</button></p>}
+      {loadError && <p role="status" className="ss-feed-end">Couldn&apos;t load more posts. <Pressable type="button" onClick={loadMore} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[var(--accent)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">Try again</Pressable></p>}
       {!hasMore && posts.length === 0 && <p className="ss-feed-end">No posts to show.</p>}
       {!hasMore && posts.length > 0 && viewerId && (
         <p className="ss-feed-end">You&apos;re all caught up</p>

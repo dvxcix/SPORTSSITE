@@ -15,3 +15,6 @@
   .marketHeader .topbarActions :global(.ss-theme-switch button){min-height:44px}
   .marketHeader .topbarActions :global(.ss-theme-switch button){width:44px}
 }
+
+/* BEUI owns origin/exit motion and focus management; no competing CSS animation. */
+.dialog,.dialogOverlay{animation:none}.dialogNarrow{max-width:530px}@media(max-width:600px){.dialogNarrow{max-width:none}}

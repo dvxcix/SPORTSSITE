@@ -1,5 +1,11 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { ArrowDownToLine, Check, GitBranch, Grid3X3, Plus } from 'lucide-react'
@@ -52,17 +58,17 @@ export function SportMatrixMarketplace({ sport }: { sport: 'nba' | 'nfl' }) {
       <Link className={styles.publishButton} href={court}><Plus size={17} /> My {sport.toUpperCase()} Matrices</Link>
     </section>
     <section className={styles.sportControls} aria-label={`${sport.toUpperCase()} matrix filters`}>
-      <label>Search<input aria-label="Search matrices" value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a matrix" /></label>
-      <label>Type<select value={type} onChange={e => setType(e.target.value)}><option value="all">All matrices</option><option value="classic">Conditions</option><option value="pipeline">Pipelines</option></select></label>
-      <label>Sort<select value={sort} onChange={e => setSort(e.target.value)}><option value="newest">Newest</option><option value="popular">Most added</option><option value="name">Name A–Z</option></select></label>
+      <label>Search<SiteInput aria-label="Search matrices" value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a matrix" /></label>
+      <label>Type<SiteSelect value={String(type)} onValueChange={nextValue => setType(nextValue)} options={[{ value: String("all"), label: ("All matrices").trim() }, { value: String("classic"), label: ("Conditions").trim() }, { value: String("pipeline"), label: ("Pipelines").trim() }]}/></label>
+      <label>Sort<SiteSelect value={String(sort)} onValueChange={nextValue => setSort(nextValue)} options={[{ value: String("newest"), label: ("Newest").trim() }, { value: String("popular"), label: ("Most added").trim() }, { value: String("name"), label: ("Name A–Z").trim() }]}/></label>
     </section>
-    {error ? <div role="alert" className={styles.sportStatus}>{error} <button onClick={() => void load()}>Retry</button></div> : null}
+    {error ? <div role="alert" className={styles.sportStatus}>{error} <Pressable onClick={() => void load()}>Retry</Pressable></div> : null}
     {loading ? <div role="status" className={styles.sportStatus}>Loading matrices…</div> : visible.length ? <div className={styles.sportGrid}>
       {visible.map(row => <article key={row.id} className={styles.sportCard} style={{ '--matrix-color': /^#[0-9a-f]{6}$/i.test(row.color) ? row.color : '#a6ff4b' } as CSSProperties}>
         <header>{row.matrix_type === 'pipeline' ? <GitBranch size={20} /> : <Grid3X3 size={20} />}<div><h2>{row.title}</h2><small>{row.matrix_type === 'pipeline' ? 'Pipeline' : 'Conditions'} · {row.copy_count} adds</small></div></header>
         {row.description ? <p>{row.description}</p> : null}
         <ol>{(row.snapshot.definition?.steps ?? row.snapshot.definition?.factors ?? []).map((factor, index) => <li key={factor.id ?? index}>{sportMatrixFactorLabel(factor)}</li>)}</ol>
-        <button disabled={busy === row.id || added.includes(row.id)} onClick={() => void add(row.id)}>{added.includes(row.id) ? <Check size={15} /> : <ArrowDownToLine size={15} />}{added.includes(row.id) ? 'Added' : busy === row.id ? 'Adding…' : 'Add matrix'}</button>
+        <Pressable disabled={busy === row.id || added.includes(row.id)} onClick={() => void add(row.id)}>{added.includes(row.id) ? <Check size={15} /> : <ArrowDownToLine size={15} />}{added.includes(row.id) ? 'Added' : busy === row.id ? 'Adding…' : 'Add matrix'}</Pressable>
       </article>)}
     </div> : !error ? <div className={styles.sportStatus}>No {sport.toUpperCase()} matrices{query || type !== 'all' ? ' match these filters' : ' published yet'}.</div> : null}
   </div>

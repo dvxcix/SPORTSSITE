@@ -1,0 +1,1 @@
+.filterChip{display:inline-flex;align-items:center;justify-content:center;min-height:32px;min-width:32px;line-height:1.2}.filterChip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:700px),(pointer:coarse),(any-pointer:coarse){.filterChip{min-height:44px;min-width:44px}}

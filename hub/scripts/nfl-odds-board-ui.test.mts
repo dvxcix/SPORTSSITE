@@ -9,6 +9,7 @@ import { publicSharePlayerKey, type PublicShareSeries } from '../src/lib/publicP
 const require=createRequire(import.meta.url), {JSDOM}=require('jsdom')
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'https://www.slipsurge.com/the-sideline'})
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,HTMLSelectElement:dom.window.HTMLSelectElement,IS_REACT_ACT_ENVIRONMENT:true})
+Object.assign(globalThis,{getComputedStyle:dom.window.getComputedStyle.bind(dom.window)})
 Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true})
 const {createRoot}=await import('react-dom/client')
 type Phase={gameId:string;token:string|null;observedAt:string|null;checkedAt:number;accessDenied?:boolean}

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { LoaderCircle, Send } from 'lucide-react'
 import { EmojiPicker } from './EmojiPicker'
 import { GifPicker } from './GifPicker'
+import { Button } from '@/components/ui/button'
 
 export function CommentComposer({ value, onChange, onSubmit, onCancel, label = 'Post', placeholder = 'Write a comment…', pending = false, autoFocus = false, inputRef }: {
   value: string; onChange: (value: string) => void; onSubmit: () => void; onCancel?: () => void
@@ -26,10 +27,10 @@ export function CommentComposer({ value, onChange, onSubmit, onCancel, label = '
     <textarea ref={field} rows={2} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} aria-label={placeholder} autoFocus={autoFocus}
       onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing && value.trim() && !pending) { event.preventDefault(); onSubmit() } }} />
     <div className="ss-comment-composer-tools"><div><EmojiPicker onSelect={insert} /><GifPicker onSelect={url => insert(` ${url} `)} /></div><div>
-      {onCancel && <button type="button" className="ss-comment-cancel" onClick={onCancel}>Cancel</button>}
-      <button type="button" className="ss-comment-submit" onClick={onSubmit} disabled={!value.trim() || pending} aria-label={pending ? `${label} in progress` : label}>
+      {onCancel && <Button type="button" variant="ghost" className="ss-comment-cancel" onClick={onCancel}>Cancel</Button>}
+      <Button type="button" className="ss-comment-submit" onClick={onSubmit} disabled={!value.trim() || pending} aria-label={pending ? `${label} in progress` : label}>
         {pending ? <LoaderCircle size={15} className="ss-comment-spinner" aria-hidden="true" /> : <Send size={15} aria-hidden="true" />}<span>{label}</span>
-      </button>
+      </Button>
     </div></div>
   </fieldset>
 }

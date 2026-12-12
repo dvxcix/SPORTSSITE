@@ -1,5 +1,15 @@
 "use client";
 
+import workspaceFields from '@/components/settings/workspaceFields.module.css'
+
+import { Pressable } from '@/components/ui/Pressable'
+
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
+import { SiteSelect } from '@/components/ui/SiteSelect'
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -263,19 +273,19 @@ export function MatrixMarketplaceClient({
             add an independent copy to your workspace.
           </p>
         </div>
-        <button
+        <WorkspaceButton variant="plain"
           type="button"
           className={styles.publishButton}
           onClick={() => setPublishOpen(true)}
         >
           <Plus size={17} /> Post My Matrix
-        </button>
+        </WorkspaceButton>
       </section>
 
       <section className={styles.toolbar}>
         <label className={styles.search}>
           <Search size={16} />
-          <input
+          <SiteInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search Matrices, uses, or tags"
@@ -283,7 +293,7 @@ export function MatrixMarketplaceClient({
         </label>
         <div className={styles.segment} aria-label="Matrix type">
           {(["all", "classic", "pipeline"] as const).map((value) => (
-            <button
+            <WorkspaceButton variant="plain"
               type="button"
               key={value}
               data-active={type === value}
@@ -298,28 +308,28 @@ export function MatrixMarketplaceClient({
                 <Grid3X3 size={14} />
               )}
               {humanize(value)}
-            </button>
+            </WorkspaceButton>
           ))}
         </div>
         <div className={styles.segment} aria-label="Sort order">
-          <button
+          <WorkspaceButton variant="plain"
             type="button"
             data-active={sort === "newest"}
             aria-pressed={sort === "newest"}
             onClick={() => setSort("newest")}
           >
             <Sparkles size={14} /> New
-          </button>
-          <button
+          </WorkspaceButton>
+          <WorkspaceButton variant="plain"
             type="button"
             data-active={sort === "popular"}
             aria-pressed={sort === "popular"}
             onClick={() => setSort("popular")}
           >
             <TrendingUp size={14} /> Most added
-          </button>
+          </WorkspaceButton>
         </div>
-        <button
+        <WorkspaceButton variant="plain"
           type="button"
           className={styles.mineButton}
           data-active={mine}
@@ -331,7 +341,7 @@ export function MatrixMarketplaceClient({
           }}
         >
           <Filter size={14} /> My posts
-        </button>
+        </WorkspaceButton>
       </section>
 
       {(authorId || mine) && (
@@ -341,9 +351,9 @@ export function MatrixMarketplaceClient({
               ? "Your shared Matrices"
               : `Matrices from ${authorLabel || "this member"}`}
           </span>
-          <button onClick={clearCollection}>
+          <Pressable onClick={clearCollection}>
             <X size={13} /> View all
-          </button>
+          </Pressable>
         </div>
       )}
 
@@ -358,7 +368,7 @@ export function MatrixMarketplaceClient({
           <div><Layers3 size={28} /></div>
           <h2>Marketplace could not load</h2>
           <p>Your filters are still here. Try the request again.</p>
-          <button type="button" onClick={() => void load()}>Try again</button>
+          <WorkspaceButton variant="plain" type="button" onClick={() => void load()}>Try again</WorkspaceButton>
         </section>
       ) : listings.length === 0 ? (
         <section className={styles.empty}>
@@ -376,11 +386,11 @@ export function MatrixMarketplaceClient({
               : "Try another search or reset the active filters."}
           </p>
           {mine ? (
-            <button onClick={() => setPublishOpen(true)}>
+            <Pressable onClick={() => setPublishOpen(true)}>
               <Share2 size={15} /> Share a Matrix
-            </button>
+            </Pressable>
           ) : (
-            <button onClick={clearCollection}>Reset filters</button>
+            <Pressable onClick={clearCollection}>Reset filters</Pressable>
           )}
         </section>
       ) : (
@@ -463,7 +473,7 @@ export function MatrixMarketplaceClient({
                   <span>
                     <ArrowDownToLine size={13} /> {listing.copy_count} adds
                   </span>
-                  <button
+                  <Pressable
                     onClick={() => {
                       setAuthorId(listing.author_id);
                       setAuthorLabel(`@${listing.author?.username}`);
@@ -472,16 +482,16 @@ export function MatrixMarketplaceClient({
                   >
                     More from @{listing.author?.username}
                     <ChevronRight size={13} />
-                  </button>
+                  </Pressable>
                 </div>
                 <div className={styles.cardActions}>
-                  <button
+                  <Pressable
                     className={styles.addButton}
                     onClick={() => importListing(listing)}
                   >
                     <Plus size={15} /> Add to my Matrices
-                  </button>
-                  <button
+                  </Pressable>
+                  <Pressable
                     className={styles.copyButton}
                     title="Copy Element Code"
                     onClick={() => {
@@ -492,15 +502,15 @@ export function MatrixMarketplaceClient({
                     }}
                   >
                     <Copy size={15} />
-                  </button>
+                  </Pressable>
                   {listing.is_owner && (
-                    <button
+                    <Pressable
                       className={styles.deleteButton}
                       title="Remove listing"
                       onClick={() => removeListing(listing)}
                     >
                       <Trash2 size={15} />
-                    </button>
+                    </Pressable>
                   )}
                 </div>
               </div>
@@ -525,14 +535,14 @@ export function MatrixMarketplaceClient({
         />
       )}
       {!publishOpen && (
-        <button
+        <WorkspaceButton variant="plain"
           type="button"
           className={styles.mobilePublishButton}
           onClick={() => setPublishOpen(true)}
           aria-label="Post one of your saved Matrices"
         >
           <Plus size={17} /> Post My Matrix
-        </button>
+        </WorkspaceButton>
       )}
       {toast && (
         <div className={styles.toast}>
@@ -649,13 +659,13 @@ function PublishMatrixModal({
               and editable.
             </p>
           </div>
-          <button
+          <WorkspaceButton variant="plain"
             type="button"
             onClick={onClose}
             aria-label="Close Matrix publisher"
           >
             <X size={18} />
-          </button>
+          </WorkspaceButton>
         </header>
         {loading ? (
           <div className={styles.modalLoading}>Loading your Matrices…</div>
@@ -676,31 +686,21 @@ function PublishMatrixModal({
             <div className={styles.modalContent}>
               <label>
                 <span>Choose Matrix</span>
-                <select
-                  value={matrixId}
-                  onChange={(event) => {
-                    setMatrixId(event.target.value);
+                <SiteSelect value={String(matrixId)} onValueChange={nextValue => {
+                    setMatrixId(nextValue);
                     const matrix = matrices.find(
-                      (item) => item.id === event.target.value,
+                      (item) => item.id === nextValue,
                     );
                     if (matrix) setTitle(matrix.name);
-                  }}
-                >
-                  {matrices.map((matrix) => (
-                    <option key={matrix.id} value={matrix.id}>
-                      {matrix.name} ·{" "}
-                      {matrix.matrix_type === "pipeline"
+                  }} options={[...(matrices.map((matrix) => (({ value: String(matrix.id), label: (" " + String(matrix.name) + " ·" + String(" ") + " " + String(matrix.matrix_type === "pipeline"
                         ? "Pipeline"
-                        : "Classic"}
-                    </option>
-                  ))}
-                </select>
+                        : "Classic") + " ").trim() }))))]}/>
               </label>
               {selected && <MatrixBlueprint snapshot={selected} />}
               <div className={styles.formGrid}>
                 <label>
                   <span>Marketplace title</span>
-                  <input
+                  <SiteInput
                     maxLength={80}
                     value={title}
                     onChange={(event) => setTitle(event.target.value)}
@@ -711,7 +711,7 @@ function PublishMatrixModal({
                   <span>
                     Tags <small>comma separated</small>
                   </span>
-                  <input
+                  <SiteInput
                     value={tagText}
                     onChange={(event) => setTagText(event.target.value)}
                     placeholder="home-runs, market-movement"
@@ -720,7 +720,7 @@ function PublishMatrixModal({
               </div>
               <label>
                 <span>What it is built to do</span>
-                <textarea
+                <textarea className={workspaceFields.textarea + " ss-textarea"}
                   maxLength={600}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
@@ -730,15 +730,15 @@ function PublishMatrixModal({
               {error && <div className={styles.formError}>{error}</div>}
             </div>
             <footer>
-              <button onClick={onClose}>Cancel</button>
-              <button
+              <Pressable onClick={onClose}>Cancel</Pressable>
+              <Pressable
                 className={styles.publishConfirm}
                 disabled={saving}
                 onClick={publish}
               >
                 <Share2 size={15} />
                 {saving ? "Publishing…" : "Publish Matrix"}
-              </button>
+              </Pressable>
             </footer>
           </>
         )}

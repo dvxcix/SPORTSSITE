@@ -1,4 +1,5 @@
 'use client'
+import { Pressable } from '@/components/ui/Pressable'
 import { publicWorkspaceFetch as fetch } from '@/lib/publicWorkspaceClient'
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type WheelEvent } from 'react'
@@ -118,10 +119,10 @@ function SortMenu({ value, view, onChange }: { value: Sort; view: View; onChange
     <div className={styles.sortPopover}>
       {options.map(option => {
         const OptionIcon = option.Icon
-        return <button type="button" data-active={option.value === value} key={option.value} onClick={event => {
+        return <Pressable type="button" data-active={option.value === value} key={option.value} onClick={event => {
           onChange(option.value)
           event.currentTarget.closest('details')?.removeAttribute('open')
-        }}><span><OptionIcon size={15} /></span><span><b>{option.label}</b><small>{option.detail}</small></span>{option.value === value ? <i>Active</i> : null}</button>
+        }}><span><OptionIcon size={15} /></span><span><b>{option.label}</b><small>{option.detail}</small></span>{option.value === value ? <i>Active</i> : null}</Pressable>
       })}
     </div>
   </details>
@@ -192,7 +193,7 @@ export function NflSlateEdgeOverlay({ open, date, sample, onClose }: { open: boo
       <header className={styles.header}>
         <span className={styles.mark}><Crosshair size={21} /></span>
         <div className={styles.heading}><h2 className={styles.title} id="nfl-slate-edge-title">Sideline Edge</h2><div className={styles.subtitle}>{date} · {payload?.games.length ?? 0} games · {payload?.entries.length ?? 0} players · {payload?.sampleLabel ?? 'Loading sample'}</div></div>
-        <div className={styles.headerMeta}><span className={styles.metaPill}>{NFL_SLATE_EDGE_MARKETS.find(item => item.key === focus)?.label}</span><button type="button" data-modal-autofocus className={styles.close} onClick={onClose} aria-label="Close Sideline Edge"><X size={17} /></button></div>
+        <div className={styles.headerMeta}><span className={styles.metaPill}>{NFL_SLATE_EDGE_MARKETS.find(item => item.key === focus)?.label}</span><Pressable type="button" data-modal-autofocus className={styles.close} onClick={onClose} aria-label="Close Sideline Edge"><X size={17} /></Pressable></div>
       </header>
       <section className={styles.controlDeck}>
         <ResearchSectionNav label="Sideline Edge section" value={view} items={([
@@ -203,13 +204,13 @@ export function NflSlateEdgeOverlay({ open, date, sample, onClose }: { open: boo
           if (key === 'signals') setSort('signals')
           else if (sort === 'signals') setSort('score')
         }}/>
-        <nav className={styles.nflMarketRail} aria-label="NFL market focus">{NFL_SLATE_EDGE_MARKETS.map(item => <button type="button" key={item.key} data-active={focus === item.key} aria-pressed={focus===item.key} onClick={() => setFocus(item.key)}>{item.short}<small>{item.label}</small></button>)}</nav>
+        <nav className={styles.nflMarketRail} aria-label="NFL market focus">{NFL_SLATE_EDGE_MARKETS.map(item => <Pressable type="button" key={item.key} data-active={focus === item.key} aria-pressed={focus===item.key} onClick={() => setFocus(item.key)}>{item.short}<small>{item.label}</small></Pressable>)}</nav>
         <div className={styles.filters}>
-          <label className={styles.search}><Search size={14} /><input aria-label="Search NFL slate" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search player, team, or game" /></label>
+          <label className={styles.search}><Search size={14} /><input data-ss-research-field="" aria-label="Search NFL slate" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search player, team, or game" /></label>
           <div className={styles.gameRailShell}>
-            <button type="button" className={styles.railArrow} aria-label="Previous NFL games" onClick={() => gameRailRef.current?.scrollBy({ left: -500, behavior: 'smooth' })}><ChevronLeft size={15} /></button>
-            <div ref={gameRailRef} className={styles.gameRail} onWheel={wheelGames}><button type="button" className={styles.gameChip} data-active={game === 'all'} aria-pressed={game==='all'} onClick={() => setGame('all')}>Full slate</button>{payload?.games.map(item => <button type="button" className={styles.gameChip} data-active={game === item.id} aria-pressed={game===item.id} key={item.id} onClick={() => setGame(item.id)}><GameLogo src={item.awayLogo} name={item.awayAbbr} /><span>{item.awayAbbr}</span><span className={styles.at}>at</span><GameLogo src={item.homeLogo} name={item.homeAbbr} /><span>{item.homeAbbr}</span></button>)}</div>
-            <button type="button" className={styles.railArrow} aria-label="Next NFL games" onClick={() => gameRailRef.current?.scrollBy({ left: 500, behavior: 'smooth' })}><ChevronRight size={15} /></button>
+            <Pressable type="button" className={styles.railArrow} aria-label="Previous NFL games" onClick={() => gameRailRef.current?.scrollBy({ left: -500, behavior: 'smooth' })}><ChevronLeft size={15} /></Pressable>
+            <div ref={gameRailRef} className={styles.gameRail} onWheel={wheelGames}><Pressable type="button" className={styles.gameChip} data-active={game === 'all'} aria-pressed={game==='all'} onClick={() => setGame('all')}>Full slate</Pressable>{payload?.games.map(item => <Pressable type="button" className={styles.gameChip} data-active={game === item.id} aria-pressed={game===item.id} key={item.id} onClick={() => setGame(item.id)}><GameLogo src={item.awayLogo} name={item.awayAbbr} /><span>{item.awayAbbr}</span><span className={styles.at}>at</span><GameLogo src={item.homeLogo} name={item.homeAbbr} /><span>{item.homeAbbr}</span></Pressable>)}</div>
+            <Pressable type="button" className={styles.railArrow} aria-label="Next NFL games" onClick={() => gameRailRef.current?.scrollBy({ left: 500, behavior: 'smooth' })}><ChevronRight size={15} /></Pressable>
           </div>
           <SortMenu value={sort} view={view} onChange={setSort} />
         </div>
@@ -217,8 +218,8 @@ export function NflSlateEdgeOverlay({ open, date, sample, onClose }: { open: boo
       <div className={styles.content}>
         {!!payload?.unavailableGames?.length && <p role="status">Pregame slate snapshot unavailable for {payload.unavailableGames.length} {payload.unavailableGames.length === 1 ? 'game' : 'games'}. Available original market data is preserved.</p>}
         {!!payload?.legacyUnverifiedGames?.length && <p role="status">Historical prices and scores · unverified</p>}
-        {error && payload ? <p role="status">Refresh unavailable. Showing the last loaded slate. <button type="button" onClick={()=>{setError('');setRetry(value=>value+1)}}>Retry</button></p> : null}
-        {!payload && !error ? <div className={styles.empty} role="status">Building the NFL slate…</div> : error && !payload ? <div className={styles.empty} role="status">{error}<button type="button" onClick={()=>{setError('');setRetry(value=>value+1)}}>Retry</button></div> : <>
+        {error && payload ? <p role="status">Refresh unavailable. Showing the last loaded slate. <Pressable type="button" onClick={()=>{setError('');setRetry(value=>value+1)}}>Retry</Pressable></p> : null}
+        {!payload && !error ? <div className={styles.empty} role="status">Building the NFL slate…</div> : error && !payload ? <div className={styles.empty} role="status">{error}<Pressable type="button" onClick={()=>{setError('');setRetry(value=>value+1)}}>Retry</Pressable></div> : <>
           <section className={`${styles.summary} ${polish.summary}`}>
             <div className={`${styles.summaryCard} ${styles.summaryLeader}`}><small>{view === 'signals' ? 'Signal leader' : 'Board leader'}</small><span className={styles.summaryLeaderRow}>{leader ? <Avatar entry={leader} size={31} /> : null}<strong>{leader?.name ?? '—'}</strong>{leader ? <Score value={leader.score[focus]} compact /> : null}</span><em>#1 by {activeSort.label}</em></div>
             <div className={styles.summaryCard}><small>Model ahead</small><strong>{modelAhead}</strong><em>MM +3 or more</em></div>

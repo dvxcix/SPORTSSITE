@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { SafeImage } from '@/components/ui/SafeImage'
 import { LockKeyhole } from 'lucide-react'
 import { availableResearchSports, resolveResearchSport, type ResearchSport } from './researchNavigation'
@@ -11,10 +12,10 @@ export function ResearchSportSwitcher({ sport, onChange, nflAccess, nbaAccess = 
   const selected = resolveResearchSport(sport, nflAccess, mlbAccess)
   return <div className={styles.switcher} data-compact={compact} role="group" aria-label="Research sport">
     {availableResearchSports(nflAccess, mlbAccess).map(value =>
-      <button key={value} type="button" aria-pressed={selected === value} onClick={() => onChange(value)} aria-label={`${value.toUpperCase()} research${value === 'nba' && !nbaAccess ? ' · Ultimate required' : ''}`}>
+      <Pressable key={value} type="button" aria-pressed={selected === value} onClick={() => onChange(value)} aria-label={`${value.toUpperCase()} research${value === 'nba' && !nbaAccess ? ' · Ultimate required' : ''}`}>
         <SafeImage src={`https://a.espncdn.com/i/teamlogos/leagues/500/${value}.png`} alt="" width={20} height={20} />
         <span>{value.toUpperCase()}</span>
         {value === 'nba' && !nbaAccess && <LockKeyhole size={11} aria-hidden="true" />}
-      </button>)}
+      </Pressable>)}
   </div>
 }

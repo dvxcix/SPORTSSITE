@@ -1,5 +1,7 @@
 'use client'
 
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Check } from 'lucide-react'
@@ -43,9 +45,9 @@ export function PrivacySettingsForm({ settings }: { settings: { is_private: bool
         ))}
       </div>
       {error && <p role="alert" className="ss-settings-feedback">{error}</p>}
-      <button type="button" onClick={save} className="ss-settings-primary">
+      <WorkspaceButton variant="plain" type="button" onClick={save} className="ss-settings-primary">
         {saved ? <><Check size={13} /> Saved</> : 'Save privacy settings'}
-      </button>
+      </WorkspaceButton>
     </div>
   )
 }

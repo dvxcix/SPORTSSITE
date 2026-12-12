@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { useState } from 'react'
 import { Minus, TrendingDown, TrendingUp, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
@@ -47,9 +48,9 @@ export function PlayerMarketActivity({player,market,series,fallbackPicks,baselin
         <span className={styles.marketLabel}>{marketName(row[0],labels)}</span><SharePreview row={row} kind="category" baseline={baseline}/><SharePreview row={row} kind="team" baseline={baseline}/>
       </span>)}
     </span>}
-    {others.length>0&&<button type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={`View ${player}'s market shares`} onClick={()=>setOpen(true)}>All market shares <span>{all.length}</span></button>}
+    {others.length>0&&<Pressable type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={`View ${player}'s market shares`} onClick={()=>setOpen(true)}>All market shares <span>{all.length}</span></Pressable>}
     <ModalSurface open={open} onClose={()=>setOpen(false)} label={`${player} market shares`} panelClassName={styles.dialog} backdropClassName={styles.backdrop} backdropStyle={{alignItems:'center',justifyContent:'center',zIndex:'var(--layer-modal)'}}>
-      <header className={styles.header}><div><h2>{player}</h2><p>Category & team shares · {baseline==='opening'?'Open':'Earlier'} → Now</p></div><button type="button" className={styles.close} onClick={()=>setOpen(false)} aria-label="Close market shares"><X size={18}/></button></header>
+      <header className={styles.header}><div><h2>{player}</h2><p>Category & team shares · {baseline==='opening'?'Open':'Earlier'} → Now</p></div><Pressable type="button" className={styles.close} onClick={()=>setOpen(false)} aria-label="Close market shares"><X size={18}/></Pressable></header>
       <div className={styles.body} role="region" aria-label={`${player} recorded markets`} tabIndex={0}>
         <table className={styles.table}><caption className="sr-only">{player} category and team shares, {baseline==='opening'?'opening':'earlier'} versus latest</caption>
           <thead><tr><th>Market / picks</th><th>Category share</th><th>Team share</th></tr></thead>

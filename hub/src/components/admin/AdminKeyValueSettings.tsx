@@ -1,5 +1,9 @@
 'use client'
 
+import { SiteInput } from '@/components/ui/SiteInput'
+
+import { Button as WorkspaceButton } from '@/components/motion/button'
+
 import { useId, useState, useEffect, type FormEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Switch } from '@/components/ui/Switch'
@@ -67,14 +71,14 @@ export function AdminKeyValueSettings({ fields }: { fields: SettingField[] }) {
   }
 
   if (loading) return <p role="status" className={styles.notice}>Loading saved settings…</p>
-  if (loadError) return <div className={styles.settingsForm}><p role="alert" className={styles.settingsError}>{loadError}</p><button type="button" className={styles.toolButton} onClick={() => { setLoading(true); setLoadError(''); setLoadVersion(value => value + 1) }}>Retry settings</button></div>
+  if (loadError) return <div className={styles.settingsForm}><p role="alert" className={styles.settingsError}>{loadError}</p><WorkspaceButton variant="plain" type="button" className={styles.toolButton} onClick={() => { setLoading(true); setLoadError(''); setLoadVersion(value => value + 1) }}>Retry settings</WorkspaceButton></div>
 
   return <form onSubmit={save} className={styles.settingsForm} aria-label="Platform settings" aria-busy={saving}>
     <div className={styles.settingsFields}>{fields.map(field => <div key={field.key} className={styles.settingsRow}>
       <div><label htmlFor={field.type === 'toggle' ? undefined : `${id}-${field.key}`}>{field.label}</label>{field.hint && <p id={`${id}-${field.key}-hint`}>{field.hint}</p>}</div>
-      {field.type === 'toggle' ? <Switch checked={!!values[field.key]} disabled={saving} onChange={value => change(field.key, value)} ariaLabel={field.label} /> : <input id={`${id}-${field.key}`} type={field.type} aria-describedby={field.hint ? `${id}-${field.key}-hint` : undefined} value={String(values[field.key] ?? '')} disabled={saving} onChange={event => change(field.key, event.target.value)} />}
+      {field.type === 'toggle' ? <Switch checked={!!values[field.key]} disabled={saving} onChange={value => change(field.key, value)} ariaLabel={field.label} /> : <SiteInput id={`${id}-${field.key}`} type={field.type} aria-describedby={field.hint ? `${id}-${field.key}-hint` : undefined} value={String(values[field.key] ?? '')} disabled={saving} onChange={event => change(field.key, event.target.value)} />}
     </div>)}</div>
     {error && <p role="alert" className={styles.settingsError}>{error}</p>}
-    <div className={styles.settingsFooter}><span role="status">{saved ? 'Changes saved.' : dirty ? 'Unsaved changes' : 'Saved settings loaded'}</span><button type="submit" disabled={saving || !dirty} className={styles.toolButton}>{saving ? 'Saving…' : 'Save changes'}</button></div>
+    <div className={styles.settingsFooter}><span role="status">{saved ? 'Changes saved.' : dirty ? 'Unsaved changes' : 'Saved settings loaded'}</span><WorkspaceButton variant="plain" type="submit" disabled={saving || !dirty} className={styles.toolButton}>{saving ? 'Saving…' : 'Save changes'}</WorkspaceButton></div>
   </form>
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
 import { Fragment,useState } from 'react'
 import { ChevronRight, Minus, TrendingDown, TrendingUp, X } from 'lucide-react'
 import { ModalSurface } from '@/components/ui/ModalSurface'
@@ -56,10 +57,10 @@ export function PlayerMarketPickTotals({player,market,rows,labels,loading=false,
         })}
       </dl>
       {error && <p className={styles.empty}>Update delayed · last recorded counts</p>}
-      <button type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={`View all ${player}'s market picks`} onClick={()=>setOpen(true)}>All market picks <ChevronRight size={14} aria-hidden="true"/></button>
+      <Pressable type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-label={`View all ${player}'s market picks`} onClick={()=>setOpen(true)}>All market picks <ChevronRight size={14} aria-hidden="true"/></Pressable>
     </>}
     <ModalSurface open={open} onClose={()=>setOpen(false)} label={`${player} market picks`} panelClassName={styles.dialog} backdropClassName={styles.backdrop} backdropStyle={{alignItems:'center',justifyContent:'center',zIndex:'var(--layer-modal)'}}>
-      <header className={styles.header}><div><h2>{player}</h2><p>Public picks · Open → Now</p></div><button type="button" className={styles.close} onClick={()=>setOpen(false)} aria-label="Close market picks"><X size={18}/></button></header>
+      <header className={styles.header}><div><h2>{player}</h2><p>Public picks · Open → Now</p></div><Pressable type="button" className={styles.close} onClick={()=>setOpen(false)} aria-label="Close market picks"><X size={18}/></Pressable></header>
       <div className={styles.body} role="region" aria-label={`${player} recorded pick totals`} tabIndex={0}>
         <table className={styles.table}><caption className="sr-only">{player} recorded picks by market, opening versus latest</caption>
           <thead><tr><th scope="col">Market</th><th scope="col">Open</th><th scope="col">Now</th><th scope="col">Change</th></tr></thead>

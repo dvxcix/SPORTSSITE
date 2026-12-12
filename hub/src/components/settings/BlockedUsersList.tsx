@@ -1,5 +1,7 @@
 'use client'
 
+import { Pressable } from '@/components/ui/Pressable'
+
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
@@ -44,10 +46,10 @@ export function BlockedUsersList({ currentUserId, initialBlocked }: { currentUse
               <p className="text-xs text-[var(--text-3)] truncate">@{u.username}</p>
             </div>
           </Link>
-          <button onClick={() => unblock(u.id)} disabled={pendingId === u.id}
+          <Pressable onClick={() => unblock(u.id)} disabled={pendingId === u.id}
             className="ss-settings-secondary shrink-0 disabled:opacity-40">
             {pendingId === u.id ? 'Unblocking…' : failedId === u.id ? 'Try again' : 'Unblock'}
-          </button>
+          </Pressable>
         </div>
       ))}
     </div>

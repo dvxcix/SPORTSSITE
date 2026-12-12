@@ -13,7 +13,7 @@
 .marketplace input { width: 100%; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: var(--text-1); font-size: 13px; }
 .marketplace label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .marketplace label button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--text-3); cursor: pointer; }
-.marketplace select { min-height: 44px; padding: 10px 12px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 12px; cursor: pointer; }
+.marketplace :global(.ss-select) { min-height: 44px; padding: 10px 12px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 12px; cursor: pointer; }
 .sportFilters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .sportFilters button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 12px; cursor: pointer; }
 .sportFilters button:hover { background: var(--surface-2); }
@@ -54,6 +54,9 @@
 .empty h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--text-1); }
 .empty p { margin: 0; font-size: 13px; line-height: 1.6; }
 .empty a, .empty button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-1); font-size: 13px; text-decoration: none; cursor: pointer; }
-.page a:focus-visible, .page button:focus-visible, .page select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.page a:focus-visible, .page button:focus-visible, .page :global(.ss-select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 1050px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero { align-items: start; flex-direction: column; } }
-@media (max-width: 640px) { .page { padding: 24px 16px 88px; } .hero { gap: 20px; padding: 4px 0 24px; margin-bottom: 20px; } .hero p { font-size: 13px; } .marketplace > header { align-items: stretch; flex-direction: column; gap: 10px; } .marketplace label { width: 100%; } .marketplace input, .marketplace select { font-size: 16px; } .marketplace select { width: 100%; } .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cardBody { padding: 20px 16px; } .cover { height: 104px; } .person { gap: 12px; } .person h2 { font-size: 19px; } }
+@media (max-width: 640px) { .page { padding: 24px 16px 88px; } .hero { gap: 20px; padding: 4px 0 24px; margin-bottom: 20px; } .hero p { font-size: 13px; } .marketplace > header { align-items: stretch; flex-direction: column; gap: 10px; } .marketplace label { width: 100%; } .marketplace input, .marketplace :global(.ss-select) { font-size: 16px; } .marketplace :global(.ss-select) { width: 100%; } .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cardBody { padding: 20px 16px; } .cover { height: 104px; } .person { gap: 12px; } .person h2 { font-size: 19px; } }
+
+/* Keep real cover artwork and avatar/store identity as the discovery focal point. */
+.card{overflow:hidden;border-color:var(--border);border-radius:16px;box-shadow:0 2px 6px color-mix(in srgb,var(--text-1) 3%,transparent)}.cover{height:132px;border-radius:15px 15px 0 0}.card:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent)}.storeContext{padding-top:18px}.storeContext>img{width:38px;height:38px;flex-basis:38px;border-radius:10px}.cardActions a:last-child{background:var(--surface-2);border-color:var(--border-2)}@media(prefers-reduced-motion:no-preference){.card{transition:border-color 150ms ease-out,box-shadow 150ms ease-out}.card:hover{border-color:var(--border-2);box-shadow:0 8px 24px color-mix(in srgb,var(--text-1) 6%,transparent)}}@media(max-width:640px){.cover{height:124px}}
